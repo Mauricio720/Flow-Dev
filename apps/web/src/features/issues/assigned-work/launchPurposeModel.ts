@@ -1,6 +1,6 @@
 import type { AgentChoice, AgentOption, LaunchPurpose, OpenPurpose, PreviewPurpose } from "./terminalContract";
 
-export const DEFAULT_CHOICE: AgentChoice = { agent: "claude", model: "opus", effort: "max" };
+export const DEFAULT_CHOICE: AgentChoice = { agent: "claude", model: "opus", effort: "medium" };
 export const ROUTE_PURPOSE: LaunchPurpose = { kind: "route" };
 
 export type PurposeKey = { kind: LaunchPurpose["kind"]; planItemId: string | null; specId: string | null; force: boolean; choice: AgentChoice | null };

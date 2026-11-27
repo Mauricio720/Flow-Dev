@@ -12,6 +12,7 @@ export const SET = setOf([taskOf("01", { title: "Esquema" }), taskOf("02", { tit
 export const A = "00000000-0000-4000-8000-0000000000e1";
 export const B = "00000000-0000-4000-8000-0000000000e2";
 export const OPUS_MAX_INPUT = { agent: "claude", model: "opus", effort: "max" };
+export const OPUS_MEDIUM_INPUT = { agent: "claude", model: "opus", effort: "medium" };
 export const twoSessions = (patch = {}) => planOf([planItemOf(A, ["task_01", "task_03"]), planItemOf(B, ["task_02", "task_04"])], patch);
 
 export async function mountEditor(view = twoSessions(), reader = false, set = SET) {

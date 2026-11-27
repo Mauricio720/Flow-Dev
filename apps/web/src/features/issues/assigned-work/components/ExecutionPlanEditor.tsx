@@ -4,7 +4,7 @@ import type { TaskDetail } from "../contract";
 import { useExecutionPlan } from "../hooks/useExecutionPlan";
 import { usePlanSelectionDialog } from "../hooks/usePlanSelectionDialog";
 import { planEditHandlers } from "../planEditHandlers";
-import { assignedIds } from "../planEditorModel";
+import { assignedIds, newItemChoice } from "../planEditorModel";
 import { PLAN_HEADING, PLAN_LIST_LABEL, STALE_NOTICE } from "../planCopy";
 import type { TaskSetData } from "../taskSetContract";
 import type { AgentOption, TerminalScope } from "../terminalContract";
@@ -40,7 +40,7 @@ export function ExecutionPlanEditor({ scope, detail, set, reader, onOpened, onCo
       <PlanHeader count={plan.items.length} />
       {view.stale ? <p role="status" className="rounded-xl border border-clarify/40 bg-clarify-wash px-4 py-3 text-sm text-clarify-ink">{STALE_NOTICE}</p> : null}
       {view.folderChange ? <PlanFolderChange change={view.folderChange} canEdit={canEdit} busy={state.saving} onAdopt={() => void state.adopt()} /> : null}
-      {canEdit ? <PlanShortcuts agents={view.agents} onAllInOne={edits.allInOne} onOnePerTask={edits.onePerTask} onSameChoice={edits.sameChoice} /> : null}
+      {canEdit ? <PlanShortcuts agents={view.agents} initialChoice={newItemChoice(plan)} onAllInOne={edits.allInOne} onOnePerTask={edits.onePerTask} onSameChoice={edits.sameChoice} /> : null}
       {canEdit ? unavailableReasons(view.agents).map((reason) => <p key={reason} className="text-xs text-ink-3">{reason}</p>) : null}
       <ol aria-label={PLAN_LIST_LABEL} className="space-y-3">
         {plan.items.map((item, index) => <PlanSessionCard key={item.key} position={index + 1} item={item} plan={plan} tasks={set.tasks} agents={view.agents} canEdit={canEdit} onMove={edits.move} onChoice={(choice) => edits.choose(item.key, choice)} onChooseTasks={(button) => selection.open({ kind: "item", key: item.key, position: index + 1 }, button)}><PlanSessionFooter saved={view.items.find((saved) => saved.id === item.id)} tasks={set.tasks} detail={detail} canStart={canEdit && !state.dirty} onOpened={opened} onConversation={onConversation} /></PlanSessionCard>)}

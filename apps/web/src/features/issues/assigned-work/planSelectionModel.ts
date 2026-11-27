@@ -1,6 +1,5 @@
-import { DEFAULT_CHOICE } from "./launchPurposeModel";
 import type { EditableItem, EditablePlan } from "./planContract";
-import { nextKey } from "./planEditorModel";
+import { newItemChoice, nextKey } from "./planEditorModel";
 
 export type TaskPlace = { kind: "none" } | { kind: "item"; key: string; position: number; started: boolean };
 
@@ -44,6 +43,6 @@ export function createSessionWith(plan: EditablePlan, taskIds: string[]): Editab
   const picked = pickableTasks(plan, taskIds);
   if (picked.length === 0) return plan;
   const kept = withoutEmptySessions(releasing(plan.items, picked));
-  const created: EditableItem = { key: nextKey(plan), taskIds: picked, choice: DEFAULT_CHOICE, started: false };
+  const created: EditableItem = { key: nextKey(plan), taskIds: picked, choice: newItemChoice(plan), started: false };
   return { ...plan, items: [...kept, created] };
 }

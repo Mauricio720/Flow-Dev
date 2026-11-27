@@ -18,7 +18,7 @@ beforeEach(() => {
 });
 
 describe("ExecutionPlanEditor creating a session with chosen tasks", () => {
-  it("V-02f creates the first session in Claude Code, Opus and Maximum, and only enables Criar sessão once a task is checked", async () => {
+  it("V-02f creates the first session in Claude Code, Opus and Medium, and only enables Criar sessão once a task is checked", async () => {
     await mountEditor(planOf([], { unassigned: ALL_TASKS }));
     await openNewSession();
     expect(screen.getByRole("heading", { name: "Tarefas da nova sessão" })).toBeTruthy();
@@ -33,7 +33,7 @@ describe("ExecutionPlanEditor creating a session with chosen tasks", () => {
     const card = within(sessionCard(1));
     expect((card.getByLabelText("Agente") as HTMLSelectElement).selectedOptions[0]!.text).toBe("Claude Code");
     expect((card.getByLabelText("Modelo") as HTMLSelectElement).value).toBe("opus");
-    expect((card.getByLabelText("Esforço") as HTMLSelectElement).value).toBe("max");
+    expect((card.getByLabelText("Esforço") as HTMLSelectElement).value).toBe("medium");
     expect(titlesIn(screen.getByRole("region", { name: "Sem sessão" }))).toEqual(["Tela", "Docs"]);
   });
 

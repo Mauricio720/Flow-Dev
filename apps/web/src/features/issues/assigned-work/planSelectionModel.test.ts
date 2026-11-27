@@ -3,6 +3,7 @@ import type { EditableItem, EditablePlan } from "./planContract";
 import { createSessionWith, placeOf, setSessionTasks } from "./planSelectionModel";
 
 const OPUS_MAX = { agent: "claude", model: "opus", effort: "max" } as const;
+const OPUS_MEDIUM = { agent: "claude", model: "opus", effort: "medium" } as const;
 const HAIKU_LOW = { agent: "claude", model: "haiku", effort: "low" } as const;
 
 const session = (key: string, taskIds: string[], patch: Partial<EditableItem> = {}): EditableItem => ({ key, id: key, taskIds, choice: OPUS_MAX, started: false, ...patch });
@@ -59,7 +60,7 @@ describe("planSelectionModel placeOf", () => {
 });
 
 describe("planSelectionModel createSessionWith", () => {
-  it("V-01h adds the new session last with the chosen tasks in order, in Opus and Maximum, without an id, and frees them from where they were", () => {
+  it("V-01h adds the new session last with the chosen tasks in order, with the choice of the last session, without an id, and frees them from where they were", () => {
     const plan = planOf([session("S1", ["task_01", "task_03"]), session("S2", ["task_02"], { choice: HAIKU_LOW })]);
     const result = createSessionWith(plan, ["task_03", "task_02"]);
     expect(taskLists(result).slice(0, 1)).toEqual([["S1", ["task_01"]]]);
@@ -67,13 +68,13 @@ describe("planSelectionModel createSessionWith", () => {
     const created = result.items[1]!;
     expect(created.taskIds).toEqual(["task_02", "task_03"]);
     expect(created.started).toBe(false);
-    expect(created.choice).toEqual(OPUS_MAX);
+    expect(created.choice).toEqual(HAIKU_LOW);
     expect(created.id).toBeUndefined();
   });
 
-  it("V-01i creates the only session of an empty plan with both tasks in Opus and Maximum", () => {
+  it("V-01i creates the only session of an empty plan with both tasks in Opus and Medium", () => {
     const result = createSessionWith(planOf([]), ["task_01", "task_02"]);
-    expect(result.items.map((item) => [item.taskIds, item.choice, item.started])).toEqual([[["task_01", "task_02"], OPUS_MAX, false]]);
+    expect(result.items.map((item) => [item.taskIds, item.choice, item.started])).toEqual([[["task_01", "task_02"], OPUS_MEDIUM, false]]);
   });
 
   it("V-01j returns the same plan when no task is chosen", () => {

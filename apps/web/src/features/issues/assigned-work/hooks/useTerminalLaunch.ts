@@ -18,10 +18,9 @@ export function useTerminalLaunch(scope: TerminalScope, purpose: LaunchPurpose =
   const [specId, setSpecId] = useState(() => defaultSpecId(purpose));
   const [chosen, setChosen] = useState<AgentChoice | null>(null);
   const [permissionMode, setPermissionMode] = useState<PermissionMode>(DEFAULT_PERMISSION_MODE);
-  const routeChoice = chosen ?? DEFAULT_CHOICE;
-  const key = purposeKeyOf(purpose, specId, purpose.kind === "route" ? routeChoice : null);
+  const key = purposeKeyOf(purpose, specId, purpose.kind === "route" ? chosen : null);
   const load = useLaunchPreflight(scope, key);
-  const choice = purpose.kind === "route" ? routeChoice : chosen ?? load.preflight?.choice ?? DEFAULT_CHOICE;
+  const choice = chosen ?? load.preflight?.choice ?? DEFAULT_CHOICE;
   const sender = useTerminalSender(scope, load, { permissionMode, purpose: openPurposeOf(key, choice) });
   const confirm = (extra: TerminalExtra = NO_EXTRA) => sender.send(extra, false);
   const confirmAdditional = () => sender.send(sender.lastExtra.current, true);

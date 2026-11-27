@@ -2,16 +2,15 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { DEFAULT_CHOICE } from "../launchPurposeModel";
 import { APPLY_LABEL, BUILD_PLAN_LABEL, SHORTCUTS_LABEL, SHORTCUT_ALL_IN_ONE, SHORTCUT_ONE_PER_TASK, SHORTCUT_SAME_MODEL } from "../planCopy";
 import type { AgentChoice, AgentOption } from "../terminalContract";
 import { AgentChoiceField } from "./AgentChoiceField";
 
-type Props = { agents: AgentOption[]; onAllInOne: () => void; onOnePerTask: () => void; onSameChoice: (choice: AgentChoice) => void };
+type Props = { agents: AgentOption[]; initialChoice: AgentChoice; onAllInOne: () => void; onOnePerTask: () => void; onSameChoice: (choice: AgentChoice) => void };
 
-export function PlanShortcuts({ agents, onAllInOne, onOnePerTask, onSameChoice }: Props) {
+export function PlanShortcuts({ agents, initialChoice, onAllInOne, onOnePerTask, onSameChoice }: Props) {
   const [choosing, setChoosing] = useState(false);
-  const [choice, setChoice] = useState<AgentChoice>(DEFAULT_CHOICE);
+  const [choice, setChoice] = useState<AgentChoice>(initialChoice);
   return (
     <div role="group" aria-label={SHORTCUTS_LABEL} className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">

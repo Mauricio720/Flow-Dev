@@ -14,6 +14,10 @@ export function nextKey(plan: EditablePlan) {
   return `${NEW_KEY_PREFIX}${Math.max(0, ...used) + 1}`;
 }
 
+export function newItemChoice(plan: EditablePlan): AgentChoice {
+  return plan.items.at(-1)?.choice ?? DEFAULT_CHOICE;
+}
+
 export function assignedIds(plan: EditablePlan) {
   return new Set(plan.items.flatMap((item) => item.taskIds));
 }
@@ -29,7 +33,8 @@ function freshTasks(plan: EditablePlan, taskIds: string[]) {
 
 function rebuilt(plan: EditablePlan, groups: string[][]): EditablePlan {
   const base: EditablePlan = { version: plan.version, items: startedPart(plan) };
-  return groups.reduce((current, group) => ({ ...current, items: [...current.items, { key: nextKey(current), taskIds: group, choice: DEFAULT_CHOICE, started: false }] }), base);
+  const choice = newItemChoice(plan);
+  return groups.reduce((current, group) => ({ ...current, items: [...current.items, { key: nextKey(current), taskIds: group, choice, started: false }] }), base);
 }
 
 export function allInOne(plan: EditablePlan, taskIds: string[]): EditablePlan {
@@ -58,10 +63,10 @@ function without(items: EditableItem[], taskId: string) {
   return items.map((item) => (item.started ? item : { ...item, taskIds: item.taskIds.filter((id) => id !== taskId) })).filter((item) => item.started || item.taskIds.length > 0);
 }
 
-function added(items: EditableItem[], input: { taskId: string; target: MoveTarget; fresh: string }): EditableItem[] {
+function added(items: EditableItem[], input: { taskId: string; target: MoveTarget; fresh: EditableItem }): EditableItem[] {
   const { taskId, target, fresh } = input;
   if (target.kind === "none") return items;
-  if (target.kind === "new") return [...items, { key: fresh, taskIds: [taskId], choice: DEFAULT_CHOICE, started: false }];
+  if (target.kind === "new") return [...items, fresh];
   return items.map((item) => (item.key === target.key ? { ...item, taskIds: [...item.taskIds, taskId].sort() } : item));
 }
 
@@ -69,7 +74,8 @@ export function moveTask(plan: EditablePlan, taskId: string, target: MoveTarget)
   const holder = plan.items.find((item) => item.taskIds.includes(taskId));
   const destination = target.kind === "item" ? plan.items.find((item) => item.key === target.key) : null;
   if (holder?.started || destination?.started) return plan;
-  return { ...plan, items: added(without(plan.items, taskId), { taskId, target, fresh: nextKey(plan) }) };
+  const fresh = { key: nextKey(plan), taskIds: [taskId], choice: newItemChoice(plan), started: false };
+  return { ...plan, items: added(without(plan.items, taskId), { taskId, target, fresh }) };
 }
 
 export function toSaveInput(plan: EditablePlan): Pick<PlanSaveInput, "version" | "items"> {

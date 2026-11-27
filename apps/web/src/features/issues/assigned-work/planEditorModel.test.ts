@@ -17,13 +17,13 @@ describe("planEditorModel", () => {
     expect(summary(allInOne(plan, TASKS))).toEqual([[true, ["task_01"], "opus", "max"], [false, ["task_02", "task_03"], "opus", "max"]]);
   });
 
-  it("V-35p makes one session per task, each in Claude Code, Opus and Maximum, when there is no plan", () => {
-    expect(summary(onePerTask(planOf([]), TASKS))).toEqual([[false, ["task_01"], "opus", "max"], [false, ["task_02"], "opus", "max"], [false, ["task_03"], "opus", "max"]]);
+  it("V-35p makes one session per task, each in Claude Code, Opus and Medium, when there is no plan", () => {
+    expect(summary(onePerTask(planOf([]), TASKS))).toEqual([[false, ["task_01"], "opus", "medium"], [false, ["task_02"], "opus", "medium"], [false, ["task_03"], "opus", "medium"]]);
   });
 
-  it("V-35p keeps the started session and gives the other tasks a session each", () => {
+  it("V-35p keeps the started session and gives the other tasks a session each, with the choice of the last session", () => {
     const plan = planOf([item("a", ["task_02"], { started: true, choice: SONNET_HIGH })]);
-    expect(summary(onePerTask(plan, TASKS))).toEqual([[true, ["task_02"], "sonnet", "high"], [false, ["task_01"], "opus", "max"], [false, ["task_03"], "opus", "max"]]);
+    expect(summary(onePerTask(plan, TASKS))).toEqual([[true, ["task_02"], "sonnet", "high"], [false, ["task_01"], "sonnet", "high"], [false, ["task_03"], "sonnet", "high"]]);
   });
 
   it("V-35q applies the same choice only to the sessions that were not started", () => {
@@ -31,7 +31,7 @@ describe("planEditorModel", () => {
     expect(summary(sameChoiceForAll(plan, HAIKU_MEDIUM))).toEqual([[true, ["task_01"], "opus", "max"], [false, ["task_02"], "haiku", "medium"], [false, ["task_03"], "haiku", "medium"]]);
   });
 
-  it("V-35r moves a task to a new session in Opus and Maximum, and drops the session that was left empty", () => {
+  it("V-35r moves a task to a new session with the choice of the last session, and drops the session that was left empty", () => {
     const plan = planOf([item("a", ["task_01"]), item("b", ["task_02"]), item("c", ["task_03"])]);
     const moved = moveTask(plan, "task_03", { kind: "new" });
     expect(summary(moved)).toEqual([[false, ["task_01"], "opus", "max"], [false, ["task_02"], "opus", "max"], [false, ["task_03"], "opus", "max"]]);
