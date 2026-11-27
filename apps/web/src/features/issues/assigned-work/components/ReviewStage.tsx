@@ -3,13 +3,14 @@
 import type { TaskDetail } from "../contract";
 import { useArtifactViewer } from "../hooks/useArtifactViewer";
 import { useReviewStage, type ReviewStage as ReviewStageState } from "../hooks/useReviewStage";
+import { useStartedReviewDialog } from "../hooks/useStartedReviewDialog";
 import { REVIEW_LOADING, REVIEW_STAGE_LABEL } from "../reviewCopy";
-import { reviewCanStart, reviewIsFinal } from "../reviewModel";
+import { reviewCanStart } from "../reviewModel";
 import { ArtifactViewer } from "./ArtifactViewer";
 import { ReviewActions } from "./ReviewActions";
-import { ReviewConversation } from "./ReviewConversation";
 import { ReviewCycleStatus } from "./ReviewCycleStatus";
 import { ReviewRoundList } from "./ReviewRoundList";
+import { ReviewSessionButton } from "./ReviewSessionButton";
 import { ReviewStartForm } from "./ReviewStartForm";
 
 type Props = { detail: TaskDetail; reader: boolean; refresh: () => Promise<void>; stage?: ReviewStageState };
@@ -22,17 +23,18 @@ export function ReviewStage({ detail, reader, refresh, stage: shared }: Props) {
   const stage = shared ?? own;
   const viewer = useArtifactViewer(scope);
   const { view, failure } = stage;
+  const start = useStartedReviewDialog(stage.start, view?.cycle?.step.sessionId ?? null);
   if (!view) return failure ? <Failure message={failure} /> : <p role="status" className="text-sm text-ink-2">{REVIEW_LOADING}</p>;
   const cycle = view.cycle;
   return (
     <section aria-label={REVIEW_STAGE_LABEL} className="space-y-8">
       {failure ? <Failure message={failure} /> : null}
       <ReviewCycleStatus cycle={cycle} reader={reader} />
+      {cycle ? <ReviewSessionButton detail={detail} step={cycle.step} onMissing={refresh} /> : null}
       {cycle && !reader ? <ReviewActions cycle={cycle} request={stage.request} /> : null}
-      {!reader && reviewCanStart(cycle) ? <ReviewStartForm key={cycle?.id ?? "none"} view={view} onStart={stage.start} /> : null}
+      {!reader && reviewCanStart(cycle) ? <ReviewStartForm key={cycle?.id ?? "none"} view={view} onStart={start} /> : null}
       {cycle ? <ReviewRoundList rounds={cycle.rounds} viewer={viewer} /> : null}
       <ArtifactViewer viewer={viewer} />
-      {cycle && !reviewIsFinal(cycle.state) ? <ReviewConversation detail={detail} step={cycle.step} reader={reader} onMissing={refresh} /> : null}
     </section>
   );
 }

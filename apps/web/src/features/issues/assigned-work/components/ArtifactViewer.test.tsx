@@ -3,7 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
 import { artifactOf } from "@/test/execution";
-import { ArtifactSection } from "./ArtifactSection";
+import type { ExecutionArtifact } from "../executionContract";
+import { useArtifactViewer } from "../hooks/useArtifactViewer";
+import { ArtifactList } from "./ArtifactList";
+import { ArtifactViewer } from "./ArtifactViewer";
 
 const list = vi.mocked(trpc.tasks.artifacts.list.query);
 const get = vi.mocked(trpc.tasks.artifacts.get.query);
@@ -12,6 +15,11 @@ const SPEC = artifactOf({ id: "a1", versions: 2 });
 const VERSIONS = [{ version: 1, skill: "spec-writer", sessionId: null, capturedAt: "2026-11-22T10:00:00.000Z", byteSize: 5 }, { version: 2, skill: "spec-writer", sessionId: null, capturedAt: "2026-11-22T10:10:00.000Z", byteSize: 9 }];
 const content = (version: number, text: string) => ({ path: SPEC.path, version, skill: "spec-writer", sessionId: null, capturedAt: "2026-11-22T10:10:00.000Z", content: text });
 
+function ArtifactHarness({ artifacts }: { artifacts: ExecutionArtifact[] }) {
+  const viewer = useArtifactViewer(SCOPE);
+  return <><ArtifactList artifacts={artifacts} openId={viewer.artifactId} onOpen={(id) => void viewer.open(id)} /><ArtifactViewer viewer={viewer} /></>;
+}
+
 beforeEach(() => {
   list.mockReset().mockResolvedValue([{ id: "a1", path: SPEC.path, versions: VERSIONS }]);
   get.mockReset();
@@ -19,7 +27,7 @@ beforeEach(() => {
 
 async function openSpec(text: string) {
   get.mockResolvedValue(content(2, text));
-  render(<ArtifactSection scope={SCOPE} artifacts={[SPEC]} />);
+  render(<ArtifactHarness artifacts={[SPEC]} />);
   await userEvent.click(screen.getByRole("button", { name: /spec\.md · spec-writer · versão 2/ }));
   return screen.findByRole("article");
 }

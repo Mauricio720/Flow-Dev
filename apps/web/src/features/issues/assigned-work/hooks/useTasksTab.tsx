@@ -10,7 +10,7 @@ import { SpecStage } from "../components/SpecStage";
 import { TasksStage } from "../components/TasksStage";
 import { useTaskSet } from "./useTaskSet";
 
-type Input = { detail: TaskDetail; approved: boolean; reader: boolean; refresh: () => Promise<void>; onConversation: (sessionId: string) => void };
+type Input = { detail: TaskDetail; approved: boolean; reader: boolean; refresh: () => Promise<void> };
 type SpecTabInput = { scope: TerminalScope; view: TaskSetView; detail: TaskDetail; reader: boolean; onOpened: () => Promise<void> };
 
 function specTabOf({ scope, view, detail, reader, onOpened }: SpecTabInput): StageTab | null {
@@ -19,7 +19,7 @@ function specTabOf({ scope, view, detail, reader, onOpened }: SpecTabInput): Sta
   return { id: SPEC_TAB_ID, label: SPEC_TAB_LABEL, state: "done", panel };
 }
 
-export function useTasksTab({ detail, approved, reader, refresh, onConversation }: Input): { tab: StageTab | null; specTab: StageTab | null; hasSet: boolean; readable: boolean } {
+export function useTasksTab({ detail, approved, reader, refresh }: Input): { tab: StageTab | null; specTab: StageTab | null; hasSet: boolean; readable: boolean } {
   const scope = { projectId: detail.task.projectId, taskId: detail.task.id };
   const [live, setLive] = useState<TaskSetView | null>(null);
   const [waiting, setWaiting] = useState(true);
@@ -29,7 +29,7 @@ export function useTasksTab({ detail, approved, reader, refresh, onConversation 
   if (waiting && view?.set) setWaiting(false);
   if (!hasTasksTab(view)) return { tab: null, specTab: null, hasSet: false, readable: false };
   const reload = async () => { await initial.refresh(); await refresh(); };
-  const panel = <TasksStage scope={scope} detail={detail} reader={reader} onView={onView} onOpened={refresh} onConversation={onConversation} />;
+  const panel = <TasksStage scope={scope} detail={detail} reader={reader} onView={onView} onOpened={refresh} />;
   const specTab = specTabOf({ scope, view, detail, reader, onOpened: reload });
   return { tab: { id: TASKS_TAB_ID, label: TASKS_TAB_LABEL, state: tasksTabState(view), panel }, specTab, hasSet: view.set !== null, readable: view.set !== null && isSetReadable(view.set) };
 }

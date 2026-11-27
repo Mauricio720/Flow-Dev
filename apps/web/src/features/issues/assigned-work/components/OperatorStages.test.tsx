@@ -8,7 +8,6 @@ import { setOf, taskOf, viewOf } from "@/test/taskSet";
 import { mountStages as mount, running, selectedTab, tabNames, taskSetGet as get, withSessions } from "@/test/operatorStages";
 
 const PLAN_ITEM = "00000000-0000-4000-8000-0000000000e1";
-const tabStartingWith = (prefix: string) => screen.getAllByRole("tab").find((tab) => tab.textContent?.startsWith(prefix))!;
 
 async function mountWithOlderPlanSession() {
   get.mockResolvedValue(viewOf(setOf([taskOf("01")])));
@@ -18,19 +17,27 @@ async function mountWithOlderPlanSession() {
   await mount(withSessions([newest, older]));
 }
 
+const terminalDialog = () => screen.getByRole("dialog", { name: "Terminal" });
+
 describe("OperatorStages tabs with tasks", () => {
-  it("V-40f puts Spec and Tarefas between the planning and the session, and opens on Tarefas when no session is active", async () => {
+  it("V-40f puts Spec and Tarefas after the planning, has no execution tab, and opens on Tarefas when no session is active", async () => {
     get.mockResolvedValue(viewOf(setOf([taskOf("01")])));
     await mount(withSessions([sessionOf({ status: "ended", runtime: "terminal" })]));
-    expect(tabNames()).toEqual(["PlanejamentoConcluída", "SpecConcluída", "TarefasEm andamento", "RevisãoPendente", "Execução no terminalConcluída"]);
+    expect(tabNames()).toEqual(["PlanejamentoConcluída", "SpecConcluída", "TarefasEm andamento", "RevisãoPendente"]);
     expect(selectedTab()).toBe("TarefasEm andamento");
   });
 
-  it("V-40f keeps the session tab as the initial one while a session is active", async () => {
+  it("opens on the stage of the active session without opening the terminal dialog", async () => {
     get.mockResolvedValue(viewOf(setOf([taskOf("01")])));
-    await mount(withSessions([running()]));
-    expect(tabNames()[2]).toBe("TarefasEm andamento");
-    expect(selectedTab()).toBe("Execução no terminalEm andamento");
+    await mount(withSessions([sessionOf({ status: "running", purpose: "route" })]));
+    expect(selectedTab()).toBe("PlanejamentoConcluída");
+    expect(screen.queryByRole("dialog", { name: "Terminal" })).toBeNull();
+  });
+
+  it("marks the stage tab of a session waiting for the operator as Aguardando você", async () => {
+    get.mockResolvedValue(viewOf(setOf([taskOf("01")])));
+    await mount(withSessions([sessionOf({ status: "asking", purpose: "plan_item", planItemId: PLAN_ITEM })]));
+    expect(selectedTab()).toBe("TarefasAguardando você");
   });
 
   it("V-40f shows the tab as Concluída when every task is completed", async () => {
@@ -54,7 +61,7 @@ describe("OperatorStages tabs with tasks", () => {
   it("B-38 hides the tab when there is neither a spec nor a set", async () => {
     get.mockResolvedValue(viewOf(null, []));
     await mount(withSessions([running()]));
-    expect(tabNames().some((name) => name?.startsWith("Tarefas"))).toBe(false);
+    expect(screen.queryAllByRole("tab").some((tab) => tab.textContent?.startsWith("Tarefas"))).toBe(false);
   });
 
   it("REQ-024 shows the same tab to a member who only follows the work", async () => {
@@ -63,21 +70,22 @@ describe("OperatorStages tabs with tasks", () => {
     expect(tabNames()).toContain("TarefasEm andamento");
   });
 
-  it("REQ-104 opens, from Ver a conversa, the conversation of the plan session even when a newer session exists", async () => {
+  it("REQ-104 opens, from the plan card, the dialog on the plan session even when a newer session exists", async () => {
     await mountWithOlderPlanSession();
-    await userEvent.click(screen.getByRole("button", { name: "Ver a conversa" }));
-    expect(selectedTab()).toBe("Execução no terminalConcluída");
-    const history = screen.getByRole("list", { name: "Sessões anteriores" });
-    expect(within(history).getByRole("button", { name: /Carla/ }).getAttribute("aria-expanded")).toBe("true");
-    expect(within(history).getByText("Rodou: git status")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Ver terminal · Encerrada" }));
+    const dialog = terminalDialog();
+    expect(within(dialog).getAllByRole("tab")).toHaveLength(2);
+    expect(within(dialog).getByRole("tab", { selected: true }).textContent).toContain("Sessão do plano");
+    expect(within(dialog).getByText("Rodou: git status")).toBeTruthy();
   });
 
-  it("does not open the conversation again when the person comes back to the session tab later", async () => {
+  it("closes the dialog without leaving the stage and lets the person switch sessions inside it", async () => {
     await mountWithOlderPlanSession();
-    await userEvent.click(screen.getByRole("button", { name: "Ver a conversa" }));
-    await userEvent.click(tabStartingWith("Tarefas"));
-    await userEvent.click(tabStartingWith("Execução"));
-    const history = screen.getByRole("list", { name: "Sessões anteriores" });
-    expect(within(history).getByRole("button", { name: /Carla/ }).getAttribute("aria-expanded")).toBe("false");
+    await userEvent.click(screen.getByRole("button", { name: "Ver terminal · Encerrada" }));
+    await userEvent.click(within(terminalDialog()).getByRole("tab", { selected: false }));
+    expect(within(terminalDialog()).getByText("Rodou: pnpm lint")).toBeTruthy();
+    await userEvent.click(within(terminalDialog()).getByRole("button", { name: "Fechar" }));
+    expect(screen.queryByRole("dialog", { name: "Terminal" })).toBeNull();
+    expect(selectedTab()).toBe("TarefasEm andamento");
   });
 });

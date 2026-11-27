@@ -15,8 +15,6 @@ export const TASKS_TAB_ID = "tasks";
 export const TASKS_TAB_LABEL = "Tarefas";
 export const REVIEW_TAB_ID = "review";
 export const REVIEW_TAB_LABEL = "Revisão";
-export const EXECUTION_TAB_ID = "execution";
-export const EXECUTION_TAB_LABEL = "Execução no terminal";
 export const STAGE_TAB_STATE_LABELS: Record<StageTabState, string> = { done: "Concluída", current: "Em andamento", failed: "Falhou", pending: "Pendente", yours: "Aguardando você" };
 export const READER_TAB_STATE_LABELS: Record<StageTabState, string> = { ...STAGE_TAB_STATE_LABELS, yours: "Aguardando a pessoa operadora" };
 
@@ -31,5 +29,3 @@ export function tasksTabState(view: TaskSetView): StageTabState {
   if (view.set === null) return "pending";
   return isSetReadable(view.set) && allTasksCompleted(view.set) ? "done" : "current";
 }
-
-export type ConversationFocus = { sessionId: string; nonce: number };

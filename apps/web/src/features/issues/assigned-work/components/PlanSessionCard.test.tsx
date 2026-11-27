@@ -2,11 +2,14 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
+import { eventOf, sessionOf } from "@/test/execution";
 import { planItemOf, planOf } from "@/test/plan";
 import { P, T, approvedDetail } from "@/test/tasks";
 import { setOf, taskOf } from "@/test/taskSet";
 import { OPUS_MAX, preflightOf } from "@/test/terminal";
+import type { ExecutionSession } from "../executionContract";
 import { ExecutionPlanEditor } from "./ExecutionPlanEditor";
+import { SessionDialogScope } from "./SessionDialogScope";
 
 const getPlan = vi.mocked(trpc.tasks.plan.get.query);
 const preflight = vi.mocked(trpc.tasks.terminal.preflight.query);
@@ -15,9 +18,14 @@ const SCOPE = { projectId: P, taskId: T };
 const ITEM = "00000000-0000-4000-8000-0000000000e1";
 const SET = setOf([taskOf("01", { status: "in_progress" }), taskOf("02", { dependsOn: ["task_01"] }), taskOf("03", { status: "completed" })]);
 
-async function mount(view: ReturnType<typeof planOf>, props: { reader?: boolean; onConversation?: (id: string) => void } = {}) {
+async function mount(view: ReturnType<typeof planOf>, props: { reader?: boolean; sessions?: ExecutionSession[] } = {}) {
   getPlan.mockResolvedValue(view);
-  render(<ExecutionPlanEditor scope={SCOPE} detail={approvedDetail()} set={SET} reader={props.reader ?? false} onConversation={props.onConversation} />);
+  const sessions = props.sessions ?? [];
+  render(
+    <SessionDialogScope scope={SCOPE} sessions={sessions} reader={props.reader ?? false}>
+      <ExecutionPlanEditor scope={SCOPE} detail={{ ...approvedDetail(), execution: { sessions, artifacts: [] } }} set={SET} reader={props.reader ?? false} />
+    </SessionDialogScope>,
+  );
   await act(async () => undefined);
 }
 
@@ -63,13 +71,15 @@ describe("PlanSessionCard states and start", () => {
     expect(preflight).toHaveBeenCalledWith({ ...SCOPE, purpose: { kind: "plan_item", planItemId: ITEM } });
   });
 
-  it("V-40r shows the running session with the link to the conversation and without a start button", async () => {
-    const onConversation = vi.fn();
-    await mount(planOf([planItemOf(ITEM, ["task_01"], { state: "running", started: true, latestSessionId: "s9" })]), { onConversation });
+  it("V-40r shows the running session with its Ver terminal button, which opens that session, and without a start button", async () => {
+    const session = sessionOf({ id: "s9", status: "running", purpose: "plan_item", planItemId: ITEM, events: [eventOf({ summary: "git status" })] });
+    await mount(planOf([planItemOf(ITEM, ["task_01"], { state: "running", started: true, latestSessionId: "s9" })]), { sessions: [session] });
     expect(screen.getByText("Em execução")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Iniciar/ })).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: "Ver a conversa" }));
-    expect(onConversation).toHaveBeenCalledWith("s9");
+    await userEvent.click(screen.getByRole("button", { name: "Ver terminal · Em andamento" }));
+    const dialog = screen.getByRole("dialog", { name: "Terminal" });
+    expect(within(dialog).getByRole("tab", { selected: true }).textContent).toContain("Sessão do plano");
+    expect(within(dialog).getByText("Rodou: git status")).toBeTruthy();
   });
 
   it("V-40r shows a ready session with Iniciar and a completed one without it", async () => {

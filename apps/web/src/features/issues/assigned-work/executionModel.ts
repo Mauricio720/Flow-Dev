@@ -15,8 +15,12 @@ export function latestSession(detail: TaskDetail): ExecutionSession | null {
   return detail.execution.sessions[0] ?? null;
 }
 
+export function isFinalSession(session: ExecutionSession): boolean {
+  return FINAL_STATUSES.includes(session.status);
+}
+
 export function hasActiveSession(detail: TaskDetail): boolean {
-  return detail.execution.sessions.some((session) => !FINAL_STATUSES.includes(session.status));
+  return detail.execution.sessions.some((session) => !isFinalSession(session));
 }
 
 export function executionTabState(session: ExecutionSession): StageTabState {

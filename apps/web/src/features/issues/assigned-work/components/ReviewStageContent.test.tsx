@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buttonNames, mount, POLL_MS, serve } from "@/test/reviewStage";
@@ -30,13 +30,19 @@ describe("ReviewStage content", () => {
     await waitFor(() => expect(taskApi.artifacts.get.query).toHaveBeenCalledWith(expect.objectContaining({ artifactId: rounds[2]!.reportArtifactId })));
   });
 
-  it("V-11d shows the conversation of the session of the turn and swaps it when the turn changes", async () => {
+  it("V-11d opens, from Ver terminal, the conversation of the session of the turn and swaps it when the turn changes", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     reviewApi.get.query.mockResolvedValueOnce(reviewOf(cycleOf({ state: "reviewing", step: { role: "review", sessionId: REVIEW_SESSION_ID, sessionStatus: "running" } }))).mockResolvedValue(reviewOf(cycleOf({ state: "executing", step: { role: "execute", sessionId: EXECUTE_SESSION_ID, sessionStatus: "running" } })));
     mount();
     await act(async () => undefined);
+    expect(taskApi.session.timeline.query).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /^Ver terminal/ }));
+    await act(async () => undefined);
     expect(taskApi.session.timeline.query).toHaveBeenLastCalledWith(expect.objectContaining({ sessionId: REVIEW_SESSION_ID }));
+    fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
     await act(async () => { await vi.advanceTimersByTimeAsync(POLL_MS); });
+    fireEvent.click(screen.getByRole("button", { name: /^Ver terminal/ }));
+    await act(async () => undefined);
     expect(taskApi.session.timeline.query).toHaveBeenLastCalledWith(expect.objectContaining({ sessionId: EXECUTE_SESSION_ID }));
     vi.useRealTimers();
   });

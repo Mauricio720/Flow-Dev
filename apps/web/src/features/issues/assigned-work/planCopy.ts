@@ -34,7 +34,6 @@ export const taskSelectLabel = (number: string) => `Sessão da tarefa ${number}`
 export const START_LABEL = "Iniciar";
 export const START_ANYWAY_LABEL = "Iniciar mesmo assim";
 export const START_AGAIN_LABEL = "Iniciar de novo";
-export const CONVERSATION_LABEL = "Ver a conversa";
 export const READY_STATE = "Pronta";
 export const RUNNING_STATE = "Em execução";
 export const DONE_STATE = "Concluída";

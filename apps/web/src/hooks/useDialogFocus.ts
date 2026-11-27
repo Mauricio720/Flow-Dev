@@ -14,6 +14,7 @@ export function useDialogFocus(open: boolean, busy: boolean, onClose: () => void
     refs.heading.current?.focus();
     const dialog = refs.dialog.current;
     function onKeyDown(event: KeyboardEvent) {
+      if (dialog && belongsToNestedDialog(dialog)) return;
       if (event.key === "Escape") {
         event.preventDefault();
         if (!busy) closeDialog.current();
@@ -23,6 +24,11 @@ export function useDialogFocus(open: boolean, busy: boolean, onClose: () => void
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open, busy, refs.trigger, refs.dialog, refs.heading]);
+}
+
+function belongsToNestedDialog(dialog: HTMLDialogElement) {
+  const owner = document.activeElement?.closest("dialog");
+  return owner !== null && owner !== undefined && owner !== dialog && dialog.contains(owner);
 }
 
 function keepFocusInside(event: KeyboardEvent, dialog: HTMLDialogElement) {

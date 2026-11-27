@@ -7,11 +7,11 @@ import { mountStages, reviewGet, running, selectedTab, tabNames, taskSetGet, wit
 import { setOf, taskOf, viewOf } from "@/test/taskSet";
 
 describe("OperatorStages review tab", () => {
-  it("V-12a puts Revisão between Tarefas and the session tab, also for a member, and omits it without a set", async () => {
+  it("V-12a puts Revisão after Tarefas, also for a member", async () => {
     reviewGet.mockResolvedValue(reviewOf(null));
     taskSetGet.mockResolvedValue(viewOf(setOf([taskOf("01")])));
     await mountStages(withSessions([sessionOf({ status: "ended", runtime: "terminal" })]), false);
-    expect(tabNames()).toEqual(["PlanejamentoConcluída", "SpecConcluída", "TarefasEm andamento", "RevisãoPendente", "Execução no terminalConcluída"]);
+    expect(tabNames()).toEqual(["PlanejamentoConcluída", "SpecConcluída", "TarefasEm andamento", "RevisãoPendente"]);
   });
 
   it("V-12a has no Revisão tab when there is no task set", async () => {
@@ -28,10 +28,10 @@ describe("OperatorStages review tab", () => {
     expect(selectedTab()).toBe("RevisãoEm andamento");
   });
 
-  it("V-12c keeps opening on the session tab when there is no cycle and a session is active", async () => {
+  it("V-12c opens on the stage of the active session when there is no cycle", async () => {
     taskSetGet.mockResolvedValue(viewOf(setOf([taskOf("01", { status: "completed" })])));
     reviewGet.mockResolvedValue(reviewOf(null));
-    await mountStages(withSessions([running()]));
-    expect(selectedTab()).toBe("Execução no terminalEm andamento");
+    await mountStages(withSessions([sessionOf({ status: "running", purpose: "generate_tasks" })]));
+    expect(selectedTab()).toBe("TarefasConcluída");
   });
 });

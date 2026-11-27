@@ -1,0 +1,33 @@
+"use client";
+
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import type { ExecutionSession } from "../executionContract";
+import { SessionDialogContext, type SessionDialogControl } from "../sessionDialogContext";
+import type { TaskScope } from "../sessionContract";
+import { SessionDialog } from "./SessionDialog";
+
+type Props = { scope: TaskScope; sessions: ExecutionSession[]; reader: boolean; children: ReactNode };
+type Opened = { sessionId: string; nonce: number };
+
+export function SessionDialogScope({ scope, sessions, reader, children }: Props) {
+  const [opened, setOpened] = useState<Opened | null>(null);
+  const returnTo = useRef<HTMLElement | null>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const show = useCallback((sessionId: string, target?: HTMLElement | null) => {
+    returnTo.current = target ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    setOpened((current) => ({ sessionId, nonce: (current?.nonce ?? 0) + 1 }));
+  }, []);
+  const close = useCallback(() => {
+    setOpened(null);
+    requestAnimationFrame(() => {
+      if (returnTo.current?.isConnected) returnTo.current.focus();
+    });
+  }, []);
+  const control = useMemo<SessionDialogControl>(() => ({ sessions, reader, show }), [sessions, reader, show]);
+  return (
+    <SessionDialogContext.Provider value={control}>
+      {children}
+      {opened ? <SessionDialog key={opened.nonce} scope={scope} sessions={sessions} initialId={opened.sessionId} reader={reader} trigger={trigger} onClose={close} /> : null}
+    </SessionDialogContext.Provider>
+  );
+}

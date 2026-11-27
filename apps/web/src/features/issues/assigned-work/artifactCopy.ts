@@ -1,4 +1,3 @@
-export const ARTIFACTS_HEADING = "Artefatos";
 export const ARTIFACTS_LIST_LABEL = "Artefatos";
 export const NO_ARTIFACTS_NOTE = "Nenhum artefato guardado ainda.";
 export const VERSION_PICKER_LABEL = "Versão";

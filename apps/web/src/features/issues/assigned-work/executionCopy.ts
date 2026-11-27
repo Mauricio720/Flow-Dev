@@ -8,7 +8,6 @@ export const READER_WAITING_LABEL = "Aguardando a pessoa operadora";
 export const SILENT_SINCE_PREFIX = "Sem sinal desde";
 export const NO_EVENTS_NOTE = "Nenhum evento registrado ainda.";
 export const EVENTS_LIST_LABEL = "Eventos da sessão";
-export const HISTORY_LIST_LABEL = "Sessões anteriores";
 export const ATTACHMENTS_LIST_LABEL = "Anexos da sessão";
 export const REMOVED_ATTACHMENT_LABEL = "removido";
 export const NO_ATTACHMENTS_NOTE = "Nenhum anexo nesta sessão.";

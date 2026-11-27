@@ -20,9 +20,9 @@ import { UnassignedTasks } from "./UnassignedTasks";
 
 const unavailableReasons = (agents: AgentOption[]) => agents.flatMap((agent) => (!agent.available && agent.reason ? [agent.reason] : []));
 
-type Props = { scope: TerminalScope; detail: TaskDetail; set: TaskSetData; reader: boolean; onOpened?: () => Promise<void> | void; onConversation?: (sessionId: string) => void };
+type Props = { scope: TerminalScope; detail: TaskDetail; set: TaskSetData; reader: boolean; onOpened?: () => Promise<void> | void };
 
-export function ExecutionPlanEditor({ scope, detail, set, reader, onOpened, onConversation }: Props) {
+export function ExecutionPlanEditor({ scope, detail, set, reader, onOpened }: Props) {
   const state = useExecutionPlan(scope, { enabled: true });
   const selection = usePlanSelectionDialog();
   const { view, plan, edit } = state;
@@ -43,7 +43,7 @@ export function ExecutionPlanEditor({ scope, detail, set, reader, onOpened, onCo
       {canEdit ? <PlanShortcuts agents={view.agents} initialChoice={newItemChoice(plan)} onAllInOne={edits.allInOne} onOnePerTask={edits.onePerTask} onSameChoice={edits.sameChoice} /> : null}
       {canEdit ? unavailableReasons(view.agents).map((reason) => <p key={reason} className="text-xs text-ink-3">{reason}</p>) : null}
       <ol aria-label={PLAN_LIST_LABEL} className="space-y-3">
-        {plan.items.map((item, index) => <PlanSessionCard key={item.key} position={index + 1} item={item} plan={plan} tasks={set.tasks} agents={view.agents} canEdit={canEdit} onMove={edits.move} onChoice={(choice) => edits.choose(item.key, choice)} onChooseTasks={(button) => selection.open({ kind: "item", key: item.key, position: index + 1 }, button)}><PlanSessionFooter saved={view.items.find((saved) => saved.id === item.id)} tasks={set.tasks} detail={detail} canStart={canEdit && !state.dirty} onOpened={opened} onConversation={onConversation} /></PlanSessionCard>)}
+        {plan.items.map((item, index) => <PlanSessionCard key={item.key} position={index + 1} item={item} plan={plan} tasks={set.tasks} agents={view.agents} canEdit={canEdit} onMove={edits.move} onChoice={(choice) => edits.choose(item.key, choice)} onChooseTasks={(button) => selection.open({ kind: "item", key: item.key, position: index + 1 }, button)}><PlanSessionFooter saved={view.items.find((saved) => saved.id === item.id)} tasks={set.tasks} detail={detail} canStart={canEdit && !state.dirty} onOpened={opened} /></PlanSessionCard>)}
       </ol>
       {canEdit ? <PlanNewSessionButton onOpen={(button) => selection.open({ kind: "new" }, button)} /> : null}
       <UnassignedTasks taskIds={taskIds.filter((taskId) => !assigned.has(taskId))} tasks={set.tasks} plan={plan} editable={canEdit} onMove={edits.move} />
