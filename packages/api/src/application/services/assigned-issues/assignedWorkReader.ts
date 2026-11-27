@@ -8,11 +8,14 @@ import { decodeBoundCursor, encodeBoundCursor } from "./assignedIssueCursor";
 import type { ActiveWorkFilter, ClaimStatus, SourceView } from "./assignedIssueContracts";
 import { claimStatus } from "./claimResults";
 import type { WorkAuthorization } from "./workAuthorization";
+import { workProgressOf } from "./workStageRule";
 
 type Deps = { repositories: RepositoryAccessService; claims: IssueClaimDao; authorization: WorkAuthorization };
 type ActiveInput = { projectId: string; filter: ActiveWorkFilter; cursor?: string; limit: number };
-type ActiveKey = { claimedAt: string; id: string };
+type ActiveKey = { activityAt: string; id: string };
 const UNCLAIMED_REASON = "claim_required";
+const TIMESTAMP = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})(?:\.\d{1,6})?([+-])(\d{2})(?::(\d{2}))?$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export class AssignedWorkReader {
   constructor(private readonly deps: Deps) {}
@@ -34,7 +37,8 @@ export class AssignedWorkReader {
     const binding = { projectId: input.projectId, actorId: actor.userId, boardId: input.filter };
     const after = activeKey(decodeBoundCursor(input.cursor, binding));
     const page = await this.deps.claims.active({ projectId: input.projectId, operatorUserId: input.filter === "mine" ? actor.userId : null, limit: input.limit, after });
-    return { items: page.items, nextCursor: page.lastKey ? encodeBoundCursor(binding, page.lastKey) : null };
+    const items = page.items.map(({ facts, ...item }) => ({ ...item, progress: workProgressOf(facts) }));
+    return { items, nextCursor: page.lastKey ? encodeBoundCursor(binding, page.lastKey) : null };
   }
 }
 
@@ -51,6 +55,13 @@ function displayReason(reason: string | null, status: ClaimStatus) {
 function activeKey(value: unknown): ActiveKey | null {
   if (value === null) return null;
   const key = value as Partial<ActiveKey>;
-  if (typeof key.id !== "string" || typeof key.claimedAt !== "string" || Number.isNaN(Date.parse(key.claimedAt))) throw new AssignedIssueError("invalid_cursor");
-  return { claimedAt: key.claimedAt, id: key.id };
+  if (!key || typeof key.id !== "string" || !UUID.test(key.id) || typeof key.activityAt !== "string" || !validActivityAt(key.activityAt)) throw new AssignedIssueError("invalid_cursor");
+  return { activityAt: key.activityAt, id: key.id };
+}
+
+function validActivityAt(value: string) {
+  const match = TIMESTAMP.exec(value);
+  if (!match || match[1]!.startsWith("0000") || Number(match[4]) > 15 || Number(match[5] ?? 0) > 59) return false;
+  const date = new Date(`${match[1]}T${match[2]}Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 19) === `${match[1]}T${match[2]}`;
 }

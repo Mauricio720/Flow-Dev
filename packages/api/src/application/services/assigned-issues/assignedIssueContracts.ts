@@ -1,3 +1,5 @@
+import type { WorkProgress } from "./workProgressContracts";
+
 export type ClaimState = "unclaimed" | "pending" | "uncertain" | "failed" | "claimed";
 export type ClaimResult = { taskId: string; state: ClaimState; operatorId: string | null; reason: string | null; replayed: boolean };
 export type ClaimStatus = Omit<ClaimResult, "replayed">;
@@ -14,6 +16,7 @@ export type AssignedIssueItem = {
 export type QueueAvailability = "available" | "empty" | "scan_continuing" | "retry_later";
 export type AssignedQueuePage = { items: AssignedIssueItem[]; nextCursor: string | null; availability: QueueAvailability; retryAfterSeconds: number | null };
 export type SourceView = { snapshotId: string; revision: number; origin: "flow_dev" | "external"; title: string; contentHash: string; githubUpdatedAt: string; issueNumber: number; issueUrl: string };
-export type WorkProgress = { route: string | null };
-export type ActiveWorkItem = { taskId: string; title: string; issueNumber: number; issueUrl: string; operatorId: string; operatorName: string | null; stage: string | null; blockReason: string | null; claimedAt: string; progress: WorkProgress };
+export type ActiveWorkItem = { taskId: string; title: string; issueNumber: number; issueUrl: string; operatorId: string; operatorName: string | null; stage: string | null; blockReason: string | null; claimedAt: string; lastActivityAt: string; progress: WorkProgress };
 export type ActiveWorkFilter = "mine" | "shared";
+
+export type { WorkProgress } from "./workProgressContracts";

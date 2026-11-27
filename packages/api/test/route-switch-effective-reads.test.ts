@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { taskPlanningDecisions, taskRouteSwitches, taskTerminalSessions, tasks, users } from "../src/infra/database/schema";
-import { readProgress } from "../src/infra/database/dao/assigned-issues/workProgressReads";
+import { readProgressFacts } from "../src/infra/database/dao/assigned-issues/workProgressReads";
 import { ATTEMPT_ID, REVIEW_ASSESSMENT, planningCaller, publishedTask, seedPlanOperation, seedReview, type PlanningSetup } from "./planning-support";
 import { closeTaskFixture } from "./task-api-support";
 import { sessionValues } from "./terminal-tracking-support";
@@ -43,7 +43,7 @@ async function approveReplan(setup: PlanningSetup, previous: typeof taskPlanning
 describe("effective route in planning and assigned work reads", () => {
   it("V-07a, V-07b and V-07c use only the confirmed switch on the current decision", async () => {
     const { setup, decision } = await switchedDecisionSetup();
-    expect(await readProgress(setup.database, [setup.taskId])).toEqual(new Map([[setup.taskId, { route: "direct_execution" }]]));
+    expect((await readProgressFacts(setup.database, [{ taskId: setup.taskId, planningStatus: "review" }])).get(setup.taskId)?.route).toBe("direct_execution");
     const detail = await planningCaller(setup).byId({ projectId: setup.project.id, taskId: setup.taskId });
     expect(detail.planning).toMatchObject({ decision: { recommendedRoute: "prd", selectedRoute: "prd" }, routeSwitch: { fromRoute: "prd", toRoute: "direct_execution", state: "confirmed", decidedAt: "2026-11-25T10:06:00.000Z", proposedAt: PROPOSED_AT.toISOString(), reasons: ["Sem ambiguidade."] } });
     expect(detail.planning.routeSwitch?.decidedBy).toBe("Ana");
@@ -56,7 +56,7 @@ describe("effective route in planning and assigned work reads", () => {
     const detail = await planningCaller(setup).byId({ projectId: setup.project.id, taskId: setup.taskId });
     const confirmed = await setup.database.select().from(taskRouteSwitches).where(eq(taskRouteSwitches.status, "confirmed"));
     expect(confirmed).toMatchObject([{ planningDecisionId: decision.id }]);
-    expect(await readProgress(setup.database, [setup.taskId])).toEqual(new Map([[setup.taskId, { route: "tech_spec" }]]));
+    expect((await readProgressFacts(setup.database, [{ taskId: setup.taskId, planningStatus: "approved" }])).get(setup.taskId)?.route).toBe("tech_spec");
     expect(detail.planning.decision?.id).toBe(replanned.id);
     expect(detail.planning.routeSwitch).toBeNull();
   });

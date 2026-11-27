@@ -4,7 +4,8 @@ import type { Database } from "../../client";
 import type { ActiveQuery, IssueClaimDao, ReconcileRecord, ReserveInput, SettleInput } from "../../../../application/database/dao/issueClaimDao";
 import { UNRESOLVED_ATTEMPT_STATES } from "../../../../application/services/assigned-issues/issueClaimRules";
 import { mapAttempt, mapClaim } from "./claimRecords";
-import { readActive, readUnresolved } from "./claimReads";
+import { readActive } from "./activeReads";
+import { readUnresolved } from "./claimReads";
 import { reserveClaim } from "./claimReservation";
 import { beginDispatch, settleAttempt } from "./claimSettlement";
 

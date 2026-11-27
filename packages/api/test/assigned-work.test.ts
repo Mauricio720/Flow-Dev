@@ -67,11 +67,11 @@ describe("assignedIssues.active", () => {
   }, 60_000);
 
   it("IT-099 rejects cursors bound to another project, filter or actor", async () => {
-    const foreign = encodeBoundCursor({ projectId: "10000000-0000-4000-8000-000000000002", actorId: f.u1.id, boardId: "mine" }, { claimedAt: new Date().toISOString(), id: crypto.randomUUID() });
+    const foreign = encodeBoundCursor({ projectId: "10000000-0000-4000-8000-000000000002", actorId: f.u1.id, boardId: "mine" }, { activityAt: new Date().toISOString(), id: crypto.randomUUID() });
     expect(await rejection(active(f.u1.id, "mine", 20, foreign))).toMatchObject({ code: "BAD_REQUEST", reason: "invalid_cursor" });
-    const wrongFilter = encodeBoundCursor({ projectId: f.project.id, actorId: f.u1.id, boardId: "shared" }, { claimedAt: new Date().toISOString(), id: crypto.randomUUID() });
+    const wrongFilter = encodeBoundCursor({ projectId: f.project.id, actorId: f.u1.id, boardId: "shared" }, { activityAt: new Date().toISOString(), id: crypto.randomUUID() });
     expect(await rejection(active(f.u1.id, "mine", 20, wrongFilter))).toMatchObject({ reason: "invalid_cursor" });
-    const malformed = encodeBoundCursor({ projectId: f.project.id, actorId: f.u1.id, boardId: "mine" }, { claimedAt: "nope" });
+    const malformed = encodeBoundCursor({ projectId: f.project.id, actorId: f.u1.id, boardId: "mine" }, { activityAt: "nope" });
     expect(await rejection(active(f.u1.id, "mine", 20, malformed))).toMatchObject({ reason: "invalid_cursor" });
   });
 });

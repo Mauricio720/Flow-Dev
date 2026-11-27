@@ -1,4 +1,5 @@
 import type { ClaimState, ActiveWorkItem } from "../../services/assigned-issues/assignedIssueContracts";
+import type { WorkProgressFacts } from "../../services/assigned-issues/workProgressContracts";
 import type { Page } from "./projectDao";
 import type { ResolvedSource, SourceFacts } from "./issueSourceDao";
 
@@ -12,7 +13,8 @@ export type SettleOutcome = "claimed" | "failed" | "uncertain";
 export type SettleInput = { attemptId: string; fence: number; outcome: SettleOutcome; reason: string | null; readBackStatus: string | null; at: Date };
 export type ReconcileRecord = { sourceId: string; projectId: string; claimantUserId: string; requestKey: string; payloadHash: string; fence: number };
 export type UnresolvedClaim = { claim: ClaimRecord; attempt: AttemptRecord };
-export type ActiveQuery = { projectId: string; operatorUserId: string | null; limit: number; after: { claimedAt: string; id: string } | null };
+export type ActiveQuery = { projectId: string; operatorUserId: string | null; limit: number; after: { activityAt: string; id: string } | null };
+export type ActiveWorkRecord = Omit<ActiveWorkItem, "progress"> & { facts: WorkProgressFacts };
 
 export interface IssueClaimDao {
   reserve(input: ReserveInput): Promise<ReserveOutcome>;
@@ -24,5 +26,5 @@ export interface IssueClaimDao {
   claimBySource(sourceId: string): Promise<ClaimRecord | null>;
   unresolvedAttempt(sourceId: string): Promise<AttemptRecord | null>;
   unresolved(limit: number): Promise<UnresolvedClaim[]>;
-  active(query: ActiveQuery): Promise<Page<ActiveWorkItem> & { lastKey: { claimedAt: string; id: string } | null }>;
+  active(query: ActiveQuery): Promise<Page<ActiveWorkRecord> & { lastKey: { activityAt: string; id: string } | null }>;
 }

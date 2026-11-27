@@ -8,7 +8,7 @@ import { taskArtifactVersions, taskReviewCycles, taskReviewRounds, taskTerminalS
 const reviewSession = alias(taskTerminalSessions, "review_session");
 const executeSession = alias(taskTerminalSessions, "execute_session");
 
-function roleFor(state: string, stepRole: string): ReviewRole {
+export function roleFor(state: string, stepRole: string): ReviewRole {
   if (state === "reviewing") return "review";
   if (state === "executing" || state === "caveats") return "execute";
   return stepRole as ReviewRole;

@@ -10,7 +10,7 @@ export function folderOf(manifestPath: string) {
   return manifestPath === MANIFEST_NAME ? "" : manifestPath.slice(0, -(MANIFEST_NAME.length + 1));
 }
 
-function newestFirst(files: CapturedFile[]) {
+export function newestFirst<T extends CapturedFile>(files: T[]): T[] {
   return [...files].sort((left, right) => right.capturedAt.getTime() - left.capturedAt.getTime() || left.path.localeCompare(right.path));
 }
 
