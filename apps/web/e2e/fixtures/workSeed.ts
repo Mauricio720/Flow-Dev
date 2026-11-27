@@ -7,6 +7,7 @@ import { issueContentHash } from "./repositoryCredential";
 const ISSUE_TITLE = "Trocar Entar por Entrar";
 const DEFAULT_BODY = "Trocar 'Entar' por 'Entrar'";
 const DEFAULT_ROUTE = "direct_execution";
+const DEFAULT_ISSUE_NUMBER = 42;
 const DEFAULT_WORKTREE_MODE = "checkout";
 const PLANNING_REASONS = JSON.stringify(["Mudança pequena e isolada"]);
 const GUARDED_TRIGGERS = [["task_planning_decisions", "task_planning_decision_immutable"], ["task_issue_snapshots", "task_issue_snapshots_immutable"], ["task_draft_revisions", "task_draft_revisions_append_only"]] as const;
@@ -14,7 +15,7 @@ const BEFORE_PLAN_OPERATIONS = ["task_worktree_choices", "task_route_switches", 
 const AFTER_PLAN_OPERATIONS = ["task_issue_snapshots", "task_issue_sources", "task_publication_attempts", "task_operations", "task_draft_revisions"] as const;
 
 export type SeededWork = { taskId: string; issueNumber: number; imageId: string };
-export type ApprovedWorkOptions = { body?: string; route?: "direct_execution" | "prd" | "tech_spec"; worktree?: "worktree" | "checkout" | null };
+export type ApprovedWorkOptions = { body?: string; route?: "direct_execution" | "prd" | "tech_spec"; worktree?: "worktree" | "checkout" | null; issueNumber?: number };
 
 export class WorkSeed {
   private readonly taskIds: string[] = [];
@@ -22,7 +23,8 @@ export class WorkSeed {
   constructor(private readonly sql: Sql) {}
 
   async approvedWork(project: SeededProject, operator: SeededUser, options: ApprovedWorkOptions = {}): Promise<SeededWork> {
-    const { body = DEFAULT_BODY, route = DEFAULT_ROUTE, worktree = DEFAULT_WORKTREE_MODE } = options;
+    const { body = DEFAULT_BODY, route = DEFAULT_ROUTE, worktree = DEFAULT_WORKTREE_MODE, issueNumber = DEFAULT_ISSUE_NUMBER } = options;
+    const issueUrl = `https://github.com/e2e/e2e/issues/${issueNumber}`;
     const taskId = randomUUID();
     const imageId = randomUUID();
     const sql = this.sql;
@@ -32,8 +34,8 @@ export class WorkSeed {
     await sql`insert into tasks (id, project_id, author_user_id, repository_id, repository_node_id, status, version, title) values (${taskId}, ${project.id}, ${operator.id}, ${repository!.id}, ${repository!.node}, 'published', 1, 'Trocar Entar por Entrar')`;
     await sql`insert into task_draft_revisions (id, task_id, revision_number, canonical_draft, created_by_user_id) values (${ids.revision}, ${taskId}, 1, '{"title":"Trocar"}', ${operator.id})`;
     await sql`insert into task_operations (id, task_id, kind, state, initiated_session_id, base_task_version, base_revision_id) values (${ids.publishOperation}, ${taskId}, 'publish', 'succeeded', ${randomUUID()}, 1, ${ids.revision})`;
-    await sql`insert into task_publication_attempts (id, task_id, operation_id, revision_id, publisher_user_id, publisher_github_id, repository_id, repository_node_id, approved_owner, approved_name, preview_hash, title_snapshot, body_snapshot, approval_session_id, outcome, issue_id, issue_node_id, issue_number, issue_url) values (${ids.publication}, ${taskId}, ${ids.publishOperation}, ${ids.revision}, ${operator.id}, ${operator.githubId}, ${repository!.id}, ${repository!.node}, 'e2e', 'e2e', ${"a".repeat(64)}, 'Trocar', ${published}, 'session', 'created', '4201', ${`I_${taskId}`}, 42, 'https://github.com/e2e/e2e/issues/42')`;
-    await sql`insert into task_issue_sources (id, task_id, project_id, repository_id, repository_node_id, issue_node_id, issue_number, issue_url, origin, publication_attempt_id) values (${ids.source}, ${taskId}, ${project.id}, ${repository!.id}, ${repository!.node}, ${`I_${taskId}`}, 42, 'https://github.com/e2e/e2e/issues/42', 'flow_dev', ${ids.publication})`;
+    await sql`insert into task_publication_attempts (id, task_id, operation_id, revision_id, publisher_user_id, publisher_github_id, repository_id, repository_node_id, approved_owner, approved_name, preview_hash, title_snapshot, body_snapshot, approval_session_id, outcome, issue_id, issue_node_id, issue_number, issue_url) values (${ids.publication}, ${taskId}, ${ids.publishOperation}, ${ids.revision}, ${operator.id}, ${operator.githubId}, ${repository!.id}, ${repository!.node}, 'e2e', 'e2e', ${"a".repeat(64)}, 'Trocar', ${published}, 'session', 'created', ${`${issueNumber}01`}, ${`I_${taskId}`}, ${issueNumber}, ${issueUrl})`;
+    await sql`insert into task_issue_sources (id, task_id, project_id, repository_id, repository_node_id, issue_node_id, issue_number, issue_url, origin, publication_attempt_id) values (${ids.source}, ${taskId}, ${project.id}, ${repository!.id}, ${repository!.node}, ${`I_${taskId}`}, ${issueNumber}, ${issueUrl}, 'flow_dev', ${ids.publication})`;
     await sql`insert into task_issue_snapshots (id, source_id, task_id, revision, title, body_markdown, github_updated_at, content_hash, verified_at, origin, publication_attempt_id) values (${ids.snapshot}, ${ids.source}, ${taskId}, 1, ${ISSUE_TITLE}, ${published}, now(), ${issueContentHash({ repositoryId: repository!.id, issueNodeId: `I_${taskId}`, title: ISSUE_TITLE, bodyMarkdown: published })}, now(), 'flow_dev', ${ids.publication})`;
     await sql`update task_issue_sources set current_snapshot_id = ${ids.snapshot} where id = ${ids.source}`;
     await sql`insert into task_issue_claims (source_id, task_id, project_id, candidate_user_id, operator_user_id, state, board_node_id, board_item_id, status_field_id, option_id, source_snapshot_id, claimed_at) values (${ids.source}, ${taskId}, ${project.id}, ${operator.id}, ${operator.id}, 'claimed', ${FAKE_BOARD.nodeId}, ${boardItemIdFor(taskId)}, ${FAKE_BOARD.statusFieldId}, ${IN_PROGRESS_OPTION_ID}, ${ids.snapshot}, now())`;
@@ -45,7 +47,7 @@ export class WorkSeed {
     if (worktree) await sql`insert into task_worktree_choices (task_id, mode, chosen_by_user_id) values (${taskId}, ${worktree}, ${operator.id})`;
     await sql`insert into task_images (id, task_id, project_id, uploaded_by_user_id, content_type, byte_size, sha256, content) values (${imageId}, ${taskId}, ${project.id}, ${operator.id}, 'image/png', 11, ${"c".repeat(64)}, ${Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3])})`;
     this.taskIds.push(taskId);
-    return { taskId, issueNumber: 42, imageId };
+    return { taskId, issueNumber, imageId };
   }
 
   async specArtifact(taskId: string, projectId: string, path: string) {
