@@ -5,6 +5,7 @@ import { commitBase, createGitRepository } from "./fixtures/gitRepository";
 import { WORKTREE_SCRIPT, WORKTREE_SESSION_TEXT, writeSessionScript } from "./fixtures/sessionScript";
 
 const START = { name: "Iniciar sessão" };
+const TERMINAL_DIALOG = { name: "Terminal" };
 const CHOICE_SECTION = { name: "Onde trabalhar" };
 const WITHIN_TEN_SECONDS = { timeout: 10_000 };
 const CREATION_NOTE = /^O worktree será criado agora, na branch nova flow\/issue-42, a partir da branch \S+ da pasta configurada\.$/;
@@ -42,7 +43,7 @@ test("V-W22 the operator chooses a worktree after the approval and the first ses
   await expect(dialog.getByText(CREATION_NOTE)).toBeVisible();
   await dialog.getByRole("button", START).click();
   await expect(page.getByText(WORKTREE_SESSION_TEXT)).toBeVisible(WITHIN_TEN_SECONDS);
-  await page.getByRole("tab", { name: /^Planejamento/ }).click();
+  await page.getByRole("dialog", TERMINAL_DIALOG).getByRole("button", { name: "Fechar" }).click();
   const section = page.getByRole("region", CHOICE_SECTION);
   await expect(section.getByText("A escolha fica fixa depois que a primeira sessão abre.")).toBeVisible();
   await expect(section.getByRole("radio")).toHaveCount(0);

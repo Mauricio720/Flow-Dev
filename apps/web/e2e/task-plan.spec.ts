@@ -6,6 +6,7 @@ import { EXECUTION_SCRIPT, GENERATION_SCRIPT, SPEC_PATH } from "./fixtures/taskP
 
 const JOURNEY_GAP_REASON = "A verificação da operadora já passa no ambiente E2E (GitHub falso). Falta a jornada: a sessão falsa de geração grava os 3 arquivos, mas tasks.taskSet.get volta vazio; o roteiro provavelmente precisa simular a skill spec-to-tasks.";
 const START_SESSION = { name: "Iniciar sessão" };
+const TERMINAL_DIALOG = { name: "Terminal" };
 const WITHIN_TEN_SECONDS = { timeout: 10_000 };
 
 async function linkClone(page: Page, projectId: string, path: string) {
@@ -23,6 +24,7 @@ async function generateTasks(page: Page) {
   await expect(dialog.getByLabel("Modelo")).toHaveValue("opus");
   await expect(dialog.getByLabel("Esforço")).toHaveValue("max");
   await dialog.getByRole("button", START_SESSION).click();
+  await page.getByRole("dialog", TERMINAL_DIALOG).getByRole("button", { name: "Fechar" }).click();
   await expect(page.getByRole("list", { name: "Tarefas" }).getByRole("listitem")).toHaveCount(2, WITHIN_TEN_SECONDS);
 }
 

@@ -38,7 +38,6 @@ test("V-12b the operator chooses the Trabalho account and the session opens and 
   await expect(dialog.getByText("Conta: Trabalho")).toBeVisible();
   await dialog.getByRole("button", START).click();
   await expect(page.getByText(WORKTREE_SESSION_TEXT)).toBeVisible(WITHIN_TEN_SECONDS);
-  await page.getByRole("tab", { name: /^Execução/ }).click();
-  await expect(page.getByText("Conta: Trabalho")).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Terminal" }).getByText("Conta: Trabalho")).toBeVisible();
   await clone.cleanup();
 });
