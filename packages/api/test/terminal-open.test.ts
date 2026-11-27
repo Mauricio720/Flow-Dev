@@ -25,7 +25,7 @@ describe("tasks.terminal.open", () => {
     expect(await readSessionPrompt(harness.state, result.sessionId)).toBe(prompt);
     await expect(stat(join(folder, "privado"))).rejects.toThrow();
     const [session] = await setup.database.select().from(taskTerminalSessions);
-    expect(session).toMatchObject({ id: result.sessionId, taskId: setup.taskId, userId: setup.ownerId, route: "tech_spec", checkoutPath: clone, dirty: false, launchFailedAt: null, status: "opening", runtime: "flow_dev", permissionMode: "bypass", hostId: machineIdentity(), workerId: null, tokenHash: null, agent: "claude", model: "opus", effort: "max" });
+    expect(session).toMatchObject({ id: result.sessionId, taskId: setup.taskId, userId: setup.ownerId, route: "tech_spec", checkoutPath: clone, dirty: false, launchFailedAt: null, status: "opening", runtime: "flow_dev", permissionMode: "bypass", hostId: machineIdentity(), workerId: null, tokenHash: null, agent: "claude", model: "opus", effort: "medium" });
     expect(session!.lastSignalAt).toEqual(session!.openedAt);
   });
 

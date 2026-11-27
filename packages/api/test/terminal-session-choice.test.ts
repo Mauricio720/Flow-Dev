@@ -24,7 +24,7 @@ describe("session purpose and choice", () => {
     const { setup, harness } = await readySetup();
     const { sessionId } = await harness.caller.terminal.open(openInput(setup));
     const [row] = await setup.database.select().from(taskTerminalSessions).where(eq(taskTerminalSessions.id, sessionId));
-    expect(row).toMatchObject({ purpose: "route", agent: "claude", model: "opus", effort: "max", planItemId: null });
+    expect(row).toMatchObject({ purpose: "route", agent: "claude", model: "opus", effort: "medium", planItemId: null });
   });
 
   it("V-37a stores the purpose, the plan item, the agent, the model and the effort, and reads them back as the record", async () => {

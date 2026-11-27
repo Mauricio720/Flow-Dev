@@ -33,8 +33,8 @@ describe("sessionAgentCatalog", () => {
     expect(AGENT_UNAVAILABLE_REASON.codex).toBe("O Codex ainda não conduz sessões no Flow Dev.");
   });
 
-  it("V-44c starts every choice in Claude Code, Opus and Maximum, which the catalog accepts", () => {
-    expect(DEFAULT_SESSION_CHOICE).toEqual({ agent: "claude", model: "opus", effort: "max" });
+  it("V-44c starts every choice in Claude Code, Opus and Medium, which the catalog accepts", () => {
+    expect(DEFAULT_SESSION_CHOICE).toEqual({ agent: "claude", model: "opus", effort: "medium" });
     expect(choiceProblem(DEFAULT_SESSION_CHOICE, ONLY_CLAUDE)).toBeNull();
   });
 

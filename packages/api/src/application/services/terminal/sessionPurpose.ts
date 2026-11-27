@@ -11,6 +11,8 @@ import { executionPromptOf, loadItem, requireStartable } from "./purposePlanItem
 import { findSpec } from "./purposeSpecs";
 import { buildGenerationPrompt } from "./taskPlanPrompts";
 import type { SessionCatalogStatus } from "./sessionServiceStatus";
+import { rememberedChoice, type SessionViewer } from "./rememberedChoice";
+import type { RecentSessionChoiceDao } from "../../database/dao/recentSessionChoiceDao";
 
 export type PurposeDeps = {
   specs: Pick<TaskSetReadDao, "specs">;
@@ -18,6 +20,7 @@ export type PurposeDeps = {
   plans: Pick<ExecutionPlanDao, "find" | "markForced">;
   agents: ReadonlySet<SessionAgent>;
   catalog?: SessionCatalogStatus;
+  recentChoices?: RecentSessionChoiceDao;
   log: PlanLog;
   now: () => Date;
 };
@@ -25,12 +28,12 @@ export type PurposeDeps = {
 export class SessionPurposeResolver {
   constructor(private readonly deps: PurposeDeps) {}
 
-  async preview(taskId: string, purpose: PreviewPurpose): Promise<PurposePreview> {
+  async preview(taskId: string, purpose: PreviewPurpose, viewer?: SessionViewer): Promise<PurposePreview> {
     const agents = await this.availability(taskId);
-    if (purpose.kind === "route") return { prompt: null, choice: purpose.choice ?? DEFAULT_SESSION_CHOICE, agents };
+    if (purpose.kind === "route") return { prompt: null, choice: purpose.choice ?? await rememberedChoice(this.deps, { taskId, purpose: "route", viewer }), agents };
     if (purpose.kind === "generate_tasks") {
       const spec = await findSpec(this.deps.specs, { taskId, specArtifactId: purpose.specArtifactId });
-      return { prompt: buildGenerationPrompt(spec.path), choice: DEFAULT_SESSION_CHOICE, agents };
+      return { prompt: buildGenerationPrompt(spec.path), choice: await rememberedChoice(this.deps, { taskId, purpose: "generate_tasks", viewer }), agents };
     }
     const loaded = await loadItem(this.deps, { taskId, planItemId: purpose.planItemId });
     requireStartable(loaded);

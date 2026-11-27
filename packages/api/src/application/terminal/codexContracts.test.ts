@@ -20,6 +20,6 @@ describe("Codex API contracts", () => {
     expect(legacy.success).toBe(true);
     expect(selected.success).toBe(true);
     expect(terminalPreflightInputSchema.parse({ ...scope }).purpose).toEqual({ kind: "route" });
-    expect(DEFAULT_SESSION_CHOICE).toEqual({ agent: "claude", model: "opus", effort: "max" });
+    expect(DEFAULT_SESSION_CHOICE).toEqual({ agent: "claude", model: "opus", effort: "medium" });
   });
 });

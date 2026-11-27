@@ -17,7 +17,7 @@ const AGENT_OPTIONS: Record<SessionAgent, { models: string[]; efforts: string[] 
   codex: { models: [], efforts: [] },
 };
 
-export const DEFAULT_SESSION_CHOICE: AgentChoice = { agent: "claude", model: "opus", effort: "max" };
+export const DEFAULT_SESSION_CHOICE: AgentChoice = { agent: "claude", model: "opus", effort: "medium" };
 
 export const AGENT_UNAVAILABLE_REASON: Record<SessionAgent, string> = {
   claude: "O Claude Code não está disponível nesta máquina.",

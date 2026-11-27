@@ -89,6 +89,6 @@ describe("tasks.terminal.open to generate tasks", () => {
     const world = await workerWorld();
     const { sessionId } = await world.harness.caller.terminal.open(openInput(world.setup));
     const [row] = await world.setup.database.select().from(taskTerminalSessions).where(eq(taskTerminalSessions.id, sessionId));
-    expect(row).toMatchObject({ purpose: "route", model: "opus", effort: "max" });
+    expect(row).toMatchObject({ purpose: "route", model: "opus", effort: "medium" });
   });
 });

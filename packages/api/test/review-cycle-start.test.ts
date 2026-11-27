@@ -14,7 +14,7 @@ describe("review cycle get", () => {
     const ids = Array.from({ length: 7 }, (_value, index) => `task_${String(index + 1).padStart(2, "0")}`);
     await seedTaskSet(world, { ids, statuses: Object.fromEntries(ids.map((id) => [id, "completed"])) });
     const view = await world.service.get({ taskId: world.setup.taskId });
-    expect(view).toMatchObject({ cycle: null, defaults: { reviewer: { agent: "claude", model: "opus", effort: "max" }, executor: { agent: "claude", model: "opus", effort: "max" } }, tasks: { total: 7, completed: 7 }, activeSessions: 0 });
+    expect(view).toMatchObject({ cycle: null, defaults: { reviewer: { agent: "claude", model: "opus", effort: "medium" }, executor: { agent: "claude", model: "opus", effort: "medium" } }, tasks: { total: 7, completed: 7 }, activeSessions: 0 });
   });
 
   it("V-04b defaults to the reviewer and executor choices from the latest cycle", async () => {

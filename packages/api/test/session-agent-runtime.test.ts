@@ -37,7 +37,7 @@ describe("session runtime registry by agent", () => {
     await cycle(world);
     expect(world.runtime.starts).toHaveLength(1);
     expect(world.runtime.starts[0]!.model).toBe("opus");
-    expect(world.runtime.starts[0]!.effort).toBe("max");
+    expect(world.runtime.starts[0]!.effort).toBe("medium");
   });
 
   it("V-38d resumes a plan session with the model and effort it was started with", async () => {

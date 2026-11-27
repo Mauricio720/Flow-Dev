@@ -3,7 +3,7 @@ import type { SessionContextBuilder } from "../../terminal/sessionContext";
 import { CLAUDE_BINARY, type ToolLocator } from "../../terminal/toolLocator";
 import type { AgentChoice } from "../../terminal/sessionAgentCatalog";
 import type { CodexCatalogProbe } from "../../terminal/codexCatalogProbe";
-import { modelUnavailableMessage } from "../../terminal/sessionAgentCatalog";
+import { DEFAULT_SESSION_CHOICE, modelUnavailableMessage } from "../../terminal/sessionAgentCatalog";
 import { CheckoutValidationError } from "../projects/localCheckoutErrors";
 import type { LocalCheckoutService, VerifiedCheckout } from "../projects/localCheckoutService";
 import { TaskError } from "../tasks/taskErrors";
@@ -56,7 +56,7 @@ export class TerminalOpenGuard {
     }
   }
 
-  async assertTools(choice: AgentChoice = { agent: "claude", model: "opus", effort: "max" }, taskId?: string) {
+  async assertTools(choice: AgentChoice = DEFAULT_SESSION_CHOICE, taskId?: string) {
     if (choice.agent === "claude") {
       if (!(await this.deps.tools.has(CLAUDE_BINARY))) throw new TaskError("claude_unavailable");
       return;
