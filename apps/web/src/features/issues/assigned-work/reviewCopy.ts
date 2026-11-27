@@ -33,3 +33,10 @@ export const VERDICT_LABEL = { approved: "Aprovada", caveats: "Aprovada com ress
 export const missingTasksText = (missing: number, total: number) => `Faltam ${missing} de ${total} tarefas`;
 export const partialConfirmText = (missing: number, total: number) => `${missingTasksText(missing, total)}. A revisão sai marcada como parcial e vale só para o que já foi feito. Revisar mesmo assim?`;
 export const openSessionsConfirmText = (count: number) => `Há ${count} sessões abertas neste trabalho. A revisão pode ver mudanças que elas ainda estão fazendo. Iniciar mesmo assim?`;
+
+export const REVIEW_AWAITING_ANSWER = "Aguardando sua resposta na conversa";
+export const roundPrefix = (round: number) => `Rodada ${round} · `;
+export const reviewingWith = (round: number, agent: string) => `${roundPrefix(round)}Revisando com ${agent}`;
+export const executingWith = (round: number, agent: string) => `${roundPrefix(round)}Executando com ${agent}`;
+export const caveatsHeadline = (round: number) => `Aprovada com ressalvas na rodada ${round}. Aceite as ressalvas ou peça mais uma correção.`;
+export const failedRoundHeadline = (round: number) => `Parada por falha na rodada ${round}`;

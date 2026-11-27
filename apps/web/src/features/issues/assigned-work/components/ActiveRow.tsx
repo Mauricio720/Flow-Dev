@@ -3,7 +3,7 @@ import { projectWorkTaskPath } from "@/lib/navigation/projectRoutes";
 import { formatMoment } from "@/lib/tasks/formatMoment";
 import { cn } from "@/lib/utils";
 import type { ActiveItem } from "../contract";
-import { ROUTE_CHIP_LABEL } from "../progressCopy";
+import { ROUTE_CHIP_LABEL, UPDATED_AT_LABEL } from "../progressCopy";
 import { STATE_TONE } from "../progressTone";
 import { reasonMessage } from "../taskCopy";
 import { NEEDS_ATTENTION, NO_OPERATOR } from "../workCopy";
@@ -25,7 +25,7 @@ function RowMeta({ item }: { item: ActiveItem }) {
     <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-ink-2">
       <span className="font-mono text-ink-3">#{item.issueNumber}</span>
       {route && <span className="rounded-full border border-line px-2 py-px text-[11px] text-ink-2">{route}</span>}
-      <span>· Operador: {item.operatorName ?? NO_OPERATOR} · reivindicada em <time dateTime={item.claimedAt} suppressHydrationWarning>{formatMoment(item.claimedAt)}</time></span>
+      <span>· Operador: {item.operatorName ?? NO_OPERATOR} · reivindicada em <time dateTime={item.claimedAt} suppressHydrationWarning>{formatMoment(item.claimedAt)}</time> · {UPDATED_AT_LABEL} <time dateTime={item.lastActivityAt} suppressHydrationWarning>{formatMoment(item.lastActivityAt)}</time></span>
     </p>
   );
 }

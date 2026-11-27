@@ -2,7 +2,6 @@ import { cn } from "@/lib/utils";
 import type { ActiveItem } from "../contract";
 import { STATE_TONE } from "../progressTone";
 import type { StageTabState } from "../stageTabs";
-import { progressSummary } from "../workProgress";
 
 const COUNTED: { state: StageTabState; label: (count: number) => string }[] = [
   { state: "current", label: (count) => `${count} em andamento` },
@@ -10,8 +9,8 @@ const COUNTED: { state: StageTabState; label: (count: number) => string }[] = [
   { state: "failed", label: (count) => `${count} com falha` },
 ];
 
-export function ActiveCounts({ items, operator }: { items: ActiveItem[]; operator: boolean }) {
-  const states = items.map((item) => progressSummary(item, operator).state);
+export function ActiveCounts({ items }: { items: ActiveItem[] }) {
+  const states = items.map((item) => item.progress.stageState);
   const counts = COUNTED.map((entry) => ({ ...entry, count: states.filter((state) => state === entry.state).length })).filter((entry) => entry.count > 0);
   if (counts.length === 0) return null;
   return (

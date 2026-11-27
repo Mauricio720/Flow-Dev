@@ -14,11 +14,15 @@ export function queuePageOf(items: QueueItem[], patch: Partial<QueuePage> = {}):
 }
 
 export function progressOf(patch: Partial<ActiveItem["progress"]> = {}): ActiveItem["progress"] {
-  return { route: null, ...patch };
+  return { route: null, stage: "planning", stageState: "pending", tasks: null, session: null, review: null, ...patch };
+}
+
+export function reviewProgressOf(patch: Partial<NonNullable<ActiveItem["progress"]["review"]>> = {}): NonNullable<ActiveItem["progress"]["review"]> {
+  return { round: 2, state: "reviewing", reviewer: "codex", executor: "claude", needsAnswer: false, ...patch };
 }
 
 export function activeItemOf(patch: Partial<ActiveItem> = {}): ActiveItem {
-  return { taskId: T, title: "Corrigir total do carrinho", issueNumber: 41, issueUrl: "https://github.com/acme/cart/issues/41", operatorId: OPERATOR_ID, operatorName: "Ana", stage: "planning", blockReason: null, claimedAt: NOW, progress: progressOf(), ...patch };
+  return { taskId: T, title: "Corrigir total do carrinho", issueNumber: 41, issueUrl: "https://github.com/acme/cart/issues/41", operatorId: OPERATOR_ID, operatorName: "Ana", stage: "planning", blockReason: null, claimedAt: NOW, lastActivityAt: NOW, progress: progressOf(), ...patch };
 }
 
 export function viewOf(patch: Partial<WorkView> = {}): WorkView {

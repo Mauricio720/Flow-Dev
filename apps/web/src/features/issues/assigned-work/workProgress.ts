@@ -1,15 +1,25 @@
-import type { ActiveItem } from "./contract";
-import { NOT_PLANNED_HEADLINE, PLANNING_HEADLINE, PLANNING_STAGE_LABEL, READER_WAITING_HEADLINE } from "./progressCopy";
+import type { ActiveItem, WorkStage } from "./contract";
+import { NOT_PLANNED_HEADLINE, PLANNING_HEADLINE, READER_WAITING_HEADLINE, SPEC_READY_HEADLINE, STAGE_LABEL } from "./progressCopy";
+import { reviewProgressHeadline, sessionHeadline, tasksHeadline } from "./progressHeadlines";
+import { REVIEW_NOT_STARTED } from "./reviewCopy";
 import { READER_TAB_STATE_LABELS, STAGE_TAB_STATE_LABELS, type StageTabState } from "./stageTabs";
 
 export type ProgressSummary = { state: StageTabState; badge: string; headline: string };
 
-const PLANNING_STATE: Record<string, StageTabState> = { awaiting: "yours", in_progress: "current", review: "yours", failed: "failed", approved: "done" };
+const WAITING_STATE: StageTabState = "yours";
+
+const STAGE_HEADLINE: Record<WorkStage, (item: ActiveItem) => string> = {
+  planning: (item) => (item.stage && PLANNING_HEADLINE[item.stage]) || NOT_PLANNED_HEADLINE,
+  spec: () => SPEC_READY_HEADLINE,
+  tasks: (item) => tasksHeadline(item.progress.tasks),
+  execution: (item) => sessionHeadline(item.progress.session),
+  review: (item) => (item.progress.review ? reviewProgressHeadline(item.progress.review) : REVIEW_NOT_STARTED),
+};
 
 export function progressSummary(item: ActiveItem, operator: boolean): ProgressSummary {
-  const state = (item.stage && PLANNING_STATE[item.stage]) || "pending";
+  const { stage, stageState: state } = item.progress;
   const labels = operator ? STAGE_TAB_STATE_LABELS : READER_TAB_STATE_LABELS;
-  const waitingOnOperator = !operator && state === "yours";
-  const headline = waitingOnOperator ? READER_WAITING_HEADLINE : (item.stage && PLANNING_HEADLINE[item.stage]) || NOT_PLANNED_HEADLINE;
-  return { state, badge: `${PLANNING_STAGE_LABEL} · ${labels[state]}`, headline };
+  const waitingOnOperator = !operator && state === WAITING_STATE;
+  const headline = waitingOnOperator ? READER_WAITING_HEADLINE : STAGE_HEADLINE[stage](item);
+  return { state, badge: `${STAGE_LABEL[stage]} · ${labels[state]}`, headline };
 }

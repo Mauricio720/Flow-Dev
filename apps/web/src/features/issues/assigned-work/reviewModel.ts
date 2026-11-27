@@ -1,6 +1,6 @@
 import { agentChoiceLabel } from "./agentChoiceCopy";
 import type { ReviewAction, ReviewCycleView, ReviewState } from "./reviewContract";
-import { REVIEW_NOT_STARTED } from "./reviewCopy";
+import { REVIEW_AWAITING_ANSWER, REVIEW_NOT_STARTED, caveatsHeadline, executingWith, failedRoundHeadline, reviewingWith, roundPrefix } from "./reviewCopy";
 import type { StageTabState } from "./stageTabs";
 
 const FINAL_STATES: readonly ReviewState[] = ["approved", "accepted", "stopped"];
@@ -21,10 +21,9 @@ export function reviewTabState(cycle: ReviewCycleView | null): StageTabState {
 }
 
 function activeHeadline(cycle: ReviewCycleView, reader: boolean) {
-  const prefix = `Rodada ${cycle.round} · `;
-  if (reviewNeedsAnswer(cycle)) return `${prefix}${reader ? "Aguardando a pessoa operadora" : "Aguardando sua resposta na conversa"}`;
-  if (cycle.state === "reviewing") return `${prefix}Revisando com ${agentChoiceLabel(cycle.reviewer)}`;
-  return `${prefix}Executando com ${agentChoiceLabel(cycle.executor)}`;
+  if (reviewNeedsAnswer(cycle)) return `${roundPrefix(cycle.round)}${reader ? "Aguardando a pessoa operadora" : REVIEW_AWAITING_ANSWER}`;
+  if (cycle.state === "reviewing") return reviewingWith(cycle.round, agentChoiceLabel(cycle.reviewer));
+  return executingWith(cycle.round, agentChoiceLabel(cycle.executor));
 }
 
 function stoppedHeadline(cycle: ReviewCycleView) {
@@ -37,7 +36,7 @@ export function reviewHeadline(cycle: ReviewCycleView | null, reader: boolean): 
   if (cycle.state === "reviewing" || cycle.state === "executing") return activeHeadline(cycle, reader);
   if (cycle.state === "approved") return `Aprovada na rodada ${cycle.round}`;
   if (cycle.state === "accepted") return `Ressalvas aceitas na rodada ${cycle.round}`;
-  if (cycle.state === "caveats") return `Aprovada com ressalvas na rodada ${cycle.round}. Aceite as ressalvas ou peça mais uma correção.`;
-  if (cycle.state === "failed") return `Parada por falha na rodada ${cycle.round}: ${cycle.failure}`;
+  if (cycle.state === "caveats") return caveatsHeadline(cycle.round);
+  if (cycle.state === "failed") return `${failedRoundHeadline(cycle.round)}: ${cycle.failure}`;
   return stoppedHeadline(cycle);
 }
