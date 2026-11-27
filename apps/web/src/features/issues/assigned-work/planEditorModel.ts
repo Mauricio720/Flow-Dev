@@ -3,9 +3,10 @@ import type { EditableItem, EditablePlan, MoveTarget, PlanSaveInput, PlanView } 
 import type { AgentChoice } from "./terminalContract";
 
 const NEW_KEY_PREFIX = "new-";
+const FIRST_POSITION = 1;
 
 export function toEditable(view: PlanView): EditablePlan {
-  const items = view.items.map((item) => ({ key: item.id, id: item.id, taskIds: item.taskIds, choice: item.choice, started: item.started }));
+  const items = view.items.map((item) => ({ key: item.id, id: item.id, taskIds: item.taskIds, choice: item.choice, started: item.started, after: item.after }));
   return { version: view.version, items };
 }
 
@@ -16,6 +17,10 @@ export function nextKey(plan: EditablePlan) {
 
 export function newItemChoice(plan: EditablePlan): AgentChoice {
   return plan.items.at(-1)?.choice ?? DEFAULT_CHOICE;
+}
+
+export function emptySession(key: string, taskIds: string[] = [], choice: AgentChoice = DEFAULT_CHOICE): EditableItem {
+  return { key, taskIds, choice, started: false, after: [] };
 }
 
 export function assignedIds(plan: EditablePlan) {
@@ -34,7 +39,7 @@ function freshTasks(plan: EditablePlan, taskIds: string[]) {
 function rebuilt(plan: EditablePlan, groups: string[][]): EditablePlan {
   const base: EditablePlan = { version: plan.version, items: startedPart(plan) };
   const choice = newItemChoice(plan);
-  return groups.reduce((current, group) => ({ ...current, items: [...current.items, { key: nextKey(current), taskIds: group, choice, started: false }] }), base);
+  return groups.reduce((current, group) => ({ ...current, items: [...current.items, emptySession(nextKey(current), group, choice)] }), base);
 }
 
 export function allInOne(plan: EditablePlan, taskIds: string[]): EditablePlan {
@@ -60,13 +65,11 @@ export function sessionOf(plan: EditablePlan, taskId: string): MoveTarget {
 }
 
 function without(items: EditableItem[], taskId: string) {
-  return items.map((item) => (item.started ? item : { ...item, taskIds: item.taskIds.filter((id) => id !== taskId) })).filter((item) => item.started || item.taskIds.length > 0);
+  return items.map((item) => (item.started ? item : { ...item, taskIds: item.taskIds.filter((id) => id !== taskId) }));
 }
 
-function added(items: EditableItem[], input: { taskId: string; target: MoveTarget; fresh: EditableItem }): EditableItem[] {
-  const { taskId, target, fresh } = input;
+function added(items: EditableItem[], taskId: string, target: MoveTarget): EditableItem[] {
   if (target.kind === "none") return items;
-  if (target.kind === "new") return [...items, fresh];
   return items.map((item) => (item.key === target.key ? { ...item, taskIds: [...item.taskIds, taskId].sort() } : item));
 }
 
@@ -74,10 +77,14 @@ export function moveTask(plan: EditablePlan, taskId: string, target: MoveTarget)
   const holder = plan.items.find((item) => item.taskIds.includes(taskId));
   const destination = target.kind === "item" ? plan.items.find((item) => item.key === target.key) : null;
   if (holder?.started || destination?.started) return plan;
-  const fresh = { key: nextKey(plan), taskIds: [taskId], choice: newItemChoice(plan), started: false };
-  return { ...plan, items: added(without(plan.items, taskId), { taskId, target, fresh }) };
+  if (target.kind === "item" && !destination) return plan;
+  return { ...plan, items: added(without(plan.items, taskId), taskId, target) };
+}
+
+function afterPositions(item: EditableItem, items: EditableItem[]) {
+  return item.after.map((key) => items.findIndex((candidate) => candidate.key === key) + FIRST_POSITION).filter((position) => position >= FIRST_POSITION);
 }
 
 export function toSaveInput(plan: EditablePlan): Pick<PlanSaveInput, "version" | "items"> {
-  return { version: plan.version, items: plan.items.map((item) => ({ ...(item.id ? { id: item.id } : {}), taskIds: item.taskIds, choice: item.choice })) };
+  return { version: plan.version, items: plan.items.map((item) => ({ ...(item.id ? { id: item.id } : {}), taskIds: item.taskIds, choice: item.choice, after: afterPositions(item, plan.items) })) };
 }
