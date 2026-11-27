@@ -2,7 +2,33 @@
 
 Write in the user's language; Portuguese headings below. Save as `<spec-dir>/reviews/review-NNN.md`, using the next free number.
 
+## Frontmatter rules (same labels as spec-to-tasks tasks)
+
+- **`title`:** must match the H1.
+- **`type`:** the type of the correction work, with the same values the tasks use (`[tasks].types` from `.compozy/config.toml`; otherwise `frontend`, `backend`, `docs`, `test`, `infra`, `refactor`, `chore`, `bugfix`). When the batches differ, use the type of the highest-complexity batch.
+- **`complexity`:** `low` | `medium` | `high` | `critical`, the highest among the batches. It rates the risk of the fixes, not their size. With no batches, `low`.
+- **`verdict`:** `REPROVADO` | `APROVADO COM RESSALVAS` | `APROVADO`, the same as the "Veredito" heading.
+- **`lotes`:** the number of correction batches; `0` when there is nothing to fix.
+- **No `status` key.** The implementer must not edit review reports; progress shows up in the next review.
+
+## Batch complexity guide
+
+Rate each batch by what could go wrong while fixing it, so the user can pick the model:
+
+- **`low`:** mechanical and local. Renames, splitting a file over the size limit without changing behavior, removing comments or debug leftovers, copy. Any fast model can do it.
+- **`medium`:** a contained behavior change in one layer with an existing pattern to mirror. A missing branch, a missing test for an implemented item, a hollow assertion to rewrite.
+- **`high`:** behavior across layers or packages, a missing requirement, a divergence from a DEC, contract or migration changes, flaky tests to diagnose.
+- **`critical`:** authorization, data integrity, security, concurrency, or a broken "não muda" item. Use the strongest model available.
+
 ```markdown
+---
+title: "Revisão de conformidade NNN: <feature ou tarefa>"
+type: backend
+complexity: high
+verdict: REPROVADO
+lotes: 3
+---
+
 # Revisão de conformidade NNN: <feature ou tarefa>
 
 > **Data:** AAAA-MM-DD · **Escopo:** <feature inteira | tarefa T0X | mudanças não commitadas> · **Intervalo:** `<base>...<head>`
@@ -65,13 +91,35 @@ Write in the user's language; Portuguese headings below. Save as `<spec-dir>/rev
 
 ## Prompt de correção
 
-> Corrija, nesta ordem, sem alterar nada fora do listado:
-> 1. **B-1** — `path`: <resultado esperado> (REQ-004). Teste: <caso que deve existir/passar>.
-> 2. **I-1** — …
+Lotes em ordem de execução. Cada lote pode ir para uma sessão e um modelo diferentes; lidos de cima para baixo, formam um único prompt.
+
+| Lote | Tipo | Complexidade | Achados | Tarefas | Depende de |
+|---|---|---|---|---|---|
+| 1 | backend | critical | B-1, B-2 | task_02 | — |
+| 2 | frontend | medium | I-1 | task_03 | 1 |
+| 3 | refactor | low | I-2, M-1 | task_01, task_02 | — |
+
+**Podem rodar em paralelo:** 1 e 3 (arquivos disjuntos).
+
+### Lote 1 — <título curto> · backend · critical
+
+> Corrija, nesta ordem, sem alterar nada fora do listado. Leia antes o relatório `reviews/review-NNN.md` (achados B-1 e B-2) e as regras do projeto.
+> 1. **B-1** (task_02 · 02.3) — `path`: <resultado esperado> (REQ-004). Teste: <caso que deve existir/passar>.
+> 2. **B-2** — …
 >
 > Restrições: <regras relevantes, ex.: arquivos ≤ 100 linhas, sem comentários, sem novas dependências>.
 > Ao terminar, rode e mostre a saída de: `<comando 1>`, `<comando 2>`. Não marque como concluído sem essa saída.
+
+### Lote 2 — <título curto> · frontend · medium
+
+> Depois do lote 1. Corrija, nesta ordem, …
+
+### Lote 3 — <título curto> · refactor · low
+
+> …
 ```
+
+With a single batch, keep the table and the one batch. With nothing to fix, write "Nenhuma correção." and set `lotes: 0`.
 
 ## Severity guide
 

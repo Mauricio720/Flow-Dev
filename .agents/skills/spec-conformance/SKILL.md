@@ -160,7 +160,7 @@ A green run does not prove conformance; it proves the existing tests pass. Confo
 
 ### 7. Report
 
-Read `references/report-template.md` and write the report in the user's language. Save it next to the spec as `reviews/review-NNN.md`, using the next free number, unless the user only wants it in chat. It contains:
+Read `references/report-template.md` and write the report in the user's language. Save it next to the spec as `reviews/review-NNN.md`, using the next free number, unless the user only wants it in chat. It starts with a **frontmatter labeled like a spec-to-tasks task** (`title`, `type`, `complexity`, plus `verdict` and `lotes`; the template has the rules), so tools and people can sort and route reviews the same way they route tasks. It contains:
 - **Verdict:**
   - **APROVADO:** no blocking or important findings.
   - **APROVADO COM RESSALVAS:** only minor findings, or spec updates to discuss.
@@ -171,10 +171,15 @@ Read `references/report-template.md` and write the report in the user's language
   - **Importante:** partial requirement, divergence from a DEC, rule violation with real impact, unrequested dependency or scope.
   - **Menor:** conventions, clarity.
 - **Spec updates to discuss:** places where the code is arguably right and the spec should change.
-- **Correction prompt:** a self-contained instruction the user can paste to the implementing agent. It lists the fixes in priority order, each with its file, the rule or spec ID, and the expected result, plus the verification commands that must pass afterwards. Keep it to fixes; no praise, no recap.
+- **Correction prompt, split into labeled batches (lotes):** the fixes grouped so that each batch can go to a different model. The user sends the hard batches to a stronger model and the mechanical ones to a cheaper or faster one.
+  - **Each batch carries the task labels:** `type` (same values as the tasks) and `complexity` (`low` | `medium` | `high` | `critical`), which rates the risk of the fix, not its size, exactly as in spec-to-tasks. Add the findings it covers, the tasks they belong to, and what it depends on.
+  - **Group by risk and by files.** A batch holds findings of similar complexity that touch the same area. Keep batches with overlapping files in one batch or chain them with "Depende de", so two models never edit the same file at once. Never put a `critical` fix in a batch with trivial ones just to save a session.
+  - **Each batch is self-contained:** someone pasting only that batch into a fresh session, with the repository and this report, can do it. It lists its fixes in priority order, each with its file, the rule or spec ID and the expected result, plus its constraints and the verification commands that must pass afterwards.
+  - **Order the batches** by dependency first, then by severity. Read top to bottom, the section is still a single prompt that one agent can follow in order.
+  - Keep it to fixes; no praise, no recap.
 
 **Tracking (feature with `_tasks.md`):**
-- Append one line to the "Revisão final" section of `_tasks.md`, for example: `- AAAA-MM-DD · review-NNN · REPROVADO (2 bloqueantes) · reviews/review-NNN.md`.
+- Append one line to the "Revisão final" section of `_tasks.md`, with the report's `complexity`, for example: `- AAAA-MM-DD · review-NNN · REPROVADO (2 bloqueantes) · high · 3 lotes · reviews/review-NNN.md`.
 - Before judging, check the claims recorded in the task files:
   - every ticked `[x]` mini-task and every "Registro de execução" entry must be backed by your own evidence;
   - a ticked mini-task whose "Pronto quando" does not pass now is a finding;
@@ -182,7 +187,7 @@ Read `references/report-template.md` and write the report in the user's language
 - **Group the findings by task** (task_02 · 02.3) so the correction prompt can be applied task by task.
 - **After a REPROVADO,** the next review covers the fixes and re-checks everything the fixes touched. Do not re-check only the findings you already listed.
 
-In chat, give the verdict, the counts per severity, the top three findings, and the report's path.
+In chat, give the verdict, the counts per severity, the top three findings, the batches with their `type` and `complexity`, and the report's path.
 
 ## When there is no spec
 

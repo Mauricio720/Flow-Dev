@@ -64,8 +64,8 @@ Veja o progresso e a próxima mini-tarefa liberada a qualquer momento: `python3 
 
 ## Revisão final
 <!-- spec-conformance appends one line per final review, e.g.:
-- 2026-11-24 · review-001 · REPROVADO (2 bloqueantes) · reviews/review-001.md
-- 2026-11-25 · review-002 · APROVADO · reviews/review-002.md -->
+- 2026-11-24 · review-001 · REPROVADO (2 bloqueantes) · high · 3 lotes · reviews/review-001.md
+- 2026-11-25 · review-002 · APROVADO · low · 0 lotes · reviews/review-002.md -->
 
 ## Restrições globais
 <!-- Constraints every task must respect, with exact values, from the spec and the project instructions (file-size limits, forbidden changes, UI language, verification commands). One line each. -->
