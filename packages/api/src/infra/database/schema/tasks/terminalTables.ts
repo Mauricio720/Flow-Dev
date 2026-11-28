@@ -6,3 +6,4 @@ export { taskSessionPlanItemDependencies, taskSessionPlanItems, taskSessionPlans
 export { taskSessionPlanRuns } from "./sessionPlanRuns";
 export { taskRouteSwitches } from "./routeSwitches";
 export { taskWorktreeChoices } from "./worktreeChoices";
+export { taskPublications } from "./publications";

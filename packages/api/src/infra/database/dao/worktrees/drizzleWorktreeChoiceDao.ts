@@ -2,7 +2,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import type { SaveWorktreeChoice, WorktreeChoiceDao, WorktreeChoiceState } from "../../../../application/database/dao/worktreeChoiceDao";
 import type { WorktreeMode } from "../../../../application/worktrees/worktreeChoice";
 import type { Database } from "../../client";
-import { taskTerminalSessions, taskWorktreeChoices } from "../../schema";
+import { taskTerminalSessions, taskWorktreeChoices, users } from "../../schema";
 
 async function hasOpenedSession(database: Database, taskId: string) {
   const filter = and(eq(taskTerminalSessions.taskId, taskId), isNull(taskTerminalSessions.launchFailedAt));
@@ -11,10 +11,11 @@ async function hasOpenedSession(database: Database, taskId: string) {
 }
 
 export async function readWorktreeChoiceState(database: Database, taskId: string): Promise<WorktreeChoiceState> {
-  const [row] = await database.select().from(taskWorktreeChoices).where(eq(taskWorktreeChoices.taskId, taskId)).limit(1);
+  const [joined] = await database.select({ row: taskWorktreeChoices, name: users.name, displayName: users.displayName }).from(taskWorktreeChoices).leftJoin(users, eq(users.id, taskWorktreeChoices.removedBy)).where(eq(taskWorktreeChoices.taskId, taskId)).limit(1);
   const opened = await hasOpenedSession(database, taskId);
-  const choice = row ? { mode: row.mode as WorktreeMode, chosenByUserId: row.chosenByUserId, chosenAt: row.chosenAt } : null;
-  return { choice, opened };
+  const row = joined?.row;
+  const choice = row ? { mode: row.mode as WorktreeMode, chosenByUserId: row.chosenByUserId, chosenAt: row.chosenAt, removedAt: row.removedAt, removedBy: row.removedBy } : null;
+  return { choice, opened, removedAt: row?.removedAt ?? null, removedBy: row?.removedBy ?? null, removedByName: joined?.displayName ?? joined?.name ?? null };
 }
 
 export class DrizzleWorktreeChoiceDao implements WorktreeChoiceDao {
@@ -32,5 +33,10 @@ export class DrizzleWorktreeChoiceDao implements WorktreeChoiceDao {
       await database.insert(taskWorktreeChoices).values(values).onConflictDoUpdate({ target: taskWorktreeChoices.taskId, set: { mode: values.mode, chosenByUserId: values.chosenByUserId, chosenAt: values.chosenAt } });
       return true;
     });
+  }
+
+  async markRemoved(input: { taskId: string; actorId: string; at: Date }) {
+    const rows = await this.database.update(taskWorktreeChoices).set({ removedAt: input.at, removedBy: input.actorId }).where(and(eq(taskWorktreeChoices.taskId, input.taskId), isNull(taskWorktreeChoices.removedAt))).returning({ taskId: taskWorktreeChoices.taskId });
+    return rows.length > 0;
   }
 }

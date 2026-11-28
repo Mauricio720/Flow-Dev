@@ -46,6 +46,12 @@ export class DrizzleTerminalSessionDao implements TerminalSessionDao {
     return row !== undefined;
   }
 
+  async hasActiveSessionAtPath(path: string) {
+    const filter = and(eq(taskTerminalSessions.checkoutPath, path), notInArray(taskTerminalSessions.status, [...FINAL_SESSION_STATUSES]));
+    const [row] = await this.database.select({ id: taskTerminalSessions.id }).from(taskTerminalSessions).where(filter).limit(1);
+    return row !== undefined;
+  }
+
   markLaunchFailed(sessionId: string, reason: string) {
     return this.database.transaction(async (tx) => {
       const database = tx as unknown as Database;
