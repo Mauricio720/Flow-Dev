@@ -1,0 +1,76 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it } from "vitest";
+import { SONNET_HIGH, cycleOf, reviewOf } from "@/test/review";
+import { mount } from "@/test/reviewStage";
+import { CRITERIA_PATH, timelineOf } from "@/test/session";
+import { taskApi } from "@/test/taskApi";
+import { planningOf } from "@/test/tasks";
+import { OPUS_MAX } from "@/test/terminal";
+
+const reviewApi = taskApi.review;
+const CRITERIA = { path: CRITERIA_PATH, approvedBy: "Ana", approvedAt: "2026-11-27T14:10:00.000Z" };
+const NO_TASKS = { total: 0, completed: 0 };
+const CONFIRM_TEXT = "Não há critérios aprovados. A revisão confere só a Issue e as regras do projeto, e o relatório sai marcado como sem critérios. Revisar mesmo assim?";
+const START = { name: "Iniciar revisão" };
+const ANYWAY = { name: "Revisar mesmo assim" };
+
+const valueOf = (element: HTMLElement) => (element as HTMLSelectElement).value;
+
+beforeEach(() => {
+  reviewApi.get.query.mockReset();
+  taskApi.session.timeline.query.mockReset().mockResolvedValue(timelineOf());
+});
+
+describe("ReviewStage on a direct work with approved criteria", () => {
+  it("V-12i says what it reviews against, keeps the remembered choices and starts without the criteria flag", async () => {
+    reviewApi.get.query.mockResolvedValue(reviewOf(null, { basis: "criteria", criteria: CRITERIA, tasks: NO_TASKS, defaults: { reviewer: OPUS_MAX, executor: SONNET_HIGH } }));
+    reviewApi.start.mutate.mockResolvedValue(cycleOf({ basis: "criteria" }));
+    mount([]);
+    expect(await screen.findByText(`Revisa contra: Issue #41 e critérios em ${CRITERIA_PATH}`)).toBeTruthy();
+    expect(screen.getAllByLabelText("Modelo").map(valueOf)).toEqual(["opus", "sonnet"]);
+    expect(screen.getAllByLabelText("Esforço").map(valueOf)).toEqual(["max", "high"]);
+    expect(screen.queryByText(/tarefas/)).toBeNull();
+    expect(screen.queryByRole("button", ANYWAY)).toBeNull();
+    await userEvent.click(screen.getByRole("button", START));
+    expect(reviewApi.start.mutate).toHaveBeenCalledWith(expect.not.objectContaining({ withoutCriteria: expect.anything() }));
+    expect(reviewApi.start.mutate).toHaveBeenCalledWith(expect.objectContaining({ reviewer: OPUS_MAX, executor: SONNET_HIGH, partial: false }));
+  });
+
+  it("V-12i keeps showing an earlier cycle opened without criteria as reviewed without criteria", async () => {
+    reviewApi.get.query.mockResolvedValue(reviewOf(cycleOf({ state: "approved", basis: "issue" }), { basis: "issue", criteria: CRITERIA, tasks: NO_TASKS }));
+    mount([]);
+    expect(await screen.findByText("Revisa contra: Issue #41, sem critérios")).toBeTruthy();
+  });
+
+  it("V-12i uses the external Issue number and the criteria path captured by the cycle", async () => {
+    const cycle = cycleOf({ basis: "criteria", criteriaPath: "docs/specs/ciclo-antigo/criterios.md" });
+    reviewApi.get.query.mockResolvedValue(reviewOf(cycle, { basis: "criteria", criteria: CRITERIA, tasks: NO_TASKS }));
+    mount([], false, { publication: null, planning: planningOf({ source: { issueNumber: 42 } as never }) });
+    expect(await screen.findByText("Revisa contra: Issue #42 e critérios em docs/specs/ciclo-antigo/criterios.md")).toBeTruthy();
+  });
+});
+
+describe("ReviewStage on a direct work without approved criteria", () => {
+  beforeEach(() => reviewApi.get.query.mockResolvedValue(reviewOf(null, { basis: null, criteria: null, tasks: NO_TASKS })));
+
+  it("V-12j warns, disables the normal start and starts without criteria only after the exact confirmation", async () => {
+    reviewApi.start.mutate.mockResolvedValue(cycleOf({ basis: "issue" }));
+    mount([]);
+    expect(await screen.findByText("Sem critérios aprovados neste trabalho.")).toBeTruthy();
+    expect((screen.getByRole("button", START) as HTMLButtonElement).disabled).toBe(true);
+    await userEvent.click(screen.getByRole("button", ANYWAY));
+    await userEvent.click(within(screen.getByRole("dialog", { name: CONFIRM_TEXT })).getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(reviewApi.start.mutate).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", ANYWAY));
+    await userEvent.click(within(screen.getByRole("dialog", { name: CONFIRM_TEXT })).getByRole("button", ANYWAY));
+    expect(reviewApi.start.mutate).toHaveBeenCalledWith(expect.objectContaining({ withoutCriteria: true, partial: false, allowOpenSessions: false }));
+  });
+
+  it("V-12j shows a reader no start action and no confirmation", async () => {
+    mount([], true);
+    expect(await screen.findByText("A revisão ainda não começou.")).toBeTruthy();
+    expect(screen.queryAllByRole("button")).toEqual([]);
+  });
+});

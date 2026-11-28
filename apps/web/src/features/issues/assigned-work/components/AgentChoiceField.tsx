@@ -36,7 +36,7 @@ function AgentRadio({ agent, checked, name, onPick }: { agent: AgentOption; chec
   );
 }
 
-function ModelAndEffort({ agents, value, onChange }: FieldProps) {
+export function ModelAndEffort({ agents, value, onChange }: FieldProps) {
   const current = agents.find((agent) => agent.agent === value.agent);
   const models = current?.modelOptions?.map((model) => ({ value: model.id, label: model.label })) ?? (current?.models ?? [value.model]).map((model) => ({ value: model, label: modelLabel(model) }));
   const modelOptions = models.some((option) => option.value === value.model) ? models : [...models, { value: value.model, label: `${value.model} ${UNAVAILABLE_SUFFIX}`, disabled: true }];

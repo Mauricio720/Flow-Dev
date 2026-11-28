@@ -40,3 +40,8 @@ export const reviewingWith = (round: number, agent: string) => `${roundPrefix(ro
 export const executingWith = (round: number, agent: string) => `${roundPrefix(round)}Executando com ${agent}`;
 export const caveatsHeadline = (round: number) => `Aprovada com ressalvas na rodada ${round}. Aceite as ressalvas ou peça mais uma correção.`;
 export const failedRoundHeadline = (round: number) => `Parada por falha na rodada ${round}`;
+
+export const NO_CRITERIA_NOTE = "Sem critérios aprovados neste trabalho.";
+export const NO_CRITERIA_CONFIRM_MESSAGE = "Não há critérios aprovados. A revisão confere só a Issue e as regras do projeto, e o relatório sai marcado como sem critérios. Revisar mesmo assim?";
+export const reviewsAgainstCriteria = (issueNumber: number, path: string) => `Revisa contra: Issue #${issueNumber} e critérios em ${path}`;
+export const reviewsAgainstIssue = (issueNumber: number) => `Revisa contra: Issue #${issueNumber}, sem critérios`;

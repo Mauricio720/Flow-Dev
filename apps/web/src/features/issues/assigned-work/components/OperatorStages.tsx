@@ -7,6 +7,7 @@ import { usePublicationTab } from "../hooks/usePublicationTab";
 import { planningLifecycle } from "../planningModel";
 import { withOperatorPermissions } from "../planningPermissions";
 import { useReviewTab } from "../hooks/useReviewTab";
+import { directReviewAvailable } from "../reviewModel";
 import { useTasksTab } from "../hooks/useTasksTab";
 import { activeSessionTabIds, settledStageTabIds, withSessionAttention } from "../sessionStageModel";
 import { PLANNING_TAB_ID, PLANNING_TAB_LABEL, REVIEW_TAB_ID, SPEC_TAB_ID, TASKS_TAB_ID, planningTabState, type StageTab } from "../stageTabs";
@@ -37,7 +38,7 @@ export function OperatorStages({ project, snapshot, refresh, onFailure }: Props)
   const planning = usePlanningActions({ projectId: project.id, task: detail.task, input: { clear: () => undefined }, onAccepted: refresh, onChanged: refresh, onFailure, planning: detail.planning });
   const lifecycle = planningLifecycle(detail.planning);
   const tasks = useTasksTab({ detail, approved: lifecycle === "approved", reader: !operate, refresh });
-  const review = useReviewTab({ detail, enabled: tasks.readable, reader: !operate, refresh });
+  const review = useReviewTab({ detail, enabled: tasks.readable || directReviewAvailable(detail), reader: !operate, refresh });
   if (lifecycle === null) return null;
   const sessions = detail.execution.sessions;
   const lead: StageTab = { id: PLANNING_TAB_ID, label: PLANNING_TAB_LABEL, state: planningTabState(detail.planning, lifecycle), panel: <PlanningStage detail={detail} actions={operate ? planning : null} onRefresh={() => void refresh()} /> };

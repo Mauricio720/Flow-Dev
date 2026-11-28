@@ -1,11 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { decideRouteSwitch } from "../sessionClient";
-import type { RouteSwitchDecision, SessionScope } from "../sessionContract";
+import type { RouteSwitchChoice, RouteSwitchDecision, SessionScope } from "../sessionContract";
+import { fetchTerminalPreflight } from "../terminalClient";
+import type { AgentChoice, AgentOption } from "../terminalContract";
 import { failureMessage } from "./useSessionActions";
 
 type DecisionFailure = { proposalId: string; message: string };
+type Options = { scope: SessionScope; onSettled: () => void; sessionChoice: AgentChoice | null; needsCatalog: boolean };
 
 function useDecisionKeys() {
   const keys = useRef(new Map<string, string>());
@@ -19,15 +22,27 @@ function useDecisionKeys() {
   };
 }
 
-export function useRouteSwitchDecision(scope: SessionScope, onSettled: () => void) {
+function useSwitchCatalog({ projectId, taskId }: SessionScope, needed: boolean) {
+  const [agents, setAgents] = useState<AgentOption[] | null>(null);
+  useEffect(() => {
+    if (!needed) return;
+    let active = true;
+    fetchTerminalPreflight({ projectId, taskId }).then((preflight) => { if (active) setAgents(preflight?.agents ?? null); }, () => undefined);
+    return () => { active = false; };
+  }, [projectId, taskId, needed]);
+  return agents;
+}
+
+export function useRouteSwitchDecision({ scope, onSettled, sessionChoice, needsCatalog }: Options) {
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [failure, setFailure] = useState<DecisionFailure | null>(null);
   const keyFor = useDecisionKeys();
-  async function decide(proposalId: string, decision: RouteSwitchDecision) {
+  const agents = useSwitchCatalog(scope, needsCatalog);
+  async function decide(proposalId: string, decision: RouteSwitchDecision, choice?: RouteSwitchChoice) {
     setPendingId(proposalId);
     setFailure(null);
     try {
-      await decideRouteSwitch(scope, { proposalId, decision, requestKey: keyFor(proposalId, decision) });
+      await decideRouteSwitch(scope, { proposalId, decision, ...(decision === "confirm" && choice ? { choice } : {}), requestKey: keyFor(proposalId, decision) });
     } catch (error) {
       setFailure({ proposalId, message: failureMessage(error) });
     } finally {
@@ -36,7 +51,7 @@ export function useRouteSwitchDecision(scope: SessionScope, onSettled: () => voi
     }
   }
   const errorFor = (proposalId: string) => (failure?.proposalId === proposalId ? failure.message : null);
-  return { pendingId, errorFor, decide };
+  return { pendingId, errorFor, decide, agents, sessionChoice };
 }
 
 export type RouteSwitchDecisionState = ReturnType<typeof useRouteSwitchDecision>;
