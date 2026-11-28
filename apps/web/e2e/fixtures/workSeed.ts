@@ -72,6 +72,8 @@ export class WorkSeed {
       await sql`update task_issue_sources set current_snapshot_id = null where task_id = ${taskId}`;
       await sql`update tasks set current_revision_id = null, active_operation_id = null, planning_operation_id = null, planning_decision_id = null where id = ${taskId}`;
       await sql`delete from task_session_plan_items where plan_id in (select id from task_session_plans where task_id = ${taskId})`;
+      await sql`delete from task_review_cycles where task_id = ${taskId}`;
+      await sql`delete from task_acceptance_criteria where task_id = ${taskId}`;
       await sql`delete from task_artifact_versions where artifact_id in (select id from task_artifacts where task_id = ${taskId})`;
       for (const table of BEFORE_PLAN_OPERATIONS) await sql`delete from ${sql(table)} where task_id = ${taskId}`;
       await sql`delete from task_operations where task_id = ${taskId} and kind = 'plan'`;

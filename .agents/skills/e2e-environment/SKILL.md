@@ -57,7 +57,7 @@ O servidor (`apps/web/e2e/fakeGithub/`) responde a partir do próprio banco E2E:
 
 - Rota desconhecida: responde 501 e escreve `[fake-github] rota não implementada: ...` no stderr do Playwright. Acrescente a rota em `graphqlRoutes.ts` (casando por um trecho estável da query) ou em `fakeGithubServer.ts` (REST), com os dados em `fakeGithubData.ts`.
 - Para ver todas as chamadas: `E2E_FAKE_GITHUB_LOG=1 pnpm --dir apps/web test:e2e ...`.
-- O token OAuth não é trocado nem renovado: a credencial semeada não expira, e `oauthClient()` continua apontando para o GitHub real.
+- O token OAuth não é trocado nem renovado: a credencial semeada não expira, e `oauthClient()` continua apontando para o GitHub real. `e2eServerEnvironment()` fornece `GITHUB_REPOSITORY_CLIENT_ID` e `GITHUB_REPOSITORY_CLIENT_SECRET` com valores falsos para o worker; eles permitem compor o cliente OAuth sem depender do shell e não são usados para trocar tokens.
 
 ## Depurar uma falha
 
