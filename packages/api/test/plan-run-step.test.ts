@@ -43,6 +43,15 @@ describe("PlanRunStep", () => {
     expect(info).toHaveBeenCalledWith(expect.stringMatching(/^\[plan\] run_completed /));
   });
 
+  it("ends every plan session left waiting once the plan completes", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+    const world = await planRunWorkerWorld((_context, index) => completeTask(index === 0 ? "01" : "02"), TWO_SESSIONS);
+    await world.start();
+    expect(await tickUntil(world, async () => (await runRow(world)).state === "completed")).toBe(true);
+    const ended = async () => (await planSessions(world)).every((session) => session.status === "ended");
+    expect(await tickUntil(world, ended)).toBe(true);
+  });
+
   it("V-06j pauses with the message of the Start button when the start is refused, without retrying", async () => {
     vi.spyOn(console, "info").mockImplementation(() => undefined);
     const world = await planRunWorkerWorld(() => HOLD, TWO_SESSIONS);

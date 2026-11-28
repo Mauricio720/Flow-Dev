@@ -9,6 +9,7 @@ import { taskSessionPlanRuns, taskSessionPlans, taskTerminalRequests, taskTermin
 
 const RUNNING: PlanRunState = "running";
 const PENDING_REQUEST = "pending";
+const PLAN_ITEM_PURPOSE = "plan_item";
 
 export class DrizzlePlanRunWorkerDao implements PlanRunWorkerDao {
   constructor(private readonly database: Database) {}
@@ -28,5 +29,11 @@ export class DrizzlePlanRunWorkerDao implements PlanRunWorkerDao {
   async currentSession(sessionId: string) {
     const [row] = await this.database.select({ status: taskTerminalSessions.status, launchError: taskTerminalSessions.launchError }).from(taskTerminalSessions).where(eq(taskTerminalSessions.id, sessionId)).limit(1);
     return row ? { status: row.status as TerminalSessionStatus, launchError: row.launchError } : null;
+  }
+
+  async openItemSessionIds(taskId: string) {
+    const filter = and(eq(taskTerminalSessions.taskId, taskId), eq(taskTerminalSessions.purpose, PLAN_ITEM_PURPOSE), notInArray(taskTerminalSessions.status, [...FINAL_SESSION_STATUSES]));
+    const rows = await this.database.select({ id: taskTerminalSessions.id }).from(taskTerminalSessions).where(filter);
+    return rows.map((row) => row.id);
   }
 }
