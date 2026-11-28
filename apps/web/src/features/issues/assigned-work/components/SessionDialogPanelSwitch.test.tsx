@@ -30,4 +30,10 @@ describe("SessionDialogPanel route switch choice", () => {
     expect(history).toContain("Ana · PRD → Execução direta · Claude Code · Opus · Máximo");
     expect(history).not.toMatch(CHOICE_CHANGE);
   });
+
+  it("CA-04 does not show the working notice for a running session opened in the terminal", () => {
+    render(<SessionDialogPanel scope={{ projectId: "project", taskId: "task" }} session={sessionOf({ runtime: "terminal", status: "running" })} reader={false} />);
+    expect(screen.getByText("Aberta no terminal")).toBeTruthy();
+    expect(screen.queryByText(/está trabalhando…/)).toBeNull();
+  });
 });

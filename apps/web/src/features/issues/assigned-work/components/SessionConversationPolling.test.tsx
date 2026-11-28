@@ -41,4 +41,16 @@ describe("SessionConversation polling", () => {
     expect(screen.getByRole("status").textContent).toContain("Não é possível confirmar se o agente continua executando.");
     expect(screen.getByText("Vou começar pela análise.")).toBeTruthy();
   });
+
+  it("CA-03 follows the polled status: the working notice leaves on waiting and comes back on running", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    timeline.mockResolvedValueOnce(timelineOf({ status: "running", cursor: "c1" })).mockResolvedValueOnce(timelineOf({ status: "waiting", cursor: "c2" })).mockResolvedValue(timelineOf({ status: "running", cursor: "c3" }));
+    render(<SessionConversation scope={SESSION_SCOPE} session={sessionOf({ runtime: "flow_dev" })} reader={false} />);
+    await act(async () => undefined);
+    expect(screen.getByText("Claude está trabalhando…")).toBeTruthy();
+    await act(async () => { await vi.advanceTimersByTimeAsync(1_500); });
+    expect(screen.queryByText("Claude está trabalhando…")).toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(1_500); });
+    expect(screen.getByText("Claude está trabalhando…")).toBeTruthy();
+  });
 });
