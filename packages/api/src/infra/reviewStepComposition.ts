@@ -10,12 +10,14 @@ import { ReviewStepTurn } from "../application/services/review/reviewStepTurn";
 import { SystemMessageSender } from "../application/services/terminal/systemMessageSender";
 import { FsCheckoutFileReader } from "./terminal/fsCheckoutFileReader";
 import type { WorkerParts } from "./sessionWorkerParts";
+import { DrizzleReviewContractSource } from "./database/dao/review/drizzleReviewContractSource";
 
 export function buildReviewStep(parts: WorkerParts) {
   const { identity, log, now, recorder } = parts;
   const failure = new ReviewStepFailure({ cycles: parts.reviewCycles, now, log });
-  const open = new ReviewStepOpen({ cycles: parts.reviewCycles, launcher: parts.reviewLauncher, failure, hostId: identity.hostId, now, log });
-  const messenger = new ReviewMessenger({ messages: new SystemMessageSender({ messages: parts.messages }), now, log });
+  const contracts = new DrizzleReviewContractSource(parts.database);
+  const open = new ReviewStepOpen({ cycles: parts.reviewCycles, launcher: parts.reviewLauncher, failure, hostId: identity.hostId, now, log, contracts });
+  const messenger = new ReviewMessenger({ messages: new SystemMessageSender({ messages: parts.messages }), now, log, contracts });
   const finisher = new ReviewCycleFinisher({ cycles: parts.reviewCycles, controls: parts.control, log });
   const loader = new ReviewStageLoader({ cycles: parts.reviewCycles, files: new FsCheckoutFileReader(), captureStop: (sessionId, extra) => recorder.captureStop(sessionId, extra) });
   const turn = new ReviewStepTurn({ cycles: parts.reviewCycles, loader, open, messenger, finisher, now, log });

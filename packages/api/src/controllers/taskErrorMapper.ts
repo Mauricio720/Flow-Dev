@@ -36,7 +36,7 @@ function taskErrorCode(reason: TaskError["reason"]): "BAD_REQUEST" | "CONFLICT" 
   const terminalCode = terminalErrorCode(reason) ?? sessionErrorCode(reason) ?? planErrorCode(reason) ?? worktreeErrorCode(reason);
   if (terminalCode) return terminalCode;
   if (reason === "review_cycle_active" || reason === "review_cycle_changed") return "CONFLICT";
-  if (reason === "review_tasks_incomplete" || reason === "review_sessions_open") return "PRECONDITION_FAILED";
+  if (reason === "review_tasks_incomplete" || reason === "review_sessions_open" || reason === "review_criteria_missing") return "PRECONDITION_FAILED";
   if (reason === "review_action_invalid") return "BAD_REQUEST";
   if (reason === "publication_unavailable") return "PRECONDITION_FAILED";
   if (reason === "publication_base_invalid") return "BAD_REQUEST";

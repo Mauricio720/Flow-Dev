@@ -47,4 +47,24 @@ describe("review cycle prompts", () => {
     const result = codexTurnInput({ prompt: reviewInitialPrompt({ folder: FOLDER, partial: false }), contextDir: "/session/context" });
     expect(result.input[0]).toEqual({ type: "skill", name: "spec-conformance", path: "/session/context/skills/spec-conformance/SKILL.md" });
   });
+
+  it("V-09b builds the criteria review prompt against the Issue and the approved criteria, without _tasks.md", () => {
+    const prompt = reviewInitialPrompt({ folder: FOLDER, partial: false, basis: "criteria" });
+    expect(prompt.startsWith("/flow-dev:spec-conformance Revise as mudanças deste trabalho (os commits da branch do trabalho e as mudanças não commitadas) contra a Issue e os critérios aprovados que estão abaixo, além das regras do projeto")).toBe(true);
+    expect(prompt).toContain(`Salve o relatório em ${FOLDER}/reviews/ com o próximo número livre.`);
+    expect(prompt).toContain(`grave em ${DOCUMENT} a linha "etapa: execute"`);
+    expect(prompt).not.toContain("_tasks.md");
+    expect(reviewInitialPrompt({ folder: "docs/specs/issue-42", partial: false, basis: "issue" })).toContain("sem critérios aprovados. Marque o relatório como \"sem critérios\".");
+  });
+
+  it("V-09d adds the criteria rule to every execution prompt of a direct basis only", () => {
+    for (const basis of ["criteria", "issue"] as const) {
+      expect(executeInitialPrompt({ folder: FOLDER, reportPath: REPORT, basis }).endsWith("Não altere os critérios.")).toBe(true);
+      expect(executeContinuation({ folder: FOLDER, reportPath: REPORT, basis }).endsWith("Não altere os critérios.")).toBe(true);
+      expect(caveatsPrompt({ folder: FOLDER, reportPath: REPORT, basis }).endsWith("Não altere os critérios.")).toBe(true);
+      expect(reviewContinuation({ folder: FOLDER, partial: false, basis })).not.toContain("_tasks.md");
+    }
+    expect(executeInitialPrompt({ folder: FOLDER, reportPath: REPORT, basis: "tasks" })).toBe(executeInitialPrompt({ folder: FOLDER, reportPath: REPORT }));
+    expect(executeInitialPrompt({ folder: FOLDER, reportPath: REPORT })).not.toContain("Não altere os critérios.");
+  });
 });

@@ -6,8 +6,8 @@ import { retryPrompt } from "./reviewRetryPrompt";
 const FOLDER = "docs/specs/x";
 const REPORT = "docs/specs/x/reviews/review-004.md";
 
-function cycleAt(round: number, partial = false) {
-  return { round, partial, tasksFolder: FOLDER } as ReviewCycleRecord;
+function cycleAt(round: number, partial = false, basis: ReviewCycleRecord["basis"] = "tasks") {
+  return { round, partial, tasksFolder: FOLDER, basis } as ReviewCycleRecord;
 }
 
 describe("retryPrompt", () => {
@@ -23,5 +23,12 @@ describe("retryPrompt", () => {
 
   it("repeats the caveats message when the round ended with caveats", () => {
     expect(retryPrompt({ cycle: cycleAt(2), role: "execute", reportPath: REPORT, verdict: "caveats" })).toBe(caveatsPrompt({ folder: FOLDER, reportPath: REPORT }));
+  });
+
+  it("V-10d keeps the Issue basis and its mark on review retries and the criteria rule on execution retries", () => {
+    expect(retryPrompt({ cycle: cycleAt(2, false, "issue"), role: "review", reportPath: null, verdict: null })).toBe(reviewContinuation({ folder: FOLDER, partial: false, basis: "issue" }));
+    expect(retryPrompt({ cycle: cycleAt(2, false, "issue"), role: "review", reportPath: null, verdict: null })).toContain("Marque o relatório como \"sem critérios\".");
+    expect(retryPrompt({ cycle: cycleAt(1, false, "criteria"), role: "execute", reportPath: REPORT, verdict: "rejected" })).toContain("Não altere os critérios.");
+    expect(retryPrompt({ cycle: cycleAt(1, false, "criteria"), role: "execute", reportPath: REPORT, verdict: "caveats" })).toContain("Não altere os critérios.");
   });
 });

@@ -57,6 +57,7 @@ export type ApprovedPlanning = {
   reasons: string[];
   uncertainties: string[];
   issue: { number: number; url: string; title: string; body: string };
+  approvedCriteriaPath?: string | null;
 };
 
 export type CreateTerminalSessionInput = {

@@ -1,6 +1,7 @@
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { NewReviewCycle, ReviewCycleDao, ReviewCycleRecord } from "../../../../application/database/dao/reviewCycleDao";
 import type { ReviewAction } from "../../../../application/services/review/reviewCycleTypes";
+import type { ReviewBasis } from "../../../../application/services/review/reviewBasis";
 import type { Database } from "../../client";
 import { taskReviewCycles } from "../../schema";
 import { readReviewCycleView } from "./drizzleReviewCycleView";
@@ -8,7 +9,7 @@ import { readReviewCycleView } from "./drizzleReviewCycleView";
 const OPEN_STATES = ["reviewing", "executing", "caveats", "failed"];
 
 function record(row: typeof taskReviewCycles.$inferSelect): ReviewCycleRecord {
-  return { ...row, reviewer: { agent: row.reviewerAgent as "claude" | "codex", model: row.reviewerModel, effort: row.reviewerEffort }, executor: { agent: row.executorAgent as "claude" | "codex", model: row.executorModel, effort: row.executorEffort }, state: row.state as ReviewCycleRecord["state"], stepRole: row.stepRole as ReviewCycleRecord["stepRole"], pendingAction: row.pendingAction as ReviewAction | null };
+  return { ...row, reviewer: { agent: row.reviewerAgent as "claude" | "codex", model: row.reviewerModel, effort: row.reviewerEffort }, executor: { agent: row.executorAgent as "claude" | "codex", model: row.executorModel, effort: row.executorEffort }, state: row.state as ReviewCycleRecord["state"], stepRole: row.stepRole as ReviewCycleRecord["stepRole"], pendingAction: row.pendingAction as ReviewAction | null, basis: row.basis as ReviewBasis };
 }
 
 export class DrizzleReviewCycleDao implements ReviewCycleDao {
@@ -30,7 +31,7 @@ export class DrizzleReviewCycleDao implements ReviewCycleDao {
   }
 
   async create(input: NewReviewCycle) {
-    const [row] = await this.database.insert(taskReviewCycles).values({ taskId: input.taskId, projectId: input.projectId, hostId: input.hostId, startedBy: input.startedBy, requestKey: input.requestKey, reviewerAgent: input.reviewer.agent, reviewerModel: input.reviewer.model, reviewerEffort: input.reviewer.effort, executorAgent: input.executor.agent, executorModel: input.executor.model, executorEffort: input.executor.effort, tasksFolder: input.tasksFolder, partial: input.partial }).returning();
+    const [row] = await this.database.insert(taskReviewCycles).values({ taskId: input.taskId, projectId: input.projectId, hostId: input.hostId, startedBy: input.startedBy, requestKey: input.requestKey, reviewerAgent: input.reviewer.agent, reviewerModel: input.reviewer.model, reviewerEffort: input.reviewer.effort, executorAgent: input.executor.agent, executorModel: input.executor.model, executorEffort: input.executor.effort, tasksFolder: input.tasksFolder, partial: input.partial, basis: input.basis, criteriaId: input.criteriaId }).returning();
     return record(row!);
   }
 

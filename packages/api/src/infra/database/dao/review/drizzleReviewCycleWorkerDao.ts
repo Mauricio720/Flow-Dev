@@ -10,7 +10,7 @@ const OPEN_STATES = ["reviewing", "executing", "caveats", "failed"];
 const FINAL_SESSION_STATES = ["ended", "launch_failed"];
 
 function cycleRecord(row: typeof taskReviewCycles.$inferSelect): ReviewCycleRecord {
-  return { ...row, reviewer: { agent: row.reviewerAgent as "claude" | "codex", model: row.reviewerModel, effort: row.reviewerEffort }, executor: { agent: row.executorAgent as "claude" | "codex", model: row.executorModel, effort: row.executorEffort }, state: row.state as ReviewCycleRecord["state"], stepRole: row.stepRole as ReviewRole, pendingAction: row.pendingAction as ReviewAction | null };
+  return { ...row, reviewer: { agent: row.reviewerAgent as "claude" | "codex", model: row.reviewerModel, effort: row.reviewerEffort }, executor: { agent: row.executorAgent as "claude" | "codex", model: row.executorModel, effort: row.executorEffort }, state: row.state as ReviewCycleRecord["state"], stepRole: row.stepRole as ReviewRole, pendingAction: row.pendingAction as ReviewAction | null, basis: row.basis as ReviewCycleRecord["basis"] };
 }
 
 export class DrizzleReviewCycleWorkerDao implements ReviewCycleWorkerDao {

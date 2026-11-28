@@ -18,6 +18,10 @@ export const taskRouteSwitches = pgTable("task_route_switches", {
   decidedByUserId: uuid("decided_by_user_id").references(() => users.id, { onDelete: "restrict" }),
   decidedAt: timestamp("decided_at", { withTimezone: true }),
   decisionRequestKey: uuid("decision_request_key"),
+  previousModel: text("previous_model"),
+  previousEffort: text("previous_effort"),
+  chosenModel: text("chosen_model"),
+  chosenEffort: text("chosen_effort"),
   proposedAt: timestamp("proposed_at", { withTimezone: true }).defaultNow().notNull(),
 }, (table) => [
   check("task_route_switches_from_route_check", sql`${table.fromRoute} in ('prd','tech_spec')`),

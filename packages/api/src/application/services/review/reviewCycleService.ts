@@ -12,21 +12,23 @@ import { reviewDefaults } from "./reviewDefaults";
 import { repositoryOf } from "../projects/localCheckoutService";
 import type { TerminalOpenGuard } from "../terminal/terminalOpenGuard";
 import { TaskError } from "../tasks/taskErrors";
-import { requireCompleteTasks, requireNoActiveCycle, requireNoOpenSessions, requireReadableTaskSet, requireReviewChoices } from "./reviewStartChecks";
+import { requireNoActiveCycle, requireNoOpenSessions, requireReviewChoices } from "./reviewStartChecks";
+import { resolveReviewTarget, type ReviewPlanningSource } from "./reviewStartTarget";
+import { upcomingBasis, type ReviewTarget } from "./reviewBasis";
 import { allowedActions } from "./reviewCycleRules";
 import type { ReviewAction } from "./reviewCycleTypes";
 
-export type ReviewStartInput = { taskId: string; projectId: string; actorId: string; requestKey: string; reviewer: AgentChoice; executor: AgentChoice; partial: boolean; allowOpenSessions: boolean };
-export type ReviewCycleServiceDeps = { cycles: Pick<ReviewCycleDao, "findOpen" | "findLatest" | "findByRequestKey" | "create" | "requestAction" | "view">; taskSets: Pick<TaskSetLoader, "load">; sessions: Pick<TerminalExecutionDao, "sessionsOf">; choices: Pick<WorktreeChoiceDao, "state">; projects: { findById(projectId: string): Promise<ProjectRecord | null> }; guard: Pick<TerminalOpenGuard, "assertServiceRunning" | "requireCheckout" | "assertSkills" | "assertTools">; agents: ReadonlySet<SessionAgent>; catalog: SessionCatalogStatus; hostId: string };
+export type ReviewStartInput = { taskId: string; projectId: string; actorId: string; requestKey: string; reviewer: AgentChoice; executor: AgentChoice; partial: boolean; allowOpenSessions: boolean; withoutCriteria?: boolean };
+export type ReviewCycleServiceDeps = { cycles: Pick<ReviewCycleDao, "findOpen" | "findLatest" | "findByRequestKey" | "create" | "requestAction" | "view">; taskSets: Pick<TaskSetLoader, "load">; sessions: Pick<TerminalExecutionDao, "sessionsOf">; choices: Pick<WorktreeChoiceDao, "state">; projects: { findById(projectId: string): Promise<ProjectRecord | null> }; guard: Pick<TerminalOpenGuard, "assertServiceRunning" | "requireCheckout" | "assertSkills" | "assertTools">; agents: ReadonlySet<SessionAgent>; catalog: SessionCatalogStatus; hostId: string; planning: ReviewPlanningSource };
 
 export class ReviewCycleService {
   constructor(private readonly deps: ReviewCycleServiceDeps) {}
 
   async get(input: { taskId: string }): Promise<ReviewGetView> {
-    const [latest, set, sessions] = await Promise.all([this.deps.cycles.findLatest(input.taskId), this.deps.taskSets.load(input.taskId), this.deps.sessions.sessionsOf(input.taskId)]);
+    const [latest, set, sessions, facts] = await Promise.all([this.deps.cycles.findLatest(input.taskId), this.deps.taskSets.load(input.taskId), this.deps.sessions.sessionsOf(input.taskId), this.deps.planning.reviewFacts(input.taskId)]);
     const [cycle, agents] = await Promise.all([latest ? this.deps.cycles.view(latest.id) : Promise.resolve(null), this.agents()]);
     const tasks = set?.problem === null ? set.tasks : [];
-    return { cycle, defaults: reviewDefaults(latest), tasks: { total: tasks.length, completed: tasks.filter((task) => task.status === "completed").length }, activeSessions: sessions.filter((session) => isActiveSession(session.status)).length, agents };
+    return { cycle, defaults: reviewDefaults(latest), tasks: { total: tasks.length, completed: tasks.filter((task) => task.status === "completed").length }, activeSessions: sessions.filter((session) => isActiveSession(session.status)).length, agents, basis: latest?.basis ?? upcomingBasis(facts), criteria: criteriaView(facts) };
   }
 
   private async agents() {
@@ -38,8 +40,7 @@ export class ReviewCycleService {
     const existing = await this.deps.cycles.findByRequestKey(input.actorId, input.requestKey);
     if (existing) return this.viewOf(existing.id);
     requireOpenWork(await this.deps.choices.state(input.taskId));
-    const set = requireReadableTaskSet(await this.deps.taskSets.load(input.taskId));
-    requireCompleteTasks(set, input.partial);
+    const target = await resolveReviewTarget({ planning: this.deps.planning, taskSets: this.deps.taskSets }, { taskId: input.taskId, partial: input.partial, withoutCriteria: input.withoutCriteria ?? false });
     const [open, sessions] = await Promise.all([this.deps.cycles.findOpen(input.taskId), this.deps.sessions.sessionsOf(input.taskId)]);
     requireNoActiveCycle(open);
     requireNoOpenSessions(sessions.filter((session) => isActiveSession(session.status)).length, input.allowOpenSessions);
@@ -49,7 +50,7 @@ export class ReviewCycleService {
     if (!project) throw new TaskError("project_unavailable");
     await this.deps.guard.requireCheckout({ userId: input.actorId, projectId: input.projectId, repository: repositoryOf(project) });
     await this.deps.guard.assertSkills();
-    const created = await this.createCycle(input, set.folder);
+    const created = await this.createCycle(input, target);
     return this.viewOf(created.id);
   }
 
@@ -62,8 +63,8 @@ export class ReviewCycleService {
     return this.viewOf(updated.id);
   }
 
-  private async createCycle(input: ReviewStartInput, tasksFolder: string) {
-    const cycle: NewReviewCycle = { taskId: input.taskId, projectId: input.projectId, hostId: this.deps.hostId, startedBy: input.actorId, requestKey: input.requestKey, reviewer: input.reviewer, executor: input.executor, tasksFolder, partial: input.partial };
+  private async createCycle(input: ReviewStartInput, target: ReviewTarget) {
+    const cycle: NewReviewCycle = { taskId: input.taskId, projectId: input.projectId, hostId: this.deps.hostId, startedBy: input.actorId, requestKey: input.requestKey, reviewer: input.reviewer, executor: input.executor, tasksFolder: target.folder, partial: input.partial, basis: target.basis, criteriaId: target.criteriaId };
     try {
       return await this.deps.cycles.create(cycle);
     } catch (error) {
@@ -86,4 +87,9 @@ function constraintName(error: unknown) {
   const candidate = error as { constraint_name?: unknown; cause?: { constraint_name?: unknown } };
   const name = candidate.cause?.constraint_name ?? candidate.constraint_name;
   return typeof name === "string" ? name : null;
+}
+
+function criteriaView(facts: Awaited<ReturnType<ReviewPlanningSource["reviewFacts"]>>) {
+  const criteria = facts?.approvedCriteria;
+  return criteria ? { path: criteria.path, approvedBy: criteria.approvedBy, approvedAt: criteria.approvedAt?.toISOString() ?? null } : null;
 }

@@ -3,6 +3,8 @@ import type { HookPayload } from "../../terminal/agentSessionRuntime";
 import type { SessionMessageDao } from "../../terminal/sessionInteractionPorts";
 import type { CaptureCandidate } from "./artifactCapturePlan";
 import type { RouteSwitchService } from "./routeSwitchService";
+import type { CriteriaService } from "./criteriaService";
+import { parseCriteriaBlock } from "./criteriaBlock";
 import { MAX_STORED_TEXT_LENGTH, truncateWithMarker } from "./sessionInteractionLimits";
 import { errorFields, type SessionLog } from "./sessionLog";
 import { parseRouteSwitchBlock } from "./routeSwitchBlock";
@@ -12,7 +14,7 @@ export type RecorderEvents = {
   capture(sessionId: string, trigger: ArtifactCaptureTrigger, extra?: CaptureCandidate[]): Promise<void>;
 };
 
-export type RecorderDeps = { messages: Pick<SessionMessageDao, "insertAssistantMessage">; events: RecorderEvents; routeSwitches?: Pick<RouteSwitchService, "propose">; log: SessionLog };
+export type RecorderDeps = { messages: Pick<SessionMessageDao, "insertAssistantMessage">; events: RecorderEvents; routeSwitches?: Pick<RouteSwitchService, "propose">; criteria?: Pick<CriteriaService, "propose">; log: SessionLog };
 const STOP_CAPTURE_TRIGGER = "stop";
 
 export class SessionRecorder {
@@ -27,7 +29,19 @@ export class SessionRecorder {
     } catch (error) {
       this.deps.log.error("record_text_failed", { sessionId, ...errorFields(error) });
     }
-    if (assistantMessageId) await this.detectRouteSwitch(sessionId, assistantMessageId, text);
+    if (!assistantMessageId) return;
+    await this.detectRouteSwitch(sessionId, assistantMessageId, text);
+    await this.detectCriteria(sessionId, assistantMessageId, text);
+  }
+
+  private async detectCriteria(sessionId: string, assistantMessageId: string, text: string) {
+    if (!this.deps.criteria) return;
+    try {
+      const { block } = parseCriteriaBlock(text);
+      if (block) await this.deps.criteria.propose({ sessionId, assistantMessageId, block });
+    } catch (error) {
+      this.deps.log.error("criteria_detect_failed", { sessionId, ...errorFields(error) });
+    }
   }
 
   private async detectRouteSwitch(sessionId: string, assistantMessageId: string, text: string) {

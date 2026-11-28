@@ -49,7 +49,7 @@ export class ReviewStepActions {
     const next = applyAction({ state: cycle.state, role: cycle.stepRole, round: cycle.round }, "fix");
     const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: next.state, stepRole: next.role, round: next.round, stepStartedAt: at, failure: null } });
     if (!updated) return;
-    const content = caveatsPrompt({ folder: updated.tasksFolder, reportPath });
+    const content = caveatsPrompt({ folder: updated.tasksFolder, reportPath, basis: updated.basis });
     if (!updated.executeSessionId) return void await this.deps.open.open({ cycle: updated, role: "execute", reportPath, prompt: content });
     await this.deps.messenger.send({ cycle: updated, role: "execute", sessionId: updated.executeSessionId, content, round: updated.round, startedAt: at });
   }

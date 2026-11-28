@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { PERMISSION_DECISIONS } from "../application/terminal/sessionInteraction";
+import { CRITERIA_ADJUSTMENT_LIMIT } from "../application/terminal/acceptanceCriteria";
 
 const TRANSPORT_TEXT_LIMIT = 200_000;
 const TRANSPORT_FREE_TEXT_LIMIT = 10_000;
@@ -16,4 +17,7 @@ export const sessionSendInputSchema = sessionScope.extend({ content: z.string().
 export const sessionControlInputSchema = sessionScope.strict();
 export const sessionAnswerQuestionInputSchema = scope.extend({ requestId: z.string().uuid(), answers: z.record(z.string().max(MAX_KEY_LENGTH), answer).refine((value) => Object.keys(value).length <= MAX_QUESTIONS_PER_REQUEST) }).strict();
 export const sessionDecidePermissionInputSchema = scope.extend({ requestId: z.string().uuid(), decision: z.enum(PERMISSION_DECISIONS), reason: z.string().max(TRANSPORT_FREE_TEXT_LIMIT).optional() }).strict();
-export const sessionDecideRouteSwitchInputSchema = sessionScope.extend({ proposalId: z.string().uuid(), decision: z.enum(["confirm", "decline"]), requestKey: z.string().uuid() }).strict();
+const CHOICE_VALUE_LIMIT = 64;
+const routeSwitchChoice = z.object({ model: z.string().min(1).max(CHOICE_VALUE_LIMIT), effort: z.string().min(1).max(CHOICE_VALUE_LIMIT) }).strict();
+export const sessionDecideRouteSwitchInputSchema = sessionScope.extend({ proposalId: z.string().uuid(), decision: z.enum(["confirm", "decline"]), choice: routeSwitchChoice.optional(), requestKey: z.string().uuid() }).strict();
+export const sessionDecideCriteriaInputSchema = sessionScope.extend({ criteriaId: z.string().uuid(), artifactVersion: z.number().int().positive(), decision: z.enum(["approve", "adjust"]), adjustment: z.string().max(CRITERIA_ADJUSTMENT_LIMIT).optional(), requestKey: z.string().uuid() }).strict();

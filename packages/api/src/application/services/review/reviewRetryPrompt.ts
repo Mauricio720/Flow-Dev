@@ -8,8 +8,8 @@ export type RetryPromptInput = { cycle: ReviewCycleRecord; role: ReviewRole; rep
 
 export function retryPrompt(input: RetryPromptInput) {
   const { cycle, role, reportPath, verdict } = input;
-  const folder = cycle.tasksFolder;
-  if (role === "review") return cycle.round === FIRST_ROUND ? reviewInitialPrompt({ folder, partial: cycle.partial }) : reviewContinuation({ folder, partial: cycle.partial });
-  if (verdict === "caveats") return caveatsPrompt({ folder, reportPath: reportPath! });
-  return cycle.round === FIRST_ROUND ? executeInitialPrompt({ folder, reportPath: reportPath! }) : executeContinuation({ folder, reportPath: reportPath! });
+  const { tasksFolder: folder, basis } = cycle;
+  if (role === "review") return cycle.round === FIRST_ROUND ? reviewInitialPrompt({ folder, partial: cycle.partial, basis }) : reviewContinuation({ folder, partial: cycle.partial, basis });
+  if (verdict === "caveats") return caveatsPrompt({ folder, reportPath: reportPath!, basis });
+  return cycle.round === FIRST_ROUND ? executeInitialPrompt({ folder, reportPath: reportPath!, basis }) : executeContinuation({ folder, reportPath: reportPath!, basis });
 }

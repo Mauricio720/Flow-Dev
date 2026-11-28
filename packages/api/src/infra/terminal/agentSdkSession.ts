@@ -1,10 +1,11 @@
 import { query, type CanUseTool, type PermissionResult, type Query } from "@anthropic-ai/claude-agent-sdk";
-import type { RuntimeExit, RuntimeHandle, RuntimeHandlers } from "../../application/terminal/agentSessionRuntime";
+import type { AppliedChoice, RuntimeExit, RuntimeHandle, RuntimeHandlers } from "../../application/terminal/agentSessionRuntime";
 import type { PermissionMode } from "../../application/terminal/sessionInteraction";
 import { errorFields, type SessionLog } from "../../application/services/terminal/sessionLog";
 import { UserMessageQueue } from "./agentSdkMessageStream";
 import { buildHooks } from "./agentSdkHooks";
 import { agentSdkExit } from "./agentSdkExit";
+import { AgentSdkChoice } from "./agentSdkChoice";
 import { AgentInfoReporter } from "./agentSdkInfoReporter";
 import { assistantTextOf, initSessionId, launchBlockingText } from "./agentSdkMessages";
 import { buildQueryOptions } from "./agentSdkQueryOptions";
@@ -24,8 +25,11 @@ export class AgentSdkSession implements RuntimeHandle {
   private readonly agentInfo = new AgentInfoReporter((info) => this.setup.handlers.onAgentInfo?.(info));
   private readonly stderrTail = new StderrTail();
   private readonly finished: Promise<void>;
+  private readonly choice: AgentSdkChoice;
+  readonly applyChoice = (choice: AppliedChoice) => this.choice.apply(this.current, choice);
 
   constructor(private readonly setup: AgentSdkSetup, private readonly deps: AgentSdkDeps) {
+    this.choice = new AgentSdkChoice({ model: setup.model, effort: setup.effort });
     this.queue.push(setup.firstMessage);
     this.finished = this.run();
   }
@@ -70,7 +74,10 @@ export class AgentSdkSession implements RuntimeHandle {
     this.agentInfo.observe(message);
     if (id && this.claudeSessionId === null) this.announceStart(id);
     const blocked = launchBlockingText(message);
-    if (blocked !== null && !this.spoke) return this.abort({ kind: "failed", detail: blocked });
+    if (blocked !== null && !this.spoke) {
+      this.finish({ kind: "failed", detail: blocked });
+      return void this.close();
+    }
     const text = assistantTextOf(message);
     if (text === null) return;
     this.spoke = true;
@@ -80,11 +87,6 @@ export class AgentSdkSession implements RuntimeHandle {
   private announceStart(claudeSessionId: string) {
     this.claudeSessionId = claudeSessionId;
     this.setup.handlers.onHook(sessionStartHook({ claudeSessionId, cwd: this.setup.cwd, source: this.setup.resumeId ? "resume" : "startup" }));
-  }
-
-  private abort(outcome: RuntimeExit) {
-    this.finish(outcome);
-    void this.close();
   }
 
   private readonly canUseTool: CanUseTool = async (toolName, input, options) => (await this.setup.handlers.onPermission({ toolName, input, toolUseId: options.toolUseID, suggestions: options.suggestions ?? [] })) as PermissionResult;
