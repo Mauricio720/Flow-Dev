@@ -61,4 +61,14 @@ describe("SessionDialog", () => {
     await act(async () => { await new Promise((resolve) => requestAnimationFrame(resolve)); });
     expect(document.activeElement).toBe(button);
   });
+
+  it("closes when the click lands outside the panel and stays open on clicks inside it", async () => {
+    await mount("running", [runningSession()]);
+    await userEvent.click(screen.getByRole("button", { name: /^Ver terminal/ }));
+    const dialog = screen.getByRole("dialog", { name: "Terminal" });
+    await userEvent.click(within(dialog).getByText("Conta: Trabalho"));
+    expect(screen.getByRole("dialog", { name: "Terminal" })).toBeTruthy();
+    await userEvent.click(dialog);
+    expect(screen.queryByRole("dialog", { name: "Terminal" })).toBeNull();
+  });
 });
