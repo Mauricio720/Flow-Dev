@@ -7,4 +7,5 @@ export interface PlanRunWorkerDao {
   listRunningForHost(hostId: string): Promise<PlanRunRecord[]>;
   agentWorking(taskId: string): Promise<boolean>;
   currentSession(sessionId: string): Promise<PlanRunCurrentSession | null>;
+  openItemSessionIds(taskId: string): Promise<string[]>;
 }
