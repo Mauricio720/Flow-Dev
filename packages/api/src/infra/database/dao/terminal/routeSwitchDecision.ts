@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import type { DecideInput, DecideOutcome, RouteSwitchRecord } from "../../../../application/database/dao/routeSwitchDao";
 import type { Database } from "../../client";
-import { taskRouteSwitches } from "../../schema";
+import { taskRouteSwitches, taskTerminalSessions } from "../../schema";
 import { DrizzleSessionMessageDao } from "./drizzleSessionMessageDao";
 import { findById } from "./routeSwitchReads";
 
@@ -22,7 +22,7 @@ function isSecondConfirmation(error: unknown) {
 }
 
 async function updatePending(database: Database, input: DecideInput) {
-  const [row] = await database.update(taskRouteSwitches).set({ status: decidedStatus(input.decision), decidedByUserId: input.actorId, decidedAt: input.decidedAt, decisionRequestKey: input.requestKey }).where(and(eq(taskRouteSwitches.id, input.proposalId), eq(taskRouteSwitches.sessionId, input.sessionId), eq(taskRouteSwitches.status, PENDING))).returning({ id: taskRouteSwitches.id });
+  const [row] = await database.update(taskRouteSwitches).set({ status: decidedStatus(input.decision), decidedByUserId: input.actorId, decidedAt: input.decidedAt, decisionRequestKey: input.requestKey, ...input.choice }).where(and(eq(taskRouteSwitches.id, input.proposalId), eq(taskRouteSwitches.sessionId, input.sessionId), eq(taskRouteSwitches.status, PENDING))).returning({ id: taskRouteSwitches.id });
   return row ?? null;
 }
 
@@ -37,8 +37,15 @@ async function insertDecisionMessage(database: Database, input: DecideInput) {
   if (!inserted.created) throw new Error("route_switch_message_conflict");
 }
 
+async function applySessionChoice(database: Database, input: DecideInput) {
+  const chosen = input.choice;
+  if (!chosen?.chosenModel || !chosen.chosenEffort) return;
+  await database.update(taskTerminalSessions).set({ model: chosen.chosenModel, effort: chosen.chosenEffort }).where(eq(taskTerminalSessions.id, input.sessionId));
+}
+
 async function decideInTransaction(database: Database, input: DecideInput): Promise<DecideOutcome> {
   if (!await updatePending(database, input)) return existingOutcome(database, input);
+  await applySessionChoice(database, input);
   await insertDecisionMessage(database, input);
   const record = await findById(database, input.proposalId) as RouteSwitchRecord;
   return { outcome: "decided", record };

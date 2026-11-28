@@ -82,7 +82,7 @@ export class ReviewStepTurn {
       await this.deps.open.open({ cycle: updated, role: "execute", reportPath });
       return;
     }
-    const content = executeContinuation({ folder: previous.tasksFolder, reportPath });
+    const content = executeContinuation({ folder: previous.tasksFolder, reportPath, basis: previous.basis });
     await this.deps.messenger.send({ cycle: updated, role: "execute", sessionId: updated.executeSessionId, content, round: previous.round, startedAt: at });
   }
 
@@ -91,7 +91,7 @@ export class ReviewStepTurn {
       await this.deps.open.open({ cycle, role: "review", reportPath: "" });
       return;
     }
-    const content = reviewContinuation({ folder: cycle.tasksFolder, partial: cycle.partial });
+    const content = reviewContinuation({ folder: cycle.tasksFolder, partial: cycle.partial, basis: cycle.basis });
     await this.deps.messenger.send({ cycle, role: "review", sessionId: cycle.reviewSessionId, content, round: cycle.round, startedAt: at });
   }
 }

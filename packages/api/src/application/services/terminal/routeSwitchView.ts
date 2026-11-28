@@ -14,6 +14,10 @@ function buildView(record: RouteSwitchRecord, state: RouteSwitchState): RouteSwi
     decidedBy: record.decidedByName,
     decidedAt: record.decidedAt?.toISOString() ?? null,
     proposedAt: record.proposedAt.toISOString(),
+    previousModel: record.previousModel,
+    previousEffort: record.previousEffort,
+    chosenModel: record.chosenModel,
+    chosenEffort: record.chosenEffort,
   };
 }
 

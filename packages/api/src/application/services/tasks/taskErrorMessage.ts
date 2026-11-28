@@ -11,6 +11,7 @@ export function taskErrorMessage(reason: TaskError["reason"], fieldErrors?: Reco
   if (reason === "review_cycle_changed") return "A revisão mudou. Veja o estado atual.";
   if (reason === "review_tasks_incomplete") return `Faltam ${fieldErrors?.count ?? "0"} de ${fieldErrors?.total ?? "0"} tarefas`;
   if (reason === "review_sessions_open") return `Há ${fieldErrors?.count ?? "0"} sessões abertas neste trabalho. A revisão pode ver mudanças que elas ainda estão fazendo. Iniciar mesmo assim?`;
+  if (reason === "review_criteria_missing") return "Sem critérios aprovados neste trabalho.";
   if (reason === "review_action_invalid") return "Esta ação não está disponível para o estado atual da revisão.";
   if (reason === "publication_unavailable") return publicationBlockMessage(fieldErrors?.blockReason);
   if (reason === "publication_base_invalid") return fieldErrors?.baseBranch ?? "A base do PR é inválida.";

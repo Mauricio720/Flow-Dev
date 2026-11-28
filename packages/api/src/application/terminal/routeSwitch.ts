@@ -4,7 +4,9 @@ export type RouteSwitchState = RouteSwitchStatus | "expired";
 export type RouteSwitchFromRoute = "prd" | "tech_spec";
 export type RouteSwitchDecision = "confirm" | "decline";
 export type RouteSwitchDiscardReason = "declined_without_answer" | "spec_exists" | "already_switched" | "malformed";
-export type RouteSwitchView = {
+export type RouteSwitchChoice = { model: string; effort: string };
+export type RouteSwitchChoiceChange = { previousModel: string | null; previousEffort: string | null; chosenModel: string | null; chosenEffort: string | null };
+export type RouteSwitchView = RouteSwitchChoiceChange & {
   id: string;
   fromRoute: RouteSwitchFromRoute;
   toRoute: "direct_execution";

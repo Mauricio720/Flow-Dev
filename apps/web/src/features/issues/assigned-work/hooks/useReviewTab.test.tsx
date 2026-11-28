@@ -9,8 +9,8 @@ import { useReviewTab } from "./useReviewTab";
 const reviewApi = taskApi.review;
 const POLL_MS = 3_000;
 
-function Host() {
-  const { tab } = useReviewTab({ detail: detailWith([]), enabled: true, reader: false, refresh: async () => undefined });
+function Host({ enabled = true }: { enabled?: boolean }) {
+  const { tab } = useReviewTab({ detail: detailWith([]), enabled, reader: false, refresh: async () => undefined });
   return <>{tab?.panel}</>;
 }
 
@@ -35,5 +35,12 @@ describe("useReviewTab", () => {
     await advance(POLL_MS);
     expect(reviewApi.get.query).toHaveBeenCalledTimes(3);
     expect(screen.getByRole("region", { name: "Revisão da feature" })).toBeTruthy();
+  });
+
+  it("V-12h gives no tab and never reads the review while the tab is not enabled", async () => {
+    render(<Host enabled={false} />);
+    await advance(POLL_MS);
+    expect(reviewApi.get.query).not.toHaveBeenCalled();
+    expect(screen.queryByRole("region", { name: "Revisão da feature" })).toBeNull();
   });
 });

@@ -8,3 +8,13 @@ The original `0000_catalog.sql` and `0001_auth_access.sql` migrations remain par
 4. Run `pnpm --dir packages/api db:migrate`. The final migration checks complete coverage, copies verified identities, and applies `NOT NULL`, uniqueness, validation, and immutable identity rules in one transaction. Any missing mapping leaves the projects table unchanged; fix the manifest and repeat steps 3–4.
 
 Use `catalog:import` without `--backfill` only to import verified projects during normal operation. Never fill the staging table with IDs copied from an unverified source.
+
+# 0060 acceptance criteria
+
+`0060_acceptance_criteria.sql` is additive and has no backfill. It creates `task_acceptance_criteria`, adds the nullable `previous_model`, `previous_effort`, `chosen_model` and `chosen_effort` columns to `task_route_switches`, and adds `basis` (NOT NULL DEFAULT `'tasks'`) and `criteria_id` to `task_review_cycles`. Existing cycles stay with `basis = 'tasks'` and existing route switches keep the four choice columns empty. The number 0060 was reserved because 0058 and 0059 belong to Issues #11 and #20; check for collisions when merging.
+
+To roll back:
+
+1. Stop every active review cycle whose basis is not `tasks`. After the rollback those cycles would be read as task-set reviews and fail the task-set guard:
+   `UPDATE task_review_cycles SET state = 'stopped', ended_at = now() WHERE basis IN ('criteria','issue') AND state NOT IN ('approved','accepted','stopped');`
+2. Run `0060_acceptance_criteria_rollback.sql`. It drops the cycle constraints and the `criteria_id` foreign key before the columns, then the route switch columns, then the `task_acceptance_criteria` table. Cycles, rounds and route switches are kept; the recorded criteria, the review basis and the model/effort chosen in route switches are lost.

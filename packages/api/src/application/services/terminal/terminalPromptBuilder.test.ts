@@ -13,7 +13,7 @@ const SOURCE: PromptSource = {
   reasons: ["Mudança de texto", "Um arquivo"],
   uncertainties: ["Confirmar o idioma"],
 };
-const DIRECT_COMMAND = "/flow-dev:direct-executor Implemente a Issue abaixo. Rode as verificações do projeto antes de terminar e resuma o que mudou e o que foi verificado. Não faça commit, push nem PR sem eu pedir.";
+const DIRECT_COMMAND = "/flow-dev:direct-executor Prepare a implementação da Issue abaixo. Antes de qualquer outra mudança, grave os critérios de aceite em docs/specs/<pasta>/criterios.md";
 const SPEC_COMMAND = "/flow-dev:spec-writer Escreva a spec da Issue abaixo e pare para minha revisão. Não implemente ainda.";
 const TRUNCATION_MARKER = "[corpo cortado — leia a Issue completa no link]";
 
@@ -53,6 +53,7 @@ describe("buildDefaultPrompt", () => {
       expect(prompt).toContain("não implemente antes dela");
     }
     expect(buildDefaultPrompt(SOURCE)).not.toContain("flow-dev-troca-de-rota");
+    expect(buildDefaultPrompt({ ...SOURCE, route: "prd", approvedCriteriaPath: "docs/specs/a/criterios.md" }).startsWith(SPEC_COMMAND)).toBe(true);
   });
 
   it("V-07d puts the originating approved route and switch suffix in the direct prompt", () => {

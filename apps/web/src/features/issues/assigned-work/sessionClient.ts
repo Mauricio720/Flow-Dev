@@ -1,5 +1,5 @@
 import { trpc } from "@/lib/trpc/client";
-import type { PermissionDecision, QuestionAnswers, RouteSwitchDecision, SessionScope, TaskScope } from "./sessionContract";
+import type { CriteriaDecisionInput, PermissionDecision, QuestionAnswers, RouteSwitchChoice, RouteSwitchDecision, SessionScope, TaskScope } from "./sessionContract";
 
 export function fetchSessionTimeline(scope: SessionScope, after: string | undefined) {
   return trpc.tasks.session.timeline.query({ ...scope, after });
@@ -17,8 +17,12 @@ export function decideSessionPermission(scope: TaskScope, input: { requestId: st
   return trpc.tasks.session.decidePermission.mutate({ projectId: scope.projectId, taskId: scope.taskId, ...input });
 }
 
-export function decideRouteSwitch(scope: SessionScope, input: { proposalId: string; decision: RouteSwitchDecision; requestKey: string }) {
+export function decideRouteSwitch(scope: SessionScope, input: { proposalId: string; decision: RouteSwitchDecision; choice?: RouteSwitchChoice; requestKey: string }) {
   return trpc.tasks.session.decideRouteSwitch.mutate({ ...scope, ...input });
+}
+
+export function decideCriteria(scope: SessionScope, input: CriteriaDecisionInput) {
+  return trpc.tasks.session.decideCriteria.mutate({ ...scope, ...input });
 }
 
 export function interruptSession(scope: SessionScope) {

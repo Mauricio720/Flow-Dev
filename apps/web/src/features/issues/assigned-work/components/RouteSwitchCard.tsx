@@ -1,23 +1,49 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { AGENT_FIELD_LABEL, agentLabel } from "../agentChoiceCopy";
 import { CONFIRM_SWITCH_LABEL, DECLINE_SWITCH_LABEL, ROUTE_SWITCH_CARD_LABEL, ROUTE_SWITCH_REASONS_LABEL, routeTrail, switchStateNote } from "../routeSwitchCopy";
-import type { RouteSwitchDecision, RouteSwitchView } from "../sessionContract";
+import type { RouteSwitchChoice, RouteSwitchDecision, RouteSwitchView } from "../sessionContract";
+import type { AgentChoice, AgentOption } from "../terminalContract";
+import { ModelAndEffort } from "./AgentChoiceField";
 
-type Props = { proposal: RouteSwitchView; canDecide: boolean; pending: boolean; error: string | null; onDecide: (decision: RouteSwitchDecision) => void };
+type Props = { proposal: RouteSwitchView; canDecide: boolean; pending: boolean; error: string | null; agents?: AgentOption[] | null; sessionChoice?: AgentChoice | null; onDecide: (decision: RouteSwitchDecision, choice?: RouteSwitchChoice) => void };
+type ChoiceProps = { agents: AgentOption[]; value: AgentChoice; pending: boolean; onChange: (choice: AgentChoice) => void };
 
 const FRAME = "space-y-3 rounded-xl border-2 border-clarify/40 bg-raised p-4";
 
-function SwitchActions({ pending, onDecide }: Pick<Props, "pending" | "onDecide">) {
+function SwitchChoice({ agents, value, pending, onChange }: ChoiceProps) {
+  return (
+    <fieldset disabled={pending} className="grid gap-3 sm:grid-cols-3">
+      <p className="flex flex-col gap-1 text-sm"><span className="text-xs text-ink-3">{AGENT_FIELD_LABEL}</span><span className="flex h-9 items-center text-ink">{agentLabel(value.agent)}</span></p>
+      <ModelAndEffort agents={agents} value={value} onChange={onChange} />
+    </fieldset>
+  );
+}
+
+function SwitchActions({ pending, onConfirm, onDecline }: { pending: boolean; onConfirm: () => void; onDecline: () => void }) {
   return (
     <div className="flex flex-wrap gap-2">
-      <Button type="button" disabled={pending} aria-busy={pending} onClick={() => onDecide("confirm")}>{CONFIRM_SWITCH_LABEL}</Button>
-      <Button type="button" variant="outline" disabled={pending} aria-busy={pending} onClick={() => onDecide("decline")}>{DECLINE_SWITCH_LABEL}</Button>
+      <Button type="button" disabled={pending} aria-busy={pending} onClick={onConfirm}>{CONFIRM_SWITCH_LABEL}</Button>
+      <Button type="button" variant="outline" disabled={pending} aria-busy={pending} onClick={onDecline}>{DECLINE_SWITCH_LABEL}</Button>
     </div>
   );
 }
 
-export function RouteSwitchCard({ proposal, canDecide, pending, error, onDecide }: Props) {
+function DecidableSwitch({ pending, agents, sessionChoice, onDecide }: Pick<Props, "pending" | "agents" | "sessionChoice" | "onDecide">) {
+  const [choice, setChoice] = useState(sessionChoice ?? null);
+  const selectable = agents && choice ? { agents, value: choice } : null;
+  const confirm = () => (selectable ? onDecide("confirm", { model: selectable.value.model, effort: selectable.value.effort }) : onDecide("confirm"));
+  return (
+    <>
+      {selectable && <SwitchChoice agents={selectable.agents} value={selectable.value} pending={pending} onChange={setChoice} />}
+      <SwitchActions pending={pending} onConfirm={confirm} onDecline={() => onDecide("decline")} />
+    </>
+  );
+}
+
+export function RouteSwitchCard({ proposal, canDecide, pending, error, agents, sessionChoice, onDecide }: Props) {
   const decidable = proposal.state === "pending" && canDecide;
   return (
     <section aria-label={ROUTE_SWITCH_CARD_LABEL} className={FRAME}>
@@ -27,7 +53,7 @@ export function RouteSwitchCard({ proposal, canDecide, pending, error, onDecide 
         {proposal.reasons.map((reason, index) => <li key={`${index}:${reason}`}>{reason}</li>)}
       </ul>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      {decidable ? <SwitchActions pending={pending} onDecide={onDecide} /> : <p className="text-xs text-ink-3">{switchStateNote(proposal)}</p>}
+      {decidable ? <DecidableSwitch pending={pending} agents={agents} sessionChoice={sessionChoice} onDecide={onDecide} /> : <p className="text-xs text-ink-3">{switchStateNote(proposal)}</p>}
     </section>
   );
 }

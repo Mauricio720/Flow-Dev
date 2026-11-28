@@ -6,7 +6,7 @@ import type { TerminalSessionStatus } from "../../../../application/terminal/ter
 import type { MessageRole, RequestKind, RequestPayload, RequestStatus } from "../../../../application/terminal/sessionInteraction";
 import type { SessionMessageRecord, SessionRequestRecord } from "../../../../application/terminal/sessionInteractionPorts";
 import type { Database } from "../../client";
-import { taskRouteSwitches, taskTerminalEvents, taskTerminalMessages, taskTerminalRequests, taskTerminalSessions, users } from "../../schema";
+import { taskAcceptanceCriteria, taskRouteSwitches, taskTerminalEvents, taskTerminalMessages, taskTerminalRequests, taskTerminalSessions, users } from "../../schema";
 
 export type ChangeWindow = { sessionId: string; since: Date; limit: number };
 
@@ -45,8 +45,8 @@ export async function latestEvents(database: Database, sessionId: string, limit:
 }
 
 export async function countEntries(database: Database, sessionId: string) {
-  const [messageCount, requestCount, eventCount, switchCount] = await Promise.all([messages, requests, events, taskRouteSwitches].map((table) => database.select({ total: count() }).from(table).where(eq(table.sessionId, sessionId))));
-  return messageCount![0]!.total + requestCount![0]!.total + eventCount![0]!.total + switchCount![0]!.total;
+  const counts = await Promise.all([messages, requests, events, taskRouteSwitches, taskAcceptanceCriteria].map((table) => database.select({ total: count() }).from(table).where(eq(table.sessionId, sessionId))));
+  return counts.reduce((total, rows) => total + rows[0]!.total, 0);
 }
 
 export async function latestRouteSwitches(database: Database, sessionId: string) { return routeSwitchRows(database, sessionId); }

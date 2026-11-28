@@ -1,5 +1,6 @@
 import type { PlanningComplexity, PlanningRoute } from "../tasks/planningContracts";
 import type { RouteSwitchFromRoute } from "../../terminal/routeSwitch";
+import { directWithCriteriaInstruction } from "./directPromptCopy";
 import { ATTACHMENTS_HEADING, BODY_TRUNCATION_MARKER, COMPLEXITY_LABEL, NO_UNCERTAINTIES, REASONS_HEADING, ROUTE_INSTRUCTION, ROUTE_LABEL, ROUTE_SWITCHED_SUFFIX, UNCERTAINTIES_HEADING } from "./terminalPromptCopy";
 
 export const MAX_PROMPT_LENGTH = 20_000;
@@ -16,6 +17,7 @@ export type PromptSource = {
   complexity: PlanningComplexity;
   reasons: string[];
   uncertainties: string[];
+  approvedCriteriaPath?: string | null;
 };
 
 export type PromptAttachment = { name: string; contentType: string; path: string };
@@ -37,8 +39,13 @@ export function fitPromptBody(body: string, room: number) {
   return `${body.slice(0, keep)}${marker}`;
 }
 
+function routeInstruction(source: PromptSource) {
+  if (source.route === "direct_execution" && source.approvedCriteriaPath) return directWithCriteriaInstruction(source.approvedCriteriaPath);
+  return ROUTE_INSTRUCTION[source.route];
+}
+
 export function buildDefaultPrompt(source: PromptSource) {
-  const head = [ROUTE_INSTRUCTION[source.route], `Issue #${source.issueNumber} — ${source.title}${LINE_SEPARATOR}${source.url}`].join(SECTION_SEPARATOR);
+  const head = [routeInstruction(source), `Issue #${source.issueNumber} — ${source.title}${LINE_SEPARATOR}${source.url}`].join(SECTION_SEPARATOR);
   const route = source.switchedFrom ? `${ROUTE_LABEL[source.switchedFrom]} · ${ROUTE_SWITCHED_SUFFIX}` : ROUTE_LABEL[source.route];
   const routeLine = `Rota aprovada: ${route} · Complexidade: ${COMPLEXITY_LABEL[source.complexity]}`;
   const tail = [routeLine, section(REASONS_HEADING, source.reasons), section(UNCERTAINTIES_HEADING, source.uncertainties, NO_UNCERTAINTIES)].join(SECTION_SEPARATOR);

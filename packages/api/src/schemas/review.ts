@@ -10,6 +10,7 @@ export const reviewStartInputSchema = scope.extend({
   executor: agentChoiceSchema,
   partial: z.boolean(),
   allowOpenSessions: z.boolean(),
+  withoutCriteria: z.boolean().default(false),
 }).strict();
 export const reviewRequestInputSchema = scope.extend({
   cycleId: z.string().uuid(),

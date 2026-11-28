@@ -2,8 +2,11 @@
 
 import type { ExecutionSession } from "../executionContract";
 import type { TaskScope } from "../sessionContract";
+import { agentChoiceLabel } from "../agentChoiceCopy";
+import { switchChoiceChange } from "../routeSwitchCopy";
 import { TERMINAL_SESSION_LABEL } from "../sessionCopy";
 import { historyAccountText, sessionAccountText } from "../workAccountsCopy";
+import { sessionPurposeTitle } from "../sessionDialogCopy";
 import { ExecutionEventList } from "./ExecutionEventList";
 import { ExecutionStatus } from "./ExecutionStatus";
 import { SessionAttachmentList } from "./SessionAttachmentList";
@@ -22,8 +25,12 @@ function TerminalRuntimeBody({ session, reader }: { session: ExecutionSession; r
 }
 
 export function SessionDialogPanel({ scope, session, reader }: Props) {
+  const choiceChange = switchChoiceChange(session.switchChoice);
+  const choice = session.model && session.effort ? agentChoiceLabel({ agent: session.agent, model: session.model, effort: session.effort }) : null;
+  const history = [`${session.userName} · ${sessionPurposeTitle(session)}`, choiceChange ?? choice].filter((part): part is string => Boolean(part)).join(" · ");
   return (
     <div className="space-y-4">
+      <p className="text-sm text-ink-2 [overflow-wrap:anywhere]">{history}</p>
       <p className="text-xs text-ink-3">{sessionAccountText(historyAccountText(session.account))}</p>
       {session.runtime === "flow_dev" ? <SessionConversation scope={{ ...scope, sessionId: session.id }} session={session} reader={reader} /> : <TerminalRuntimeBody session={session} reader={reader} />}
       <SessionAttachmentList attachments={session.attachments} />

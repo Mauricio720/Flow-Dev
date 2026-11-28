@@ -1,4 +1,4 @@
-import type { RuntimeHandle, RuntimeStartInput } from "../../../application/terminal/agentSessionRuntime";
+import type { AppliedChoice, RuntimeChoice, RuntimeHandle, RuntimeStartInput } from "../../../application/terminal/agentSessionRuntime";
 import { interruptCodexTurn, stopCodexProcess, unsubscribeCodexThread } from "./codexSessionControls";
 import { handleCodexNotification } from "./codexSessionEvents";
 import { detachCodexSession, failCodexSession, finishCodexSession, handleCodexProcessExit, type CodexExitContext } from "./codexSessionExit";
@@ -18,8 +18,10 @@ export class CodexSession implements RuntimeHandle {
   private readonly requests: CodexSessionRequestBridge;
   private readonly startup: Promise<void>;
   private denialNote: string | null = null;
+  private choice: RuntimeChoice;
 
   constructor(private readonly input: RuntimeStartInput, private readonly deps: CodexSessionDeps, private readonly resumeThreadId?: string) {
+    this.choice = { model: input.model, effort: input.effort };
     this.requests = new CodexSessionRequestBridge(input, deps.log, (message) => { this.denialNote = message; });
     this.startup = this.start();
   }
@@ -27,6 +29,12 @@ export class CodexSession implements RuntimeHandle {
   push(text: string) {
     const next = this.turns.enqueue(text);
     if (next) void this.sendTurn(next);
+  }
+
+  async applyChoice(choice: AppliedChoice) {
+    if (choice.model === this.choice.model && choice.effort === this.choice.effort) return false;
+    this.choice = { ...choice };
+    return true;
   }
 
   async interrupt() {
@@ -81,7 +89,7 @@ export class CodexSession implements RuntimeHandle {
     if (!rpc || !threadId) return;
     const note = this.denialNote;
     this.denialNote = null;
-    try { this.state.turnId = await sendCodexTurn({ input: this.input, rpc, threadId, prompt: withDenialNote(prompt, note) }); }
+    try { this.state.turnId = await sendCodexTurn({ input: this.input, choice: this.choice, rpc, threadId, prompt: withDenialNote(prompt, note) }); }
     catch (error) { this.turns.fail(); await failCodexSession(this.exitContext, error); }
   }
 

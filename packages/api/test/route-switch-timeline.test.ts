@@ -25,7 +25,7 @@ describe("route switch in session history and timeline", () => {
     expect(firstPage.entries).toMatchObject([{ type: "message", role: "assistant", content: "Explicação." }, { type: "route_switch", proposal: { state: "pending", fromRoute: "prd" }, at: proposalAt.toISOString() }]);
     const executionDao = new DrizzleTerminalExecutionDao(world.setup.database);
     expect(await executionDao.sessionsOf(world.setup.taskId)).toEqual(expect.arrayContaining([
-      expect.objectContaining({ id: world.sessionId, route: "prd", switchedTo: null }),
+      expect.objectContaining({ id: world.sessionId, route: "prd", switchedTo: null, switchChoice: null }),
       expect.objectContaining({ id: second!.id, route: "prd", switchedTo: null }),
     ]));
     await setStatus(world.setup, second!.id, "ended");
@@ -34,6 +34,6 @@ describe("route switch in session history and timeline", () => {
     await world.setup.database.update(taskRouteSwitches).set({ status: "confirmed", decidedByUserId: world.setup.ownerId, decidedAt: HARNESS_NOW, decisionRequestKey: crypto.randomUUID() }).where(eq(taskRouteSwitches.id, proposal!.id));
     const refreshed = await world.harness.caller.session.timeline({ projectId: world.setup.project.id, taskId: world.setup.taskId, sessionId: second!.id, after: firstPage.cursor });
     expect(refreshed.entries).toMatchObject([{ type: "route_switch", proposal: { state: "confirmed", decidedAt: HARNESS_NOW.toISOString() } }]);
-    expect(await executionDao.sessionsOf(world.setup.taskId)).toEqual(expect.arrayContaining([expect.objectContaining({ id: second!.id, route: "prd", switchedTo: "direct_execution" })]));
+    expect(await executionDao.sessionsOf(world.setup.taskId)).toEqual(expect.arrayContaining([expect.objectContaining({ id: second!.id, route: "prd", switchedTo: "direct_execution", switchChoice: { previousModel: null, previousEffort: null, chosenModel: null, chosenEffort: null } })]));
   });
 });
