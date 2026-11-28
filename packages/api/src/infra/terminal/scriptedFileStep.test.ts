@@ -20,7 +20,7 @@ async function scene() {
   return { root, clone, hooks, exits, handlers };
 }
 
-const startWith = (runtime: ScriptedSessionRuntime, context: Awaited<ReturnType<typeof scene>>) => runtime.start({ sessionId: "s1", cwd: context.clone, prompt: "oi", contextDir: join(context.root, "ctx"), permissionMode: "bypass", handlers: context.handlers });
+const startWith = (runtime: ScriptedSessionRuntime, context: Awaited<ReturnType<typeof scene>>, prompt = "oi") => runtime.start({ sessionId: "s1", cwd: context.clone, prompt, contextDir: join(context.root, "ctx"), permissionMode: "bypass", handlers: context.handlers });
 
 describe("scripted write_file step", () => {
   it("V-38f writes the file inside the clone and delivers a PostToolUse Write hook with its absolute path", async () => {
@@ -52,5 +52,13 @@ describe("scripted write_file step", () => {
     await startWith(runtime, context).settled();
     await expect(stat(outside)).rejects.toThrow();
     expect(context.exits).toHaveLength(1);
+  });
+
+  it("takes the path from a prompt line when the step names its prefix", async () => {
+    const context = await scene();
+    const runtime = new ScriptedSessionRuntime({ script: [{ kind: "write_file", path: "sem-relatorio.md", pathFromPrompt: "Relatório: ", content: "status: OPENED" }] });
+    await startWith(runtime, context, "Publique.\nRelatório: .flow-spec/publicacao/p1.md").settled();
+    expect(await readFile(join(context.clone, ".flow-spec/publicacao/p1.md"), "utf8")).toBe("status: OPENED");
+    await expect(stat(join(context.clone, "sem-relatorio.md"))).rejects.toThrow();
   });
 });

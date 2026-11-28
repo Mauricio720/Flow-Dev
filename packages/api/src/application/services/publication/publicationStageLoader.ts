@@ -1,0 +1,47 @@
+import type { PublicationDao } from "../../database/dao/publicationDao";
+import type { ReviewCycleDao } from "../../database/dao/reviewCycleDao";
+import type { TerminalExecutionDao } from "../../database/dao/terminalExecutionDao";
+import type { WorktreeChoiceDao } from "../../database/dao/worktreeChoiceDao";
+import type { AgentChoice } from "../../terminal/sessionAgentCatalog";
+import type { BranchOriginReader } from "../../worktrees/branchOrigin";
+import type { CheckoutBranchPreparer } from "../../worktrees/checkoutBranchPreparer";
+import { publicationBranch, defaultChoice, issueReference } from "./publicationDefaults";
+import { isSessionBusy, publicationBlockReason } from "./publicationRules";
+import { publicationView } from "./publicationView";
+import type { PublicationStage } from "./publicationTypes";
+import type { WorktreeRemovalService } from "../worktrees/worktreeRemovalService";
+import { publicationWorktreeBlock } from "./publicationWorktreeBlock";
+
+export type StageTask = { issueNumber: number | null; issue: { title: string; body: string } | null; repository: { owner: string; name: string }; checkoutRoot: string | null; checkoutPath: string | null; mode: "worktree" | "checkout" | null };
+export type PublicationStageLoaderDeps = { task(input: { taskId: string; projectId: string }): Promise<StageTask | null>; publications: Pick<PublicationDao, "latestForTask" | "lastOpenedForTask">; reviews: Pick<ReviewCycleDao, "findLatest">; sessions: Pick<TerminalExecutionDao, "sessionsOf">; choices: Pick<WorktreeChoiceDao, "state">; origins: BranchOriginReader; branches: CheckoutBranchPreparer; removal: Pick<WorktreeRemovalService, "blockReason"> };
+
+export class PublicationStageLoader {
+  constructor(private readonly deps: PublicationStageLoaderDeps) {}
+
+  taskContext(input: { taskId: string; projectId: string }) {
+    return this.deps.task(input);
+  }
+
+  async load(input: { taskId: string; projectId: string }): Promise<PublicationStage> {
+    const [task, latestCycle, sessions, worktree, latest, lastOpened] = await Promise.all([
+      this.deps.task(input), this.deps.reviews.findLatest(input.taskId), this.deps.sessions.sessionsOf(input.taskId), this.deps.choices.state(input.taskId),
+      this.deps.publications.latestForTask(input.taskId), this.deps.publications.lastOpenedForTask(input.taskId),
+    ]);
+    if (!task) throw new Error("Publication task context unavailable");
+    const stage = await this.build({ task, latestCycle, sessions, worktree, latest, lastOpened });
+    return { ...stage, worktree: await publicationWorktreeBlock({ taskId: input.taskId, task, state: worktree, removal: this.deps.removal }) };
+  }
+
+  private async build(input: { task: StageTask; latestCycle: Awaited<ReturnType<ReviewCycleDao["findLatest"]>>; sessions: Awaited<ReturnType<TerminalExecutionDao["sessionsOf"]>>; worktree: Awaited<ReturnType<WorktreeChoiceDao["state"]>>; latest: Awaited<ReturnType<PublicationDao["latestForTask"]>>; lastOpened: Awaited<ReturnType<PublicationDao["lastOpenedForTask"]>> }): Promise<PublicationStage> {
+    const branch = publicationBranch(input.task.issueNumber ?? 0);
+    const plan = input.task.mode === "checkout" && input.task.checkoutPath ? await this.deps.branches.inspect({ path: input.task.checkoutPath, branch }) : null;
+    const baseBranch = (plan?.kind === "create" && plan.from) || (input.task.checkoutRoot ? await this.deps.origins.defaultBase({ checkoutRoot: input.task.checkoutRoot, branch }) : null);
+    const latestCycle = input.latestCycle ? { state: input.latestCycle.state, partial: input.latestCycle.partial } : null;
+    const blockReason = publicationBlockReason({ hasIssue: input.task.issueNumber !== null, workClosed: input.worktree.removedAt !== null, publishing: input.latest?.state === "publishing", sessionBusy: input.sessions.some((session) => isSessionBusy(session.status)), latestCycle });
+    return { available: blockReason === null, blockReason, defaults: { branch, baseBranch: baseBranch ?? "", createsBranchFrom: plan?.kind === "create" ? plan.from : null, reference: issueReference(latestCycle), choice: defaultChoice(input.latest ? choiceOf(input.latest) : null) }, latest: publicationView(input.latest, input.task.repository), lastOpenedUrl: input.lastOpened?.prUrl ?? null, worktree: null };
+  }
+}
+
+function choiceOf(record: NonNullable<Awaited<ReturnType<PublicationDao["latestForTask"]>>>): AgentChoice {
+  return { agent: record.agent, model: record.model, effort: record.effort };
+}

@@ -30,7 +30,7 @@ function section(heading: string, items: string[], emptyText?: string) {
   return `${heading}${LINE_SEPARATOR}${content}`;
 }
 
-function fitBody(body: string, room: number) {
+export function fitPromptBody(body: string, room: number) {
   if (body.length <= room) return body;
   const marker = `${LINE_SEPARATOR}${BODY_TRUNCATION_MARKER}`;
   const keep = Math.max(0, room - marker.length);
@@ -43,7 +43,7 @@ export function buildDefaultPrompt(source: PromptSource) {
   const routeLine = `Rota aprovada: ${route} · Complexidade: ${COMPLEXITY_LABEL[source.complexity]}`;
   const tail = [routeLine, section(REASONS_HEADING, source.reasons), section(UNCERTAINTIES_HEADING, source.uncertainties, NO_UNCERTAINTIES)].join(SECTION_SEPARATOR);
   const room = MAX_PROMPT_LENGTH - head.length - tail.length - SECTION_SEPARATOR.length * 2;
-  return [head, fitBody(source.body, room), tail].join(SECTION_SEPARATOR);
+  return [head, fitPromptBody(source.body, room), tail].join(SECTION_SEPARATOR);
 }
 
 export function appendAttachmentsSection(prompt: string, attachments: PromptAttachment[]) {

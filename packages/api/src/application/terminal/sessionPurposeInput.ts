@@ -2,7 +2,7 @@ import type { AgentAvailability, AgentChoice } from "./sessionAgentCatalog";
 import type { SessionPurposeKind } from "./sessionPurposeKind";
 
 export type PreviewPurpose = { kind: "route"; choice?: AgentChoice } | { kind: "generate_tasks"; specArtifactId?: string } | { kind: "plan_item"; planItemId: string };
-export type OpenPurpose = { kind: "route"; choice?: AgentChoice } | { kind: "generate_tasks"; specArtifactId: string; choice: AgentChoice } | { kind: "plan_item"; planItemId: string; force?: boolean };
+export type OpenPurpose = { kind: "route"; choice?: AgentChoice } | { kind: "generate_tasks"; specArtifactId: string; choice: AgentChoice } | { kind: "plan_item"; planItemId: string; force?: boolean } | { kind: "publish"; choice: AgentChoice };
 
 export type PurposePreview = { prompt: string | null; choice: AgentChoice | null; agents: AgentAvailability[] };
 

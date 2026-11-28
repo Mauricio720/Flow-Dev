@@ -46,6 +46,7 @@ export class SessionPurposeResolver {
       if (purpose.choice) await this.validateChoice(taskId, choice);
       return { columns: { purpose: "route", ...choice }, itemStart: null };
     }
+    if (purpose.kind === "publish") return { columns: { purpose: "publish", ...purpose.choice }, itemStart: null };
     if (purpose.kind === "generate_tasks") return this.generation(taskId, purpose);
     return this.planItem(taskId, purpose);
   }

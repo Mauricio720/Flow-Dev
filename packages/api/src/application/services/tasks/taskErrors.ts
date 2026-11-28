@@ -28,6 +28,7 @@ export type TaskErrorReason =
   | "plan_conflict" | "plan_invalid_order" | "plan_task_unknown" | "plan_task_duplicated" | "plan_item_started" | "plan_limits" | "plan_after_order" | "plan_run_session_empty" | "plan_run_nothing_to_start" | "plan_run_active" | "plan_run_state" | "task_set_unavailable" | "plan_control_denied" | "choice_invalid" | "agent_unavailable" | "model_unavailable" | "plan_item_blocked" | "plan_item_not_ready" | "spec_not_found" | "review_action_invalid" | "review_cycle_active" | "review_cycle_changed" | "review_tasks_incomplete" | "review_sessions_open"
   | "route_switch_decided" | "route_switch_not_found"
   | "worktree_choice_required" | "worktree_choice_locked" | "worktree_folder_conflict" | "worktree_branch_busy" | "worktree_failed"
+  | "publication_unavailable" | "publication_base_invalid" | "publication_folder_busy" | "publication_branch_exists" | "publication_branch_failed" | "publication_origin_unrecorded" | "work_closed" | "worktree_remove_blocked"
   | "account_not_owned" | "account_removed";
 
 export class TaskError extends Error {

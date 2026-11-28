@@ -1,0 +1,34 @@
+import type { TaskError } from "./taskErrors";
+import { terminalMessage } from "../terminal/terminalErrorCatalog";
+import { sessionMessage } from "../terminal/sessionErrorCatalog";
+import { planMessage } from "../tasks-set/planErrorCatalog";
+import { WORK_CLOSED_MESSAGE, worktreeMessage } from "../worktrees/worktreeErrorCatalog";
+
+export function taskErrorMessage(reason: TaskError["reason"], fieldErrors?: Record<string, string>) {
+  const terminal = terminalMessage(reason, fieldErrors) ?? sessionMessage(reason) ?? planMessage(reason, fieldErrors) ?? worktreeMessage(reason, fieldErrors);
+  if (terminal) return terminal;
+  if (reason === "review_cycle_active") return "Já existe uma revisão em andamento neste trabalho.";
+  if (reason === "review_cycle_changed") return "A revisão mudou. Veja o estado atual.";
+  if (reason === "review_tasks_incomplete") return `Faltam ${fieldErrors?.count ?? "0"} de ${fieldErrors?.total ?? "0"} tarefas`;
+  if (reason === "review_sessions_open") return `Há ${fieldErrors?.count ?? "0"} sessões abertas neste trabalho. A revisão pode ver mudanças que elas ainda estão fazendo. Iniciar mesmo assim?`;
+  if (reason === "review_action_invalid") return "Esta ação não está disponível para o estado atual da revisão.";
+  if (reason === "publication_unavailable") return publicationBlockMessage(fieldErrors?.blockReason);
+  if (reason === "publication_base_invalid") return fieldErrors?.baseBranch ?? "A base do PR é inválida.";
+  if (reason === "publication_folder_busy") return "Há uma sessão ativa nesta pasta; encerre-a antes de publicar";
+  if (reason === "publication_branch_exists") return "A branch flow/issue já existe. Troque para ela ou remova a branch antes de publicar.";
+  if (reason === "publication_branch_failed") return "Não foi possível criar a branch de publicação. Confira o clone e tente de novo.";
+  if (reason === "publication_origin_unrecorded") return "A branch de publicação foi criada, mas não foi possível registrar sua origem. Registre a origem no Git antes de publicar novamente.";
+  if (reason === "session_required") return "Sessão necessária";
+  if (reason === "author_required") return "Somente a pessoa autora pode alterar esta tarefa";
+  if (reason === "task_unavailable" || reason === "project_unavailable") return "Tarefa indisponível";
+  if (reason === "artifact_unavailable") return "Artefato indisponível";
+  return "Não foi possível concluir a operação da tarefa";
+}
+
+function publicationBlockMessage(reason?: string) {
+  if (reason === "work_closed") return WORK_CLOSED_MESSAGE;
+  if (reason === "publishing") return "Já existe uma publicação em andamento neste trabalho.";
+  if (reason === "session_busy") return "Encerre as sessões do trabalho antes de publicar.";
+  if (reason === "no_issue") return "A publicação exige uma Issue associada ao trabalho.";
+  return "A publicação exige uma revisão aprovada ou ressalvas aceitas.";
+}

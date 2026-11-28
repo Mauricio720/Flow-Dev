@@ -42,7 +42,7 @@ async function fingerprint(folder: string): Promise<string[]> {
 }
 
 describe("FileSessionContextBuilder", () => {
-  it("V-04d copies the four skills with every file as a flow-dev plugin and locks the session folder", async () => {
+  it("V-04d copies every skill as a flow-dev plugin and locks the session folder", async () => {
     const { builder, env } = await world();
     const paths = await builder.prepare(SESSION_ID);
     expect(paths.sessionDir).toBe(join(env.XDG_STATE_HOME, "flow-dev", "terminal-sessions", SESSION_ID));
