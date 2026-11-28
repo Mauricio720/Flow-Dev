@@ -4,6 +4,7 @@ import type { PlanningComplexity, PlanningRoute } from "../../../../application/
 import type { Database } from "../../client";
 import { taskIssueSnapshots, taskIssueSources, taskPlanningDecisions, taskPublicationAttempts, tasks } from "../../schema";
 import { DrizzleRouteSwitchDao } from "./drizzleRouteSwitchDao";
+import { findApprovedForDecision } from "./criteriaReads";
 import { effectiveRoute } from "../../../../application/services/tasks/routeSwitchRules";
 
 const APPROVED_STATUS = "approved";
@@ -38,8 +39,8 @@ export async function readApprovedPlanning(database: Database, taskId: string): 
   if (!decision) return null;
   const issue = await readIssue(database, decision);
   if (!issue) return null;
-  const confirmedSwitch = await new DrizzleRouteSwitchDao(database).findConfirmedForDecision(decision.id);
+  const [confirmedSwitch, approvedCriteria] = await Promise.all([new DrizzleRouteSwitchDao(database).findConfirmedForDecision(decision.id), findApprovedForDecision(database, decision.id)]);
   const approvedRoute = decision.selectedRoute as PlanningRoute;
   const route = effectiveRoute({ approvedRoute, currentDecisionId: decision.id, confirmedSwitch });
-  return { decisionId: decision.id, route, switchedFrom: confirmedSwitch?.fromRoute ?? null, complexity: decision.complexity as PlanningComplexity, reasons: decision.reasons, uncertainties: decision.uncertainties, issue };
+  return { decisionId: decision.id, route, switchedFrom: confirmedSwitch?.fromRoute ?? null, complexity: decision.complexity as PlanningComplexity, reasons: decision.reasons, uncertainties: decision.uncertainties, issue, approvedCriteriaPath: approvedCriteria?.path ?? null };
 }

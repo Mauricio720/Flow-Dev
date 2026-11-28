@@ -5,6 +5,8 @@ import type { TerminalSessionDao } from "../../database/dao/terminalSessionDao";
 import type { TaskSetLoader } from "../tasks-set/taskSetLoader";
 import { REVIEW_CLAIM_LOST, REVIEW_PLANNING_NOT_APPROVED, REVIEW_TASK_SET_UNREADABLE } from "./reviewCopy";
 
+const TASKS_BASIS = "tasks";
+
 export type ReviewStepGuardsDeps = {
   cycles: Pick<ReviewCycleWorkerDao, "transition">;
   claims: Pick<IssueClaimDao, "claimByTask">;
@@ -30,6 +32,7 @@ export class ReviewStepGuards {
     const claim = await this.deps.claims.claimByTask(cycle.projectId, cycle.taskId);
     if (claim?.state !== "claimed" || claim.operatorUserId !== cycle.startedBy) return REVIEW_CLAIM_LOST;
     if (!await this.deps.planning.approvedPlanning(cycle.taskId)) return REVIEW_PLANNING_NOT_APPROVED;
+    if (cycle.basis !== TASKS_BASIS) return null;
     const taskSet = await this.deps.taskSets.load(cycle.taskId);
     return taskSet?.problem === null ? null : REVIEW_TASK_SET_UNREADABLE;
   }

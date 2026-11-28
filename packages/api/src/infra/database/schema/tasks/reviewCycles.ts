@@ -1,6 +1,7 @@
 import { boolean, check, index, integer, pgTable, text, timestamp, unique, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { projects, users } from "../../schema";
+import { taskAcceptanceCriteria } from "./acceptanceCriteria";
 import { taskArtifactVersions } from "./artifacts";
 import { tasks } from "./records";
 import { taskTerminalSessions } from "./terminal";
@@ -21,6 +22,8 @@ export const taskReviewCycles = pgTable("task_review_cycles", {
   reviewSessionId: uuid("review_session_id").references((): AnyPgColumn => taskTerminalSessions.id, { onDelete: "set null" }),
   executeSessionId: uuid("execute_session_id").references((): AnyPgColumn => taskTerminalSessions.id, { onDelete: "set null" }),
   tasksFolder: text("tasks_folder").notNull(),
+  basis: text("basis").notNull().default("tasks"),
+  criteriaId: uuid("criteria_id").references((): AnyPgColumn => taskAcceptanceCriteria.id, { onDelete: "restrict" }),
   partial: boolean("partial").notNull(),
   state: text("state").notNull().default("reviewing"),
   round: integer("round").notNull().default(1),
@@ -49,6 +52,8 @@ export const taskReviewCycles = pgTable("task_review_cycles", {
   check("task_review_cycles_round_check", sql`${table.round} >= 1`),
   check("task_review_cycles_attempt_check", sql`${table.attempt} >= 1`),
   check("task_review_cycles_revision_check", sql`${table.revision} >= 1`),
+  check("task_review_cycles_basis_check", sql`${table.basis} in ('tasks','criteria','issue')`),
+  check("task_review_cycles_criteria_basis_check", sql`(${table.basis} = 'criteria') = (${table.criteriaId} is not null)`),
   check("task_review_cycles_pending_action_check", sql`${table.pendingAction} is null or ${table.pendingAction} in ('stop','retry','accept','fix')`),
   unique("task_review_cycles_started_by_request_key_unique").on(table.startedBy, table.requestKey),
   uniqueIndex("task_review_cycles_task_active_unique").on(table.taskId).where(sql`${table.state} in ('reviewing','executing','caveats','failed')`),

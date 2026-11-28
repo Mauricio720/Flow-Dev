@@ -16,6 +16,13 @@ describe("PublicationStageLoader", () => {
     expect(stage).toMatchObject({ available: true, blockReason: null, defaults: { branch: "flow/issue-42", baseBranch: "development", createsBranchFrom: null, reference: "closes", choice: { agent: "claude", model: "opus", effort: "max" } }, latest: null, lastOpenedUrl: null, worktree: { removable: true, removeBlockReason: null, removedAt: null, removedBy: null } });
   });
 
+  it("blocks publication without a review and releases it for the latest approved cycle", async () => {
+    const withoutReview = await new PublicationStageLoader(stageFixture({ cycleState: null })).load({ taskId: "task-42", projectId: "project-1" });
+    expect(withoutReview).toMatchObject({ available: false, blockReason: "review_not_approved" });
+    const afterApprovedReview = await new PublicationStageLoader(stageFixture({ cycleState: "approved" })).load({ taskId: "task-42", projectId: "project-1" });
+    expect(afterApprovedReview).toMatchObject({ available: true, blockReason: null });
+  });
+
   it("shows who closed the work and hides the worktree block for work without a worktree", async () => {
     const removedAt = new Date("2026-11-28T15:00:00Z");
     const closed = stageFixture();

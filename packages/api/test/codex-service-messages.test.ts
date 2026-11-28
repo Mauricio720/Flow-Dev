@@ -48,7 +48,7 @@ describe("Codex service message delivery", () => {
     await messages.insertUserMessage({ sessionId: session.id, content: "first queued", requestKey: firstKey });
     const registry = new SessionHandleRegistry();
     registry.set(session.id, handle);
-    const delivery = new MessageDeliveryStep({ registry, messages, now: () => new Date("2026-11-23T14:32:00Z"), log: { info: () => undefined, error: () => undefined } });
+    const delivery = new MessageDeliveryStep({ registry, messages, status: { markEnded: async () => true }, cancellation: { cancelAll: async () => [] }, flush: async () => undefined, now: () => new Date("2026-11-23T14:32:00Z"), log: { info: () => undefined, error: () => undefined } });
     await delivery.run();
     await delivery.run();
     expect(await messages.listUndelivered(session.id)).toEqual([]);

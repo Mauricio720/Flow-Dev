@@ -7,10 +7,11 @@ import { caveatsPrompt, executeInitialPrompt, reviewInitialPrompt } from "./revi
 import { elapsedMs, logReview } from "./reviewLog";
 import { reviewOpenRequestKey } from "./reviewRequestKeys";
 import type { ReviewStepFailure } from "./reviewStepFailure";
+import { withDirectContract, type ReviewContractSource } from "./reviewDirectContract";
 
 const CURRENT_ROUND_OFFSET = 1;
 
-export type ReviewStepOpenDeps = { cycles: Pick<ReviewCycleWorkerDao, "setSession" | "openRound" | "previousReportPath" | "roundVerdict">; launcher: Pick<SessionLauncher, "launch">; failure: Pick<ReviewStepFailure, "failOpen">; hostId: string; now: () => Date; log: SessionLog };
+export type ReviewStepOpenDeps = { cycles: Pick<ReviewCycleWorkerDao, "setSession" | "openRound" | "previousReportPath" | "roundVerdict">; launcher: Pick<SessionLauncher, "launch">; failure: Pick<ReviewStepFailure, "failOpen">; hostId: string; now: () => Date; log: SessionLog; contracts?: ReviewContractSource };
 export type ReviewStepOpenInput = { cycle: ReviewCycleRecord; role: ReviewRole; reportPath: string; prompt?: string };
 
 export class ReviewStepOpen {
@@ -36,23 +37,24 @@ export class ReviewStepOpen {
     const reportPath = await this.deps.cycles.previousReportPath({ cycleId: cycle.id, round: cycle.round + CURRENT_ROUND_OFFSET });
     if (!reportPath) return null;
     const verdict = await this.deps.cycles.roundVerdict({ cycleId: cycle.id, number: cycle.round });
-    const prompt = verdict === "caveats" ? caveatsPrompt({ folder: cycle.tasksFolder, reportPath }) : undefined;
+    const prompt = verdict === "caveats" ? caveatsPrompt({ folder: cycle.tasksFolder, reportPath, basis: cycle.basis }) : undefined;
     return this.open({ cycle, role, reportPath, prompt });
   }
 
   private async launch(input: ReviewStepOpenInput) {
     try {
-      return await this.deps.launcher.launch(this.launchInput(input));
+      return await this.deps.launcher.launch(await this.launchInput(input));
     } catch (error) {
       await this.deps.failure.failOpen({ cycle: input.cycle, role: input.role, error, at: this.deps.now() });
       return null;
     }
   }
 
-  private launchInput(input: ReviewStepOpenInput) {
+  private async launchInput(input: ReviewStepOpenInput) {
     const { cycle, role } = input;
     const choice = role === "review" ? cycle.reviewer : cycle.executor;
-    const prompt = input.prompt ?? (role === "review" ? reviewInitialPrompt({ folder: cycle.tasksFolder, partial: cycle.partial }) : executeInitialPrompt({ folder: cycle.tasksFolder, reportPath: input.reportPath }));
+    const base = input.prompt ?? (role === "review" ? reviewInitialPrompt({ folder: cycle.tasksFolder, partial: cycle.partial, basis: cycle.basis }) : executeInitialPrompt({ folder: cycle.tasksFolder, reportPath: input.reportPath, basis: cycle.basis }));
+    const prompt = await withDirectContract({ contracts: this.deps.contracts, cycle, role, content: base });
     return { actorId: cycle.startedBy, taskId: cycle.taskId, projectId: cycle.projectId, requestKey: reviewOpenRequestKey({ cycleId: cycle.id, role, attempt: cycle.attempt }), purpose: role === "review" ? "review" as const : "review_execute" as const, reviewCycleId: cycle.id, choice, prompt };
   }
 

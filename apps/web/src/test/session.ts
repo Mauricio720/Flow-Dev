@@ -1,4 +1,4 @@
-import type { EventEntry, MessageEntry, PermissionEntry, QuestionEntry, QuestionItem, RouteSwitchEntry, RouteSwitchView, SessionScope, SessionTimeline } from "@/features/issues/assigned-work/sessionContract";
+import type { CriteriaEntry, CriteriaView, EventEntry, MessageEntry, PermissionEntry, QuestionEntry, QuestionItem, RouteSwitchEntry, RouteSwitchView, SessionScope, SessionTimeline } from "@/features/issues/assigned-work/sessionContract";
 
 export const SESSION_SCOPE: SessionScope = { projectId: "00000000-0000-4000-8000-0000000000b1", taskId: "00000000-0000-4000-8000-0000000000c1", sessionId: "00000000-0000-4000-8000-0000000000e1" };
 export const AT = "2026-11-23T14:30:00.000Z";
@@ -42,6 +42,15 @@ export const SWITCH_SUMMARY = "Mudança de texto em uma tela, sem regra nova";
 export const SWITCH_REASONS = ["As respostas fixaram o texto e a tela.", "Segue o padrão de planningCopy.ts."];
 
 export function routeSwitchOf(patch: Partial<RouteSwitchView> = {}): RouteSwitchEntry {
-  const proposal: RouteSwitchView = { id: SWITCH_ID, fromRoute: "prd", toRoute: "direct_execution", summary: SWITCH_SUMMARY, reasons: SWITCH_REASONS, state: "pending", decidedBy: null, decidedAt: null, proposedAt: AT, ...patch };
+  const proposal: RouteSwitchView = { id: SWITCH_ID, fromRoute: "prd", toRoute: "direct_execution", summary: SWITCH_SUMMARY, reasons: SWITCH_REASONS, state: "pending", decidedBy: null, decidedAt: null, proposedAt: AT, previousModel: null, previousEffort: null, chosenModel: null, chosenEffort: null, ...patch };
   return { type: "route_switch", id: proposal.id, proposal, at: proposal.proposedAt };
+}
+
+export const CRITERIA_ID = "00000000-0000-4000-8000-0000000000d1";
+export const CRITERIA_PATH = "docs/specs/login-sem-senha/criterios.md";
+export const CRITERIA_MARKDOWN = "## Critérios de aceite\n\n- CA-01: o link expira em 15 minutos.";
+
+export function criteriaOf(patch: Partial<CriteriaView> = {}): CriteriaEntry {
+  const criteria: CriteriaView = { id: CRITERIA_ID, path: CRITERIA_PATH, version: 1, markdown: CRITERIA_MARKDOWN, state: "pending", decidedBy: null, decidedAt: null, adjustment: null, proposedAt: AT, ...patch };
+  return { type: "acceptance_criteria", id: criteria.id, criteria, at: criteria.proposedAt };
 }

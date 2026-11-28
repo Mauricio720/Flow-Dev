@@ -1,10 +1,9 @@
 import type { PlanningComplexity, PlanningRoute } from "../tasks/planningContracts";
 import type { RouteSwitchDiscardReason } from "../../terminal/routeSwitch";
 import { ROUTE_SWITCH_FENCE } from "./routeSwitchBlock";
+import { CRITERIA_RECORD_INSTRUCTION, DIRECT_EXECUTOR_COMMAND, DIRECT_WITHOUT_CRITERIA_INSTRUCTION, SKILLS_PLUGIN_NAME } from "./directPromptCopy";
 
-export const SKILLS_PLUGIN_NAME = "flow-dev";
-
-const DIRECT_EXECUTION_INSTRUCTION = `/${SKILLS_PLUGIN_NAME}:direct-executor Implemente a Issue abaixo. Rode as verificações do projeto antes de terminar e resuma o que mudou e o que foi verificado. Não faça commit, push nem PR sem eu pedir.`;
+export { SKILLS_PLUGIN_NAME } from "./directPromptCopy";
 const SPEC_INSTRUCTION = `/${SKILLS_PLUGIN_NAME}:spec-writer Escreva a spec da Issue abaixo e pare para minha revisão. Não implemente ainda.
 
 Depois de responder às perguntas e registrar as decisões, aplique esta régua: nada de O QUÊ em aberto sobre fluxo, escopo, permissões, ciclo de vida ou critérios de aceite. O COMO segue os padrões do repositório ou depende apenas de escolhas locais de baixo risco, sem pendência bloqueante. Tamanho, número de arquivos e quantidade de mudanças não determinam a rota. Se nenhuma spec tiver sido escrita e essa régua estiver cumprida, não escreva a spec. Explique em uma ou duas frases por que a implementação é direta e encerre sua mensagem com o bloco abaixo. Aguarde a resposta do Flow Dev e não implemente antes dela. O resumo deve caber em 500 caracteres e os motivos devem ser de 1 a 8 itens, com até 300 caracteres cada.
@@ -16,14 +15,14 @@ resumo: <resumo da mudança>
 \`\`\``;
 
 export const ROUTE_INSTRUCTION: Record<PlanningRoute, string> = {
-  direct_execution: DIRECT_EXECUTION_INSTRUCTION,
+  direct_execution: DIRECT_WITHOUT_CRITERIA_INSTRUCTION,
   tech_spec: SPEC_INSTRUCTION,
   prd: SPEC_INSTRUCTION,
 };
 
 export const ROUTE_LABEL: Record<PlanningRoute, string> = { direct_execution: "Execução direta", tech_spec: "Tech Spec", prd: "PRD" };
 export const COMPLEXITY_LABEL: Record<PlanningComplexity, string> = { low: "Baixa", medium: "Média", high: "Alta" };
-export const ROUTE_SWITCH_CONFIRMED_MESSAGE = `/${SKILLS_PLUGIN_NAME}:direct-executor A troca para execução direta foi confirmada. Implemente a Issue desta sessão usando as respostas já dadas como decisões. Não escreva spec nem tarefas. Rode as verificações do projeto antes de terminar e resuma o que mudou e o que foi verificado. Não faça commit, push nem PR sem eu pedir.`;
+export const ROUTE_SWITCH_CONFIRMED_MESSAGE = `${DIRECT_EXECUTOR_COMMAND} A troca para execução direta foi confirmada. Não escreva spec nem tarefas e use as respostas já dadas como decisões. ${CRITERIA_RECORD_INSTRUCTION}`;
 export const ROUTE_SWITCH_DECLINED_MESSAGE = "A troca para execução direta foi recusada. Continue com a spec. Só proponha de novo depois de uma nova pergunta respondida.";
 export const ROUTE_SWITCHED_SUFFIX = "trocada para Execução direta";
 

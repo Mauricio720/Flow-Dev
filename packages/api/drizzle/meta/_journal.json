@@ -414,6 +414,13 @@
       "when": 1795800000001,
       "tag": "0059_task_publications",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1795800000002,
+      "tag": "0060_acceptance_criteria",
+      "breakpoints": true
     }
   ]
 }

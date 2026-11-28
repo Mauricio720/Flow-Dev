@@ -11,9 +11,9 @@ export function roundOf(number: number, patch: Partial<ReviewRoundView> = {}): R
 }
 
 export function cycleOf(patch: Partial<ReviewCycleView> = {}): ReviewCycleView {
-  return { id: CYCLE_ID, state: "reviewing", partial: false, round: 1, revision: 1, reviewer: OPUS_MAX, executor: OPUS_MAX, step: { role: "review", sessionId: REVIEW_SESSION_ID, sessionStatus: "running" }, sessions: { review: REVIEW_SESSION_ID, execute: null }, pendingAction: null, failure: null, stopReason: null, rounds: [], startedAt: "2026-11-25T10:00:00.000Z", endedAt: null, ...patch };
+  return { id: CYCLE_ID, state: "reviewing", partial: false, basis: "tasks", criteriaPath: null, round: 1, revision: 1, reviewer: OPUS_MAX, executor: OPUS_MAX, step: { role: "review", sessionId: REVIEW_SESSION_ID, sessionStatus: "running" }, sessions: { review: REVIEW_SESSION_ID, execute: null }, pendingAction: null, failure: null, stopReason: null, rounds: [], startedAt: "2026-11-25T10:00:00.000Z", endedAt: null, ...patch };
 }
 
 export function reviewOf(cycle: ReviewCycleView | null, patch: Partial<ReviewGetView> = {}): ReviewGetView {
-  return { cycle, defaults: { reviewer: OPUS_MAX, executor: OPUS_MAX }, tasks: { total: 7, completed: 7 }, activeSessions: 0, agents: AGENTS, ...patch };
+  return { cycle, defaults: { reviewer: OPUS_MAX, executor: OPUS_MAX }, tasks: { total: 7, completed: 7 }, activeSessions: 0, agents: AGENTS, basis: "tasks", criteria: null, ...patch };
 }

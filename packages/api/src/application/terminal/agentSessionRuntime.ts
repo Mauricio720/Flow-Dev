@@ -23,8 +23,11 @@ export type RuntimeChoice = { model?: string; effort?: string };
 export type RuntimeStartInput = RuntimeChoice & { sessionId: string; cwd: string; purpose?: SessionPurposeKind; prompt: string; contextDir: string; permissionMode: PermissionMode; credentialHome?: string; handlers: RuntimeHandlers };
 export type RuntimeResumeInput = RuntimeChoice & { sessionId: string; claudeSessionId: string; cwd: string; purpose?: SessionPurposeKind; contextDir: string; permissionMode: PermissionMode; credentialHome?: string; firstMessage: string; handlers: RuntimeHandlers };
 
+export type AppliedChoice = { model: string; effort: string };
+
 export interface RuntimeHandle {
   push(text: string): void;
+  applyChoice?(choice: AppliedChoice): Promise<boolean>;
   interrupt(): Promise<void>;
   close(): Promise<void>;
   abandon(): Promise<void>;

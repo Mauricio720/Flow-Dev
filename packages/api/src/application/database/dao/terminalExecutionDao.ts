@@ -5,12 +5,15 @@ import type { SessionPurposeKind } from "../../terminal/sessionPurposeKind";
 import type { TerminalEventKind } from "../../terminal/terminalEventKind";
 import type { TerminalSessionStatus } from "../../terminal/terminalSessionStatus";
 
+export type ExecutionSwitchChoice = { previousModel: string | null; previousEffort: string | null; chosenModel: string | null; chosenEffort: string | null };
+
 export type ExecutionSessionRow = {
   id: string;
   status: TerminalSessionStatus;
   runtime: SessionRuntimeKind;
   route: PlanningRoute;
   switchedTo: "direct_execution" | null;
+  switchChoice: ExecutionSwitchChoice | null;
   userName: string;
   openedAt: Date;
   lastSignalAt: Date;

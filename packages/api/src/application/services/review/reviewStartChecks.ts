@@ -31,7 +31,7 @@ export async function requireReviewChoices(input: ReviewStartChecksDeps & { choi
   for (const choice of input.choices) requireValidChoice(choice, input.agents, codex);
 }
 
-function requireValidChoice(choice: AgentChoice, agents: ReadonlySet<SessionAgent>, codex: Awaited<ReturnType<SessionCatalogStatus["codexStatus"]>>) {
+export function requireValidChoice(choice: AgentChoice, agents: ReadonlySet<SessionAgent>, codex: Awaited<ReturnType<SessionCatalogStatus["codexStatus"]>>) {
   if (choice.agent === "codex" && !codex) throw new TaskError("agent_unavailable", { message: "O catálogo do Codex ainda não foi publicado." });
   const problem = choiceProblem(choice, agents, codex);
   if (!problem) return;

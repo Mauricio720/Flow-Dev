@@ -48,4 +48,12 @@ describe("SessionConversation route switch", () => {
     expect(within(list).getByText("Troca confirmada por Ana")).toBeTruthy();
     expect(within(list).queryByRole("button", { name: "Trocar para execução direta" })).toBeNull();
   });
+
+  it("V-12k keeps a decided card as before, with no model and effort fields and no catalog read", async () => {
+    timeline.mockResolvedValue(timelineOf({ entries: [routeSwitchOf({ state: "confirmed", ...DECIDED_BY_ANA, previousModel: "opus", previousEffort: "max", chosenModel: "sonnet", chosenEffort: "high" })] }));
+    render(<SessionConversation scope={SESSION_SCOPE} session={sessionOf({ runtime: "flow_dev", model: "sonnet", effort: "high" })} reader={false} />);
+    expect(await screen.findByText("Troca confirmada por Ana")).toBeTruthy();
+    expect(screen.queryByLabelText("Modelo")).toBeNull();
+    expect(vi.mocked(trpc.tasks.terminal.preflight.query)).not.toHaveBeenCalled();
+  });
 });

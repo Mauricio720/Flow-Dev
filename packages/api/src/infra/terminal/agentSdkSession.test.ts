@@ -2,10 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 import { SessionHandlerFactory } from "../../application/services/terminal/sessionHandlers";
 import { AgentSdkSession } from "./agentSdkSession";
 
-const sdk = vi.hoisted(() => ({ messages: [] as unknown[] }));
+const sdk = vi.hoisted(() => ({ messages: [] as unknown[], calls: [] as unknown[][], queries: 0, setModel: async (_model?: string) => undefined as void, hold: null as Promise<void> | null }));
 
 vi.mock("@anthropic-ai/claude-agent-sdk", () => ({
-  query: () => ({ async *[Symbol.asyncIterator]() { yield* sdk.messages; }, close: () => undefined, interrupt: async () => undefined }),
+  query: () => {
+    sdk.queries += 1;
+    return { async *[Symbol.asyncIterator]() { yield* sdk.messages; if (sdk.hold) await sdk.hold; }, close: () => undefined, interrupt: async () => undefined, setModel: async (model?: string) => { sdk.calls.push(["setModel", model]); await sdk.setModel(model); sdk.calls.push(["setModel:done"]); }, applyFlagSettings: async (settings: unknown) => { sdk.calls.push(["applyFlagSettings", settings]); } };
+  },
 }));
 
 const SESSION_ID = "session-1";
@@ -31,5 +34,46 @@ describe("Claude session agent version", () => {
 
   it("records nothing when the init message carries no version", async () => {
     await expect(runSession([init()])).resolves.toEqual([]);
+  });
+});
+
+describe("Claude session choice", () => {
+  async function liveSession() {
+    let release = () => undefined as void;
+    sdk.hold = new Promise((resolve) => { release = resolve; });
+    Object.assign(sdk, { messages: [init("2.1.3")], calls: [], queries: 0 });
+    const handlers = { onAssistantText: () => undefined, onHook: () => undefined, onPermission: async () => ({ behavior: "deny" as const, message: "" }), onExit: () => undefined };
+    const session = new AgentSdkSession({ sessionId: SESSION_ID, cwd: "/clone", contextDir: "/context", permissionMode: "ask_all", handlers, firstMessage: "oi", model: "opus", effort: "max" }, { locate: async () => "/bin/claude", env: {}, log });
+    await vi.waitFor(() => expect(sdk.queries).toBe(1));
+    return { session, release };
+  }
+
+  it("V-08a resolves only after setModel and applyFlagSettings finished, and skips an unchanged choice", async () => {
+    let finishModel = () => undefined as void;
+    sdk.setModel = () => new Promise<void>((resolve) => { finishModel = resolve; });
+    const { session, release } = await liveSession();
+    let applied: boolean | null = null;
+    const pending = session.applyChoice({ model: "sonnet", effort: "high" }).then((result) => { applied = result; });
+    await vi.waitFor(() => expect(sdk.calls).toEqual([["setModel", "sonnet"]]));
+    expect(applied).toBeNull();
+    finishModel();
+    await pending;
+    expect(applied).toBe(true);
+    expect(sdk.calls).toEqual([["setModel", "sonnet"], ["setModel:done"], ["applyFlagSettings", { effortLevel: "high" }]]);
+    await expect(session.applyChoice({ model: "sonnet", effort: "high" })).resolves.toBe(false);
+    expect(sdk.calls).toHaveLength(3);
+    release();
+    await session.close();
+  });
+
+  it("V-08b propagates a rejected model change and keeps the previous choice", async () => {
+    sdk.setModel = async () => { throw new Error("modelo recusado"); };
+    const { session, release } = await liveSession();
+    await expect(session.applyChoice({ model: "sonnet", effort: "high" })).rejects.toThrow("modelo recusado");
+    expect(sdk.calls).toEqual([["setModel", "sonnet"]]);
+    sdk.setModel = async () => undefined;
+    await expect(session.applyChoice({ model: "sonnet", effort: "high" })).resolves.toBe(true);
+    release();
+    await session.close();
   });
 });

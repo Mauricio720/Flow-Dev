@@ -30,7 +30,7 @@ function buildSteps(parts: WorkerParts) {
     new OrphanRecoveryStep({ control, messages, cancellation, identity, now, log }),
     new OpeningStep({ control, starter, identity, log }),
     new SessionResumeStep({ status, messages, runtimes, handlers, registry, context, exit: parts.exit, cancellation, identity, now, log, accountGate }),
-    new MessageDeliveryStep({ registry, messages, now, log }),
+    new MessageDeliveryStep({ registry, messages, sessions: parts.sessions, status, cancellation, flush: () => handlers.flush(), now, log }),
     buildReviewStep(parts),
     buildPublicationStep(parts),
     buildPlanRunStep(parts),

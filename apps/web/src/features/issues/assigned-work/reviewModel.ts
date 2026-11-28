@@ -1,11 +1,15 @@
 import { agentChoiceLabel } from "./agentChoiceCopy";
-import type { ReviewAction, ReviewCycleView, ReviewState } from "./reviewContract";
-import { REVIEW_AWAITING_ANSWER, REVIEW_NOT_STARTED, caveatsHeadline, executingWith, failedRoundHeadline, reviewingWith, roundPrefix } from "./reviewCopy";
+import type { TaskDetail } from "./contract";
+import type { ReviewAction, ReviewCycleView, ReviewGetView, ReviewState } from "./reviewContract";
+import { REVIEW_AWAITING_ANSWER, REVIEW_NOT_STARTED, caveatsHeadline, executingWith, failedRoundHeadline, reviewingWith, reviewsAgainstCriteria, reviewsAgainstIssue, roundPrefix } from "./reviewCopy";
 import type { StageTabState } from "./stageTabs";
 
 const FINAL_STATES: readonly ReviewState[] = ["approved", "accepted", "stopped"];
 const ASKING_STATUS = "asking";
 const OPERATOR_STOP_REASON = null;
+const DIRECT_ROUTE = "direct_execution";
+const ROUTE_PURPOSE = "route";
+const TASKS_BASIS = "tasks";
 const TAB_STATE: Record<ReviewState, StageTabState> = { reviewing: "current", executing: "current", caveats: "yours", failed: "failed", approved: "done", accepted: "done", stopped: "pending" };
 const ACTIONS: Record<ReviewState, ReviewAction[]> = { reviewing: ["stop"], executing: ["stop"], caveats: ["accept", "fix"], failed: ["retry", "stop"], approved: [], accepted: [], stopped: [] };
 
@@ -39,4 +43,23 @@ export function reviewHeadline(cycle: ReviewCycleView | null, reader: boolean): 
   if (cycle.state === "caveats") return caveatsHeadline(cycle.round);
   if (cycle.state === "failed") return `${failedRoundHeadline(cycle.round)}: ${cycle.failure}`;
   return stoppedHeadline(cycle);
+}
+
+export function directReviewAvailable(detail: TaskDetail): boolean {
+  const route = detail.planning.routeSwitch?.toRoute ?? detail.planning.decision?.selectedRoute;
+  return route === DIRECT_ROUTE && detail.execution.sessions.some((session) => session.purpose === ROUTE_PURPOSE);
+}
+
+export const reviewIsDirect = (view: ReviewGetView) => view.basis !== TASKS_BASIS;
+export const reviewCriteriaMissing = (view: ReviewGetView) => reviewIsDirect(view) && view.criteria === null;
+
+export function reviewBasisLine(view: ReviewGetView, issueNumber: number | null): string | null {
+  const basis = view.cycle?.basis ?? view.basis;
+  if (issueNumber === null) return null;
+  if (basis === "criteria") {
+    const criteriaPath = view.cycle ? view.cycle.criteriaPath : view.criteria?.path;
+    if (criteriaPath) return reviewsAgainstCriteria(issueNumber, criteriaPath);
+  }
+  if (basis === "issue") return reviewsAgainstIssue(issueNumber);
+  return null;
 }
