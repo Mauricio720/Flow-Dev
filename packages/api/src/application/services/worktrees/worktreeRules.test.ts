@@ -9,10 +9,10 @@ describe("worktree rules", () => {
   });
 
   it("requires a choice only while no session opened, and treats older work with sessions as without worktree", () => {
-    expect(effectiveChoice({ choice: null, opened: false })).toEqual({ mode: null, locked: false });
-    expect(effectiveChoice({ choice: null, opened: true })).toEqual({ mode: "checkout", locked: true });
-    expect(effectiveChoice({ choice: { mode: "worktree", chosenByUserId: "u1", chosenAt: CHOSEN_AT }, opened: false })).toEqual({ mode: "worktree", locked: false });
-    expect(effectiveChoice({ choice: { mode: "worktree", chosenByUserId: "u1", chosenAt: CHOSEN_AT }, opened: true })).toEqual({ mode: "worktree", locked: true });
+    expect(effectiveChoice({ choice: null, opened: false, removedAt: null, removedBy: null, removedByName: null })).toEqual({ mode: null, locked: false });
+    expect(effectiveChoice({ choice: null, opened: true, removedAt: null, removedBy: null, removedByName: null })).toEqual({ mode: "checkout", locked: true });
+    expect(effectiveChoice({ choice: { mode: "worktree", chosenByUserId: "u1", chosenAt: CHOSEN_AT, removedAt: null, removedBy: null }, opened: false, removedAt: null, removedBy: null, removedByName: null })).toEqual({ mode: "worktree", locked: false });
+    expect(effectiveChoice({ choice: { mode: "worktree", chosenByUserId: "u1", chosenAt: CHOSEN_AT, removedAt: null, removedBy: null }, opened: true, removedAt: null, removedBy: null, removedByName: null })).toEqual({ mode: "worktree", locked: true });
   });
 
   it("tells a first creation apart from a recreation after something was removed outside Flow Dev", () => {

@@ -23,6 +23,7 @@ async function sessionOf(world: WorktreeWorld, sessionId: string) {
 describe("sessions of a work that chose a worktree", () => {
   it("V-W07 creates the branch and the folder beside the clone from its current commit and opens the session there", async () => {
     const world = await worktreeWorld();
+    const sourceBranch = git(world.clone, ["branch", "--show-current"]);
     await writeFile(join(world.clone, "README.md"), "# Mudança não commitada\n");
     expect(await preflightOf(world)).toMatchObject({ checkout: { path: world.clone, dirty: true }, worktree: { mode: "worktree", path: world.worktree, branch: ISSUE_BRANCH, state: "create", dirty: false, busyPath: null } });
     const session = await sessionOf(world, (await openSession(world)).sessionId);
@@ -30,6 +31,7 @@ describe("sessions of a work that chose a worktree", () => {
     expect(git(world.worktree, ["rev-parse", "HEAD"])).toBe(git(world.clone, ["rev-parse", "HEAD"]));
     expect(await readFile(join(world.worktree, "README.md"), "utf8")).toBe("# Shop\n");
     expect(git(world.clone, ["branch", "--show-current"])).not.toBe(ISSUE_BRANCH);
+    expect(git(world.clone, ["config", `branch.${ISSUE_BRANCH}.flowbase`])).toBe(sourceBranch);
   });
 
   it("V-W08 copies only the missing env files, privately, and never overwrites the worktree copy", async () => {

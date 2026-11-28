@@ -1,6 +1,8 @@
 import type { NewReviewCycle, ReviewCycleDao } from "../../database/dao/reviewCycleDao";
 import type { ProjectRecord } from "../../database/dao/projectDao";
 import type { TerminalExecutionDao } from "../../database/dao/terminalExecutionDao";
+import type { WorktreeChoiceDao } from "../../database/dao/worktreeChoiceDao";
+import { requireOpenWork } from "../worktrees/worktreeRules";
 import type { TaskSetLoader } from "../tasks-set/taskSetLoader";
 import { isActiveSession } from "../../terminal/terminalSessionStatus";
 import { publishedAgentAvailability, type AgentChoice, type SessionAgent } from "../../terminal/sessionAgentCatalog";
@@ -15,7 +17,7 @@ import { allowedActions } from "./reviewCycleRules";
 import type { ReviewAction } from "./reviewCycleTypes";
 
 export type ReviewStartInput = { taskId: string; projectId: string; actorId: string; requestKey: string; reviewer: AgentChoice; executor: AgentChoice; partial: boolean; allowOpenSessions: boolean };
-export type ReviewCycleServiceDeps = { cycles: Pick<ReviewCycleDao, "findOpen" | "findLatest" | "findByRequestKey" | "create" | "requestAction" | "view">; taskSets: Pick<TaskSetLoader, "load">; sessions: Pick<TerminalExecutionDao, "sessionsOf">; projects: { findById(projectId: string): Promise<ProjectRecord | null> }; guard: Pick<TerminalOpenGuard, "assertServiceRunning" | "requireCheckout" | "assertSkills" | "assertTools">; agents: ReadonlySet<SessionAgent>; catalog: SessionCatalogStatus; hostId: string };
+export type ReviewCycleServiceDeps = { cycles: Pick<ReviewCycleDao, "findOpen" | "findLatest" | "findByRequestKey" | "create" | "requestAction" | "view">; taskSets: Pick<TaskSetLoader, "load">; sessions: Pick<TerminalExecutionDao, "sessionsOf">; choices: Pick<WorktreeChoiceDao, "state">; projects: { findById(projectId: string): Promise<ProjectRecord | null> }; guard: Pick<TerminalOpenGuard, "assertServiceRunning" | "requireCheckout" | "assertSkills" | "assertTools">; agents: ReadonlySet<SessionAgent>; catalog: SessionCatalogStatus; hostId: string };
 
 export class ReviewCycleService {
   constructor(private readonly deps: ReviewCycleServiceDeps) {}
@@ -35,6 +37,7 @@ export class ReviewCycleService {
   async start(input: ReviewStartInput): Promise<ReviewCycleView> {
     const existing = await this.deps.cycles.findByRequestKey(input.actorId, input.requestKey);
     if (existing) return this.viewOf(existing.id);
+    requireOpenWork(await this.deps.choices.state(input.taskId));
     const set = requireReadableTaskSet(await this.deps.taskSets.load(input.taskId));
     requireCompleteTasks(set, input.partial);
     const [open, sessions] = await Promise.all([this.deps.cycles.findOpen(input.taskId), this.deps.sessions.sessionsOf(input.taskId)]);

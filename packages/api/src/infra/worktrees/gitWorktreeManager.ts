@@ -1,8 +1,9 @@
 import { lstat, readdir } from "node:fs/promises";
 import type { GitCheckoutInspector } from "../../application/terminal/gitCheckoutInspector";
-import type { WorktreeEnsureResult, WorktreeFolder, WorktreeInspection, WorktreeManager, WorktreeTarget } from "../../application/worktrees/worktreeManager";
+import type { WorktreeEnsureResult, WorktreeFolder, WorktreeInspection, WorktreeManager, WorktreeRemoveResult, WorktreeRemoval, WorktreeTarget } from "../../application/worktrees/worktreeManager";
 import { copyMissingEnvFiles } from "./worktreeEnvFiles";
 import { addWorktree, branchCheckoutPath, branchExists, commonDirOf } from "./worktreeGit";
+import { inspectWorktreeRemoval, removeGitWorktree } from "./worktreeRemoval";
 
 const CONFLICT = { kind: "conflict" } as const;
 const FAILED = { kind: "failed" } as const;
@@ -34,6 +35,14 @@ export class GitWorktreeManager implements WorktreeManager {
     if (!copied) return FAILED;
     const folder = await this.folderOf(target);
     return folder.kind === "ready" ? folder : FAILED;
+  }
+
+  removal(target: WorktreeTarget): Promise<WorktreeRemoval> {
+    return inspectWorktreeRemoval(target);
+  }
+
+  remove(target: WorktreeTarget): Promise<WorktreeRemoveResult> {
+    return removeGitWorktree(target);
   }
 
   private async folderOf(target: WorktreeTarget): Promise<FolderState> {

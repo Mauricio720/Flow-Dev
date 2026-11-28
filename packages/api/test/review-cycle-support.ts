@@ -1,6 +1,7 @@
 import { DrizzleReviewCycleDao } from "../src/infra/database/dao/review/drizzleReviewCycleDao";
 import { DrizzleTaskSetReadDao } from "../src/infra/database/dao/artifacts/drizzleTaskSetReadDao";
 import { DrizzleTerminalExecutionDao } from "../src/infra/database/dao/terminal/drizzleTerminalExecutionDao";
+import { DrizzleWorktreeChoiceDao } from "../src/infra/database/dao/worktrees/drizzleWorktreeChoiceDao";
 import { TaskSetLoader } from "../src/application/services/tasks-set/taskSetLoader";
 import { ReviewCycleService } from "../src/application/services/review/reviewCycleService";
 import { HeartbeatSessionServiceStatus } from "../src/application/services/terminal/sessionServiceStatus";
@@ -62,7 +63,7 @@ export async function reviewCycleContext(world: Awaited<ReturnType<typeof readyS
   const tools = { has: async (binary: string) => !missingTools.has(binary) };
   const log = new ConsoleTerminalLog();
   const guard = new TerminalOpenGuard({ env: world.harness.env, checkouts, verifier, tools, context: world.harness.context, service: catalog, log, codexProbe: options.codexProbe ?? new PublishedCodexCatalog(catalog, now) });
-  const service = new ReviewCycleService({ cycles: new DrizzleReviewCycleDao(database), taskSets: new TaskSetLoader(taskSets), sessions: new DrizzleTerminalExecutionDao(database), projects, guard, agents: REGISTERED_SESSION_AGENTS, catalog, hostId });
+  const service = new ReviewCycleService({ cycles: new DrizzleReviewCycleDao(database), taskSets: new TaskSetLoader(taskSets), sessions: new DrizzleTerminalExecutionDao(database), choices: new DrizzleWorktreeChoiceDao(database), projects, guard, agents: REGISTERED_SESSION_AGENTS, catalog, hostId });
   const controller = new ReviewCycleController({ service, repositories: world.setup.repositoryAccess, tasks: taskSets, authorization: workAuthorizationFor(world.setup).workAuthorization, now });
   const router = createTasksRouter(undefined, undefined, { review: controller });
   const reviewCallerFor = (userId: string) => router.createCaller({ principal: { userId, sessionId: world.setup.sessionId }, requestId: "review-test" });

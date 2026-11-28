@@ -3,7 +3,7 @@ import { CHECKOUT_MODE, WORKTREE_MODE } from "../../worktrees/worktreeChoice";
 import type { WorktreeEnsureResult, WorktreeInspection, WorktreeManager, WorktreeTarget } from "../../worktrees/worktreeManager";
 import type { VerifiedCheckout } from "../projects/localCheckoutService";
 import { TaskError } from "../tasks/taskErrors";
-import { effectiveChoice, previewStateOf, worktreeTargetOf, type WorktreePreviewState } from "./worktreeRules";
+import { effectiveChoice, previewStateOf, requireOpenWork, worktreeTargetOf, type WorktreePreviewState } from "./worktreeRules";
 
 export type SessionFolderDeps = { choices: Pick<WorktreeChoiceDao, "state">; worktrees: WorktreeManager };
 export type SessionFolderInput = { taskId: string; issueNumber: number; checkout: VerifiedCheckout };
@@ -27,7 +27,9 @@ export class SessionFolderService {
   constructor(private readonly deps: SessionFolderDeps) {}
 
   async resolve(input: SessionFolderInput): Promise<VerifiedCheckout> {
-    const choice = effectiveChoice(await this.deps.choices.state(input.taskId));
+    const state = await this.deps.choices.state(input.taskId);
+    requireOpenWork(state);
+    const choice = effectiveChoice(state);
     if (choice.mode === null) throw new TaskError("worktree_choice_required");
     if (choice.mode === CHECKOUT_MODE) return input.checkout;
     const target = worktreeTargetOf(input.checkout.path, input.issueNumber);

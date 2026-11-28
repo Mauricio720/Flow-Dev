@@ -1,3 +1,5 @@
+import type { WorktreeChoiceDao } from "../../database/dao/worktreeChoiceDao";
+import { requireOpenWork } from "../worktrees/worktreeRules";
 import type { ExecutionPlanDao } from "../../database/dao/executionPlanDao";
 import type { PlanRunDao, PlanRunRecord } from "../../database/dao/planRunDao";
 import type { ProjectRecord } from "../../database/dao/projectDao";
@@ -13,7 +15,7 @@ import { planRunView } from "./planRunView";
 
 export type PlanRunStartInput = { projectId: string; taskId: string; actorId: string; requestKey: string };
 export type PlanRunChangeInput = { taskId: string; actorId: string; revision: number };
-export type PlanRunServiceDeps = { plans: Pick<ExecutionPlanDao, "find">; runs: PlanRunDao; loader: Pick<TaskSetLoader, "load">; projects: { findById(projectId: string): Promise<ProjectRecord | null> }; guard: Pick<TerminalOpenGuard, "assertServiceRunning" | "requireCheckout" | "assertSkills">; hostId: string; log: PlanLog };
+export type PlanRunServiceDeps = { choices: Pick<WorktreeChoiceDao, "state">; plans: Pick<ExecutionPlanDao, "find">; runs: PlanRunDao; loader: Pick<TaskSetLoader, "load">; projects: { findById(projectId: string): Promise<ProjectRecord | null> }; guard: Pick<TerminalOpenGuard, "assertServiceRunning" | "requireCheckout" | "assertSkills">; hostId: string; log: PlanLog };
 
 export class PlanRunService {
   constructor(private readonly deps: PlanRunServiceDeps) {}
@@ -21,6 +23,7 @@ export class PlanRunService {
   async start(input: PlanRunStartInput) {
     const existing = await this.deps.runs.findByRequestKey(input.actorId, input.requestKey);
     if (existing) return planRunView(existing)!;
+    requireOpenWork(await this.deps.choices.state(input.taskId));
     const plan = await this.startablePlan(input.taskId);
     const current = await this.deps.runs.findByPlan(plan.id);
     requireNoActiveRun(current);
