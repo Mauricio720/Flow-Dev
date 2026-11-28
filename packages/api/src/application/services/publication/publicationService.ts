@@ -1,0 +1,56 @@
+import type { PublicationDao, PublicationRecord } from "../../database/dao/publicationDao";
+import type { AgentChoice } from "../../terminal/sessionAgentCatalog";
+import type { CheckoutBranchPreparer } from "../../worktrees/checkoutBranchPreparer";
+import type { BranchOriginReader } from "../../worktrees/branchOrigin";
+import type { SessionLauncher } from "../terminal/sessionLauncher";
+import { TaskError } from "../tasks/taskErrors";
+import { publicationBranch } from "./publicationDefaults";
+import { launchPublication } from "./publicationLaunch";
+import { publicationView } from "./publicationView";
+import type { PublicationStageLoader } from "./publicationStageLoader";
+import { checkPublicationStart } from "./publicationStartChecks";
+import type { PublicationStage, PublicationView } from "./publicationTypes";
+import type { PublicationFinishedEvent } from "./publicationLog";
+import type { PublicationBlockReason } from "./publicationRules";
+
+export type PublicationStartInput = { taskId: string; projectId: string; actorId: string; requestKey: string; baseBranch: string; choice: AgentChoice };
+export type PublicationServiceDeps = { stageLoader: PublicationStageLoader; publications: PublicationDao; branches: CheckoutBranchPreparer; origins: BranchOriginReader; launcher: Pick<SessionLauncher, "launch">; hasActiveSessionAtPath: (path: string) => Promise<boolean>; logStarted: (event: { publicationId: string; taskId: string; sessionId: string | null; agent: string; branchCreated: boolean }) => void; logFinished: (event: PublicationFinishedEvent) => void; hostId: string; now: () => Date };
+
+export class PublicationService {
+  constructor(private readonly deps: PublicationServiceDeps) {}
+
+  stage(input: { taskId: string; projectId: string }): Promise<PublicationStage> {
+    return this.deps.stageLoader.load(input);
+  }
+
+  async start(input: PublicationStartInput): Promise<PublicationView> {
+    const existing = await this.deps.publications.findByRequestKey({ startedBy: input.actorId, requestKey: input.requestKey });
+    if (existing) return this.view(existing, input);
+    const task = await this.deps.stageLoader.taskContext(input);
+    if (!task?.issueNumber) throw new TaskError("task_unavailable");
+    const stage = await this.requireAvailable(input);
+    const branch = publicationBranch(task.issueNumber);
+    const branchResult = await checkPublicationStart({ task, branch, baseBranch: input.baseBranch, origins: this.deps.origins, branches: this.deps.branches, hasActiveSessionAtPath: this.deps.hasActiveSessionAtPath });
+    const record = await this.insert(input, stage.defaults.reference, branch);
+    if (record === "conflict") throw unavailable("publishing");
+    return launchPublication({ record, task, actorId: input.actorId, requestKey: input.requestKey, choice: input.choice, launcher: this.deps.launcher, publications: this.deps.publications, log: this.deps.logStarted, logFinished: this.deps.logFinished, branchCreated: branchResult.branchCreated, now: this.deps.now });
+  }
+
+  private async requireAvailable(input: PublicationStartInput) {
+    const stage = await this.stage(input);
+    if (!stage.available) throw unavailable(stage.blockReason ?? "review_not_approved");
+    return stage;
+  }
+
+  private insert(input: PublicationStartInput, reference: "closes" | "refs", branch: string): Promise<PublicationRecord | "conflict"> {
+    return this.deps.publications.insertPublishing({ taskId: input.taskId, projectId: input.projectId, hostId: this.deps.hostId, startedBy: input.actorId, requestKey: input.requestKey, agent: input.choice.agent, model: input.choice.model, effort: input.choice.effort, branch, baseBranch: input.baseBranch, issueReference: reference });
+  }
+
+  private view(record: PublicationRecord, input: PublicationStartInput) {
+    return this.deps.stageLoader.taskContext(input).then((task) => task ? publicationView(record, task.repository)! : Promise.reject(new TaskError("task_unavailable")));
+  }
+}
+
+function unavailable(blockReason: PublicationBlockReason) {
+  return new TaskError("publication_unavailable", { blockReason });
+}

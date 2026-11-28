@@ -38,7 +38,7 @@ describe("V-10a link, attach and open a Flow Dev session", () => {
     const attachmentLines = [`- nota.md (text/markdown): ${join(folder, "anexos", "01-nota.md")}`, `- print.png (image/png): ${join(folder, "anexos", "02-print.png")}`];
     expect(await readSessionPrompt(harness.state, result.sessionId)).toBe(`${prompt}\n\nAnexos (leia antes de começar):\n${attachmentLines.join("\n")}`);
     expect((await readdir(join(folder, "anexos"))).sort()).toEqual(["01-nota.md", "02-print.png"]);
-    expect((await readdir(join(folder, "skills"))).sort()).toEqual(["direct-executor", "spec-conformance", "spec-to-tasks", "spec-writer"]);
+    expect((await readdir(join(folder, "skills"))).sort()).toEqual(["direct-executor", "flow-pull-request", "spec-conformance", "spec-to-tasks", "spec-writer"]);
     expect((await stat(join(folder, ".claude-plugin", "plugin.json"))).isFile()).toBe(true);
     expect((await harness.caller.byId(scope)).terminal.lastOpened).toMatchObject({ userName: "Member" });
   });

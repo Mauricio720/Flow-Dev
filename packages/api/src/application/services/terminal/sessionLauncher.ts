@@ -18,7 +18,7 @@ import type { SessionFolderService } from "../worktrees/sessionFolderService";
 import { launchSessionInput, launchedPurpose } from "./launchSessionInput";
 import type { LaunchInput } from "./launchSessionInput";
 
-export type { LaunchInput, ReviewPurpose } from "./launchSessionInput";
+export type { LaunchInput, PublishLaunchInput, ReviewPurpose } from "./launchSessionInput";
 type LaunchDeps = { sessions: TerminalSessionDao; projects: { findById(projectId: string): Promise<ProjectRecord | null> }; guard: Pick<TerminalOpenGuard, "assertServiceRunning" | "assertPrompt" | "requireCheckout" | "assertTools" | "assertSkills">; delivery: SessionAttachmentDelivery; context: SessionContextBuilder; log: TerminalLog; hostId: string; purposes: { confirm(input: { resolved: ResolvedPurpose; actorId: string; sessionId: string }): Promise<void> }; folders: Pick<SessionFolderService, "resolve">; resolveAccount?: (input: { taskId: string; agent: "claude" | "codex"; actorId: string }) => Promise<string | null> };
 type ManualLaunch = { actor: SessionPrincipal; input: { taskId: string; projectId: string; requestKey: string; prompt: string; permissionMode: PermissionMode }; planning: ApprovedPlanning; checkout: VerifiedCheckout; plan: AttachmentPlan; resolved: ResolvedPurpose };
 type ManualSessionInput = Pick<ManualLaunch, "actor" | "input" | "planning" | "checkout"> & { choice: ResolvedPurpose["columns"] };

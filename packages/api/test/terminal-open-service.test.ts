@@ -35,7 +35,7 @@ describe("tasks.terminal.open with the sessions service", () => {
     const [session] = await world.setup.database.select().from(taskTerminalSessions);
     expect(session).toMatchObject({ status: "opening", runtime: "flow_dev", permissionMode: "accept_edits", hostId: machineIdentity(), workerId: null });
     const skills = await readdir(join(sessionFolder(world.harness.state, result.sessionId), "contexto", "skills"));
-    expect(skills.sort()).toEqual(["direct-executor", "spec-conformance", "spec-to-tasks", "spec-writer"]);
+    expect(skills.sort()).toEqual(["direct-executor", "flow-pull-request", "spec-conformance", "spec-to-tasks", "spec-writer"]);
     expect(await readSessionPrompt(world.harness.state, result.sessionId)).toBe("/flow-dev:direct-executor siga");
   });
 

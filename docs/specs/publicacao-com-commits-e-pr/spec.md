@@ -13,7 +13,7 @@
 ## Resumo para revisão
 
 - **O que muda:**
-  - O trabalho ganha a etapa **Publicação**. Ela é liberada quando a Revisão termina Aprovada ou com ressalvas aceitas; na rota Execução direta, quando a sessão direta conclui um turno.
+  - O trabalho ganha a etapa **Publicação**. Ela é liberada em qualquer rota somente quando o último ciclo de Revisão termina Aprovada ou com ressalvas aceitas.
   - A pessoa operadora escolhe agente, modelo e esforço e confere a branch base. Ao clicar em **Publicar**, o Flow Dev abre uma sessão que roda a skill `flow-pull-request`: commits, push e PR.
   - A tela mostra o link do PR e marca o trabalho como **Publicado**, ou mostra o motivo do bloqueio e oferece **Tentar de novo**.
   - Depois de Publicado, **Remover worktree** apaga a pasta e a branch local e encerra o trabalho local.
@@ -61,7 +61,7 @@ A skill `flow-pull-request` descreve a publicação: commits Conventional Commit
 ## 4. Fora de escopo
 
 - **Merge, revisão do PR ou acompanhamento do estado do PR no GitHub:** o Flow Dev só abre ou atualiza o PR.
-- **Publicar depois de revisão Parada, com falha ou sem revisão (rotas PRD/Tech Spec):** decisão da operadora; nesses casos, inicia-se um novo ciclo.
+- **Publicar depois de revisão Parada, com falha ou sem revisão:** decisão da operadora; nesses casos, inicia-se um novo ciclo.
 - **Escrita no GitHub pela API do Flow Dev:** quem publica é a sessão, com o `git` e o `gh` já autenticados na máquina.
 - **Remover pasta ou branch no modo sem worktree:** a pasta configurada continua na branch `flow/issue-<N>` e fica com a operadora.
 - **Marca Publicado nas listas de trabalhos:** a marca vale na tela do trabalho (ver Sugestões).
@@ -79,14 +79,15 @@ Como pessoa operadora, quero publicar o trabalho aprovado na revisão, para ter 
   3. **Dado** que a sessão gravou `status: OPENED` com `url: https://github.com/acme/app/pull/57`, **então** a etapa mostra "Publicado", o link do PR #57 e os commits, e a sessão é encerrada.
   4. **Dado** o último ciclo Parada (ou Falhou, ou em andamento), **então** Publicar fica desabilitado com "Publique depois de uma revisão aprovada".
 
-### US-02 — Publicar depois da execução direta (P1)
-Como pessoa operadora, quero publicar o trabalho da rota direta, para ter o mesmo fim sem Revisão.
-- **Por que P1:** a rota direta é comum, e a skill já prevê esse caso.
-- **Teste independente:** com uma sessão direta que concluiu um turno, Publicar fica habilitado.
+### US-02 — Exigir revisão aprovada antes de publicar na rota direta (P1)
+Como pessoa operadora, quero que a publicação da rota direta dependa da revisão aprovada, para publicar somente trabalho revisado. Esta regra compartilha o requisito RN-08 da [spec da revisão na execução direta](../revisao-na-execucao-direta/spec.md); a task 06 dessa spec registra a propriedade do gate.
+- **Por que P1:** a revisão é o gate de qualidade comum a todas as rotas.
+- **Teste independente:** sem ciclo aprovado, uma sessão direta que concluiu um turno continua bloqueada para publicação.
 - **Cenários de aceite:**
-  1. **Dado** um trabalho trocado para Execução direta cuja sessão está aguardando mensagem, **quando** a operadora abre a Publicação, **então** Publicar está habilitado e a referência é "Fecha a Issue".
-  2. **Dado** a sessão direta ainda rodando, **então** Publicar fica desabilitado com "Há uma sessão trabalhando agora".
-  3. **Dado** só uma sessão direta que falhou ao abrir, **então** Publicar fica desabilitado com "Publique depois da execução direta".
+  1. **Dado** um trabalho direto cuja sessão concluiu um turno, mas sem ciclo de revisão aprovado, **então** Publicar fica desabilitado com "Publique depois de uma revisão aprovada".
+  2. **Dado** esse trabalho com o último ciclo Aprovada, **então** Publicar fica habilitado.
+  3. **Dado** esse trabalho com o último ciclo com Ressalvas, **então** Publicar fica desabilitado até as ressalvas serem aceitas; depois, Publicar fica habilitado.
+  4. **Dado** um ciclo antigo Aprovada seguido por um novo ciclo em andamento, parado ou com falha, **então** Publicar fica desabilitado com "Publique depois de uma revisão aprovada".
 
 ### US-03 — Ver o bloqueio e tentar de novo (P1)
 Como pessoa operadora, quero ver por que a publicação não terminou e tentar de novo, para resolver e seguir.
@@ -125,9 +126,9 @@ Como pessoa operadora, quero remover o worktree depois de publicar, para não ac
 
 **Elegibilidade (US-01, US-02, US-05)**
 - **REQ-001** (US-01): QUANDO a rota efetiva for PRD ou Tech Spec, o sistema DEVE liberar a publicação só se o último ciclo de revisão do trabalho estiver Aprovada ou Ressalvas aceitas.
-- **REQ-002** (US-02): QUANDO a rota efetiva for Execução direta, o sistema DEVE liberar a publicação só se alguma sessão da rota do trabalho tiver concluído um turno (aguardando, interrompida ou encerrada depois de abrir).
+- **REQ-002** (US-02): QUANDO a rota efetiva for Execução direta, o sistema DEVE liberar a publicação somente se o último ciclo de revisão do trabalho estiver Aprovada ou Ressalvas aceitas, mesmo que uma sessão direta tenha concluído um turno.
 - **REQ-003** (US-01, US-02): ENQUANTO houver sessão do trabalho abrindo, rodando, sem confirmação ou com pergunta pendente, uma publicação em andamento ou o trabalho local encerrado, o sistema DEVE manter a publicação indisponível, com o motivo.
-- **REQ-004** (US-01): O sistema DEVE mostrar a cada visita o motivo de indisponibilidade de maior prioridade, nesta ordem: trabalho encerrado, publicação em andamento, sessão trabalhando, falta de revisão aprovada ou de execução direta.
+- **REQ-004** (US-01, US-02): O sistema DEVE mostrar a cada visita o motivo de indisponibilidade de maior prioridade, nesta ordem: trabalho encerrado, publicação em andamento, sessão trabalhando, falta de revisão aprovada.
 
 **Início (US-01, US-04)**
 - **REQ-005** (US-01): A tela DEVE trazer a branch a publicar, a base, a referência à Issue e a escolha de agente, modelo e esforço. A escolha vem da última publicação do trabalho ou, na primeira vez, de Claude Code · Opus · Máximo.
@@ -176,7 +177,7 @@ O trabalho fica **Publicado** desde a primeira publicação aberta. Uma tentativ
 
 ### 7.2 Aba e estado da etapa
 
-A aba **Publicação** aparece depois de Revisão (PRD/Tech Spec) ou de Execução no terminal (direta) quando a publicação está liberada ou já existe alguma publicação. O estado da aba é:
+A aba **Publicação** aparece depois de Revisão em todas as rotas quando a publicação está liberada ou já existe alguma publicação. O estado da aba é:
 - **Aguardando você:** liberada e sem publicação, ou Não publicado;
 - **Em andamento:** Publicando;
 - **Concluída:** Publicado ou Worktree removido.
@@ -288,7 +289,7 @@ Migration **0059** (com rollback):
 ## 15. Interfaces e contratos
 
 ```ts
-type PublicationBlockReason = "work_closed" | "publishing" | "session_busy" | "review_not_approved" | "direct_not_run" | "no_issue";
+type PublicationBlockReason = "work_closed" | "publishing" | "session_busy" | "review_not_approved" | "no_issue";
 type PublicationView = {
   id: string; state: "publishing" | "opened" | "blocked";
   branch: string; baseBranch: string; reference: "closes" | "refs"; choice: AgentChoice;
@@ -426,7 +427,7 @@ type PublicationStage = {
 
 | ID | Cobre | Falha que detecta | Fronteira real | Casos (resumo) |
 |---|---|---|---|---|
-| V-01 | REQ-001–004, US-01 cen. 4, US-02 cen. 2–3, US-05 cen. 2 | libera com ciclo Parada ou em andamento; libera rota direta sem turno; motivo errado ou fora da prioridade | regras puras | Aprovada/Aceita liberam; Parada/Falhou/em andamento recusam; direta aguardando libera, só `launch_failed` recusa; sessão rodando recusa; encerrado vence os demais |
+| V-01 | REQ-001–004, US-01 cen. 4, US-02 cen. 1–4, US-05 cen. 2 | libera com ciclo Parada ou em andamento; libera rota direta sem revisão aprovada; motivo errado ou fora da prioridade | regras puras | Último ciclo Aprovada ou Ressalvas aceitas libera; Parada/Falhou/em andamento recusam em qualquer rota; direta sem ciclo aprovado recusa mesmo após turno concluído; sessão rodando recusa; encerrado vence os demais |
 | V-02 | REQ-005–008, US-01 cen. 1, US-04 cen. 1, B-02 | base não vem da origem; referência Closes em ciclo parcial; base inválida aceita | regras puras + git temporário para ler `flowbase` | escolha lembrada e padrão; `flowbase` > origin/HEAD; parcial → Refs, direta → Closes; vazia, inválida e igual à branch recusadas |
 | V-03 | REQ-009, REQ-010, REQ-027, US-01 cen. 2, B-06 | duas publicações simultâneas; leitor publica; sessão sem finalidade `publish` | serviço + Postgres real + launcher com runtime roteirizado | inicia e grava a sessão; segunda chamada concorrente recusa; mesma chave devolve a mesma; não operadora recebe FORBIDDEN |
 | V-04 | REQ-011–013, US-04 cen. 2–3, B-03 | troca de branch perde mudanças; troca com sessão ativa na pasta; `flowbase` não gravado | git real (repo temporário + bare) + Postgres | `feature/x` sujo → `flow/issue-42` com as mudanças e origem; já em `flow/issue-42` não muda; branch existente recusa; sessão ativa recusa sem trocar; worktree novo grava origem |
@@ -438,6 +439,7 @@ type PublicationStage = {
 | V-10 | `publish` no contexto da sessão | skill não copiada e sessão sem a instrução | `FileSessionContextBuilder` em pasta temporária | `flow-pull-request` presente no plugin; `missingSkills` acusa se faltar |
 | V-11 | Comportamento que não muda | prompts de rota passam a pedir commit; ordem das abas muda | testes de prompt e `stageTabs` existentes, ajustados | instruções de rota inalteradas; abas antigas na mesma ordem |
 | V-12 | US-01 + US-06 ponta a ponta | partes não conectadas | Playwright: UI + API + Postgres e2e + worker com runtime roteirizado e worktree real | revisão aprovada semeada → Publicar → relatório `OPENED` → link e "Publicado" → Remover worktree → "Worktree removido" e ações escondidas |
+| V-13 | REQ-002, RN-08 e US-02; propriedade compartilhada com [task 06 da spec da execução direta](../revisao-na-execucao-direta/task_06.md) | publicação direta liberada sem o último ciclo aprovado ou com ciclo aprovado antigo | regras puras da elegibilidade | V-13a: direta sem ciclo, mesmo após turno concluído → `review_not_approved`; V-13b: último ciclo Aprovada → liberada; V-13c: Ressalvas aceitas → liberada, antes disso bloqueada; V-13d: ciclo Aprovada antigo seguido por novo ciclo `reviewing`, `executing`, `failed` ou `stopped` → bloqueada |
 
 ## 24. Definição de pronto
 
@@ -455,7 +457,7 @@ type PublicationStage = {
 ## Questões em aberto
 
 Nenhuma. As decisões da operadora (2026-11-26) estão em §4, §6 e §7:
-- Revisão Aprovada ou ressalvas aceitas; a rota direta entra.
+- Revisão Aprovada ou ressalvas aceitas em todas as rotas, inclusive a direta; sem ciclo aprovado, a publicação fica bloqueada.
 - Sem worktree, o Flow Dev cria `flow/issue-<N>` a partir da branch atual.
 - A base é a branch de origem, editável.
 - Refs só para revisão parcial.

@@ -9,13 +9,16 @@ export type ReviewPurpose = Extract<SessionPurposeKind, "review" | "review_execu
 type LaunchBase = { actorId: string; taskId: string; projectId: string; requestKey: string; choice: AgentChoice; prompt: string };
 export type ReviewLaunchInput = LaunchBase & { purpose: ReviewPurpose; reviewCycleId: string };
 export type PlanItemLaunchInput = LaunchBase & { purpose: "plan_item"; planItemId: string };
-export type LaunchInput = ReviewLaunchInput | PlanItemLaunchInput;
+export type PublishLaunchInput = LaunchBase & { purpose: "publish" };
+export type LaunchInput = ReviewLaunchInput | PlanItemLaunchInput | PublishLaunchInput;
 export type LaunchContext = { planning: ApprovedPlanning; checkout: VerifiedCheckout; hostId: string; agentAccountId: string | null };
 
 const PLAN_ITEM_PURPOSE = "plan_item";
 
 function purposeColumns(input: LaunchInput) {
-  return input.purpose === PLAN_ITEM_PURPOSE ? { purpose: input.purpose, planItemId: input.planItemId } : { purpose: input.purpose, reviewCycleId: input.reviewCycleId };
+  if (input.purpose === PLAN_ITEM_PURPOSE) return { purpose: input.purpose, planItemId: input.planItemId };
+  if (input.purpose === "publish") return { purpose: input.purpose };
+  return { purpose: input.purpose, reviewCycleId: input.reviewCycleId };
 }
 
 export function launchSessionInput(input: LaunchInput, { planning, checkout, hostId, agentAccountId }: LaunchContext): CreateTerminalSessionInput {

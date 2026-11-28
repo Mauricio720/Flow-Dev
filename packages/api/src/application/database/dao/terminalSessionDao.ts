@@ -95,4 +95,5 @@ export interface TerminalSessionDao {
   markPrepared(sessionId: string, at: Date): Promise<void>;
   lastOpened(taskId: string): Promise<LastTerminalOpening | null>;
   hasActiveSession(taskId: string, userId: string): Promise<boolean>;
+  hasActiveSessionAtPath(path: string): Promise<boolean>;
 }

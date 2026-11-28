@@ -4,10 +4,12 @@ import { RepositoryAuthorizationNeededError, RepositoryRateLimitedError } from "
 import { RepositoryArchivedError, RepositoryForbiddenError, RepositoryIdentityMismatchError, RepositoryNotFoundError, RepositoryUnavailableError } from "../application/github/repositoryErrors";
 import { TaskError } from "../application/services/tasks/taskErrors";
 import { AssignedIssueError } from "../application/services/assigned-issues/assignedIssueErrors";
-import { sessionErrorCode, sessionMessage } from "../application/services/terminal/sessionErrorCatalog";
-import { terminalErrorCode, terminalMessage } from "../application/services/terminal/terminalErrorCatalog";
-import { planErrorCode, planMessage } from "../application/services/tasks-set/planErrorCatalog";
-import { worktreeErrorCode, worktreeMessage } from "../application/services/worktrees/worktreeErrorCatalog";
+import { sessionErrorCode } from "../application/services/terminal/sessionErrorCatalog";
+import { terminalErrorCode } from "../application/services/terminal/terminalErrorCatalog";
+import { planErrorCode } from "../application/services/tasks-set/planErrorCatalog";
+import { worktreeErrorCode } from "../application/services/worktrees/worktreeErrorCatalog";
+
+import { taskErrorMessage } from "../application/services/tasks/taskErrorMessage";
 
 export function mapTaskError(error: unknown): never {
   if (error instanceof TRPCError) throw error;
@@ -36,6 +38,10 @@ function taskErrorCode(reason: TaskError["reason"]): "BAD_REQUEST" | "CONFLICT" 
   if (reason === "review_cycle_active" || reason === "review_cycle_changed") return "CONFLICT";
   if (reason === "review_tasks_incomplete" || reason === "review_sessions_open") return "PRECONDITION_FAILED";
   if (reason === "review_action_invalid") return "BAD_REQUEST";
+  if (reason === "publication_unavailable") return "PRECONDITION_FAILED";
+  if (reason === "publication_base_invalid") return "BAD_REQUEST";
+  if (reason === "publication_folder_busy" || reason === "publication_branch_exists") return "CONFLICT";
+  if (reason === "publication_branch_failed" || reason === "publication_origin_unrecorded") return "PRECONDITION_FAILED";
   if (reason === "provider_rate_limited" || reason === "planning_capacity" || reason === "planning_rate_limited") return "TOO_MANY_REQUESTS";
   if (["task_unavailable", "project_unavailable", "decision_unavailable", "work_unavailable", "artifact_unavailable"].includes(reason)) return "NOT_FOUND";
   if (["author_required", "access_revoked", "admin_required", "operator_required"].includes(reason)) return "FORBIDDEN";
@@ -44,19 +50,4 @@ function taskErrorCode(reason: TaskError["reason"]): "BAD_REQUEST" | "CONFLICT" 
   if (["repository_archived", "issues_disabled", "repository_authorization_needed", "destination_unavailable", "identity_mismatch", "issue_permission_denied", "ready_board_missing", "ready_status_missing", "assign_permission_denied", "image_permission_denied", "image_unavailable", "attachment_unavailable", "preview_not_ready", "preview_changed", "publication_required"].includes(reason)) return "PRECONDITION_FAILED";
   if (["service_unavailable", "provider_unavailable", "invalid_provider_response", "invalid_stored_content", "planning_unconfigured", "planning_invalid_output", "planning_execution_mismatch", "planning_provider_unavailable", "planning_deadline", "planning_access_revoked"].includes(reason)) return "INTERNAL_SERVER_ERROR";
   return "BAD_REQUEST";
-}
-
-function taskErrorMessage(reason: TaskError["reason"], fieldErrors?: Record<string, string>) {
-  const terminal = terminalMessage(reason, fieldErrors) ?? sessionMessage(reason) ?? planMessage(reason, fieldErrors) ?? worktreeMessage(reason, fieldErrors);
-  if (terminal) return terminal;
-  if (reason === "review_cycle_active") return "Já existe uma revisão em andamento neste trabalho.";
-  if (reason === "review_cycle_changed") return "A revisão mudou. Veja o estado atual.";
-  if (reason === "review_tasks_incomplete") return `Faltam ${fieldErrors?.count ?? "0"} de ${fieldErrors?.total ?? "0"} tarefas`;
-  if (reason === "review_sessions_open") return `Há ${fieldErrors?.count ?? "0"} sessões abertas neste trabalho. A revisão pode ver mudanças que elas ainda estão fazendo. Iniciar mesmo assim?`;
-  if (reason === "review_action_invalid") return "Esta ação não está disponível para o estado atual da revisão.";
-  if (reason === "session_required") return "Sessão necessária";
-  if (reason === "author_required") return "Somente a pessoa autora pode alterar esta tarefa";
-  if (reason === "task_unavailable" || reason === "project_unavailable") return "Tarefa indisponível";
-  if (reason === "artifact_unavailable") return "Artefato indisponível";
-  return "Não foi possível concluir a operação da tarefa";
 }

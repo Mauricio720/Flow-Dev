@@ -25,7 +25,7 @@ export class ReviewStepFailure {
   }
   private async persist(input: { cycle: ReviewCycleRecord; role: ReviewRole; sessionId: string | null; reason: string; at: Date }) {
     const { cycle, role, sessionId, reason, at } = input;
-    const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: "failed", stepRole: role, round: cycle.round, stepStartedAt: at, failure: reason } });
+    const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: "failed", stepRole: role, round: cycle.round, stepStartedAt: cycle.stepStartedAt ?? at, failure: reason } });
     if (!updated) return;
     logReview(this.deps.log, "step_failed", { cycleId: cycle.id, taskId: cycle.taskId, round: cycle.round, role, sessionId, durationMs: elapsedMs(cycle.stepStartedAt ?? cycle.startedAt, at), reason });
   }

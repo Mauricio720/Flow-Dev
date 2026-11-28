@@ -3,8 +3,8 @@ import { dirname, isAbsolute, relative, resolve } from "node:path";
 import type { RuntimeHandlers } from "../../application/terminal/agentSessionRuntime";
 import { sessionHook } from "./syntheticHooks";
 
-export type FileStepContext = { cwd: string; claudeSessionId: string; handlers: Pick<RuntimeHandlers, "onHook"> };
-type FileStep = { path: string; content: string; shell?: boolean };
+export type FileStepContext = { cwd: string; claudeSessionId: string; handlers: Pick<RuntimeHandlers, "onHook">; firstMessage?: string };
+type FileStep = { path: string; content: string; shell?: boolean; pathFromPrompt?: string };
 
 const PARENT_SEGMENT = "..";
 const WRITE_TOOL = "Write";
@@ -14,9 +14,16 @@ function insideClone(cwd: string, target: string) {
   return path !== "" && !path.startsWith(PARENT_SEGMENT) && !isAbsolute(path);
 }
 
+function stepPath(step: FileStep, firstMessage = "") {
+  if (!step.pathFromPrompt) return step.path;
+  const line = firstMessage.split("\n").find((candidate) => candidate.startsWith(step.pathFromPrompt!));
+  return line ? line.slice(step.pathFromPrompt.length).trim() : step.path;
+}
+
 export async function writeFileStep(step: FileStep, context: FileStepContext) {
-  const target = resolve(context.cwd, step.path);
-  if (!insideClone(context.cwd, target)) throw new Error(`O roteiro tentou gravar fora do clone: ${step.path}`);
+  const path = stepPath(step, context.firstMessage);
+  const target = resolve(context.cwd, path);
+  if (!insideClone(context.cwd, target)) throw new Error(`O roteiro tentou gravar fora do clone: ${path}`);
   await mkdir(dirname(target), { recursive: true });
   await writeFile(target, step.content);
   if (step.shell) return;

@@ -53,7 +53,7 @@ export const taskTerminalSessions = pgTable("task_terminal_sessions", {
   check("task_terminal_sessions_status_check", sql`${table.status} in ('opening','running','waiting','unconfirmed','ended','launch_failed','asking','interrupted')`),
   check("task_terminal_sessions_runtime_check", sql`${table.runtime} in ('terminal','flow_dev')`),
   check("task_terminal_sessions_permission_mode_check", sql`${table.permissionMode} in ('bypass','accept_edits','ask_all')`),
-  check("task_terminal_sessions_purpose_check", sql`${table.purpose} in ('route','generate_tasks','plan_item','review','review_execute')`),
+  check("task_terminal_sessions_purpose_check", sql`${table.purpose} in ('route','generate_tasks','plan_item','review','review_execute','publish')`),
   check("task_terminal_sessions_agent_check", sql`${table.agent} in ('claude','codex')`),
   uniqueIndex("task_terminal_sessions_request_key_unique").on(table.userId, table.requestKey),
   index("task_terminal_sessions_task_opened_idx").on(table.taskId, table.openedAt.desc()),

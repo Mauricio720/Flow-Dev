@@ -38,7 +38,9 @@ export async function branchCheckoutPath(root: string, input: { branch: string; 
 
 export async function addWorktree(input: AddWorktreeInput) {
   await runGit(input.root, ["worktree", "prune"]);
+  const source = input.branchExists ? null : await runGit(input.root, ["symbolic-ref", "--quiet", "--short", "HEAD"]);
   const args = input.branchExists ? ["worktree", "add", input.path, input.branch] : ["worktree", "add", "-b", input.branch, input.path, "HEAD"];
   const result = await runGit(input.root, args, WORKTREE_ADD_TIMEOUT_MS);
+  if (result.ok && source?.ok && source.stdout.trim()) await runGit(input.root, ["config", `branch.${input.branch}.flowbase`, source.stdout.trim()]);
   return result.ok;
 }

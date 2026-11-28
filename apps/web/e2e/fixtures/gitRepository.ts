@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 
 export type TemporaryRepository = { path: string; cleanup: () => Promise<void> };
 
@@ -18,4 +18,26 @@ export async function createGitRepository(remoteSlug: string): Promise<Temporary
   execFileSync("git", ["init", "-q"], { cwd: path });
   execFileSync("git", ["remote", "add", "origin", `git@github.com:${remoteSlug}.git`], { cwd: path });
   return { path, cleanup: () => rm(base, { recursive: true, force: true }) };
+}
+
+const PUBLISHED_REMOTE = "published";
+const WORKTREE_FOLDER_SUFFIX = "-worktrees";
+
+export type PublishedWorktree = { path: string; branch: string };
+
+function git(cwd: string, args: string[]) {
+  return execFileSync("git", [...COMMIT_IDENTITY, ...args], { cwd, encoding: "utf8" }).trim();
+}
+
+export async function addPublishedWorktree(repository: TemporaryRepository, issueNumber: number): Promise<PublishedWorktree> {
+  const bare = join(dirname(repository.path), "published.git");
+  const branch = `flow/issue-${issueNumber}`;
+  const path = join(dirname(repository.path), `${basename(repository.path)}${WORKTREE_FOLDER_SUFFIX}`, `issue-${issueNumber}`);
+  const origin = git(repository.path, ["branch", "--show-current"]);
+  git(dirname(repository.path), ["init", "--bare", "-q", bare]);
+  git(repository.path, ["remote", "add", PUBLISHED_REMOTE, bare]);
+  git(repository.path, ["worktree", "add", "-q", "-b", branch, path, "HEAD"]);
+  git(repository.path, ["config", `branch.${branch}.flowbase`, origin]);
+  git(path, ["push", "-q", "-u", PUBLISHED_REMOTE, branch]);
+  return { path, branch };
 }

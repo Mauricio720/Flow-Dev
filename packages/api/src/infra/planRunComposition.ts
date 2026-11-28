@@ -10,6 +10,7 @@ import { createWorkAuthorization } from "./assignedIssuesComposition";
 import { requireDatabase } from "./database/client";
 import type { Database } from "./database/client";
 import { DrizzleTaskSetReadDao } from "./database/dao/artifacts/drizzleTaskSetReadDao";
+import { DrizzleWorktreeChoiceDao } from "./database/dao/worktrees/drizzleWorktreeChoiceDao";
 import { DrizzleExecutionPlanDao } from "./database/dao/plans/drizzleExecutionPlanDao";
 import { DrizzlePlanRunDao } from "./database/dao/plans/drizzlePlanRunDao";
 import { DrizzleLocalCheckoutDao } from "./database/dao/projects/drizzleLocalCheckoutDao";
@@ -34,7 +35,7 @@ export function createPlanRunService(database: Database, overrides: PlanRunOverr
   const catalog = overrides.catalog ?? new HeartbeatSessionServiceStatus({ hosts: new DrizzleSessionHostDao(database), hostId, now });
   const guard = overrides.guard ?? createGuard({ database, env, context: overrides.context ?? new FileSessionContextBuilder(env), checkouts, projects, catalog, tools: overrides.tools ?? terminalPorts(env).tools, now });
   const loader = new TaskSetLoader(new DrizzleTaskSetReadDao(database), log);
-  return new PlanRunService({ plans: new DrizzleExecutionPlanDao(database), runs: new DrizzlePlanRunDao(database), loader, projects, guard, hostId, log });
+  return new PlanRunService({ choices: new DrizzleWorktreeChoiceDao(database), plans: new DrizzleExecutionPlanDao(database), runs: new DrizzlePlanRunDao(database), loader, projects, guard, hostId, log });
 }
 
 export function createPlanRunController(database: Database, overrides: PlanRunOverrides = {}) {

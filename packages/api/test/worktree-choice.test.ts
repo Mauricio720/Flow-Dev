@@ -5,6 +5,7 @@ import { closeTaskFixture } from "./task-api-support";
 import { HARNESS_NOW, terminalHarness } from "./terminal-harness";
 import { sessionValues } from "./terminal-tracking-support";
 import { cleanupTerminalFolders } from "./terminal-support";
+import { DrizzleWorktreeChoiceDao } from "../src/infra/database/dao/worktrees/drizzleWorktreeChoiceDao";
 import { publishedTask, seedReview } from "./planning-support";
 import { ISSUE_BRANCH, refusalOf, setChoice, worktreeWorld, type WorktreeWorld } from "./worktree-support";
 
@@ -30,6 +31,15 @@ async function seedSession(world: WorktreeWorld, overrides: Record<string, unkno
 }
 
 describe("worktree choice after the planning approval", () => {
+  it("marks removal once and exposes the removal actor and time", async () => {
+    const world = await worktreeWorld("worktree");
+    const dao = new DrizzleWorktreeChoiceDao(world.setup.database);
+    const removedAt = new Date("2026-11-28T12:00:00Z");
+    expect(await dao.markRemoved({ taskId: world.setup.taskId, actorId: world.setup.ownerId, at: removedAt })).toBe(true);
+    expect(await dao.markRemoved({ taskId: world.setup.taskId, actorId: world.setup.ownerId, at: new Date("2026-11-28T12:01:00Z") })).toBe(false);
+    expect(await dao.state(world.setup.taskId)).toMatchObject({ removedAt, removedBy: world.setup.ownerId, choice: { removedAt, removedBy: world.setup.ownerId } });
+  });
+
   it("V-W02 starts without a choice and lets the operator choose and change it before the first session", async () => {
     const world = await worktreeWorld(null);
     expect(await detailOf(world)).toEqual({ mode: null, locked: false, branch: ISSUE_BRANCH, chosenAt: null });

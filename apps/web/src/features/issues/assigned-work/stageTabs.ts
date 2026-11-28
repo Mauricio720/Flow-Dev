@@ -15,6 +15,8 @@ export const TASKS_TAB_ID = "tasks";
 export const TASKS_TAB_LABEL = "Tarefas";
 export const REVIEW_TAB_ID = "review";
 export const REVIEW_TAB_LABEL = "Revisão";
+export const PUBLICATION_TAB_ID = "publication";
+export const PUBLICATION_TAB_LABEL = "Publicação";
 export const STAGE_TAB_STATE_LABELS: Record<StageTabState, string> = { done: "Concluída", current: "Em andamento", failed: "Falhou", pending: "Pendente", yours: "Aguardando você" };
 export const READER_TAB_STATE_LABELS: Record<StageTabState, string> = { ...STAGE_TAB_STATE_LABELS, yours: "Aguardando a pessoa operadora" };
 
