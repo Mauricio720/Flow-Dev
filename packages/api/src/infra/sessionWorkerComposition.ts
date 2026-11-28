@@ -5,6 +5,8 @@ import { MessageDeliveryStep } from "../application/services/terminal/messageDel
 import { OpeningStep } from "../application/services/terminal/openingStep";
 import { OrphanRecoveryStep } from "../application/services/terminal/orphanRecovery";
 import { SessionControlsStep } from "../application/services/terminal/sessionControls";
+import { DirectExecutionFinishStep } from "../application/services/terminal/directExecutionFinishStep";
+import { DrizzleDirectExecutionFinishDao } from "./database/dao/terminal/drizzleDirectExecutionFinishDao";
 import type { SessionHandleRegistry } from "../application/services/terminal/sessionHandleRegistry";
 import type { SessionLog } from "../application/services/terminal/sessionLog";
 import { SessionResumeStep } from "../application/services/terminal/sessionResume";
@@ -34,6 +36,7 @@ function buildSteps(parts: WorkerParts) {
     buildReviewStep(parts),
     buildPublicationStep(parts),
     buildPlanRunStep(parts),
+    new DirectExecutionFinishStep({ finished: new DrizzleDirectExecutionFinishDao(parts.database), controls: control, hostId: identity.hostId, now, log }),
     new SessionControlsStep({ registry, hostId: identity.hostId, status, controls: control, messages, cancellation, flush: () => handlers.flush(), captureEnd: (sessionId) => recorder.captureEnd(sessionId), now, log }),
     new AnswerDispatchStep({ requests: parts.requests, status, registry: parts.pending, log }),
   ];
