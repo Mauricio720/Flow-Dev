@@ -45,7 +45,8 @@ vi.mock("@/lib/trpc/client", () => ({
       taskSet: { get: { query: vi.fn() } },
       plan: { get: { query: vi.fn() }, save: { mutate: vi.fn() }, run: { start: { mutate: vi.fn() }, pause: { mutate: vi.fn() }, resume: { mutate: vi.fn() } } },
       review: { get: { query: vi.fn() }, start: { mutate: vi.fn() }, request: { mutate: vi.fn() } },
-      worktree: { choose: { mutate: vi.fn() } },
+      publication: { get: { query: vi.fn() }, start: { mutate: vi.fn() } },
+      worktree: { choose: { mutate: vi.fn() }, remove: { mutate: vi.fn() } },
       workAccounts: { get: { query: vi.fn() }, set: { mutate: vi.fn() } },
       planning: {
         start: { mutate: vi.fn() },

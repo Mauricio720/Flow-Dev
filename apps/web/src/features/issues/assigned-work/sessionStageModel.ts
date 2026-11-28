@@ -1,6 +1,6 @@
 import type { ExecutionSession } from "./executionContract";
 import { executionTabState, isFinalSession } from "./executionModel";
-import { PLANNING_TAB_ID, REVIEW_TAB_ID, SPEC_TAB_ID, TASKS_TAB_ID, type StageTab } from "./stageTabs";
+import { PLANNING_TAB_ID, PUBLICATION_TAB_ID, REVIEW_TAB_ID, SPEC_TAB_ID, TASKS_TAB_ID, type StageTab } from "./stageTabs";
 
 type SessionPurpose = ExecutionSession["purpose"];
 
@@ -13,6 +13,7 @@ const TAB_PURPOSES: Record<string, readonly SessionPurpose[]> = {
   [SPEC_TAB_ID]: ROUTE_PURPOSES,
   [TASKS_TAB_ID]: [...GENERATE_PURPOSES, "plan_item"],
   [REVIEW_TAB_ID]: REVIEW_PURPOSES,
+  [PUBLICATION_TAB_ID]: ["publish"],
 };
 
 const PURPOSE_TABS: Record<SessionPurpose, readonly string[]> = {
@@ -21,6 +22,7 @@ const PURPOSE_TABS: Record<SessionPurpose, readonly string[]> = {
   plan_item: [TASKS_TAB_ID],
   review: [REVIEW_TAB_ID],
   review_execute: [REVIEW_TAB_ID],
+  publish: [PUBLICATION_TAB_ID],
 };
 
 export function latestSessionOf(sessions: ExecutionSession[], purposes: readonly SessionPurpose[]): ExecutionSession | null {

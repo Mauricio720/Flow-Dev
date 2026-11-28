@@ -3,6 +3,7 @@
 import type { Project } from "@/lib/projects/contract";
 import type { TaskFailure, WorkSnapshot } from "../contract";
 import { usePlanningActions } from "../hooks/usePlanningActions";
+import { usePublicationTab } from "../hooks/usePublicationTab";
 import { planningLifecycle } from "../planningModel";
 import { withOperatorPermissions } from "../planningPermissions";
 import { useReviewTab } from "../hooks/useReviewTab";
@@ -26,8 +27,12 @@ function initialTabId({ tabs, reviewOpen, hasSet, activeTabIds }: InitialTab) {
 
 type Props = { project: Project; snapshot: WorkSnapshot; refresh: () => Promise<void>; onFailure: (failure: TaskFailure) => void };
 
+const optional = (tab: StageTab | null) => (tab ? [tab] : []);
+
 export function OperatorStages({ project, snapshot, refresh, onFailure }: Props) {
-  const operate = snapshot.view.viewerCanOperate && snapshot.view.claim.state === "claimed";
+  const claimed = snapshot.view.viewerCanOperate && snapshot.view.claim.state === "claimed";
+  const publication = usePublicationTab({ detail: snapshot.detail, enabled: planningLifecycle(snapshot.detail.planning) === "approved", reader: !claimed, refresh });
+  const operate = claimed && !publication.closed;
   const detail = operate ? withOperatorPermissions(snapshot.detail) : snapshot.detail;
   const planning = usePlanningActions({ projectId: project.id, task: detail.task, input: { clear: () => undefined }, onAccepted: refresh, onChanged: refresh, onFailure, planning: detail.planning });
   const lifecycle = planningLifecycle(detail.planning);
@@ -36,11 +41,11 @@ export function OperatorStages({ project, snapshot, refresh, onFailure }: Props)
   if (lifecycle === null) return null;
   const sessions = detail.execution.sessions;
   const lead: StageTab = { id: PLANNING_TAB_ID, label: PLANNING_TAB_LABEL, state: planningTabState(detail.planning, lifecycle), panel: <PlanningStage detail={detail} actions={operate ? planning : null} onRefresh={() => void refresh()} /> };
-  const tabs = withSessionAttention([lead, ...(tasks.specTab ? [tasks.specTab] : []), ...(tasks.tab ? [tasks.tab] : []), ...(review.tab ? [review.tab] : [])], sessions, settledStageTabIds({ hasSpec: tasks.specTab !== null, hasSet: tasks.hasSet, sessions }));
+  const tabs = withSessionAttention([lead, ...optional(tasks.specTab), ...optional(tasks.tab), ...optional(review.tab), ...optional(publication.tab)], sessions, settledStageTabIds({ hasSpec: tasks.specTab !== null, hasSet: tasks.hasSet, sessions }));
   const current = initialTabId({ tabs, reviewOpen: review.open, hasSet: tasks.hasSet, activeTabIds: activeSessionTabIds(sessions) });
   return (
     <SessionDialogScope scope={{ projectId: detail.task.projectId, taskId: detail.task.id }} sessions={sessions} reader={!operate}>
-      <StageTabs tabs={tabs} current={current} canAct={operate} />
+      <StageTabs tabs={tabs} current={current} canAct={claimed} />
     </SessionDialogScope>
   );
 }
