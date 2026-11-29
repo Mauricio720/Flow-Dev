@@ -1,11 +1,15 @@
-import type { ReviewAction } from "./reviewContract";
+import { agentChoiceLabel } from "./agentChoiceCopy";
+import type { FixChoices, ReviewAction, ReviewBatchView } from "./reviewContract";
 
 export const REVIEW_STAGE_LABEL = "Revisão da feature";
 export const REVIEW_LOADING = "Carregando a revisão…";
 export const REVIEW_LOAD_FAILED = "Não foi possível carregar a revisão agora. Tentaremos de novo.";
 export const REVIEW_NOT_STARTED = "A revisão ainda não começou.";
 export const REVIEWER_FIELD_LABEL = "Revisão";
-export const EXECUTOR_FIELD_LABEL = "Execução";
+export const FIXES_FIELD_LABEL = "Correções";
+export const FIX_DEFAULT_LABEL = "Padrão";
+export const CHOOSE_BY_TYPE_LABEL = "Escolher por tipo";
+export const FOLLOW_DEFAULT_LABEL = "Seguir o padrão";
 export const START_REVIEW_LABEL = "Iniciar revisão";
 export const REVIEW_ANYWAY_LABEL = "Revisar mesmo assim";
 export const START_ANYWAY_LABEL = "Iniciar mesmo assim";
@@ -38,6 +42,8 @@ export const REVIEW_AWAITING_ANSWER = "Aguardando sua resposta na conversa";
 export const roundPrefix = (round: number) => `Rodada ${round} · `;
 export const reviewingWith = (round: number, agent: string) => `${roundPrefix(round)}Revisando com ${agent}`;
 export const executingWith = (round: number, agent: string) => `${roundPrefix(round)}Executando com ${agent}`;
+export const fixingBatchWith = (round: number, batch: { position: number; total: number; label: string }, agent: string) => `${roundPrefix(round)}Corrigindo lote ${batch.position} de ${batch.total} (${batch.label}) com ${agent}`;
+export const fixingWholeReportWith = (round: number, agent: string) => `${roundPrefix(round)}Corrigindo o relatório inteiro com ${agent}`;
 export const caveatsHeadline = (round: number) => `Aprovada com ressalvas na rodada ${round}. Aceite as ressalvas ou peça mais uma correção.`;
 export const failedRoundHeadline = (round: number) => `Parada por falha na rodada ${round}`;
 
@@ -45,3 +51,9 @@ export const NO_CRITERIA_NOTE = "Sem critérios aprovados neste trabalho.";
 export const NO_CRITERIA_CONFIRM_MESSAGE = "Não há critérios aprovados. A revisão confere só a Issue e as regras do projeto, e o relatório sai marcado como sem critérios. Revisar mesmo assim?";
 export const reviewsAgainstCriteria = (issueNumber: number, path: string) => `Revisa contra: Issue #${issueNumber} e critérios em ${path}`;
 export const reviewsAgainstIssue = (issueNumber: number) => `Revisa contra: Issue #${issueNumber}, sem critérios`;
+
+export const WHOLE_REPORT_BATCH_LABEL = "Relatório inteiro";
+export const BATCH_STATE_LABEL: Record<ReviewBatchView["state"], string> = { pending: "Na fila", running: "Executando", failed: "Falhou", done: "Concluído", skipped: "Não executado" };
+export const batchesHeading = (round: number) => `Lotes da rodada ${round}`;
+export const batchName = (batch: Pick<ReviewBatchView, "number" | "label">) => batch.number === null ? WHOLE_REPORT_BATCH_LABEL : `Lote ${batch.number} · ${batch.label}`;
+export const fixesSummary = (fixes: FixChoices) => [`${FIX_DEFAULT_LABEL} ${agentChoiceLabel(fixes.default)}`, ...fixes.byType.map(({ type, choice }) => `${type} ${agentChoiceLabel(choice)}`)].join("; ");

@@ -10,3 +10,9 @@ export type ReviewStartInput = RouterInputs["tasks"]["review"]["start"];
 export type ReviewRequestInput = RouterInputs["tasks"]["review"]["request"];
 export type ReviewStartBody = Omit<ReviewStartInput, "projectId" | "taskId">;
 export type ReviewRequestBody = Omit<ReviewRequestInput, "projectId" | "taskId">;
+export type FixChoices = ReviewGetView["defaults"]["fixes"];
+export type FixType = FixChoices["byType"][number]["type"];
+export type ReviewBatchView = ReviewRoundView["batches"][number];
+export type ReviewStepBatch = NonNullable<ReviewStep["batch"]>;
+
+export const FIX_TYPES = ["frontend", "backend", "docs", "test", "infra", "refactor", "chore", "bugfix"] as const satisfies readonly FixType[];

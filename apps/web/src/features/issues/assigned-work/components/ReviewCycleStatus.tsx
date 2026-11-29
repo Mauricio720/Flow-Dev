@@ -1,6 +1,6 @@
 import { agentChoiceLabel } from "../agentChoiceCopy";
 import type { ReviewCycleView } from "../reviewContract";
-import { EXECUTOR_FIELD_LABEL, PARTIAL_MARK, REVIEWER_FIELD_LABEL } from "../reviewCopy";
+import { FIXES_FIELD_LABEL, PARTIAL_MARK, REVIEWER_FIELD_LABEL, fixesSummary } from "../reviewCopy";
 import { reviewHeadline } from "../reviewModel";
 
 type Props = { cycle: ReviewCycleView | null; reader: boolean };
@@ -15,7 +15,7 @@ export function ReviewCycleStatus({ cycle, reader }: Props) {
       {cycle ? (
         <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-ink-2">
           <div className="flex gap-1.5"><dt>{REVIEWER_FIELD_LABEL}:</dt><dd>{agentChoiceLabel(cycle.reviewer)}</dd></div>
-          <div className="flex gap-1.5"><dt>{EXECUTOR_FIELD_LABEL}:</dt><dd>{agentChoiceLabel(cycle.executor)}</dd></div>
+          <div className="flex gap-1.5"><dt>{FIXES_FIELD_LABEL}:</dt><dd>{fixesSummary(cycle.fixes)}</dd></div>
         </dl>
       ) : null}
     </div>

@@ -1,6 +1,7 @@
 import type { ArtifactViewerState } from "../hooks/useArtifactViewer";
 import type { ReviewRoundView } from "../reviewContract";
 import { ROUNDS_HEADING, ROUND_IN_PROGRESS, VERDICT_LABEL } from "../reviewCopy";
+import { ReviewBatchList } from "./ReviewBatchList";
 
 type Props = { rounds: ReviewRoundView[]; viewer: ArtifactViewerState };
 
@@ -25,6 +26,7 @@ export function ReviewRoundList({ rounds, viewer }: Props) {
             <span className="font-medium text-ink">Rodada {round.number}</span>
             <span className="text-ink-2">{round.verdict ? VERDICT_LABEL[round.verdict] : ROUND_IN_PROGRESS}</span>
             <ReportLink round={round} viewer={viewer} />
+            <ReviewBatchList round={round.number} batches={round.batches} />
           </li>
         ))}
       </ol>
