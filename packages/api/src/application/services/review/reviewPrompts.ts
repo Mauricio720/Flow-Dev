@@ -5,6 +5,7 @@ import { DIRECT_EXECUTION_RULE, directReviewContinuation, directReviewInitial } 
 
 type ReviewPromptInput = { folder: string; partial: boolean; basis?: ReviewBasis };
 type ExecutePromptInput = { folder: string; reportPath: string; basis?: ReviewBasis };
+type BatchPromptInput = { reportPath: string; batchNumber: number };
 const TASKS_BASIS: ReviewBasis = "tasks";
 
 function safeFolder(folder: string) {
@@ -57,4 +58,33 @@ export function executeContinuation(input: ExecutePromptInput) {
 
 export function caveatsPrompt(input: ExecutePromptInput) {
   return renderExecutePrompt(CAVEATS_PROMPT, input);
+}
+
+function batchDocument(reportPath: string) {
+  const safeReport = requireRelativePath(reportPath);
+  return `${safeReport.slice(0, safeReport.lastIndexOf("/"))}/etapa.md`;
+}
+
+function batchPrompt(input: BatchPromptInput, opening: string, caveats = false) {
+  const report = requireRelativePath(input.reportPath);
+  const batch = `lote ${input.batchNumber}`;
+  const task = caveats ? `Corrija as ressalvas do ${batch} do relatório ${report} que dependem de código` : `${opening} apenas o ${batch} do relatório ${report}`;
+  const checks = caveats ? "rode as verificações do lote que ele pede antes de terminar" : "rode as verificações do lote antes de terminar";
+  return `${task}, na ordem do "Prompt de correção" dele, e ${checks}. Não altere a spec nem os relatórios de revisão. Não faça commit, push nem PR sem eu pedir. Ao terminar, grave "etapa: review" e "lote: ${input.batchNumber}" em ${batchDocument(report)}.`;
+}
+
+export function batchStartPrompt(input: BatchPromptInput) {
+  return batchPrompt(input, "Corrija");
+}
+
+export function batchContinuePrompt(input: BatchPromptInput) {
+  return batchPrompt(input, "Continue corrigindo");
+}
+
+export function batchCaveatsPrompt(input: BatchPromptInput) {
+  return batchPrompt(input, "", true);
+}
+
+export function batchRetryPrompt(input: BatchPromptInput) {
+  return batchPrompt(input, "Tente de novo corrigindo");
 }

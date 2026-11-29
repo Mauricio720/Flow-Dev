@@ -63,7 +63,7 @@ describe("a work whose worktree was removed", () => {
     const world = await reviewCycleWorld();
     await seedReviewTasks(world);
     await closeWork(world.setup);
-    const start = world.reviewCallerFor(world.setup.ownerId).review.start({ projectId: world.setup.project.id, taskId: world.setup.taskId, requestKey: REQUEST_KEY, reviewer: REVIEWER, executor: EXECUTOR, partial: false, allowOpenSessions: false });
+    const start = world.reviewCallerFor(world.setup.ownerId).review.start({ projectId: world.setup.project.id, taskId: world.setup.taskId, requestKey: REQUEST_KEY, reviewer: REVIEWER, fixes: { default: EXECUTOR, byType: [] }, partial: false, allowOpenSessions: false });
     expect(await rejection(start)).toEqual({ code: "PRECONDITION_FAILED", message: WORK_CLOSED_MESSAGE, reason: "work_closed" });
     expect(await world.setup.database.select().from(taskReviewCycles)).toHaveLength(0);
     expect(await world.setup.database.select().from(taskTerminalSessions)).toHaveLength(0);

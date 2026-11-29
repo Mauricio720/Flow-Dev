@@ -36,16 +36,13 @@ test("V-14a the operator approves captured direct criteria, implements and compl
   await expect(page.getByText("Implementei os critérios aprovados.")).toHaveCount(0);
   await criteria.getByRole("button", { name: "Aprovar critérios" }).click();
   await expect(page.getByText("Implementei os critérios aprovados.")).toBeVisible(WITHIN_TEN_SECONDS);
+  await expect(page.getByRole("dialog", { name: "Terminal" }).getByText("Encerrada").first()).toBeVisible(WITHIN_TEN_SECONDS);
   await page.reload();
   await page.getByRole("tab", { name: /^Revisão/ }).click();
   await page.getByRole("button", { name: "Iniciar revisão" }).click();
-  const confirmReview = page.getByRole("dialog", { name: /Há 1 sessões abertas neste trabalho/ });
-  await confirmReview.getByRole("button", { name: "Iniciar mesmo assim" }).click();
   await expect(page.getByText("Aprovada na rodada 1")).toBeVisible(WITHIN_TEN_SECONDS);
   const terminal = page.getByRole("dialog", { name: "Terminal" });
-  await terminal.getByRole("tab", { name: /^Execução direta/ }).click();
-  await terminal.getByRole("button", { name: "Encerrar" }).click();
-  await page.getByRole("dialog", { name: "Encerrar a sessão? O agente para, e a conversa fica só para leitura." }).getByRole("button", { name: "Encerrar sessão" }).click();
+  await expect(terminal.getByRole("tab", { name: /^Execução direta.*Encerrada$/ })).toBeVisible();
   await terminal.getByRole("button", { name: "Fechar" }).click();
   await page.reload();
   const publicationTab = page.getByRole("tab", { name: /^Publicação/ });

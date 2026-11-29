@@ -4,6 +4,8 @@ import type { TerminalOpenGuard } from "../terminal/terminalOpenGuard";
 import type { SessionCatalogStatus } from "../terminal/sessionServiceStatus";
 import type { TaskSet } from "../tasks-set/taskSetTypes";
 import { TaskError } from "../tasks/taskErrors";
+import { taskErrorMessage } from "../tasks/taskErrorMessage";
+import type { FixType } from "./reviewFixChoices";
 
 export type ReviewStartChecksDeps = { guard: Pick<TerminalOpenGuard, "assertTools">; agents: ReadonlySet<SessionAgent>; catalog: Pick<SessionCatalogStatus, "codexStatus">; taskId: string };
 
@@ -25,10 +27,24 @@ export function requireNoOpenSessions(count: number, allowOpenSessions: boolean)
   if (count > 0 && !allowOpenSessions) throw new TaskError("review_sessions_open", { count: String(count) });
 }
 
-export async function requireReviewChoices(input: ReviewStartChecksDeps & { choices: AgentChoice[] }) {
-  for (const choice of input.choices) await input.guard.assertTools(choice, input.taskId);
+export async function requireReviewChoices(input: ReviewStartChecksDeps & { choices: { choice: AgentChoice; type?: FixType | "Padrão" }[] }) {
   const codex = await input.catalog.codexStatus(input.taskId);
-  for (const choice of input.choices) requireValidChoice(choice, input.agents, codex);
+  for (const entry of input.choices) validateChoice(entry, input, codex);
+  for (const entry of input.choices) await checkChoiceTools(entry, input);
+}
+
+function validateChoice(entry: { choice: AgentChoice; type?: FixType | "Padrão" }, input: ReviewStartChecksDeps, codex: Awaited<ReturnType<SessionCatalogStatus["codexStatus"]>>) {
+  try { requireValidChoice(entry.choice, input.agents, codex); } catch (error) { throw withChoiceType(error, entry.type); }
+}
+
+async function checkChoiceTools(entry: { choice: AgentChoice; type?: FixType | "Padrão" }, input: ReviewStartChecksDeps) {
+  try { await input.guard.assertTools(entry.choice, input.taskId); } catch (error) { throw withChoiceType(error, entry.type); }
+}
+
+function withChoiceType(error: unknown, type?: string) {
+  if (!type || !(error instanceof TaskError)) return error;
+  const message = error.fieldErrors?.message ?? taskErrorMessage(error.reason, error.fieldErrors);
+  return new TaskError(error.reason, { ...error.fieldErrors, type, message: `${message} (${type})` }, error);
 }
 
 export function requireValidChoice(choice: AgentChoice, agents: ReadonlySet<SessionAgent>, codex: Awaited<ReturnType<SessionCatalogStatus["codexStatus"]>>) {

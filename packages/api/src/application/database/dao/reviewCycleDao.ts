@@ -3,6 +3,7 @@ import type { TerminalSessionStatus } from "../../terminal/terminalSessionStatus
 import type { ReviewAction, ReviewCycleState, ReviewRole, ReviewVerdict } from "../../services/review/reviewCycleTypes";
 import type { ReviewCycleView } from "../../services/review/reviewCycleView";
 import type { ReviewBasis } from "../../services/review/reviewBasis";
+import type { FixChoices } from "../../services/review/reviewFixChoices";
 
 export type ReviewCycleRecord = {
   id: string; taskId: string; projectId: string; hostId: string; startedBy: string; requestKey: string;
@@ -13,7 +14,7 @@ export type ReviewCycleRecord = {
   startedAt: Date; updatedAt: Date; endedAt: Date | null;
 };
 
-export type NewReviewCycle = Pick<ReviewCycleRecord, "taskId" | "projectId" | "hostId" | "startedBy" | "requestKey" | "tasksFolder" | "partial" | "basis" | "criteriaId"> & { reviewer: AgentChoice; executor: AgentChoice };
+export type NewReviewCycle = Pick<ReviewCycleRecord, "taskId" | "projectId" | "hostId" | "startedBy" | "requestKey" | "tasksFolder" | "partial" | "basis" | "criteriaId"> & { reviewer: AgentChoice; executor: AgentChoice; fixes: FixChoices };
 export type ReviewRoundView = { number: number; verdict: ReviewVerdict | null; reportPath: string | null; reportArtifactId: string | null; reviewSessionId: string | null; executeSessionId: string | null };
 export type ReviewStepView = { role: ReviewRole; sessionId: string | null; sessionStatus: TerminalSessionStatus | null };
 

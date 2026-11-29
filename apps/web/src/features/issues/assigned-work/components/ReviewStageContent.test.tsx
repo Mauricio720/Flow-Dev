@@ -3,10 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buttonNames, mount, POLL_MS, serve } from "@/test/reviewStage";
 import { EXECUTE_SESSION_ID, REVIEW_SESSION_ID, cycleOf, reviewOf, roundOf } from "@/test/review";
+import { OPUS_MAX } from "@/test/terminal";
 import { timelineOf } from "@/test/session";
 import { taskApi } from "@/test/taskApi";
 
 const reviewApi = taskApi.review;
+const SONNET_LOW = { agent: "claude", model: "sonnet", effort: "low" } as const;
 
 beforeEach(() => {
   reviewApi.get.query.mockReset();
@@ -25,14 +27,14 @@ describe("ReviewStage content", () => {
     expect(items).toEqual(["Rodada 3Reprovadareview-003.md", "Rodada 2Reprovadareview-002.md", "Rodada 1Aprovadareview-001.md"]);
     expect(screen.getByText("Parcial")).toBeTruthy();
     expect(screen.getByText("Revisão:").nextSibling?.textContent).toBe("Claude Code · Opus · Máximo");
-    expect(screen.getByText("Execução:").nextSibling?.textContent).toBe("Claude Code · Opus · Máximo");
+    expect(screen.getByText("Correções:").nextSibling?.textContent).toBe("Padrão Claude Code · Opus · Máximo");
     await userEvent.click(within(list).getByRole("button", { name: "review-001.md" }));
     await waitFor(() => expect(taskApi.artifacts.get.query).toHaveBeenCalledWith(expect.objectContaining({ artifactId: rounds[2]!.reportArtifactId })));
   });
 
   it("V-11d opens, from Ver terminal, the conversation of the session of the turn and swaps it when the turn changes", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    reviewApi.get.query.mockResolvedValueOnce(reviewOf(cycleOf({ state: "reviewing", step: { role: "review", sessionId: REVIEW_SESSION_ID, sessionStatus: "running" } }))).mockResolvedValue(reviewOf(cycleOf({ state: "executing", step: { role: "execute", sessionId: EXECUTE_SESSION_ID, sessionStatus: "running" } })));
+    reviewApi.get.query.mockResolvedValueOnce(reviewOf(cycleOf({ state: "reviewing", step: { role: "review", sessionId: REVIEW_SESSION_ID, sessionStatus: "running", batch: null } }))).mockResolvedValue(reviewOf(cycleOf({ state: "executing", step: { role: "execute", sessionId: EXECUTE_SESSION_ID, sessionStatus: "running", batch: null } })));
     mount();
     await act(async () => undefined);
     expect(taskApi.session.timeline.query).not.toHaveBeenCalled();
@@ -65,9 +67,18 @@ describe("ReviewStage readers", () => {
   });
 
   it("V-11e tells a member the operator is awaited when the session has a pending question", async () => {
-    serve(cycleOf({ state: "reviewing", round: 2, step: { role: "review", sessionId: null, sessionStatus: "asking" } }));
+    serve(cycleOf({ state: "reviewing", round: 2, step: { role: "review", sessionId: null, sessionStatus: "asking", batch: null } }));
     mount([], true);
     expect(await screen.findByText("Rodada 2 · Aguardando a pessoa operadora")).toBeTruthy();
+  });
+
+  it("V-12e shows a member the fixes summary and the batches of the round", async () => {
+    const fixes = { default: OPUS_MAX, byType: [{ type: "backend" as const, choice: OPUS_MAX }, { type: "refactor" as const, choice: SONNET_LOW }] };
+    const batches = [{ position: 1, number: 1, label: "backend", complexity: "high", findings: "Validar entrada", choice: OPUS_MAX, state: "done" as const, sessionId: EXECUTE_SESSION_ID }];
+    serve(cycleOf({ state: "executing", round: 1, fixes, rounds: [roundOf(1, { batches })] }));
+    mount([], true);
+    expect((await screen.findByText("Correções:")).nextSibling?.textContent).toBe("Padrão Claude Code · Opus · Máximo; backend Claude Code · Opus · Máximo; refactor Claude Code · Sonnet · Baixo");
+    expect(within(screen.getByRole("list", { name: "Lotes da rodada 1" })).getByRole("listitem").textContent).toBe("Lote 1 · backendhighConcluídoValidar entradaClaude Code · Opus · Máximo");
   });
 });
 

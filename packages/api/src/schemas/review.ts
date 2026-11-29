@@ -1,13 +1,22 @@
 import { z } from "zod";
 import { agentChoiceSchema } from "./plan";
+import { FIX_TYPES } from "../application/services/review/reviewFixChoices";
 
 const scope = z.object({ projectId: z.string().uuid(), taskId: z.string().uuid() }).strict();
 
 export const reviewGetInputSchema = scope;
+export const fixChoicesSchema = z.object({
+  default: agentChoiceSchema,
+  byType: z.array(z.object({ type: z.enum(FIX_TYPES), choice: agentChoiceSchema }).strict()).max(FIX_TYPES.length),
+}).strict().superRefine((fixes, context) => {
+  const types = fixes.byType.map(({ type }) => type);
+  if (new Set(types).size !== types.length) context.addIssue({ code: "custom", path: ["byType"], message: "Cada tipo pode aparecer uma vez." });
+});
+
 export const reviewStartInputSchema = scope.extend({
   requestKey: z.string().uuid(),
   reviewer: agentChoiceSchema,
-  executor: agentChoiceSchema,
+  fixes: fixChoicesSchema,
   partial: z.boolean(),
   allowOpenSessions: z.boolean(),
   withoutCriteria: z.boolean().default(false),

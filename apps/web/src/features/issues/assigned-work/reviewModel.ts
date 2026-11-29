@@ -1,7 +1,7 @@
-import { agentChoiceLabel } from "./agentChoiceCopy";
+import { agentChoiceLabel, agentLabel } from "./agentChoiceCopy";
 import type { TaskDetail } from "./contract";
 import type { ReviewAction, ReviewCycleView, ReviewGetView, ReviewState } from "./reviewContract";
-import { REVIEW_AWAITING_ANSWER, REVIEW_NOT_STARTED, caveatsHeadline, executingWith, failedRoundHeadline, reviewingWith, reviewsAgainstCriteria, reviewsAgainstIssue, roundPrefix } from "./reviewCopy";
+import { REVIEW_AWAITING_ANSWER, REVIEW_NOT_STARTED, caveatsHeadline, executingWith, failedRoundHeadline, fixingBatchWith, fixingWholeReportWith, reviewingWith, reviewsAgainstCriteria, reviewsAgainstIssue, roundPrefix } from "./reviewCopy";
 import type { StageTabState } from "./stageTabs";
 
 const FINAL_STATES: readonly ReviewState[] = ["approved", "accepted", "stopped"];
@@ -28,7 +28,14 @@ export function reviewTabState(cycle: ReviewCycleView | null): StageTabState {
 function activeHeadline(cycle: ReviewCycleView, reader: boolean) {
   if (reviewNeedsAnswer(cycle)) return `${roundPrefix(cycle.round)}${reader ? "Aguardando a pessoa operadora" : REVIEW_AWAITING_ANSWER}`;
   if (cycle.state === "reviewing") return reviewingWith(cycle.round, agentChoiceLabel(cycle.reviewer));
-  return executingWith(cycle.round, agentChoiceLabel(cycle.executor));
+  return executingHeadline(cycle);
+}
+
+function executingHeadline(cycle: ReviewCycleView) {
+  const batch = cycle.step.batch;
+  if (!batch) return executingWith(cycle.round, agentChoiceLabel(cycle.fixes.default));
+  if (batch.number === null) return fixingWholeReportWith(cycle.round, agentLabel(batch.agent));
+  return fixingBatchWith(cycle.round, batch, agentLabel(batch.agent));
 }
 
 function acceptedHeadline(cycle: ReviewCycleView) {

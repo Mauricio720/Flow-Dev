@@ -4,7 +4,9 @@ import type { ReviewAction } from "../../../../application/services/review/revie
 import type { ReviewBasis } from "../../../../application/services/review/reviewBasis";
 import type { Database } from "../../client";
 import { taskReviewCycles } from "../../schema";
+import { DrizzleReviewFixBatchDao } from "./drizzleReviewFixBatchDao";
 import { readReviewCycleView } from "./drizzleReviewCycleView";
+import { WHOLE_REPORT_LABEL } from "../../../../application/services/review/reviewFixChoices";
 
 const OPEN_STATES = ["reviewing", "executing", "caveats", "failed"];
 
@@ -31,8 +33,13 @@ export class DrizzleReviewCycleDao implements ReviewCycleDao {
   }
 
   async create(input: NewReviewCycle) {
-    const [row] = await this.database.insert(taskReviewCycles).values({ taskId: input.taskId, projectId: input.projectId, hostId: input.hostId, startedBy: input.startedBy, requestKey: input.requestKey, reviewerAgent: input.reviewer.agent, reviewerModel: input.reviewer.model, reviewerEffort: input.reviewer.effort, executorAgent: input.executor.agent, executorModel: input.executor.model, executorEffort: input.executor.effort, tasksFolder: input.tasksFolder, partial: input.partial, basis: input.basis, criteriaId: input.criteriaId }).returning();
-    return record(row!);
+    return this.database.transaction(async (tx) => {
+      const [row] = await tx.insert(taskReviewCycles).values({ taskId: input.taskId, projectId: input.projectId, hostId: input.hostId, startedBy: input.startedBy, requestKey: input.requestKey, reviewerAgent: input.reviewer.agent, reviewerModel: input.reviewer.model, reviewerEffort: input.reviewer.effort, executorAgent: input.executor.agent, executorModel: input.executor.model, executorEffort: input.executor.effort, tasksFolder: input.tasksFolder, partial: input.partial, basis: input.basis, criteriaId: input.criteriaId }).returning();
+      const batches = new DrizzleReviewFixBatchDao(tx as unknown as Database);
+      await batches.ensureLabel({ cycleId: row!.id, label: WHOLE_REPORT_LABEL, choice: input.fixes.default });
+      await batches.saveChosenLabels({ cycleId: row!.id, labels: input.fixes.byType.map(({ type, choice }) => ({ label: type, choice })) });
+      return record(row!);
+    });
   }
 
   async requestAction(input: { cycleId: string; revision: number; action: ReviewAction; by: string; at: Date }) {

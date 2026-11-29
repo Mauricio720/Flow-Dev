@@ -2,7 +2,8 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buttonNames, mount, POLL_MS, serve } from "@/test/reviewStage";
-import { CYCLE_ID, cycleOf, reviewOf } from "@/test/review";
+import { CYCLE_ID, EXECUTE_SESSION_ID, REVIEW_SESSION_ID, cycleOf, reviewOf } from "@/test/review";
+import { sessionOf } from "@/test/execution";
 import { timelineOf } from "@/test/session";
 import { taskApi } from "@/test/taskApi";
 import { terminalRejection } from "@/test/terminal";
@@ -18,7 +19,7 @@ beforeEach(() => {
 
 describe("ReviewStage actions", () => {
   it.each([["reviewing", ["Parar revisão"]], ["executing", ["Parar revisão"]], ["caveats", ["Aceitar ressalvas", "Pedir correção"]], ["failed", ["Tentar de novo", "Encerrar revisão"]]] as [ReviewState, string[]][])("V-11a offers only the actions of %s", async (state, expected) => {
-    serve(cycleOf({ state, failure: "A sessão foi interrompida ou encerrada antes de terminar a etapa.", step: { role: "review", sessionId: null, sessionStatus: null } }));
+    serve(cycleOf({ state, failure: "A sessão foi interrompida ou encerrada antes de terminar a etapa.", step: { role: "review", sessionId: null, sessionStatus: null, batch: null } }));
     mount([]);
     const region = await screen.findByRole("region", { name: "Revisão da feature" });
     expect(buttonNames(region)).toEqual(expected);
@@ -71,5 +72,25 @@ describe("ReviewStage accessibility", () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(POLL_MS); });
     expect(live?.textContent).toContain("Rodada 1 · Executando com Claude Code · Opus · Máximo");
     for (const button of screen.getAllByRole("button")) expect(button.textContent?.trim() || button.getAttribute("aria-label")).toBeTruthy();
+  });
+});
+
+describe("ReviewStage fix sessions", () => {
+  const WHOLE_REPORT_SESSION_ID = "00000000-0000-4000-8000-0000000000e3";
+  const sessions = [
+    sessionOf({ id: EXECUTE_SESSION_ID, runtime: "flow_dev", purpose: "review_execute", fixLabel: "backend", openedAt: "2026-11-25T10:20:00.000Z" }),
+    sessionOf({ id: WHOLE_REPORT_SESSION_ID, runtime: "flow_dev", purpose: "review_execute", fixLabel: "(padrão)", openedAt: "2026-11-25T10:10:00.000Z" }),
+    sessionOf({ id: REVIEW_SESSION_ID, runtime: "flow_dev", purpose: "review", openedAt: "2026-11-25T10:00:00.000Z" }),
+  ];
+
+  it("V-12h opens the session of the current batch and names each fix session after its type", async () => {
+    const batch = { position: 2, total: 3, number: 2, label: "backend", agent: "claude" as const };
+    serve(cycleOf({ state: "executing", step: { role: "execute", sessionId: EXECUTE_SESSION_ID, sessionStatus: "running", batch } }));
+    mount(sessions);
+    await userEvent.click(await screen.findByRole("button", { name: /^Ver terminal/ }));
+    await waitFor(() => expect(taskApi.session.timeline.query).toHaveBeenLastCalledWith(expect.objectContaining({ sessionId: EXECUTE_SESSION_ID })));
+    const tabs = within(screen.getByRole("tablist", { name: "Sessões do trabalho" })).getAllByRole("tab");
+    expect(tabs.find((tab) => tab.getAttribute("aria-selected") === "true")?.querySelector("span")?.textContent).toBe("Correção da revisão · backend");
+    expect(tabs.map((tab) => tab.querySelector("span")?.textContent)).toEqual(["Correção da revisão · backend", "Correção da revisão · padrão", "Revisão"]);
   });
 });

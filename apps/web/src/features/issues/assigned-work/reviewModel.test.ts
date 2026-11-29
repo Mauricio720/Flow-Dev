@@ -3,7 +3,7 @@ import { cycleOf, roundOf } from "@/test/review";
 import type { ReviewState } from "./reviewContract";
 import { reviewActions, reviewHeadline, reviewTabState } from "./reviewModel";
 
-const ASKING_STEP = { role: "review", sessionId: "s1", sessionStatus: "asking" } as const;
+const ASKING_STEP = { role: "review", sessionId: "s1", sessionStatus: "asking", batch: null } as const;
 
 describe("reviewTabState", () => {
   it("V-12b is pending without a cycle and when the last cycle was stopped", () => {
@@ -23,6 +23,16 @@ describe("reviewTabState", () => {
 
 describe("reviewHeadline", () => {
   const headline = (patch: Parameters<typeof cycleOf>[0], reader = false) => reviewHeadline(cycleOf(patch), reader);
+
+  it("V-12f names the current batch, its type and the agent of its choice", () => {
+    const step = { role: "execute", sessionId: "s1", sessionStatus: "running", batch: { position: 2, total: 3, number: 2, label: "backend", agent: "claude" } } as const;
+    expect(headline({ state: "executing", round: 1, step })).toBe("Rodada 1 · Corrigindo lote 2 de 3 (backend) com Claude Code");
+  });
+
+  it("V-12g names the whole report fix with the default agent", () => {
+    const step = { role: "execute", sessionId: "s1", sessionStatus: "running", batch: { position: 1, total: 1, number: null, label: "(padrão)", agent: "claude" } } as const;
+    expect(headline({ state: "executing", round: 1, step })).toBe("Rodada 1 · Corrigindo o relatório inteiro com Claude Code");
+  });
 
   it("V-11f names the step and the choice of the turn", () => {
     expect(headline({ state: "reviewing", round: 2 })).toBe("Rodada 2 · Revisando com Claude Code · Opus · Máximo");

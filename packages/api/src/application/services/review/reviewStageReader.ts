@@ -14,6 +14,8 @@ export type StageReadInput = {
   modifiedAt: Record<string, Date>;
   content: string | null;
   previousReportNumber: number | null;
+  expectedBatch: number | null;
+  legacy: boolean;
 };
 
 export type StageReadResult =
@@ -21,7 +23,7 @@ export type StageReadResult =
   | { ok: false; reason: string };
 
 export function parseStageDocument(content: string | null) {
-  const fields: { etapa: string | null; relatorio: string | null } = { etapa: null, relatorio: null };
+  const fields: { etapa: string | null; relatorio: string | null; lote: number | null } = { etapa: null, relatorio: null, lote: null };
   for (const line of content?.split(/\r?\n/) ?? []) {
     const separator = line.indexOf(":");
     if (separator < 0) continue;
@@ -29,6 +31,7 @@ export function parseStageDocument(content: string | null) {
     const value = line.slice(separator + 1).trim();
     if (key === "etapa") fields.etapa = value || null;
     if (key === "relatorio") fields.relatorio = value || null;
+    if (key === "lote" && /^\d+$/.test(value)) fields.lote = Number(value);
   }
   return fields;
 }
@@ -77,12 +80,17 @@ function isNewReport(input: StageReadInput, path: string | null, number: number 
   return wasUpdatedDuringStep(input, path);
 }
 
+function expectedBatchMatches(input: StageReadInput, batch: number | null) {
+  if (input.expectedBatch === null) return batch === null;
+  return !input.legacy && batch === input.expectedBatch;
+}
+
 export function readStage(input: StageReadInput): StageReadResult {
   const document = documentPath(input.folder);
   const fields = parseStageDocument(input.content);
   const stage = stageForRole(input.role, fields.etapa);
   const validDocument = isSafeRelativePath(document) && isSafeFolder(input.folder) && wasUpdatedDuringStep(input, document);
-  if (!validDocument || stage === null) return { ok: false, reason: stageNotUpdatedReason(input.role, document) };
+  if (!validDocument || stage === null || (input.role === "execute" && !expectedBatchMatches(input, fields.lote))) return { ok: false, reason: stageNotUpdatedReason(input.role, document) };
   if (input.role === "execute") return { ok: true, stage, reportPath: null, reportNumber: null };
   const reportPath = fields.relatorio;
   const number = reportNumber(reportPath, input.folder);
