@@ -21,6 +21,7 @@ export type ExecutionSessionRow = {
   droppedEvents: number;
   filesRemovedAt: Date | null;
   purpose: SessionPurposeKind;
+  fixLabel: string | null;
   planItemId: string | null;
   agent: SessionAgent;
   accountId: string | null;

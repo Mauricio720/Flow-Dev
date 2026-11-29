@@ -5,17 +5,19 @@ import { applyStage } from "./reviewCycleRules";
 import type { ReviewTransition, ReviewVerdict } from "./reviewCycleTypes";
 import { logStageRead } from "./reviewLog";
 import type { ReviewMessenger } from "./reviewMessenger";
-import { reviewContinuation, executeContinuation } from "./reviewPrompts";
+import { reviewContinuation } from "./reviewPrompts";
 import type { ReviewCycleFinisher } from "./reviewCycleFinisher";
 import type { ReviewStageLoader } from "./reviewStageLoader";
 import type { ReviewStepOpen } from "./reviewStepOpen";
 import { failReviewTurn } from "./reviewStepTurnFailure";
+import type { ReviewFixBatches } from "./reviewFixBatches";
+import type { BatchTurnResult, ReviewStepBatchTurn } from "./reviewStepBatchTurn";
+import { continueExecution } from "./reviewStepHandover";
 
-type TurnDao = Pick<ReviewCycleWorkerDao, "sessionTurn" | "openRound" | "recordReview" | "recordExecution" | "transition">;
+type TurnDao = Pick<ReviewCycleWorkerDao, "sessionTurn" | "openRound" | "recordReview" | "recordExecution" | "transition" | "previousReportPath">;
 type ReviewedRound = { cycle: ReviewCycleRecord; reportPath: string; reportVersionId: string; verdict: ReviewVerdict; at: Date };
-type Handover = { previous: ReviewCycleRecord; updated: ReviewCycleRecord; reportPath: string; at: Date };
 
-export type ReviewStepTurnDeps = { cycles: TurnDao; loader: Pick<ReviewStageLoader, "review" | "execution">; open: Pick<ReviewStepOpen, "open">; messenger: Pick<ReviewMessenger, "send">; finisher: Pick<ReviewCycleFinisher, "finish">; now: () => Date; log: SessionLog };
+export type ReviewStepTurnDeps = { cycles: TurnDao; loader: Pick<ReviewStageLoader, "review">; batchTurn: Pick<ReviewStepBatchTurn, "run">; open: Pick<ReviewStepOpen, "open">; messenger: Pick<ReviewMessenger, "send">; finisher: Pick<ReviewCycleFinisher, "finish">; fixes: Pick<ReviewFixBatches, "plan" | "start">; now: () => Date; log: SessionLog };
 
 function waitsForOperator(next: ReviewTransition) {
   return next.ends || next.state === "caveats";
@@ -41,15 +43,17 @@ export class ReviewStepTurn {
     const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: next.state, stepRole: next.role, round: next.round, stepStartedAt: waitsForOperator(next) ? null : at, endedBy: next.ends ? null : undefined, endedAt: next.ends ? at : undefined, failure: null } });
     if (!updated) return;
     logStageRead(this.deps.log, { cycle, role: "review", sessionId: cycle.reviewSessionId!, stage: loaded.stage, reportPath: loaded.reportPath, at });
-    if (next.state === "executing") await this.continueExecution({ previous: cycle, updated, reportPath: loaded.reportPath, at });
+    if (next.state === "executing") await continueExecution({ previous: cycle, updated, reportPath: loaded.reportPath, reportVersionId: loaded.reportVersionId, at, fixes: this.deps.fixes, open: this.deps.open, messenger: this.deps.messenger });
     if (next.ends) await this.deps.finisher.finish(updated, at);
   }
 
   private async execution(cycle: ReviewCycleRecord) {
     const turn = await this.completedTurn(cycle, cycle.executeSessionId);
     if (!turn) return;
-    const loaded = await this.deps.loader.execution(cycle, turn);
-    if (!loaded.ok) return this.fail(cycle, turn, loaded.reason);
+    const result = await this.deps.batchTurn.run(cycle, turn);
+    if (!result) return;
+    const { loaded, batch } = result;
+    if (!loaded.ok) return this.fail(cycle, turn, loaded.reason, batch);
     const at = this.deps.now();
     const next = applyStage({ state: cycle.state, role: "execute", round: cycle.round }, loaded.stage);
     const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: next.state, stepRole: next.role, round: next.round, stepStartedAt: at, failure: null } });
@@ -57,7 +61,7 @@ export class ReviewStepTurn {
     await this.deps.cycles.recordExecution({ cycleId: cycle.id, number: cycle.round, executeSessionId: cycle.executeSessionId!, executedAt: at });
     await this.deps.cycles.openRound({ cycleId: cycle.id, number: updated.round, reviewSessionId: updated.reviewSessionId, executeSessionId: updated.executeSessionId });
     logStageRead(this.deps.log, { cycle, role: "execute", sessionId: cycle.executeSessionId!, stage: loaded.stage, reportPath: null, at });
-    await this.continueReview(updated, at);
+    await continueReview({ cycle: updated, at, open: this.deps.open, messenger: this.deps.messenger });
   }
 
   private async completedTurn(cycle: ReviewCycleRecord, sessionId: string | null): Promise<ReviewSessionTurn | null> {
@@ -66,9 +70,9 @@ export class ReviewStepTurn {
     return turn?.pending === false && turn.lastTurnEndedAt && turn.lastTurnEndedAt > cycle.stepStartedAt! ? turn : null;
   }
 
-  private fail(cycle: ReviewCycleRecord, turn: ReviewSessionTurn, reason: string) {
+  private fail(cycle: ReviewCycleRecord, turn: ReviewSessionTurn, reason: string, batch?: BatchTurnResult["batch"]) {
     const sessionId = cycle.stepRole === "review" ? cycle.reviewSessionId! : cycle.executeSessionId!;
-    return failReviewTurn({ cycles: this.deps.cycles, cycle, sessionId, reason, turnEndedAt: turn.lastTurnEndedAt!, at: this.deps.now(), log: this.deps.log });
+    return failReviewTurn({ cycles: this.deps.cycles, cycle, sessionId, reason, turnEndedAt: turn.lastTurnEndedAt!, at: this.deps.now(), log: this.deps.log, batch: batch && batch.number !== null ? batch : undefined });
   }
 
   private async recordReview(input: ReviewedRound) {
@@ -77,21 +81,11 @@ export class ReviewStepTurn {
     await this.deps.cycles.recordReview({ cycleId: cycle.id, number: cycle.round, verdict, reportPath, reportVersionId, reviewSessionId: cycle.reviewSessionId!, reviewedAt: at });
   }
 
-  private async continueExecution({ previous, updated, reportPath, at }: Handover) {
-    if (!updated.executeSessionId) {
-      await this.deps.open.open({ cycle: updated, role: "execute", reportPath });
-      return;
-    }
-    const content = executeContinuation({ folder: previous.tasksFolder, reportPath, basis: previous.basis });
-    await this.deps.messenger.send({ cycle: updated, role: "execute", sessionId: updated.executeSessionId, content, round: previous.round, startedAt: at });
-  }
+}
 
-  private async continueReview(cycle: ReviewCycleRecord, at: Date) {
-    if (!cycle.reviewSessionId) {
-      await this.deps.open.open({ cycle, role: "review", reportPath: "" });
-      return;
-    }
-    const content = reviewContinuation({ folder: cycle.tasksFolder, partial: cycle.partial, basis: cycle.basis });
-    await this.deps.messenger.send({ cycle, role: "review", sessionId: cycle.reviewSessionId, content, round: cycle.round, startedAt: at });
-  }
+async function continueReview(input: { cycle: ReviewCycleRecord; at: Date; open: Pick<ReviewStepOpen, "open">; messenger: Pick<ReviewMessenger, "send"> }) {
+  const { cycle, at, open, messenger } = input;
+  if (!cycle.reviewSessionId) return void await open.open({ cycle, role: "review", reportPath: "" });
+  const content = reviewContinuation({ folder: cycle.tasksFolder, partial: cycle.partial, basis: cycle.basis });
+  await messenger.send({ cycle, role: "review", sessionId: cycle.reviewSessionId, content, round: cycle.round, startedAt: at });
 }

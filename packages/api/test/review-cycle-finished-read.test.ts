@@ -46,7 +46,7 @@ describe("tasks.review get after the cycle ends", () => {
   it("prefers the newest cycle once a new one starts after the final one", async () => {
     const world = await reviewCycleWorkerWorld(WAIT, WAIT);
     await finishWith(world, "approved");
-    const next = await world.service.start({ taskId: world.setup.taskId, projectId: world.setup.project.id, actorId: world.setup.ownerId, requestKey: crypto.randomUUID(), reviewer: world.reviewCycle.reviewer, executor: world.reviewCycle.executor, partial: false, allowOpenSessions: true });
+    const next = await world.service.start({ taskId: world.setup.taskId, projectId: world.setup.project.id, actorId: world.setup.ownerId, requestKey: crypto.randomUUID(), reviewer: world.reviewCycle.reviewer, fixes: world.reviewCycle.fixes, partial: false, allowOpenSessions: true });
     expect(next.id).not.toBe(world.reviewCycle.id);
     expect(await readCycle(world)).toMatchObject({ id: next.id, state: "reviewing" });
   });

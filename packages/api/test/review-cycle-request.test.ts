@@ -26,10 +26,10 @@ describe("tasks.review request", () => {
   it("V-04h records allowed requests, rejects invalid actions and preserves cycle choices", async () => {
     const world = await reviewCycleWorld();
     await seedReviewTasks(world);
-    const cycle = await world.service.start(reviewInput(world, { reviewer: REVIEWER, executor: EXECUTOR }));
+    const cycle = await world.service.start(reviewInput(world, { reviewer: REVIEWER, fixes: { default: EXECUTOR, byType: [] } }));
     await expect(world.service.request({ taskId: world.setup.taskId, cycleId: cycle.id, revision: cycle.revision, action: "accept", by: world.setup.ownerId, at: new Date("2026-11-25T12:00:00Z") })).rejects.toMatchObject({ reason: "review_action_invalid" });
     const updated = await world.service.request({ taskId: world.setup.taskId, cycleId: cycle.id, revision: cycle.revision, action: "stop", by: world.setup.ownerId, at: new Date("2026-11-25T12:00:00Z") });
-    expect(updated).toMatchObject({ pendingAction: "stop", revision: 2, reviewer: REVIEWER, executor: EXECUTOR });
+    expect(updated).toMatchObject({ pendingAction: "stop", revision: 2, reviewer: REVIEWER, fixes: { default: EXECUTOR, byType: [] } });
     const [stored] = await world.setup.database.select().from(taskReviewCycles).where(eq(taskReviewCycles.id, cycle.id));
     expect(stored).toMatchObject({ pendingAction: "stop", pendingBy: world.setup.ownerId, pendingAt: new Date("2026-11-25T12:00:00Z"), revision: 2 });
   });

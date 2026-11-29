@@ -3,15 +3,19 @@ import type { ReviewCycleRecord } from "../../database/dao/reviewCycleDao";
 import { applyAction } from "./reviewCycleRules";
 import type { ReviewRole } from "./reviewCycleTypes";
 import type { ReviewMessenger } from "./reviewMessenger";
-import { caveatsPrompt } from "./reviewPrompts";
+import { batchCaveatsPrompt, caveatsPrompt } from "./reviewPrompts";
 import { retryPrompt } from "./reviewRetryPrompt";
 import type { ReviewStepOpen } from "./reviewStepOpen";
+import type { ReviewFixBatchDao } from "../../database/dao/reviewFixBatchDao";
+import { retryBatch } from "./reviewStepBatchRetry";
+import type { ReviewFixBatches } from "./reviewFixBatches";
+import { WHOLE_REPORT_LABEL } from "./reviewFixChoices";
 
 const CURRENT_ROUND_OFFSET = 1;
 const NO_NEW_ATTEMPT = 0;
 const NEW_ATTEMPT = 1;
 
-export type ReviewStepActionsDeps = { cycles: Pick<ReviewCycleWorkerDao, "transition" | "previousReportPath" | "sessionTurn" | "roundVerdict">; open: Pick<ReviewStepOpen, "open">; messenger: Pick<ReviewMessenger, "send">; finish: (cycle: ReviewCycleRecord, at: Date) => Promise<void>; now: () => Date };
+export type ReviewStepActionsDeps = { cycles: Pick<ReviewCycleWorkerDao, "transition" | "previousReportPath" | "sessionTurn" | "roundVerdict" | "roundReviewReport">; batches: ReviewFixBatchDao; fixes: Pick<ReviewFixBatches, "plan" | "start">; open: Pick<ReviewStepOpen, "open">; messenger: Pick<ReviewMessenger, "send">; finish: (cycle: ReviewCycleRecord, at: Date) => Promise<void>; now: () => Date };
 
 export class ReviewStepActions {
   constructor(private readonly deps: ReviewStepActionsDeps) {}
@@ -43,15 +47,23 @@ export class ReviewStepActions {
   }
 
   private async fix(cycle: ReviewCycleRecord) {
-    const reportPath = await this.latestReport(cycle);
-    if (!reportPath) return;
+    const report = await this.deps.cycles.roundReviewReport({ cycleId: cycle.id, number: cycle.round });
+    if (!report) return;
     const at = this.deps.now();
     const next = applyAction({ state: cycle.state, role: cycle.stepRole, round: cycle.round }, "fix");
     const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: next.state, stepRole: next.role, round: next.round, stepStartedAt: at, failure: null } });
     if (!updated) return;
-    const content = caveatsPrompt({ folder: updated.tasksFolder, reportPath, basis: updated.basis });
-    if (!updated.executeSessionId) return void await this.deps.open.open({ cycle: updated, role: "execute", reportPath, prompt: content });
-    await this.deps.messenger.send({ cycle: updated, role: "execute", sessionId: updated.executeSessionId, content, round: updated.round, startedAt: at });
+    const plan = await this.deps.fixes.plan({ cycle: updated, round: updated.round, reportVersionId: report.reportVersionId, mode: "caveats" });
+    const batch = plan.batches[0];
+    if (!batch) return this.continueLegacyCaveats(updated, report.reportPath, at);
+    const prompt = batch.label === WHOLE_REPORT_LABEL ? caveatsPrompt({ folder: updated.tasksFolder, reportPath: report.reportPath, basis: updated.basis }) : batchCaveatsPrompt({ reportPath: report.reportPath, batchNumber: batch.number! });
+    await this.deps.fixes.start({ cycle: updated, batch, prompt });
+  }
+
+  private async continueLegacyCaveats(cycle: ReviewCycleRecord, reportPath: string, at: Date) {
+    const prompt = caveatsPrompt({ folder: cycle.tasksFolder, reportPath, basis: cycle.basis });
+    if (!cycle.executeSessionId) return void await this.deps.open.open({ cycle, role: "execute", reportPath, prompt });
+    await this.deps.messenger.send({ cycle, role: "execute", sessionId: cycle.executeSessionId, content: prompt, round: cycle.round, startedAt: at });
   }
 
   private async retry(cycle: ReviewCycleRecord) {
@@ -66,13 +78,15 @@ export class ReviewStepActions {
     const attempt = cycle.attempt + (replace ? NEW_ATTEMPT : NO_NEW_ATTEMPT);
     const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: next.state, stepRole: next.role, round: next.round, stepStartedAt: at, failure: null, attempt, ...(replace ? cleared : {}) } });
     if (!updated) return;
+    const batch = role === "execute" ? await this.deps.batches.runningBatch(cycle.id) : null;
+    const verdict = await this.deps.cycles.roundVerdict({ cycleId: cycle.id, number: cycle.round });
+    if (batch) return retryBatch({ cycle: updated, batch, reportPath: reportPath!, verdict, sessionId, replace, at, batches: this.deps.batches, open: this.deps.open, messenger: this.deps.messenger });
     if (replace) return void await this.deps.open.open({ cycle: updated, role, reportPath: reportPath ?? "" });
-    if (sessionId) await this.sendRetry({ cycle: updated, role, sessionId, reportPath, at });
+    if (sessionId) await this.sendRetry({ cycle: updated, role, sessionId, reportPath, verdict, at });
   }
 
-  private async sendRetry(input: { cycle: ReviewCycleRecord; role: ReviewRole; sessionId: string; reportPath: string | null; at: Date }) {
-    const { cycle, role, sessionId, reportPath, at } = input;
-    const verdict = await this.deps.cycles.roundVerdict({ cycleId: cycle.id, number: cycle.round });
+  private async sendRetry(input: { cycle: ReviewCycleRecord; role: ReviewRole; sessionId: string; reportPath: string | null; verdict: import("./reviewCycleTypes").ReviewVerdict | null; at: Date }) {
+    const { cycle, role, sessionId, reportPath, verdict, at } = input;
     const content = retryPrompt({ cycle, role, reportPath, verdict });
     await this.deps.messenger.send({ cycle, role, sessionId, content, round: cycle.round, startedAt: at });
   }

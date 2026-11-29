@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { taskPlanningDecisions, taskReviewCycles, taskReviewRounds, taskTerminalEvents, taskTerminalSessions, tasks } from "../src/infra/database/schema";
+import { taskPlanningDecisions, taskReviewCycles, taskReviewFixBatches, taskReviewFixLabels, taskReviewRounds, taskTerminalEvents, taskTerminalSessions, tasks } from "../src/infra/database/schema";
 import { DrizzleIssueDeletionDao } from "../src/infra/database/dao/issue-deletion/drizzleIssueDeletionDao";
 import { CoordinatedDeletionStop } from "../src/application/services/issue-deletion/coordinatedDeletionStop";
 import { cycle } from "./session-worker-support";
@@ -21,6 +21,8 @@ describe("review cycle deletion", () => {
   it("V-06l ends cycle sessions before purging its rows with the Issue", async () => {
     const spec = await seedSpecFlowTask(deletion.database, deletion.client, { projectId: deletion.project.id, authorId: deletion.member.id });
     const cycleId = await seedLiveCycle(deletion, spec.task);
+    await deletion.database.insert(taskReviewFixLabels).values([{ cycleId, label: "backend", agent: "claude", model: "opus", effort: "high", chosen: true }, { cycleId, label: "refactor", agent: "claude", model: "sonnet", effort: "low", chosen: true }]);
+    await deletion.database.insert(taskReviewFixBatches).values([1, 2, 3].map((position) => ({ cycleId, round: 1, position, number: position, label: "backend", findings: `Achado ${position}` })));
     deletion.world.issue = { ...ISSUE_41, nodeId: "I_fixture_41", number: 41 };
     const preview = await deletion.caller(deletion.member.id).preview({ kind: "task", projectId: deletion.project.id, taskId: spec.task });
     const started = await deletion.caller(deletion.member.id).start({ target: { kind: "task", projectId: deletion.project.id, taskId: spec.task }, fingerprint: preview.fingerprint, requestKey: crypto.randomUUID() });
@@ -35,6 +37,8 @@ describe("review cycle deletion", () => {
     expect(await deletion.database.select().from(tasks).where(eq(tasks.id, spec.task))).toEqual([]);
     expect(await deletion.database.select().from(taskReviewCycles).where(eq(taskReviewCycles.taskId, spec.task))).toEqual([]);
     expect(await deletion.database.select().from(taskReviewRounds).where(eq(taskReviewRounds.cycleId, cycleId))).toEqual([]);
+    expect(await deletion.database.select().from(taskReviewFixLabels).where(eq(taskReviewFixLabels.cycleId, cycleId))).toEqual([]);
+    expect(await deletion.database.select().from(taskReviewFixBatches).where(eq(taskReviewFixBatches.cycleId, cycleId))).toEqual([]);
   });
 
   it("V-06m logs failure and deletion stop metadata", async () => {

@@ -2,8 +2,8 @@ import type { ReviewCycleRecord } from "../../database/dao/reviewCycleDao";
 import type { SessionLog } from "../terminal/sessionLog";
 import type { ReviewRole, ReviewStage } from "./reviewCycleTypes";
 
-export type ReviewLogEvent = "cycle_started" | "step_opened" | "step_continued" | "stage_read" | "step_failed" | "cycle_finished";
-export type ReviewLogFields = { cycleId: string; taskId: string; round: number; role: ReviewRole; sessionId: string | null; durationMs: number; stage?: ReviewStage | null; reportPath?: string | null; reason?: string };
+export type ReviewLogEvent = "cycle_started" | "step_opened" | "step_continued" | "stage_read" | "step_failed" | "cycle_finished" | "batch_started" | "batch_finished" | "batches_unreadable";
+export type ReviewLogFields = { cycleId: string; taskId: string; round: number; role?: ReviewRole; sessionId?: string | null; durationMs?: number; stage?: ReviewStage | null; reportPath?: string | null; reason?: string; position?: number; number?: number | null; label?: string };
 export type StageReadLog = { cycle: ReviewCycleRecord; role: ReviewRole; sessionId: string; stage: ReviewStage; reportPath: string | null; at: Date };
 
 const REVIEW_LOG_PREFIX = "[review]";
