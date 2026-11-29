@@ -68,6 +68,10 @@ export function assistantLabelFor(agent: string) {
   return agent === "codex" ? "Codex" : "Claude";
 }
 
+export function workingLabelFor(agent: string) {
+  return `${assistantLabelFor(agent)} está trabalhando…`;
+}
+
 export function composerLabelFor(agent: string) {
   return agent === "codex" ? "Mensagem para Codex" : "Mensagem para o Claude";
 }

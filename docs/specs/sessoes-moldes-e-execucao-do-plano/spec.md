@@ -201,7 +201,7 @@ Uma sessão do agente desta feature, de qualquer propósito (rota, geração, pl
 - "Iniciar", "Iniciar mesmo assim" (com o registro de quem forçou) e "Iniciar de novo" DEVEM CONTINUAR manuais e com o diálogo (D-US-14).
 - Uma sessão iniciada DEVE CONTINUAR imutável (tarefas, escolha e, agora, condições).
 - O plano DEVE CONTINUAR indo ao servidor só por "Salvar", com a recusa de conflito entre abas (D-DEC-25), e a tela DEVE CONTINUAR relendo o plano a cada 5 s.
-- O Flow Dev DEVE CONTINUAR sem encerrar sozinho a sessão do agente que concluiu e sem fazer commit, push ou PR.
+- O Flow Dev DEVE CONTINUAR sem fazer commit, push ou PR. Quando a execução do plano concluir, o Flow Dev DEVE encerrar as sessões das tarefas do plano que ficaram abertas (alteração de 2026-11-28: antes elas ficavam "Aguardando você" depois do fim do plano).
 - A troca de pasta das tarefas ("Usar as tarefas de …") DEVE CONTINUAR como na Spec D.
 
 ## 10. Requisitos não funcionais

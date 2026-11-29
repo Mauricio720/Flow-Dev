@@ -8,6 +8,7 @@ import type { ExecutionSession } from "../executionContract";
 import type { SessionScope, TimelineEntry } from "../sessionContract";
 import { conversationLabelFor, NO_ENTRIES_NOTE, READ_ONLY_NOTE, hiddenEntriesNote } from "../sessionCopy";
 import { isFinalStatus } from "../sessionTimelineModel";
+import { AgentWorkingNotice } from "./AgentWorkingNotice";
 import { ConversationScroll } from "./ConversationScroll";
 import { SessionConnectionStatus } from "./SessionConnectionStatus";
 import { SessionComposer } from "./SessionComposer";
@@ -29,6 +30,8 @@ function hasPendingSwitch(entries: TimelineEntry[]) {
   return entries.some((entry) => entry.type === "route_switch" && entry.proposal.state === "pending");
 }
 
+const RUNNING_STATUS = "running";
+
 function SessionConversationContent({ scope, session, reader }: Props) {
   const timeline = useSessionTimeline(scope);
   const actions = useSessionActions(scope);
@@ -46,6 +49,7 @@ function SessionConversationContent({ scope, session, reader }: Props) {
       <ConversationScroll entryCount={timeline.entries.length} label={conversationLabelFor(session.agent)}>
         {timeline.entries.map((entry) => <li key={entry.id}><SessionEntry entry={entry} agent={session.agent} canAnswer={canControl} actions={actions} routeSwitch={routeSwitch} criteria={criteria} /></li>)}
       </ConversationScroll>
+      {timeline.loaded && !timeline.failed && status === RUNNING_STATUS && <AgentWorkingNotice agent={session.agent} />}
       {timeline.loaded && !timeline.failed && timeline.entries.length === 0 && <p className="text-sm text-ink-3">{NO_ENTRIES_NOTE}</p>}
       {timeline.loaded && !final && !timeline.canControl && <p role="note" className="text-sm text-ink-2">{READ_ONLY_NOTE}</p>}
       {canControl && <SessionComposer agent={session.agent} busy={actions.busy} onSend={actions.send} controls={<SessionControls status={status} hasPendingRequest={hasPendingRequest} busy={actions.busy} onInterrupt={actions.interrupt} onEnd={actions.end} />} />}

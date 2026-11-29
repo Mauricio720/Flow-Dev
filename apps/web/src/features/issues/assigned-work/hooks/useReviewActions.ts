@@ -4,10 +4,10 @@ import { useRef } from "react";
 import { requestReviewAction, startReview } from "../reviewClient";
 import type { ReviewAction, ReviewStartBody } from "../reviewContract";
 import { REVIEW_ACTION_FAILED, REVIEW_START_FAILED } from "../reviewCopy";
-import { isReviewChanged, reviewFailureMessage, reviewSessionsOpenCount } from "../reviewFailure";
+import { isReviewChanged, reviewFailureMessage, reviewFailureType, reviewSessionsOpenCount } from "../reviewFailure";
 import type { TerminalScope } from "../terminalContract";
 
-export type ReviewStartOutcome = { kind: "started" } | { kind: "sessions_open"; count: number } | { kind: "failed"; message: string };
+export type ReviewStartOutcome = { kind: "started" } | { kind: "sessions_open"; count: number } | { kind: "failed"; message: string; type?: string | null };
 export type ReviewStartInput = Omit<ReviewStartBody, "requestKey">;
 
 export function useReviewActions(scope: TerminalScope, read: () => Promise<void>) {
@@ -22,7 +22,7 @@ export function useReviewActions(scope: TerminalScope, read: () => Promise<void>
       const count = reviewSessionsOpenCount(error);
       if (count !== null) return { kind: "sessions_open", count };
       if (isReviewChanged(error)) await read();
-      return { kind: "failed", message: reviewFailureMessage(error, REVIEW_START_FAILED) };
+      return { kind: "failed", message: reviewFailureMessage(error, REVIEW_START_FAILED), type: reviewFailureType(error) };
     }
   };
   const request = async (cycleId: string, revision: number, action: ReviewAction): Promise<string | null> => {

@@ -26,7 +26,7 @@ export function SessionDialogTabs({ sessions, selectedId, panelId, reader, onPic
     document.getElementById(sessionTabDomId(target.id))?.focus();
   };
   return (
-    <div role="tablist" aria-label={SESSION_DIALOG_TABS_LABEL} onKeyDown={moveFocus} className="flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1">
+    <div role="tablist" aria-label={SESSION_DIALOG_TABS_LABEL} onKeyDown={moveFocus} className="flex shrink-0 gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1">
       {sessions.map((session) => {
         const selected = session.id === selectedId;
         return (
