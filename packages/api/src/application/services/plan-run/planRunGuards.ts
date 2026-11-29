@@ -27,6 +27,11 @@ export class PlanRunGuards {
     return null;
   }
 
+  async inspect(run: PlanRunRecord): Promise<GuardedRun | null> {
+    const outcome = await this.evaluate(run);
+    return "plan" in outcome ? outcome : null;
+  }
+
   private async evaluate(run: PlanRunRecord): Promise<GuardedRun | PlanRunPause> {
     const claim = await this.deps.claims.claimByTask(run.projectId, run.taskId);
     if (claim?.state !== CLAIMED_STATE || claim.operatorUserId !== run.startedBy) return { code: "claim_lost", reason: CLAIM_LOST, itemId: null };

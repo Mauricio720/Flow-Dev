@@ -8,14 +8,23 @@ import type { Database } from "../../client";
 import { taskSessionPlanRuns, taskSessionPlans, taskTerminalRequests, taskTerminalSessions, tasks } from "../../schema";
 
 const RUNNING: PlanRunState = "running";
+const PAUSED: PlanRunState = "paused";
 const PENDING_REQUEST = "pending";
 const PLAN_ITEM_PURPOSE = "plan_item";
 
 export class DrizzlePlanRunWorkerDao implements PlanRunWorkerDao {
   constructor(private readonly database: Database) {}
 
-  async listRunningForHost(hostId: string) {
-    const rows = await this.database.select({ run: taskSessionPlanRuns, taskId: tasks.id, projectId: tasks.projectId }).from(taskSessionPlanRuns).innerJoin(taskSessionPlans, eq(taskSessionPlans.id, taskSessionPlanRuns.planId)).innerJoin(tasks, eq(tasks.id, taskSessionPlans.taskId)).where(and(eq(taskSessionPlanRuns.hostId, hostId), eq(taskSessionPlanRuns.state, RUNNING))).orderBy(asc(taskSessionPlanRuns.createdAt));
+  listRunningForHost(hostId: string) {
+    return this.listForHost(hostId, RUNNING);
+  }
+
+  listPausedForHost(hostId: string) {
+    return this.listForHost(hostId, PAUSED);
+  }
+
+  private async listForHost(hostId: string, state: PlanRunState) {
+    const rows = await this.database.select({ run: taskSessionPlanRuns, taskId: tasks.id, projectId: tasks.projectId }).from(taskSessionPlanRuns).innerJoin(taskSessionPlans, eq(taskSessionPlans.id, taskSessionPlanRuns.planId)).innerJoin(tasks, eq(tasks.id, taskSessionPlans.taskId)).where(and(eq(taskSessionPlanRuns.hostId, hostId), eq(taskSessionPlanRuns.state, state))).orderBy(asc(taskSessionPlanRuns.createdAt));
     return rows.map((row) => ({ ...row.run, state: row.run.state as PlanRunState, taskId: row.taskId, projectId: row.projectId, pausedByName: null }));
   }
 

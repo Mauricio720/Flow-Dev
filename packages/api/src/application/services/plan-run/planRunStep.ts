@@ -6,6 +6,7 @@ import type { PlanLog } from "../tasks-set/planLog";
 import { buildPlanView } from "../tasks-set/planView";
 import type { PlanItemView } from "../tasks-set/planView";
 import type { GuardedRun, PlanRunGuards } from "./planRunGuards";
+import { PlanRunCompleter } from "./planRunCompleter";
 import type { PlanRunPauser } from "./planRunPauser";
 import { decidePlanRun } from "./planRunSelection";
 import type { PlanRunDecision } from "./planRunSelection";
@@ -19,7 +20,11 @@ const FIRST_POSITION = 1;
 export class PlanRunStep implements TickStep {
   readonly name = "plan_run";
 
-  constructor(private readonly deps: PlanRunStepDeps) {}
+  private readonly completer: PlanRunCompleter;
+
+  constructor(private readonly deps: PlanRunStepDeps) {
+    this.completer = new PlanRunCompleter(deps);
+  }
 
   async run() {
     const runs = await this.deps.worker.listRunningForHost(this.deps.hostId);
@@ -55,22 +60,9 @@ export class PlanRunStep implements TickStep {
   private async apply(run: PlanRunRecord, input: Evaluation) {
     const { decision, items, guarded } = input;
     if (decision.kind === "pause") await this.deps.pauser.pause(run, decision);
-    if (decision.kind === "complete") await this.complete(run);
+    if (decision.kind === "complete") await this.completer.complete(run);
     if (decision.kind !== "start") return;
     const index = items.findIndex((item) => item.id === decision.itemId);
     await this.deps.starter.start(run, { item: items[index]!, position: index + FIRST_POSITION, set: guarded.set });
-  }
-
-  private async complete(run: PlanRunRecord) {
-    const completed = await this.deps.runs.transition({ runId: run.id, revision: run.revision, next: { state: "completed", currentItemId: null, currentSessionId: null } });
-    if (!completed) return;
-    this.deps.log.runCompleted({ taskId: run.taskId, runId: run.id });
-    await this.endItemSessions(run.taskId);
-  }
-
-  private async endItemSessions(taskId: string) {
-    const at = this.deps.now();
-    const sessionIds = await this.deps.worker.openItemSessionIds(taskId);
-    for (const sessionId of sessionIds) await this.deps.controls.requestEnd(sessionId, at);
   }
 }
