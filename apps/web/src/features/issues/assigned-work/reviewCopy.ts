@@ -13,6 +13,7 @@ export const STOP_REVIEW_LABEL = "Parar revisão";
 export const END_REVIEW_LABEL = "Encerrar revisão";
 export const RETRY_REVIEW_LABEL = "Tentar de novo";
 export const ACCEPT_CAVEATS_LABEL = "Aceitar ressalvas";
+export const ACCEPT_REVIEW_LABEL = "Aceitar revisão";
 export const REQUEST_FIX_LABEL = "Pedir correção";
 export const REVIEW_CANCEL_LABEL = "Cancelar";
 export const REVIEW_APPLYING = "Aplicando…";

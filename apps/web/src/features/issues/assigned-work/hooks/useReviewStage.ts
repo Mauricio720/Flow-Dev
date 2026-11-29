@@ -11,7 +11,7 @@ import { useReviewPolling } from "./useReviewPolling";
 
 function shouldPoll(view: ReviewGetView | null) {
   const cycle = view?.cycle;
-  return !cycle || !reviewIsFinal(cycle.state);
+  return !cycle || !reviewIsFinal(cycle.state) || cycle.pendingAction !== null;
 }
 
 export function useReviewStage(scope: TerminalScope, enabled = true) {

@@ -10,8 +10,9 @@ const OPERATOR_STOP_REASON = null;
 const DIRECT_ROUTE = "direct_execution";
 const ROUTE_PURPOSE = "route";
 const TASKS_BASIS = "tasks";
-const TAB_STATE: Record<ReviewState, StageTabState> = { reviewing: "current", executing: "current", caveats: "yours", failed: "failed", approved: "done", accepted: "done", stopped: "pending" };
-const ACTIONS: Record<ReviewState, ReviewAction[]> = { reviewing: ["stop"], executing: ["stop"], caveats: ["accept", "fix"], failed: ["retry", "stop"], approved: [], accepted: [], stopped: [] };
+const APPROVED_VERDICT = "approved";
+const TAB_STATE: Record<ReviewState, StageTabState> = { reviewing: "current", executing: "current", caveats: "yours", failed: "failed", approved: "yours", accepted: "done", stopped: "pending" };
+const ACTIONS: Record<ReviewState, ReviewAction[]> = { reviewing: ["stop"], executing: ["stop"], caveats: ["accept", "fix"], failed: ["retry", "stop"], approved: ["accept"], accepted: [], stopped: [] };
 
 export const reviewIsFinal = (state: ReviewState) => FINAL_STATES.includes(state);
 export const reviewNeedsAnswer = (cycle: ReviewCycleView) => !reviewIsFinal(cycle.state) && cycle.step.sessionStatus === ASKING_STATUS;
@@ -30,6 +31,12 @@ function activeHeadline(cycle: ReviewCycleView, reader: boolean) {
   return executingWith(cycle.round, agentChoiceLabel(cycle.executor));
 }
 
+function acceptedHeadline(cycle: ReviewCycleView) {
+  const lastVerdict = cycle.rounds.at(-1)?.verdict;
+  if (lastVerdict === APPROVED_VERDICT) return `Revisão aceita na rodada ${cycle.round}`;
+  return `Ressalvas aceitas na rodada ${cycle.round}`;
+}
+
 function stoppedHeadline(cycle: ReviewCycleView) {
   if (cycle.stopReason === OPERATOR_STOP_REASON) return `Parada por você na rodada ${cycle.round}`;
   return `Parada na rodada ${cycle.round}: ${cycle.stopReason}`;
@@ -39,7 +46,7 @@ export function reviewHeadline(cycle: ReviewCycleView | null, reader: boolean): 
   if (cycle === null) return REVIEW_NOT_STARTED;
   if (cycle.state === "reviewing" || cycle.state === "executing") return activeHeadline(cycle, reader);
   if (cycle.state === "approved") return `Aprovada na rodada ${cycle.round}`;
-  if (cycle.state === "accepted") return `Ressalvas aceitas na rodada ${cycle.round}`;
+  if (cycle.state === "accepted") return acceptedHeadline(cycle);
   if (cycle.state === "caveats") return caveatsHeadline(cycle.round);
   if (cycle.state === "failed") return `${failedRoundHeadline(cycle.round)}: ${cycle.failure}`;
   return stoppedHeadline(cycle);

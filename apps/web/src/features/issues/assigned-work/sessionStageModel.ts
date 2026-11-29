@@ -6,6 +6,7 @@ type SessionPurpose = ExecutionSession["purpose"];
 
 export const ROUTE_PURPOSES: readonly SessionPurpose[] = ["route"];
 export const GENERATE_PURPOSES: readonly SessionPurpose[] = ["generate_tasks"];
+const ASKING_STATUS: ExecutionSession["status"] = "asking";
 export const REVIEW_PURPOSES: readonly SessionPurpose[] = ["review", "review_execute"];
 
 const TAB_PURPOSES: Record<string, readonly SessionPurpose[]> = {
@@ -39,11 +40,15 @@ function tabNeedsYou(sessions: ExecutionSession[], tabId: string) {
   return sessions.some((session) => purposes.includes(session.purpose) && executionTabState(session) === "yours");
 }
 
-type SettledInput = { hasSpec: boolean; hasSet: boolean; sessions: ExecutionSession[] };
+type SettledInput = { hasSpec: boolean; hasSet: boolean; tasksDone?: boolean; sessions: ExecutionSession[] };
 
-export function settledStageTabIds({ hasSpec, hasSet, sessions }: SettledInput): readonly string[] {
-  const tasksStarted = hasSet || latestSessionOf(sessions, GENERATE_PURPOSES) !== null;
-  return [...(hasSpec ? [PLANNING_TAB_ID] : []), ...(tasksStarted ? [SPEC_TAB_ID] : [])];
+function specSettled({ hasSpec, hasSet, sessions }: SettledInput) {
+  if (hasSet || latestSessionOf(sessions, GENERATE_PURPOSES) !== null) return true;
+  return hasSpec && latestSessionOf(sessions, ROUTE_PURPOSES)?.status !== ASKING_STATUS;
+}
+
+export function settledStageTabIds(input: SettledInput): readonly string[] {
+  return [...(input.hasSpec ? [PLANNING_TAB_ID] : []), ...(specSettled(input) ? [SPEC_TAB_ID] : []), ...(input.tasksDone ? [TASKS_TAB_ID] : [])];
 }
 
 export function withSessionAttention(tabs: StageTab[], sessions: ExecutionSession[], settled: readonly string[] = []): StageTab[] {

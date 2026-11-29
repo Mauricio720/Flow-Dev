@@ -23,7 +23,7 @@ export function stageFixture(overrides: Partial<{ cycleState: string | null; ses
   const deps: PublicationStageLoaderDeps = {
     task: async () => ({ issueNumber: 42, issue: { title: "Add publishing", body: "Issue body" }, repository: { owner: "acme", name: "app" }, checkoutRoot: "/repo", checkoutPath: "/repo/worktree", mode: "worktree" }),
     publications: { latestForTask: async () => latest, lastOpenedForTask: async () => lastOpened },
-    reviews: { findLatest: async () => overrides.cycleState === null ? null : ({ state: overrides.cycleState ?? "approved", partial: false } as never) },
+    reviews: { findLatest: async () => overrides.cycleState === null ? null : ({ state: overrides.cycleState ?? "accepted", partial: false } as never) },
     sessions: { sessionsOf: async () => [{ status: overrides.sessionStatus ?? "ended" }] as never },
     choices: { state: async () => ({ choice: { mode: "worktree", chosenByUserId: "operator", chosenAt: new Date(), removedAt: null, removedBy: null }, opened: true, removedAt: null, removedBy: null, removedByName: null }) },
     origins: { defaultBase: async () => "development", isValidBranchName: async () => true },
@@ -69,7 +69,7 @@ export async function realPublicationFixture() {
   const hostId = machineIdentity();
   const planning = await new DrizzleTerminalSessionDao(work.setup.database).approvedPlanning(work.setup.taskId);
   const project = work.setup.project;
-  await work.setup.database.insert(taskReviewCycles).values({ taskId: work.setup.taskId, projectId: project.id, hostId, startedBy: work.setup.ownerId, requestKey: crypto.randomUUID(), reviewerAgent: "claude", reviewerModel: "sonnet", reviewerEffort: "high", executorAgent: "claude", executorModel: "opus", executorEffort: "max", tasksFolder: "docs/specs/login", partial: false, state: "approved" });
+  await work.setup.database.insert(taskReviewCycles).values({ taskId: work.setup.taskId, projectId: project.id, hostId, startedBy: work.setup.ownerId, requestKey: crypto.randomUUID(), reviewerAgent: "claude", reviewerModel: "sonnet", reviewerEffort: "high", executorAgent: "claude", executorModel: "opus", executorEffort: "max", tasksFolder: "docs/specs/login", partial: false, state: "accepted" });
   const publications = new DrizzlePublicationDao(work.setup.database);
   const origins = new GitBranchOrigin();
   const branches = new GitCheckoutBranchPreparer();

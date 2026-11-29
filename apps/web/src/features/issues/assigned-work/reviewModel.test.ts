@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cycleOf } from "@/test/review";
+import { cycleOf, roundOf } from "@/test/review";
 import type { ReviewState } from "./reviewContract";
 import { reviewActions, reviewHeadline, reviewTabState } from "./reviewModel";
 
@@ -11,7 +11,7 @@ describe("reviewTabState", () => {
     expect(reviewTabState(cycleOf({ state: "stopped" }))).toBe("pending");
   });
 
-  it.each([["reviewing", "current"], ["executing", "current"], ["caveats", "yours"], ["failed", "failed"], ["approved", "done"], ["accepted", "done"]] as [ReviewState, string][])("V-12b maps %s to %s", (state, expected) => {
+  it.each([["reviewing", "current"], ["executing", "current"], ["caveats", "yours"], ["failed", "failed"], ["approved", "yours"], ["accepted", "done"]] as [ReviewState, string][])("V-12b maps %s to %s", (state, expected) => {
     expect(reviewTabState(cycleOf({ state }))).toBe(expected);
   });
 
@@ -33,6 +33,7 @@ describe("reviewHeadline", () => {
     expect(headline({ state: "approved", round: 2 })).toBe("Aprovada na rodada 2");
     expect(headline({ state: "caveats", round: 2 })).toBe("Aprovada com ressalvas na rodada 2. Aceite as ressalvas ou peça mais uma correção.");
     expect(headline({ state: "accepted", round: 2 })).toBe("Ressalvas aceitas na rodada 2");
+    expect(headline({ state: "accepted", round: 2, rounds: [roundOf(2, { verdict: "approved" })] })).toBe("Revisão aceita na rodada 2");
   });
 
   it("V-11f words the stops and the failure with their reason", () => {
@@ -52,7 +53,7 @@ describe("reviewHeadline", () => {
 });
 
 describe("reviewActions", () => {
-  it.each([["reviewing", ["stop"]], ["executing", ["stop"]], ["caveats", ["accept", "fix"]], ["failed", ["retry", "stop"]], ["approved", []], ["accepted", []], ["stopped", []]] as [ReviewState, string[]][])("V-11a offers %s the actions of the spec", (state, expected) => {
+  it.each([["reviewing", ["stop"]], ["executing", ["stop"]], ["caveats", ["accept", "fix"]], ["failed", ["retry", "stop"]], ["approved", ["accept"]], ["accepted", []], ["stopped", []]] as [ReviewState, string[]][])("V-11a offers %s the actions of the spec", (state, expected) => {
     expect(reviewActions(cycleOf({ state }))).toEqual(expected);
   });
 

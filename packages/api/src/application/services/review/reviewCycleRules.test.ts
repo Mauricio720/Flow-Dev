@@ -8,7 +8,13 @@ describe("review cycle rules", () => {
     expect(allowedActions("executing")).toEqual(["stop"]);
     expect(allowedActions("caveats")).toEqual(["accept", "fix"]);
     expect(allowedActions("failed")).toEqual(["retry", "stop"]);
-    for (const state of FINAL_REVIEW_STATES) expect(allowedActions(state)).toEqual([]);
+    expect(allowedActions("approved")).toEqual(["accept"]);
+    expect(allowedActions("accepted")).toEqual([]);
+    expect(allowedActions("stopped")).toEqual([]);
+  });
+
+  it("lets the operator accept a review the agent approved", () => {
+    expect(applyAction({ state: "approved", role: "review", round: 2 }, "accept")).toEqual({ state: "accepted", role: "review", round: 2, verdict: null, ends: true });
   });
 
   it("V-02b refuses an action that is not allowed for the state", () => {

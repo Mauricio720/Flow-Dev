@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, notInArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, notInArray, or, sql } from "drizzle-orm";
 import type { ReviewCycleWorkerDao, ReviewSessionTurn } from "../../../../application/database/dao/reviewCycleWorkerDao";
 import type { ReviewCycleRecord } from "../../../../application/database/dao/reviewCycleDao";
 import type { ReviewAction, ReviewRole, ReviewVerdict } from "../../../../application/services/review/reviewCycleTypes";
@@ -7,6 +7,7 @@ import type { Database } from "../../client";
 import { taskArtifactVersions, taskArtifacts, taskReviewCycles, taskReviewRounds, taskTerminalEvents, taskTerminalRequests, taskTerminalSessions } from "../../schema";
 
 const OPEN_STATES = ["reviewing", "executing", "caveats", "failed"];
+const APPROVED_STATE = "approved";
 const FINAL_SESSION_STATES = ["ended", "launch_failed"];
 
 function cycleRecord(row: typeof taskReviewCycles.$inferSelect): ReviewCycleRecord {
@@ -17,7 +18,7 @@ export class DrizzleReviewCycleWorkerDao implements ReviewCycleWorkerDao {
   constructor(private readonly database: Database) {}
 
   async listForHost(hostId: string) {
-    const rows = await this.database.select().from(taskReviewCycles).where(and(eq(taskReviewCycles.hostId, hostId), inArray(taskReviewCycles.state, OPEN_STATES))).orderBy(asc(taskReviewCycles.startedAt));
+    const rows = await this.database.select().from(taskReviewCycles).where(and(eq(taskReviewCycles.hostId, hostId), or(inArray(taskReviewCycles.state, OPEN_STATES), and(eq(taskReviewCycles.state, APPROVED_STATE), isNotNull(taskReviewCycles.pendingAction))))).orderBy(asc(taskReviewCycles.startedAt));
     return rows.map(cycleRecord);
   }
 

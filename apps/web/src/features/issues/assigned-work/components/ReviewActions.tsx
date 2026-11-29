@@ -4,13 +4,14 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { ReviewStage } from "../hooks/useReviewStage";
 import type { ReviewAction, ReviewCycleView } from "../reviewContract";
-import { ACTION_LABEL, END_REVIEW_LABEL, REVIEW_APPLYING, STOP_CONFIRM_LABEL, STOP_CONFIRM_MESSAGE } from "../reviewCopy";
+import { ACCEPT_REVIEW_LABEL, ACTION_LABEL, END_REVIEW_LABEL, REVIEW_APPLYING, STOP_CONFIRM_LABEL, STOP_CONFIRM_MESSAGE } from "../reviewCopy";
 import { reviewActions } from "../reviewModel";
 import { ReviewConfirm } from "./ReviewConfirm";
 
 type Props = { cycle: ReviewCycleView; request: ReviewStage["request"] };
 
 const CONFIRMED_ACTION: ReviewAction = "stop";
+const ACCEPT_ACTION: ReviewAction = "accept";
 
 export function ReviewActions({ cycle, request }: Props) {
   const [busy, setBusy] = useState(false);
@@ -26,7 +27,10 @@ export function ReviewActions({ cycle, request }: Props) {
   };
   if (cycle.pendingAction) return <p role="status" className="text-sm text-ink-2">{REVIEW_APPLYING}</p>;
   if (actions.length === 0) return null;
-  const labelOf = (action: ReviewAction) => (cycle.state === "failed" && action === CONFIRMED_ACTION ? END_REVIEW_LABEL : ACTION_LABEL[action]);
+  const labelOf = (action: ReviewAction) => {
+    if (cycle.state === "failed" && action === CONFIRMED_ACTION) return END_REVIEW_LABEL;
+    return cycle.state === "approved" && action === ACCEPT_ACTION ? ACCEPT_REVIEW_LABEL : ACTION_LABEL[action];
+  };
   const needsConfirm = (action: ReviewAction) => action === CONFIRMED_ACTION && cycle.state !== "failed";
   return (
     <div className="space-y-2">

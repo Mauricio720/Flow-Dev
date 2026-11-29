@@ -11,16 +11,18 @@ describe("PublicationStageLoader", () => {
     const stage = await new PublicationStageLoader(deps).load({ taskId: "task-42", projectId: "project-1" });
     expect(stage.defaults).toMatchObject({ baseBranch: "feature/x", createsBranchFrom: "feature/x" });
   });
-  it("returns eligible defaults from the worktree origin and latest approved cycle", async () => {
+  it("returns eligible defaults from the worktree origin and latest accepted cycle", async () => {
     const stage = await new PublicationStageLoader(stageFixture()).load({ taskId: "task-42", projectId: "project-1" });
     expect(stage).toMatchObject({ available: true, blockReason: null, defaults: { branch: "flow/issue-42", baseBranch: "development", createsBranchFrom: null, reference: "closes", choice: { agent: "claude", model: "opus", effort: "max" } }, latest: null, lastOpenedUrl: null, worktree: { removable: true, removeBlockReason: null, removedAt: null, removedBy: null } });
   });
 
-  it("blocks publication without a review and releases it for the latest approved cycle", async () => {
+  it("blocks publication until the operator accepts the review", async () => {
     const withoutReview = await new PublicationStageLoader(stageFixture({ cycleState: null })).load({ taskId: "task-42", projectId: "project-1" });
     expect(withoutReview).toMatchObject({ available: false, blockReason: "review_not_approved" });
     const afterApprovedReview = await new PublicationStageLoader(stageFixture({ cycleState: "approved" })).load({ taskId: "task-42", projectId: "project-1" });
-    expect(afterApprovedReview).toMatchObject({ available: true, blockReason: null });
+    expect(afterApprovedReview).toMatchObject({ available: false, blockReason: "review_not_approved" });
+    const afterAcceptedReview = await new PublicationStageLoader(stageFixture({ cycleState: "accepted" })).load({ taskId: "task-42", projectId: "project-1" });
+    expect(afterAcceptedReview).toMatchObject({ available: true, blockReason: null });
   });
 
   it("shows who closed the work and hides the worktree block for work without a worktree", async () => {

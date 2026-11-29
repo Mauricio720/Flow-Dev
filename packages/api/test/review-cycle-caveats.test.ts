@@ -9,6 +9,7 @@ import { cycleAtCurrentTime, tickUntil } from "./review-cycle-sessions-support";
 import { continuationsOf, cycleRow, sessionsOf, userMessagesOf } from "./review-cycle-rounds-support";
 import { CAVEATS_ONCE, caveatsRoundTwoWorld, REPORT_004, REPORT_005, requestAction } from "./review-cycle-caveats-support";
 import { FOLDER } from "./plan-support";
+import { APPROVED_ONCE } from "./review-cycle-rounds-support";
 
 afterEach(async () => {
   await closeTaskFixture();
@@ -28,6 +29,14 @@ describe("ReviewCycleStep caveats", () => {
     expect(await userMessagesOf(world, review!.id)).toHaveLength(messagesBefore);
     await cycleAtCurrentTime(world.worker);
     expect((await sessionsOf(world)).map((session) => session.status)).toEqual(["ended", "ended"]);
+  });
+
+  it("accepts a review the agent approved so the work can be published", async () => {
+    const world = await reviewCycleWorkerWorld(APPROVED_ONCE);
+    await tickUntil(world, (current) => current.state === "approved");
+    await requestAction(world, "accept");
+    const accepted = await tickUntil(world, (current) => current.state === "accepted");
+    expect(accepted).toMatchObject({ round: 1, endedBy: world.setup.ownerId, pendingAction: null });
   });
 
   it("V-05d sends caveats to the same executor and continues the same reviewer in round three", async () => {

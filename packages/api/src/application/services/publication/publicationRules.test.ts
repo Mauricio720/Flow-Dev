@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { isSessionBusy, publicationBlockReason, type EligibilityInput } from "./publicationRules";
 
-const ready: EligibilityInput = { hasIssue: true, workClosed: false, publishing: false, sessionBusy: false, latestCycle: { state: "approved", partial: false } };
+const ready: EligibilityInput = { hasIssue: true, workClosed: false, publishing: false, sessionBusy: false, latestCycle: { state: "accepted", partial: false } };
 
 describe("publication eligibility", () => {
-  it.each(["approved", "accepted"] as const)("allows a finished review in state %s on every route", (state) => {
+  it.each(["accepted"] as const)("allows a review the operator accepted (state %s) on every route", (state) => {
     expect(publicationBlockReason({ ...ready, latestCycle: { state, partial: false } })).toBeNull();
   });
 
-  it.each(["stopped", "failed", "reviewing", "executing", "caveats"] as const)("requires the latest cycle to be approved or accepted when it is %s", (state) => {
+  it.each(["approved", "stopped", "failed", "reviewing", "executing", "caveats"] as const)("requires the latest cycle to be accepted when it is %s", (state) => {
     expect(publicationBlockReason({ ...ready, latestCycle: { state, partial: false } })).toBe("review_not_approved");
   });
 

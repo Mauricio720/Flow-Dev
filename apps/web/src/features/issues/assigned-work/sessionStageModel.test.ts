@@ -27,9 +27,28 @@ describe("sessionStageModel", () => {
     const sessions = [sessionOf({ status: "waiting", purpose: "route" })];
     const stages = [tab(PLANNING_TAB_ID), tab(SPEC_TAB_ID), tab(TASKS_TAB_ID)];
     const withSpec = withSessionAttention(stages, sessions, settledStageTabIds({ hasSpec: true, hasSet: false, sessions }));
-    expect(withSpec.map((item) => item.state)).toEqual(["current", "yours", "current"]);
+    expect(withSpec.map((item) => item.state)).toEqual(["current", "current", "current"]);
     const generating = [sessionOf({ status: "running", purpose: "generate_tasks" }), ...sessions];
     const afterGenerate = withSessionAttention(stages, generating, settledStageTabIds({ hasSpec: true, hasSet: false, sessions: generating }));
     expect(afterGenerate.map((item) => item.state)).toEqual(["current", "current", "current"]);
+  });
+
+  it("keeps the tasks stage done when every task is completed, even with plan sessions left open", () => {
+    const sessions = [sessionOf({ status: "waiting", purpose: "plan_item" }), sessionOf({ status: "interrupted", purpose: "generate_tasks" })];
+    const done: StageTab = { ...tab(TASKS_TAB_ID), state: "done" };
+    const settled = settledStageTabIds({ hasSpec: true, hasSet: true, tasksDone: true, sessions });
+    expect(withSessionAttention([tab(SPEC_TAB_ID), done], sessions, settled).map((item) => item.state)).toEqual(["current", "done"]);
+    const unsettled = settledStageTabIds({ hasSpec: true, hasSet: true, sessions });
+    expect(withSessionAttention([done], sessions, unsettled).map((item) => item.state)).toEqual(["yours"]);
+  });
+
+  it("keeps the written spec done when its session stopped, and asks for you only while it has a question", () => {
+    const stages = [tab(SPEC_TAB_ID)];
+    const stateWith = (status: "interrupted" | "asking") => {
+      const sessions = [sessionOf({ status, purpose: "route" })];
+      return withSessionAttention(stages, sessions, settledStageTabIds({ hasSpec: true, hasSet: false, sessions }))[0]!.state;
+    };
+    expect(stateWith("interrupted")).toBe("current");
+    expect(stateWith("asking")).toBe("yours");
   });
 });

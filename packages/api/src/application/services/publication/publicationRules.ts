@@ -3,7 +3,7 @@ import type { TerminalSessionStatus } from "../../terminal/terminalSessionStatus
 
 export type PublicationBlockReason = "work_closed" | "publishing" | "session_busy" | "review_not_approved" | "no_issue";
 export type EligibilityInput = { hasIssue: boolean; workClosed: boolean; publishing: boolean; sessionBusy: boolean; latestCycle: { state: ReviewCycleState; partial: boolean } | null };
-const APPROVED_STATES: readonly ReviewCycleState[] = ["approved", "accepted"];
+const PUBLISHABLE_STATES: readonly ReviewCycleState[] = ["accepted"];
 const BUSY_SESSION_STATES: readonly TerminalSessionStatus[] = ["opening", "running", "unconfirmed", "asking"];
 
 export function publicationBlockReason(input: EligibilityInput): PublicationBlockReason | null {
@@ -11,7 +11,7 @@ export function publicationBlockReason(input: EligibilityInput): PublicationBloc
   if (input.workClosed) return "work_closed";
   if (input.publishing) return "publishing";
   if (input.sessionBusy) return "session_busy";
-  if (!input.latestCycle || !APPROVED_STATES.includes(input.latestCycle.state)) return "review_not_approved";
+  if (!input.latestCycle || !PUBLISHABLE_STATES.includes(input.latestCycle.state)) return "review_not_approved";
   return null;
 }
 

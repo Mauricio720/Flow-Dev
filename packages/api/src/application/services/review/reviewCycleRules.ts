@@ -2,6 +2,7 @@ import { TaskError } from "../tasks/taskErrors";
 import type { ReviewAction, ReviewCycleState, ReviewRole, ReviewStage, ReviewTransition } from "./reviewCycleTypes";
 
 const NEXT_ROUND = 1;
+const ACCEPTABLE_STATES: readonly ReviewCycleState[] = ["caveats", "approved"];
 
 type ReviewPosition = { state: ReviewCycleState; role: ReviewRole; round: number };
 
@@ -10,7 +11,7 @@ const ACTIONS_BY_STATE: Record<ReviewCycleState, ReviewAction[]> = {
   executing: ["stop"],
   caveats: ["accept", "fix"],
   failed: ["retry", "stop"],
-  approved: [],
+  approved: ["accept"],
   accepted: [],
   stopped: [],
 };
@@ -32,7 +33,7 @@ export function allowedActions(state: ReviewCycleState): ReviewAction[] {
 export function applyAction(position: ReviewPosition, action: ReviewAction): ReviewTransition {
   if (!allowedActions(position.state).includes(action)) return invalidTransition();
   if (action === "stop") return transition({ state: "stopped", role: position.role, round: position.round, ends: true });
-  if (position.state === "caveats" && action === "accept") return transition({ state: "accepted", role: position.role, round: position.round, ends: true });
+  if (ACCEPTABLE_STATES.includes(position.state) && action === "accept") return transition({ state: "accepted", role: position.role, round: position.round, ends: true });
   if (position.state === "caveats" && action === "fix") return transition({ state: "executing", role: "execute", round: position.round });
   if (action === "retry") return transition({ state: position.role === "review" ? "reviewing" : "executing", role: position.role, round: position.round });
   return invalidTransition();

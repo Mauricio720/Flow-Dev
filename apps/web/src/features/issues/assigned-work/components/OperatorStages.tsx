@@ -6,6 +6,7 @@ import { usePlanningActions } from "../hooks/usePlanningActions";
 import { usePublicationTab } from "../hooks/usePublicationTab";
 import { planningLifecycle } from "../planningModel";
 import { withOperatorPermissions } from "../planningPermissions";
+import { useReadOnAcceptance } from "../hooks/useReadOnAcceptance";
 import { useReviewTab } from "../hooks/useReviewTab";
 import { directReviewAvailable } from "../reviewModel";
 import { useTasksTab } from "../hooks/useTasksTab";
@@ -39,10 +40,11 @@ export function OperatorStages({ project, snapshot, refresh, onFailure }: Props)
   const lifecycle = planningLifecycle(detail.planning);
   const tasks = useTasksTab({ detail, approved: lifecycle === "approved", reader: !operate, refresh });
   const review = useReviewTab({ detail, enabled: tasks.readable || directReviewAvailable(detail), reader: !operate, refresh });
+  useReadOnAcceptance(review.accepted, publication.read);
   if (lifecycle === null) return null;
   const sessions = detail.execution.sessions;
   const lead: StageTab = { id: PLANNING_TAB_ID, label: PLANNING_TAB_LABEL, state: planningTabState(detail.planning, lifecycle), panel: <PlanningStage detail={detail} actions={operate ? planning : null} onRefresh={() => void refresh()} /> };
-  const tabs = withSessionAttention([lead, ...optional(tasks.specTab), ...optional(tasks.tab), ...optional(review.tab), ...optional(publication.tab)], sessions, settledStageTabIds({ hasSpec: tasks.specTab !== null, hasSet: tasks.hasSet, sessions }));
+  const tabs = withSessionAttention([lead, ...optional(tasks.specTab), ...optional(tasks.tab), ...optional(review.tab), ...optional(publication.tab)], sessions, settledStageTabIds({ hasSpec: tasks.specTab !== null, hasSet: tasks.hasSet, tasksDone: tasks.tab?.state === "done", sessions }));
   const current = initialTabId({ tabs, reviewOpen: review.open, hasSet: tasks.hasSet, activeTabIds: activeSessionTabIds(sessions) });
   return (
     <SessionDialogScope scope={{ projectId: detail.task.projectId, taskId: detail.task.id }} sessions={sessions} reader={!operate}>

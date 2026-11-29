@@ -10,6 +10,7 @@ import type { ReviewStepOpen } from "./reviewStepOpen";
 const CURRENT_ROUND_OFFSET = 1;
 const NO_NEW_ATTEMPT = 0;
 const NEW_ATTEMPT = 1;
+const APPROVED_STATE = "approved";
 
 export type ReviewStepActionsDeps = { cycles: Pick<ReviewCycleWorkerDao, "transition" | "previousReportPath" | "sessionTurn" | "roundVerdict">; open: Pick<ReviewStepOpen, "open">; messenger: Pick<ReviewMessenger, "send">; finish: (cycle: ReviewCycleRecord, at: Date) => Promise<void>; now: () => Date };
 
@@ -39,7 +40,7 @@ export class ReviewStepActions {
     const at = this.deps.now();
     const next = applyAction({ state: cycle.state, role: cycle.stepRole, round: cycle.round }, "accept");
     const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: next.state, stepRole: next.role, round: next.round, stepStartedAt: null, endedBy: cycle.pendingBy, endedAt: at, failure: null } });
-    if (updated) await this.deps.finish(updated, at);
+    if (updated && cycle.state !== APPROVED_STATE) await this.deps.finish(updated, at);
   }
 
   private async fix(cycle: ReviewCycleRecord) {

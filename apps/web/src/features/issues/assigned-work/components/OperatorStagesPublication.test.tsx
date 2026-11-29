@@ -13,7 +13,7 @@ const closedStage = () => stageOf({ available: false, blockReason: "work_closed"
 
 function reviewedRoute() {
   taskSetGet.mockResolvedValue(viewOf(setOf([taskOf("01", { status: "completed" })])));
-  reviewGet.mockResolvedValue(reviewOf(cycleOf({ state: "approved" })));
+  reviewGet.mockResolvedValue(reviewOf(cycleOf({ state: "accepted" })));
 }
 
 async function openTab(name: RegExp) {
