@@ -130,3 +130,4 @@ export { projectAgentSettings } from "./schema/projectAgentSettings";
 export { projectLocalCheckouts } from "./schema/projectLocalCheckouts";
 export { agentAccounts, taskAgentAccounts } from "./schema/agentAccounts";
 export * from "./schema/tasks/terminalTables";
+export { notificationDeliveries, userNotificationSettings } from "./schema/notifications";

@@ -1,0 +1,7 @@
+import type { NotificationDelivery } from "../../database/dao/notificationDeliveryDao";
+import type { NotificationRelevanceDao } from "../../database/dao/notificationRelevanceDao";
+
+export async function completedEventIsRelevant(dao: NotificationRelevanceDao, delivery: NotificationDelivery) {
+  if (delivery.kind === "EV-06" || delivery.kind === "EV-07" || delivery.kind === "EV-08" || delivery.kind === "EV-09" || delivery.kind === "EV-10" || delivery.kind === "EV-11") return dao.isStillRelevant(delivery);
+  return null;
+}
