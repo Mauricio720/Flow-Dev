@@ -6,13 +6,14 @@ import type { SessionMessageDao } from "../../terminal/sessionInteractionPorts";
 import { ROUTE_SWITCH_CONFIRMED_MESSAGE, ROUTE_SWITCH_DECLINED_MESSAGE, routeSwitchDiscardMessage } from "./terminalPromptCopy";
 import { routeSwitchDiscardKey } from "./routeSwitchDiscardKey";
 import type { SessionLog } from "./sessionLog";
+import type { WorkNotificationRecorder } from "../notifications/workNotificationRecorder";
 import { toDecidedRouteSwitchView } from "./routeSwitchView";
 import { routeSwitchChoiceChange, type ChoiceValidation, type SwitchingSession } from "./routeSwitchChoice";
 
 export type ProposeOutcome = { kind: "proposed"; proposalId: string } | { kind: "ignored" } | { kind: "discarded"; reason: RouteSwitchDiscardReason };
 export type ProposeInput = { sessionId: string; assistantMessageId: string; block: { valid: true; summary: string; reasons: string[] } | { valid: false } };
 export type DecideResult = { proposal: RouteSwitchView; outcome: "decided" | "replayed" };
-export type RouteSwitchProposalDeps = { routeSwitches: RouteSwitchDao; messages: Pick<SessionMessageDao, "insertUserMessage">; log: SessionLog; now: () => Date; choices?: ChoiceValidation };
+export type RouteSwitchProposalDeps = { routeSwitches: RouteSwitchDao; messages: Pick<SessionMessageDao, "insertUserMessage">; log: SessionLog; now: () => Date; choices?: ChoiceValidation; notifications?: WorkNotificationRecorder };
 export type DecideRouteSwitchServiceInput = { record: RouteSwitchRecord; session: SwitchingSession; decision: RouteSwitchDecision; choice?: RouteSwitchChoice; actorId: string; requestKey: string };
 
 export class RouteSwitchService {
@@ -48,6 +49,7 @@ export class RouteSwitchService {
     const result = await this.deps.routeSwitches.insertPending({ taskId: context.session.taskId, planningDecisionId: context.currentDecisionId, sessionId: input.sessionId, fromRoute: context.session.route as "prd" | "tech_spec", summary: block.summary, reasons: block.reasons, proposedAt: this.deps.now() });
     if (!result.created) return { kind: "ignored" };
     this.deps.log.info("route_switch_proposed", { sessionId: input.sessionId, taskId: context.session.taskId, proposalId: result.record.id });
+    await this.deps.notifications?.record({ code: "EV-04", projectId: context.session.projectId, taskId: context.session.taskId, occurrence: result.record.id, refs: { routeSwitchId: result.record.id } });
     return { kind: "proposed", proposalId: result.record.id };
   }
 }

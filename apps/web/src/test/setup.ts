@@ -4,6 +4,7 @@ import { afterEach, vi } from "vitest";
 vi.mock("@/lib/trpc/client", () => ({
   trpc: {
     agentAccounts: { list: { query: vi.fn() }, create: { mutate: vi.fn() }, rename: { mutate: vi.fn() }, verify: { mutate: vi.fn() }, remove: { mutate: vi.fn() } },
+    notifications: { settings: { get: { query: vi.fn() }, saveEmail: { mutate: vi.fn() }, resendConfirmation: { mutate: vi.fn() }, confirm: { mutate: vi.fn() }, update: { mutate: vi.fn() } }, unsubscribe: { mutate: vi.fn() } },
     assignedIssues: {
       list: { query: vi.fn() },
       byIssue: { query: vi.fn() },

@@ -4,11 +4,12 @@ import type { CheckoutFileReader } from "../../terminal/checkoutFileReader";
 import { folderCandidates, latestOccurrence, markdownFilesOf, needsNewVersion, sha256Of, untouchedExtras, type CaptureCandidate } from "./artifactCapturePlan";
 import { ARTIFACT_FAILURE_MESSAGES } from "./artifactFailureCopy";
 import type { TerminalLog } from "./terminalLaunchLog";
+import type { CaptureNotificationPoints, CapturedVersion } from "../notifications/captureNotificationPoints";
 
 export type CaptureSummary = { files: number; created: number; failures: number };
-export type ArtifactCaptureDeps = { dao: ArtifactCaptureDao; reader: CheckoutFileReader; log: TerminalLog; now?: () => Date };
+export type ArtifactCaptureDeps = { dao: ArtifactCaptureDao; reader: CheckoutFileReader; log: TerminalLog; now?: () => Date; notifications?: CaptureNotificationPoints };
 type FileOutcome = { created: boolean; failure: string | null };
-type CaptureRun = { session: CaptureSession; store: ArtifactCaptureStore; trigger: ArtifactCaptureTrigger; capturedAt: Date; extra: CaptureCandidate[] };
+type CaptureRun = { session: CaptureSession; store: ArtifactCaptureStore; trigger: ArtifactCaptureTrigger; capturedAt: Date; extra: CaptureCandidate[]; created: CapturedVersion[] };
 export type CaptureInput = { sessionId: string; trigger: ArtifactCaptureTrigger; extra?: CaptureCandidate[] };
 
 const EMPTY_SUMMARY: CaptureSummary = { files: 0, created: 0, failures: 0 };
@@ -18,7 +19,9 @@ export class ArtifactCaptureService {
 
   async capture(input: CaptureInput): Promise<CaptureSummary> {
     const capturedAt = (this.deps.now ?? (() => new Date()))();
-    const summary = await this.deps.dao.withCaptureLock(input.sessionId, (session, store) => this.captureLocked({ session, store, trigger: input.trigger, capturedAt, extra: input.extra ?? [] }));
+    const created: CapturedVersion[] = [];
+    const summary = await this.deps.dao.withCaptureLock(input.sessionId, (session, store) => this.captureLocked({ session, store, trigger: input.trigger, capturedAt, extra: input.extra ?? [], created }));
+    await this.deps.notifications?.afterCapture({ sessionId: input.sessionId, trigger: input.trigger, created });
     return summary ?? EMPTY_SUMMARY;
   }
 
@@ -61,6 +64,7 @@ export class ArtifactCaptureService {
       return { created: false, failure: null };
     }
     await run.store.appendVersion({ ...key, relativePath: read.relativePath, skill: file.skill, sessionId: run.session.id, content: read.content, sha256, byteSize: read.byteSize, trigger: run.trigger, capturedAt: run.capturedAt });
+    run.created.push({ path: read.relativePath, skill: file.skill, version: (latest?.version ?? 0) + 1 });
     return { created: true, failure: null };
   }
 }

@@ -11,11 +11,12 @@ import type { PendingRequestRegistry } from "./pendingRequestRegistry";
 import { errorFields, type SessionLog } from "./sessionLog";
 import type { SessionPermissions } from "./sessionPermissions";
 import type { SessionRequestGate } from "./sessionRequestGate";
+import type { WorkNotificationRecorder } from "../notifications/workNotificationRecorder";
 
 export const QUESTION_TOOL = "AskUserQuestion";
 export const REGISTER_FAILED_MESSAGE = "Não foi possível registrar o pedido.";
 
-export type BrokerDeps = { requests: SessionRequestDao; status: Pick<SessionStatusDao, "transition">; registry: PendingRequestRegistry; tracker: InflightTracker; gate: SessionRequestGate; log: SessionLog };
+export type BrokerDeps = { requests: SessionRequestDao; status: Pick<SessionStatusDao, "transition">; registry: PendingRequestRegistry; tracker: InflightTracker; gate: SessionRequestGate; log: SessionLog; notifications?: WorkNotificationRecorder };
 
 export class SessionRequestBroker implements SessionPermissions {
   constructor(private readonly deps: BrokerDeps) {}
@@ -42,9 +43,14 @@ export class SessionRequestBroker implements SessionPermissions {
     const payload = isQuestion ? questionPayload(request) : permissionPayload(session, request);
     const kind = isQuestion ? "question" : request.permissionKind === "command" ? "permission" : request.permissionKind ?? "permission";
     const stored = await this.deps.requests.insertRequest({ sessionId: session.id, kind, toolUseId: request.toolUseId, payload });
-    await this.deps.status.transition(session.id, "request_opened");
+    const transition = await this.deps.status.transition(session.id, "request_opened");
     this.deps.log.info("request_opened", { sessionId: session.id, kind: stored.kind, tool: request.toolName });
+    if (transition?.to === "asking") await this.notifyAsking(session, stored.id);
     return stored;
+  }
+
+  private notifyAsking(session: TerminalSessionRecord, requestId: string) {
+    return this.deps.notifications?.record({ code: "EV-02", projectId: session.projectId, taskId: session.taskId, occurrence: `${session.id}:${requestId}`, refs: { sessionId: session.id, requestId } });
   }
 }
 

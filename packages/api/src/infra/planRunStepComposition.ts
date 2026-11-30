@@ -12,13 +12,13 @@ import { DrizzlePlanRunWorkerDao } from "./database/dao/plans/drizzlePlanRunWork
 import type { WorkerParts } from "./sessionWorkerParts";
 
 export function buildPlanRunSteps(parts: WorkerParts, log: PlanLog = new ConsolePlanLog()) {
-  const { database, identity } = parts;
+  const { database, identity, notifications } = parts;
   const runs = new DrizzlePlanRunDao(database);
-  const pauser = new PlanRunPauser({ runs, log });
+  const pauser = new PlanRunPauser({ runs, log, notifications });
   const guards = new PlanRunGuards({ claims: parts.reviewClaims, planning: parts.sessions, plans: new DrizzleExecutionPlanDao(database), loader: parts.reviewTaskSets, pauser });
   const starter = new PlanRunStepStart({ runs, launcher: parts.reviewLauncher, pauser, log });
   const worker = new DrizzlePlanRunWorkerDao(database);
-  const completer = new PlanRunCompleter({ worker, runs, controls: parts.control, now: parts.now, log });
-  const running = new PlanRunStep({ worker, runs, guards, starter, pauser, captureStop: (sessionId) => parts.recorder.captureStop(sessionId), controls: parts.control, now: parts.now, hostId: identity.hostId, log });
+  const completer = new PlanRunCompleter({ worker, runs, controls: parts.control, now: parts.now, log, notifications });
+  const running = new PlanRunStep({ worker, runs, guards, starter, pauser, captureStop: (sessionId) => parts.recorder.captureStop(sessionId), controls: parts.control, now: parts.now, hostId: identity.hostId, log, notifications });
   return [running, new PausedPlanRunStep({ worker, guards, completer, hostId: identity.hostId })];
 }

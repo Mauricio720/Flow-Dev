@@ -33,6 +33,13 @@ describe("auth contracts", () => {
     expect(destinations.map(normalizeDestination)).toEqual(destinations);
     expect([project + "/work/x", project + "/settings/other", project + "/work/../issues"].map(normalizeDestination)).toEqual(Array(3).fill("/projects"));
   });
+  it("keeps the notifications page and the exact confirmation link as destinations", () => {
+    const confirm = "/settings/notifications/confirm?token=" + "a".repeat(64);
+    expect(["/settings/notifications", confirm].map(normalizeDestination)).toEqual(["/settings/notifications", confirm]);
+    const rejected = [confirm.slice(0, -1), confirm + "&next=//evil.example", confirm.replace("a", "A"), "/settings/notifications/other", "/settings/notifications?x=1", "/settings/notifications/confirm?token=" + "a".repeat(64) + "/x"];
+    expect(rejected.map(normalizeDestination)).toEqual(Array(rejected.length).fill("/projects"));
+    expect(destinationProjectId(confirm)).toBeNull();
+  });
   it("limits the eleventh origin attempt", () => { const limiter = new OriginRateLimiter(); for (let index = 0; index < 10; index++) expect(limiter.allow("origin", index)).toBe(true); expect(limiter.allow("origin", 10)).toBe(false); });
   it("rejects client supplied OAuth scopes", () => expect(() => validateSocialRequest({ provider: "github", scopes: ["repo"] })).toThrow());
   it("rejects malformed pagination cursors", () => expect(() => projectListInputSchema.parse({ cursor: "50" })).toThrow());

@@ -9,6 +9,7 @@ const errors: Record<string, string> = {
   state_mismatch: "Não foi possível confirmar a autorização do GitHub. Tente novamente.",
   unable_to_get_user_info: "Não foi possível confirmar sua identidade do GitHub. Tente novamente.",
   sessao_expirada: "Sua sessão expirou. Entre de novo para continuar de onde parou.",
+  confirmacao_email: "Entre com o GitHub para confirmar este endereço de e-mail.",
   falha_autorizacao: "Não foi possível confirmar a autorização do GitHub. Tente novamente.",
   falha_temporaria: "O serviço está temporariamente indisponível. Tente novamente em instantes.",
 };

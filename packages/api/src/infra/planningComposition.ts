@@ -8,6 +8,8 @@ import { createWorkAuthorization } from "./assignedIssuesComposition";
 import type { AgentExecutionDeps } from "./agents/agentExecution";
 import { LocalPlanningGateway } from "./planning/localPlanningGateway";
 import { createRepositoryAccessService } from "./repositoryAccessFactory";
+import { NotifyingPlanningWorkerDao } from "./notifications/notifyingPlanningWorkerDao";
+import { createWorkNotificationRecorderFor } from "./workNotificationComposition";
 
 export function createProductionTaskPlanningController() {
   const database = requireDatabase();
@@ -15,5 +17,6 @@ export function createProductionTaskPlanningController() {
 }
 
 export function createPlanningWorkerController(database: ReturnType<typeof requireDatabase>, agents: AgentExecutionDeps) {
-  return new TaskPlanningWorkerController(new DrizzleTaskPlanningWorkerDao(database), createRepositoryAccessService(database), new LocalPlanningGateway(agents), undefined, undefined, createWorkAuthorization(database));
+  const claims = new NotifyingPlanningWorkerDao({ inner: new DrizzleTaskPlanningWorkerDao(database), notifications: createWorkNotificationRecorderFor(database), database });
+  return new TaskPlanningWorkerController(claims, createRepositoryAccessService(database), new LocalPlanningGateway(agents), undefined, undefined, createWorkAuthorization(database));
 }
