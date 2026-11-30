@@ -7,7 +7,7 @@ export const EXECUTE_SESSION_ID = "00000000-0000-4000-8000-0000000000e2";
 export const SONNET_HIGH = { agent: "claude", model: "sonnet", effort: "high" } as const;
 
 export function roundOf(number: number, patch: Partial<ReviewRoundView> = {}): ReviewRoundView {
-  return { number, verdict: "rejected", reportPath: `docs/specs/login/reviews/review-00${number}.md`, reportArtifactId: `00000000-0000-4000-8000-0000000000f${number}`, reviewSessionId: REVIEW_SESSION_ID, executeSessionId: EXECUTE_SESSION_ID, ...patch };
+  return { number, verdict: "rejected", reportPath: `docs/specs/login/reviews/review-00${number}.md`, reportArtifactId: `00000000-0000-4000-8000-0000000000f${number}`, reportVersionId: `00000000-0000-4000-8000-0000000000f${number}`, at: null, reviewSessionId: REVIEW_SESSION_ID, executeSessionId: EXECUTE_SESSION_ID, ...patch };
 }
 
 export function cycleOf(patch: Partial<ReviewCycleView> = {}): ReviewCycleView {

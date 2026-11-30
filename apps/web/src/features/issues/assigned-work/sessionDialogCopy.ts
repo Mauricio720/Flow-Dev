@@ -13,6 +13,8 @@ const PURPOSE_LABEL: Record<Exclude<ExecutionSession["purpose"], "route">, strin
   review: "Revisão",
   review_execute: "Correção da revisão",
   publish: "Publicação",
+  qa: "QA",
+  qa_execute: "Correção do QA",
 };
 
 export function sessionPurposeTitle(session: ExecutionSession) {

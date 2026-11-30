@@ -8,7 +8,7 @@ import { taskApi } from "@/test/taskApi";
 import { setOf, taskOf, viewOf } from "@/test/taskSet";
 
 const publicationGet = taskApi.publication.get.query;
-const REVIEWED_TABS = ["PlanejamentoConcluída", "SpecConcluída", "TarefasConcluída", "RevisãoConcluída"];
+const REVIEWED_TABS = ["PlanejamentoConcluída", "SpecConcluída", "TarefasConcluída", "RevisãoConcluída", "QAPendente"];
 const closedStage = () => stageOf({ available: false, blockReason: "work_closed", latest: openedOf(), worktree: worktreeOf({ removable: false, removedAt: "2026-11-28T11:00:00.000Z", removedBy: "Ana" }) });
 
 function reviewedRoute() {
@@ -25,7 +25,7 @@ describe("OperatorStages publication tab", () => {
     taskSetGet.mockResolvedValue(viewOf(null, []));
   });
 
-  it("V-09g puts Publicação right after Revisão as Aguardando você on a reviewed PRD route", async () => {
+  it("V-09g puts Publicação right after Revisão and QA as Aguardando você on a reviewed PRD route", async () => {
     reviewedRoute();
     publicationGet.mockResolvedValue(stageOf());
     await mountStages(withSessions([]));
