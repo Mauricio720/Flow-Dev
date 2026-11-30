@@ -12,9 +12,10 @@ import { checkPublicationStart } from "./publicationStartChecks";
 import type { PublicationStage, PublicationView } from "./publicationTypes";
 import type { PublicationFinishedEvent } from "./publicationLog";
 import type { PublicationBlockReason } from "./publicationRules";
+import type { WorkNotificationRecorder } from "../notifications/workNotificationRecorder";
 
 export type PublicationStartInput = { taskId: string; projectId: string; actorId: string; requestKey: string; baseBranch: string; choice: AgentChoice };
-export type PublicationServiceDeps = { stageLoader: PublicationStageLoader; publications: PublicationDao; branches: CheckoutBranchPreparer; origins: BranchOriginReader; launcher: Pick<SessionLauncher, "launch">; hasActiveSessionAtPath: (path: string) => Promise<boolean>; logStarted: (event: { publicationId: string; taskId: string; sessionId: string | null; agent: string; branchCreated: boolean }) => void; logFinished: (event: PublicationFinishedEvent) => void; hostId: string; now: () => Date };
+export type PublicationServiceDeps = { stageLoader: PublicationStageLoader; publications: PublicationDao; branches: CheckoutBranchPreparer; origins: BranchOriginReader; launcher: Pick<SessionLauncher, "launch">; hasActiveSessionAtPath: (path: string) => Promise<boolean>; logStarted: (event: { publicationId: string; taskId: string; sessionId: string | null; agent: string; branchCreated: boolean }) => void; logFinished: (event: PublicationFinishedEvent) => void; hostId: string; now: () => Date; notifications?: WorkNotificationRecorder };
 
 export class PublicationService {
   constructor(private readonly deps: PublicationServiceDeps) {}
@@ -33,7 +34,7 @@ export class PublicationService {
     const branchResult = await checkPublicationStart({ task, branch, baseBranch: input.baseBranch, origins: this.deps.origins, branches: this.deps.branches, hasActiveSessionAtPath: this.deps.hasActiveSessionAtPath });
     const record = await this.insert(input, stage.defaults.reference, branch);
     if (record === "conflict") throw unavailable("publishing");
-    return launchPublication({ record, task, actorId: input.actorId, requestKey: input.requestKey, choice: input.choice, launcher: this.deps.launcher, publications: this.deps.publications, log: this.deps.logStarted, logFinished: this.deps.logFinished, branchCreated: branchResult.branchCreated, now: this.deps.now });
+    return launchPublication({ record, task, actorId: input.actorId, requestKey: input.requestKey, choice: input.choice, launcher: this.deps.launcher, publications: this.deps.publications, log: this.deps.logStarted, logFinished: this.deps.logFinished, branchCreated: branchResult.branchCreated, now: this.deps.now, notifications: this.deps.notifications });
   }
 
   private async requireAvailable(input: PublicationStartInput) {

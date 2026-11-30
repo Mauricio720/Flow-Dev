@@ -7,12 +7,13 @@ import { taskTerminalSessions } from "../../schema";
 import { linkAttachments, releaseAttachments } from "./terminalAttachmentLinks";
 import { readLastOpened } from "./terminalLastOpened";
 import { readApprovedPlanning } from "./terminalPromptSource";
+import type { WorkNotificationRecorder } from "../../../../application/services/notifications/workNotificationRecorder";
 import { findSessionByRequestKey, insertOrRelaunch, toSessionRecord } from "./terminalSessionWrites";
 
 const LAUNCH_FAILED_STATUS = "launch_failed";
 
 export class DrizzleTerminalSessionDao implements TerminalSessionDao {
-  constructor(private readonly database: Database) {}
+  constructor(private readonly database: Database, private readonly notifications?: WorkNotificationRecorder) {}
 
   approvedPlanning(taskId: string) {
     return readApprovedPlanning(this.database, taskId);
@@ -52,12 +53,14 @@ export class DrizzleTerminalSessionDao implements TerminalSessionDao {
     return row !== undefined;
   }
 
-  markLaunchFailed(sessionId: string, reason: string) {
-    return this.database.transaction(async (tx) => {
+  async markLaunchFailed(sessionId: string, reason: string) {
+    const failed = await this.database.transaction(async (tx) => {
       const database = tx as unknown as Database;
-      await database.update(taskTerminalSessions).set({ launchFailedAt: new Date(), launchError: reason, status: LAUNCH_FAILED_STATUS }).where(eq(taskTerminalSessions.id, sessionId));
+      const [row] = await database.update(taskTerminalSessions).set({ launchFailedAt: new Date(), launchError: reason, status: LAUNCH_FAILED_STATUS }).where(eq(taskTerminalSessions.id, sessionId)).returning({ taskId: taskTerminalSessions.taskId, projectId: taskTerminalSessions.projectId });
       await releaseAttachments(database, sessionId);
+      return row;
     });
+    if (failed) await this.notifications?.record({ code: "EV-13", projectId: failed.projectId, taskId: failed.taskId, occurrence: sessionId, refs: { sessionId } });
   }
 
   async markPrepared(sessionId: string, at: Date) {

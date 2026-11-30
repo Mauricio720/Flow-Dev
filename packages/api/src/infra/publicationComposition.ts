@@ -10,13 +10,14 @@ import { GitBranchOrigin } from "./worktrees/gitBranchOrigin";
 import { GitCheckoutBranchPreparer } from "./worktrees/gitCheckoutBranchPreparer";
 import { createPublicationStageLoader } from "./publicationStageComposition";
 import { createTerminalLauncher } from "./terminalComposition";
+import { createWorkNotificationRecorderFor } from "./workNotificationComposition";
 import { machineIdentity } from "./terminal/machineIdentity";
 
 export function createPublicationController(database: Database, now: () => Date = () => new Date()) {
   const publications = new DrizzlePublicationDao(database);
   const sessions = new DrizzleTerminalSessionDao(database);
   const log = new ConsolePublicationLog();
-  const service = new PublicationService({ stageLoader: createPublicationStageLoader(database), publications, branches: new GitCheckoutBranchPreparer(), origins: new GitBranchOrigin(), launcher: createTerminalLauncher(database, { now }), hasActiveSessionAtPath: (path) => sessions.hasActiveSessionAtPath(path), logStarted: (event) => log.started(event), logFinished: (event) => log.finished(event), hostId: machineIdentity(), now });
+  const service = new PublicationService({ stageLoader: createPublicationStageLoader(database), publications, branches: new GitCheckoutBranchPreparer(), origins: new GitBranchOrigin(), launcher: createTerminalLauncher(database, { now }), hasActiveSessionAtPath: (path) => sessions.hasActiveSessionAtPath(path), logStarted: (event) => log.started(event), logFinished: (event) => log.finished(event), hostId: machineIdentity(), now, notifications: createWorkNotificationRecorderFor(database) });
   return new PublicationController({ service, authorization: createWorkAuthorization(database) });
 }
 

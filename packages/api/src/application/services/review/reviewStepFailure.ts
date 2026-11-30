@@ -9,8 +9,10 @@ import { elapsedMs, logReview } from "./reviewLog";
 import type { ReviewFixBatchDao } from "../../database/dao/reviewFixBatchDao";
 import { stageNotUpdatedReason } from "./reviewCopy";
 import { stageDocumentPath } from "./reviewPrompts";
+import { recordReviewFailure } from "./reviewNotification";
+import type { WorkNotificationRecorder } from "../notifications/workNotificationRecorder";
 
-export type ReviewStepFailureDeps = { cycles: Pick<ReviewCycleWorkerDao, "sessionTurn" | "transition">; batches: Pick<ReviewFixBatchDao, "runningBatch">; now: () => Date; log: SessionLog };
+export type ReviewStepFailureDeps = { cycles: Pick<ReviewCycleWorkerDao, "sessionTurn" | "transition">; batches: Pick<ReviewFixBatchDao, "runningBatch">; now: () => Date; log: SessionLog; notifications?: WorkNotificationRecorder };
 
 export class ReviewStepFailure {
   constructor(private readonly deps: ReviewStepFailureDeps) {}
@@ -31,6 +33,7 @@ export class ReviewStepFailure {
     const { cycle, role, sessionId, reason, at, batch } = input;
     const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: "failed", stepRole: role, round: cycle.round, stepStartedAt: cycle.stepStartedAt ?? at, failure: reason } });
     if (!updated) return;
+    await recordReviewFailure({ notifications: this.deps.notifications, cycle });
     logReview(this.deps.log, "step_failed", { cycleId: cycle.id, taskId: cycle.taskId, round: cycle.round, role, sessionId, durationMs: elapsedMs(cycle.stepStartedAt ?? cycle.startedAt, at), reason, ...(batch ? { number: batch.number, label: batch.label } : {}) });
   }
 }

@@ -9,7 +9,7 @@ import type { WorkerParts } from "./sessionWorkerParts";
 export function buildPublicationStep(parts: WorkerParts) {
   const publications = new DrizzlePublicationDao(parts.database);
   const files = new FsPublicationReportFiles();
-  const finisher = new PublicationFinisher({ publications, controls: parts.control, files, log: new ConsolePublicationLog() });
+  const finisher = new PublicationFinisher({ publications, controls: parts.control, files, log: new ConsolePublicationLog(), notifications: parts.notifications });
   const projects = new DrizzleProjectDao(parts.database);
   const loader = { taskContext: async ({ projectId }: { taskId: string; projectId: string }) => {
     const repository = (await projects.findById(projectId))?.repository;

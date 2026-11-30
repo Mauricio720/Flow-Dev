@@ -8,6 +8,9 @@ const E2E_ENV_FILE = new URL("../../../../apps/web/.env.e2e", import.meta.url);
 const SECRET_BYTES = 32;
 const DEFAULT_BASE_URL = "http://127.0.0.1:3100";
 const DEFAULT_FAKE_GITHUB_PORT = "3199";
+const DEFAULT_FAKE_RESEND_PORT = "3198";
+const E2E_RESEND_API_KEY = "e2e-resend-key";
+const E2E_EMAIL_SENDER = "Flow Dev <notificacoes@flowdev.test>";
 
 function previousEnvironment(): Record<string, string | undefined> {
   return existsSync(E2E_ENV_FILE) ? parseEnv(readFileSync(E2E_ENV_FILE, "utf8")) : {};
@@ -19,12 +22,17 @@ function secret() {
 
 function e2eEnvironment(databaseUrl: string) {
   const previous = previousEnvironment();
+  const fakeResendPort = previous.E2E_FAKE_RESEND_PORT ?? DEFAULT_FAKE_RESEND_PORT;
   return {
     E2E_DATABASE_URL: databaseUrl,
     E2E_AUTH_SECRET: previous.E2E_AUTH_SECRET ?? secret(),
     E2E_REPOSITORY_TOKEN_KEY: previous.E2E_REPOSITORY_TOKEN_KEY ?? secret(),
     E2E_BASE_URL: previous.E2E_BASE_URL ?? DEFAULT_BASE_URL,
     E2E_FAKE_GITHUB_PORT: previous.E2E_FAKE_GITHUB_PORT ?? DEFAULT_FAKE_GITHUB_PORT,
+    E2E_FAKE_RESEND_PORT: fakeResendPort,
+    RESEND_API_KEY: E2E_RESEND_API_KEY,
+    NOTIFICATION_EMAIL_FROM: E2E_EMAIL_SENDER,
+    RESEND_API_URL: `http://127.0.0.1:${fakeResendPort}`,
   };
 }
 

@@ -21,7 +21,7 @@ export type CriteriaRecord = {
 };
 
 export type CriteriaProposalContext = {
-  session: { id: string; taskId: string; purpose: SessionPurposeKind; route: PlanningRoute; status: TerminalSessionStatus };
+  session: { id: string; taskId: string; projectId: string; purpose: SessionPurposeKind; route: PlanningRoute; status: TerminalSessionStatus };
   currentDecisionId: string | null;
   switchConfirmedInSession: boolean;
   approvedPath: string | null;
