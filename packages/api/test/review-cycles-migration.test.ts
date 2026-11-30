@@ -55,6 +55,7 @@ describe("0053 review cycles migration", () => {
     const { setup } = context;
     const { sessionIds } = await seedRollbackRows(context);
     await applyMigration(setup.client, "0063_review_fix_batches_rollback");
+    await applyMigration(setup.client, "0061_qa_cycles_rollback");
     await applyMigration(setup.client, "0053_review_cycles_rollback");
     const sessions = await setup.client`select purpose from task_terminal_sessions where id in ${setup.client(sessionIds)} order by purpose`;
     const rolledBack = await setup.client`select to_regclass('task_review_cycles') as cycles, to_regclass('task_review_rounds') as rounds`;
@@ -62,6 +63,7 @@ describe("0053 review cycles migration", () => {
     expect(sessions.map((row) => row.purpose)).toEqual(["route", "route"]);
     expect({ cycles: rolledBack[0]!.cycles, rounds: rolledBack[0]!.rounds, reviewCycleId: cycleColumn.length }).toEqual({ cycles: null, rounds: null, reviewCycleId: 0 });
     await applyMigration(setup.client, "0053_review_cycles");
+    await applyMigration(setup.client, "0061_qa_cycles");
     await applyMigration(setup.client, "0063_review_fix_batches");
     const reapplied = await setup.client`select to_regclass('task_review_cycles') as cycles, to_regclass('task_review_rounds') as rounds`;
     expect(reapplied[0]).toEqual({ cycles: "task_review_cycles", rounds: "task_review_rounds" });

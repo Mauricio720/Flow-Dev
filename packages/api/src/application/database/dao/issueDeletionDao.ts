@@ -45,7 +45,8 @@ export type TaskDeletionFacts = {
   pendingDeletion: boolean;
 };
 
-export type StoppedReviewCycle = { id: string; taskId: string; round: number; stepRole: "review" | "execute"; reviewSessionId: string | null; executeSessionId: string | null; startedAt: Date };
+import type { CycleStepRole, ReviewCycleKind } from "../../services/review/reviewCycleTypes";
+export type StoppedReviewCycle = { id: string; taskId: string; kind: ReviewCycleKind; round: number; stepRole: CycleStepRole; reviewSessionId: string | null; executeSessionId: string | null; startedAt: Date };
 
 export interface IssueDeletionDao {
   reserve(input: ReserveDeletionInput): Promise<{ operation: DeletionOperation; created: boolean }>;

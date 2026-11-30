@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
-import type { ReviewRole } from "./reviewCycleTypes";
+import type { CycleStepRole } from "./reviewCycleTypes";
 
 const REVIEW_REQUEST_PREFIX = "review";
 
-export function reviewOpenRequestKey(input: { cycleId: string; role: ReviewRole; attempt: number }) {
+export function reviewOpenRequestKey(input: { cycleId: string; role: CycleStepRole; attempt: number }) {
   return requestKeyOf(`${REVIEW_REQUEST_PREFIX}:${input.cycleId}:${input.role}:${input.attempt}`);
 }
 
-export function reviewMessageRequestKey(input: { cycleId: string; role: ReviewRole; round: number; revision: number }) {
+export function reviewMessageRequestKey(input: { cycleId: string; role: CycleStepRole; round: number; revision: number }) {
   return requestKeyOf(`${REVIEW_REQUEST_PREFIX}:${input.cycleId}:${input.role}:${input.round}:${input.revision}`);
 }
 

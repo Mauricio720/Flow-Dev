@@ -3,7 +3,7 @@ import type { ReviewCycleRecord } from "../../database/dao/reviewCycleDao";
 import type { SessionLog } from "../terminal/sessionLog";
 import { TaskError } from "../tasks/taskErrors";
 import { terminalMessage } from "../terminal/terminalErrorCatalog";
-import type { ReviewRole } from "./reviewCycleTypes";
+import type { CycleStepRole } from "./reviewCycleTypes";
 import { SESSION_STEP_INTERRUPTED } from "./reviewCopy";
 import { elapsedMs, logReview } from "./reviewLog";
 import type { ReviewFixBatchDao } from "../../database/dao/reviewFixBatchDao";
@@ -18,18 +18,18 @@ export class ReviewStepFailure {
   constructor(private readonly deps: ReviewStepFailureDeps) {}
   async run(cycle: ReviewCycleRecord) {
     if (!cycle.stepStartedAt || cycle.pendingAction || cycle.state === "failed") return;
-    const sessionId = cycle.stepRole === "review" ? cycle.reviewSessionId : cycle.executeSessionId;
+    const sessionId = cycle.stepRole === "execute" ? cycle.executeSessionId : cycle.reviewSessionId;
     if (!sessionId) return;
     const turn = await this.deps.cycles.sessionTurn(sessionId);
     const batch = cycle.stepRole === "execute" ? await this.deps.batches.runningBatch(cycle.id) : null;
     const reason = sessionFailureReason(turn, cycle.stepStartedAt, batch ? stageNotUpdatedReason({ stagePath: stageDocumentPath(cycle.tasksFolder), batch: batch.number === null ? undefined : { number: batch.number, label: batch.label } }) : null);
     if (reason) await this.persist({ cycle, role: cycle.stepRole, sessionId, reason, at: this.deps.now(), batch });
   }
-  async failOpen(input: { cycle: ReviewCycleRecord; role: ReviewRole; error: unknown; at: Date }) {
+  async failOpen(input: { cycle: ReviewCycleRecord; role: CycleStepRole; error: unknown; at: Date }) {
     const { cycle, role, error, at } = input;
     await this.persist({ cycle, role, sessionId: null, reason: openFailureMessage(error), at, batch: null });
   }
-  private async persist(input: { cycle: ReviewCycleRecord; role: ReviewRole; sessionId: string | null; reason: string; at: Date; batch: Awaited<ReturnType<ReviewFixBatchDao["runningBatch"]>> }) {
+  private async persist(input: { cycle: ReviewCycleRecord; role: CycleStepRole; sessionId: string | null; reason: string; at: Date; batch: Awaited<ReturnType<ReviewFixBatchDao["runningBatch"]>> }) {
     const { cycle, role, sessionId, reason, at, batch } = input;
     const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: "failed", stepRole: role, round: cycle.round, stepStartedAt: cycle.stepStartedAt ?? at, failure: reason } });
     if (!updated) return;

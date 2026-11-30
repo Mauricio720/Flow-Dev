@@ -7,7 +7,7 @@ const NOW = new Date("2026-11-23T14:32:00Z");
 const FOLDER = "docs/specs/login";
 
 function sessionOf(overrides: Partial<LockedSession> = {}): LockedSession {
-  return { id: "s1", status: "running", checkoutPath: "/work/shop", activeSkill: null, startedAt: NOW, captureFolder: FOLDER, ...overrides };
+  return { id: "s1", purpose: "plan_item", status: "running", checkoutPath: "/work/shop", activeSkill: null, startedAt: NOW, captureFolder: FOLDER, ...overrides };
 }
 
 function editOf(path: string): SummarizedHookEvent {
@@ -37,5 +37,11 @@ describe("planIngestion in a plan session", () => {
     expect(plan.events.map((event) => event.skill)).toEqual(["spec-to-tasks"]);
     const noSkill = planIngestion({ session: sessionOf(), summarized: editOf("docs/specs/login/task_02.md"), now: NOW });
     expect(noSkill.changes).not.toHaveProperty("activeSkill");
+  });
+
+  it.each(["qa", "qa_execute"] as const)("V-13h keeps %s Markdown edits as captured artifacts without plan attribution", (purpose) => {
+    const path = purpose === "qa" ? "docs/qa/etapa.md" : "docs/qa/reports/2026-11-29-login-rodada-1.md";
+    const plan = planIngestion({ session: sessionOf({ purpose }), summarized: editOf(path), now: NOW });
+    expect(plan.events).toEqual([{ kind: "file_edit", summary: path, path, skill: null }]);
   });
 });

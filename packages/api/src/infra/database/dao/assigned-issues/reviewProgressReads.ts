@@ -20,7 +20,7 @@ function readOpenCycles(database: Database, taskIds: string[]) {
     .leftJoin(executeSession, eq(executeSession.id, taskReviewCycles.executeSessionId))
     .leftJoin(runningBatch, and(eq(runningBatch.cycleId, taskReviewCycles.id), eq(runningBatch.state, RUNNING_BATCH_STATE)))
     .leftJoin(batchLabel, and(eq(batchLabel.cycleId, taskReviewCycles.id), eq(batchLabel.label, runningBatch.label), eq(batchLabel.chosen, true)))
-    .where(and(inArray(taskReviewCycles.taskId, taskIds), inArray(taskReviewCycles.state, OPEN_STATES)));
+    .where(and(inArray(taskReviewCycles.taskId, taskIds), eq(taskReviewCycles.kind, "review"), inArray(taskReviewCycles.state, OPEN_STATES)));
 }
 
 export async function readReviewProgress(database: Database, taskIds: string[]) {

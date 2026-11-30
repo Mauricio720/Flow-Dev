@@ -25,7 +25,8 @@ async function world() {
   const skills = await temporary("skills-");
   for (const skill of FLOW_DEV_SKILLS) {
     await mkdir(join(skills, skill, "references"), { recursive: true });
-    await writeFile(join(skills, skill, "SKILL.md"), `---\nname: ${skill}\n---\noriginal ${skill}`);
+    const invocation = skill.startsWith("qa-") ? "disable-model-invocation: true\n" : "";
+    await writeFile(join(skills, skill, "SKILL.md"), `---\nname: ${skill}\n${invocation}---\noriginal ${skill}`);
     await writeFile(join(skills, skill, "references", "guide.md"), "guia");
   }
   const env = { XDG_STATE_HOME: state, HOME: home, FLOW_DEV_SKILLS_DIR: skills };
@@ -47,6 +48,9 @@ describe("FileSessionContextBuilder", () => {
     const paths = await builder.prepare(SESSION_ID);
     expect(paths.sessionDir).toBe(join(env.XDG_STATE_HOME, "flow-dev", "terminal-sessions", SESSION_ID));
     for (const skill of FLOW_DEV_SKILLS) expect(await readFile(join(paths.contextDir, "skills", skill, "references", "guide.md"), "utf8")).toBe("guia");
+    for (const skill of ["qa-report", "qa-execution"]) {
+      expect(await readFile(join(paths.contextDir, "skills", skill, "SKILL.md"), "utf8")).toContain("disable-model-invocation: true");
+    }
     expect(JSON.parse(await readFile(join(paths.contextDir, ".claude-plugin", "plugin.json"), "utf8")).name).toBe("flow-dev");
     expect((await stat(paths.sessionDir)).mode & 0o777).toBe(0o700);
     expect((await stat(paths.attachmentsDir)).isDirectory()).toBe(true);

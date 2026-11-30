@@ -13,6 +13,10 @@ export function taskErrorMessage(reason: TaskError["reason"], fieldErrors?: Reco
   if (reason === "review_sessions_open") return `Há ${fieldErrors?.count ?? "0"} sessões abertas neste trabalho. A revisão pode ver mudanças que elas ainda estão fazendo. Iniciar mesmo assim?`;
   if (reason === "review_criteria_missing") return "Sem critérios aprovados neste trabalho.";
   if (reason === "review_action_invalid") return "Esta ação não está disponível para o estado atual da revisão.";
+  if (reason === "qa_gate_closed") return "A revisão deste trabalho não está aprovada.";
+  if (reason === "qa_cycle_active") return "Há um QA em andamento neste trabalho.";
+  if (reason === "qa_cycle_changed") return "O QA mudou. Veja o estado atual.";
+  if (reason === "qa_sessions_open") return `Há ${fieldErrors?.count ?? "0"} sessões abertas neste trabalho. O QA pode ver mudanças que elas ainda estão fazendo. Iniciar mesmo assim?`;
   if (reason === "publication_unavailable") return publicationBlockMessage(fieldErrors?.blockReason);
   if (reason === "publication_base_invalid") return fieldErrors?.baseBranch ?? "A base do PR é inválida.";
   if (reason === "publication_folder_busy") return "Há uma sessão ativa nesta pasta; encerre-a antes de publicar";

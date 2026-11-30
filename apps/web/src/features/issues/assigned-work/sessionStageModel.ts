@@ -1,6 +1,6 @@
 import type { ExecutionSession } from "./executionContract";
 import { executionTabState, isFinalSession } from "./executionModel";
-import { PLANNING_TAB_ID, PUBLICATION_TAB_ID, REVIEW_TAB_ID, SPEC_TAB_ID, TASKS_TAB_ID, type StageTab } from "./stageTabs";
+import { PLANNING_TAB_ID, PUBLICATION_TAB_ID, QA_TAB_ID, REVIEW_TAB_ID, SPEC_TAB_ID, TASKS_TAB_ID, type StageTab } from "./stageTabs";
 
 type SessionPurpose = ExecutionSession["purpose"];
 
@@ -8,21 +8,25 @@ export const ROUTE_PURPOSES: readonly SessionPurpose[] = ["route"];
 export const GENERATE_PURPOSES: readonly SessionPurpose[] = ["generate_tasks"];
 const ASKING_STATUS: ExecutionSession["status"] = "asking";
 export const REVIEW_PURPOSES: readonly SessionPurpose[] = ["review", "review_execute"];
+export const QA_PURPOSES: readonly SessionPurpose[] = ["qa", "qa_execute"];
 
 const TAB_PURPOSES: Record<string, readonly SessionPurpose[]> = {
   [PLANNING_TAB_ID]: ROUTE_PURPOSES,
   [SPEC_TAB_ID]: ROUTE_PURPOSES,
   [TASKS_TAB_ID]: [...GENERATE_PURPOSES, "plan_item"],
   [REVIEW_TAB_ID]: REVIEW_PURPOSES,
+  [QA_TAB_ID]: QA_PURPOSES,
   [PUBLICATION_TAB_ID]: ["publish"],
 };
 
-const PURPOSE_TABS: Record<SessionPurpose, readonly string[]> = {
+const PURPOSE_TABS: Partial<Record<SessionPurpose, readonly string[]>> = {
   route: [PLANNING_TAB_ID],
   generate_tasks: [TASKS_TAB_ID, SPEC_TAB_ID],
   plan_item: [TASKS_TAB_ID],
   review: [REVIEW_TAB_ID],
   review_execute: [REVIEW_TAB_ID],
+  qa: [QA_TAB_ID],
+  qa_execute: [QA_TAB_ID],
   publish: [PUBLICATION_TAB_ID],
 };
 
@@ -32,7 +36,7 @@ export function latestSessionOf(sessions: ExecutionSession[], purposes: readonly
 
 export function activeSessionTabIds(sessions: ExecutionSession[]): readonly string[] {
   const active = sessions.find((session) => !isFinalSession(session));
-  return active ? PURPOSE_TABS[active.purpose] : [];
+  return active ? PURPOSE_TABS[active.purpose] ?? [] : [];
 }
 
 function tabNeedsYou(sessions: ExecutionSession[], tabId: string) {

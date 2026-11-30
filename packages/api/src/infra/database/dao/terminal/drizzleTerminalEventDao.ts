@@ -24,7 +24,7 @@ export class DrizzleTerminalEventDao implements TerminalEventDao {
       const found = await lockSessionWithFolder(database, sessionId);
       if (!found) return null;
       const { row, captureFolder } = found;
-      const session: LockedSession = { id: row.id, status: row.status as TerminalSessionStatus, checkoutPath: row.checkoutPath, activeSkill: row.activeSkill, startedAt: row.startedAt, captureFolder };
+      const session: LockedSession = { id: row.id, purpose: row.purpose as LockedSession["purpose"], status: row.status as TerminalSessionStatus, checkoutPath: row.checkoutPath, activeSkill: row.activeSkill, startedAt: row.startedAt, captureFolder };
       return work(session, new DrizzleTerminalEventWriter(database));
     });
   }

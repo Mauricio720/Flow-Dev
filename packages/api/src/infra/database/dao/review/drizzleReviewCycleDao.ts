@@ -6,12 +6,12 @@ import type { Database } from "../../client";
 import { taskReviewCycles } from "../../schema";
 import { DrizzleReviewFixBatchDao } from "./drizzleReviewFixBatchDao";
 import { readReviewCycleView } from "./drizzleReviewCycleView";
-import { WHOLE_REPORT_LABEL } from "../../../../application/services/review/reviewFixChoices";
+import { WHOLE_REPORT_LABEL, type FixChoices } from "../../../../application/services/review/reviewFixChoices";
 
 const OPEN_STATES = ["reviewing", "executing", "caveats", "failed"];
 
 function record(row: typeof taskReviewCycles.$inferSelect): ReviewCycleRecord {
-  return { ...row, reviewer: { agent: row.reviewerAgent as "claude" | "codex", model: row.reviewerModel, effort: row.reviewerEffort }, executor: { agent: row.executorAgent as "claude" | "codex", model: row.executorModel, effort: row.executorEffort }, state: row.state as ReviewCycleRecord["state"], stepRole: row.stepRole as ReviewCycleRecord["stepRole"], pendingAction: row.pendingAction as ReviewAction | null, basis: row.basis as ReviewBasis };
+  return { ...row, kind: row.kind as ReviewCycleRecord["kind"], reviewer: { agent: row.reviewerAgent as "claude" | "codex", model: row.reviewerModel, effort: row.reviewerEffort }, executor: { agent: row.executorAgent as "claude" | "codex", model: row.executorModel, effort: row.executorEffort }, state: row.state as ReviewCycleRecord["state"], stepRole: row.stepRole as ReviewCycleRecord["stepRole"], pendingAction: row.pendingAction as ReviewAction | null, basis: row.basis as ReviewBasis };
 }
 
 export class DrizzleReviewCycleDao implements ReviewCycleDao {
@@ -23,23 +23,31 @@ export class DrizzleReviewCycleDao implements ReviewCycleDao {
   }
 
   async findLatest(taskId: string) {
-    const [row] = await this.database.select().from(taskReviewCycles).where(eq(taskReviewCycles.taskId, taskId)).orderBy(desc(taskReviewCycles.startedAt)).limit(1);
+    return this.findLatestByKind(taskId, "review");
+  }
+
+  async findLatestByKind(taskId: string, kind: ReviewCycleRecord["kind"]) {
+    const [row] = await this.database.select().from(taskReviewCycles).where(and(eq(taskReviewCycles.taskId, taskId), eq(taskReviewCycles.kind, kind))).orderBy(desc(taskReviewCycles.startedAt)).limit(1);
     return row ? record(row) : null;
   }
 
-  async findByRequestKey(userId: string, requestKey: string) {
-    const [row] = await this.database.select().from(taskReviewCycles).where(and(eq(taskReviewCycles.startedBy, userId), eq(taskReviewCycles.requestKey, requestKey))).limit(1);
+  async findByRequestKey(userId: string, requestKey: string, kind: ReviewCycleRecord["kind"] = "review") {
+    const [row] = await this.database.select().from(taskReviewCycles).where(and(eq(taskReviewCycles.startedBy, userId), eq(taskReviewCycles.requestKey, requestKey), eq(taskReviewCycles.kind, kind))).limit(1);
     return row ? record(row) : null;
   }
 
   async create(input: NewReviewCycle) {
     return this.database.transaction(async (tx) => {
-      const [row] = await tx.insert(taskReviewCycles).values({ taskId: input.taskId, projectId: input.projectId, hostId: input.hostId, startedBy: input.startedBy, requestKey: input.requestKey, reviewerAgent: input.reviewer.agent, reviewerModel: input.reviewer.model, reviewerEffort: input.reviewer.effort, executorAgent: input.executor.agent, executorModel: input.executor.model, executorEffort: input.executor.effort, tasksFolder: input.tasksFolder, partial: input.partial, basis: input.basis, criteriaId: input.criteriaId }).returning();
-      const batches = new DrizzleReviewFixBatchDao(tx as unknown as Database);
-      await batches.ensureLabel({ cycleId: row!.id, label: WHOLE_REPORT_LABEL, choice: input.fixes.default });
-      await batches.saveChosenLabels({ cycleId: row!.id, labels: input.fixes.byType.map(({ type, choice }) => ({ label: type, choice })) });
+      const [row] = await tx.insert(taskReviewCycles).values({ taskId: input.taskId, projectId: input.projectId, hostId: input.hostId, startedBy: input.startedBy, requestKey: input.requestKey, reviewerAgent: input.reviewer.agent, reviewerModel: input.reviewer.model, reviewerEffort: input.reviewer.effort, executorAgent: input.executor.agent, executorModel: input.executor.model, executorEffort: input.executor.effort, tasksFolder: input.tasksFolder, partial: input.partial, basis: input.basis, criteriaId: input.criteriaId, kind: input.kind ?? "review", stepRole: input.stepRole }).returning();
+      if (input.fixes) await this.saveFixChoices({ cycleId: row!.id, fixes: input.fixes, tx });
       return record(row!);
     });
+  }
+
+  private async saveFixChoices(input: { cycleId: string; fixes: FixChoices; tx: Parameters<Parameters<Database["transaction"]>[0]>[0] }) {
+    const batches = new DrizzleReviewFixBatchDao(input.tx as unknown as Database);
+    await batches.ensureLabel({ cycleId: input.cycleId, label: WHOLE_REPORT_LABEL, choice: input.fixes.default });
+    await batches.saveChosenLabels({ cycleId: input.cycleId, labels: input.fixes.byType.map(({ type, choice }) => ({ label: type, choice })) });
   }
 
   async requestAction(input: { cycleId: string; revision: number; action: ReviewAction; by: string; at: Date }) {
@@ -50,5 +58,9 @@ export class DrizzleReviewCycleDao implements ReviewCycleDao {
 
   view(cycleId: string) {
     return readReviewCycleView(this.database, cycleId);
+  }
+
+  viewQa(cycleId: string) {
+    return readReviewCycleView(this.database, cycleId, "qa");
   }
 }

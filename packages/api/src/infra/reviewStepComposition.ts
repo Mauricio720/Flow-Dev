@@ -6,11 +6,15 @@ import { ReviewStepActions } from "../application/services/review/reviewStepActi
 import { ReviewStepFailure } from "../application/services/review/reviewStepFailure";
 import { ReviewStepGuards } from "../application/services/review/reviewStepGuards";
 import { ReviewStepOpen } from "../application/services/review/reviewStepOpen";
+import { QaStepTurn } from "../application/services/review/qaStepTurn";
 import { ReviewStepTurn } from "../application/services/review/reviewStepTurn";
 import { SystemMessageSender } from "../application/services/terminal/systemMessageSender";
 import { FsCheckoutFileReader } from "./terminal/fsCheckoutFileReader";
 import type { WorkerParts } from "./sessionWorkerParts";
 import { DrizzleReviewContractSource } from "./database/dao/review/drizzleReviewContractSource";
+import { QaImageCapture } from "../application/services/review/qaImageCapture";
+import { QaRoundRecorder } from "../application/services/review/qaRoundRecorder";
+import { DrizzleQaImageDao } from "./database/dao/review/drizzleQaImageDao";
 import { DrizzleReviewFixBatchDao } from "./database/dao/review/drizzleReviewFixBatchDao";
 import { ReviewFixBatches } from "../application/services/review/reviewFixBatches";
 import { ReviewStepBatchTurn } from "../application/services/review/reviewStepBatchTurn";
@@ -23,7 +27,11 @@ export function buildReviewStep(parts: WorkerParts) {
   const open = new ReviewStepOpen({ cycles: parts.reviewCycles, batches, launcher: parts.reviewLauncher, failure, hostId: identity.hostId, now, log, contracts });
   const messenger = new ReviewMessenger({ messages: new SystemMessageSender({ messages: parts.messages }), now, log, contracts });
   const finisher = new ReviewCycleFinisher({ cycles: parts.reviewCycles, batches, controls: parts.control, log });
-  const loader = new ReviewStageLoader({ cycles: parts.reviewCycles, files: new FsCheckoutFileReader(), captureStop: (sessionId, extra) => recorder.captureStop(sessionId, extra) });
+  const files = new FsCheckoutFileReader();
+  const loader = new ReviewStageLoader({ cycles: parts.reviewCycles, files, captureStop: (sessionId, extra) => recorder.captureStop(sessionId, extra) });
+  const images = new QaImageCapture({ files, images: new DrizzleQaImageDao(parts.database) });
+  const qaRoundRecorder = new QaRoundRecorder({ cycles: parts.reviewCycles, images, log });
+  const qa = new QaStepTurn({ cycles: parts.reviewCycles, loader, recorder: qaRoundRecorder, open, messenger, finisher, now, log });
   const fixes = new ReviewFixBatches({ reports: parts.reviewCycles, batches, open, messenger, log, now });
   const batchTurn = new ReviewStepBatchTurn({ cycles: parts.reviewCycles, loader, fixes, now });
   const turn = new ReviewStepTurn({ cycles: parts.reviewCycles, loader, batchTurn, open, messenger, finisher, fixes, now, log, notifications });

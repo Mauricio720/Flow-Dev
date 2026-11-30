@@ -15,7 +15,7 @@ export class ReviewCycleFinisher {
     const registered = [cycle.reviewSessionId, cycle.executeSessionId].filter((id): id is string => id !== null);
     const launched = await this.deps.cycles.activeSessionIds(cycle.id);
     for (const sessionId of new Set([...registered, ...launched])) await this.deps.controls.requestEnd(sessionId, at);
-    const sessionId = cycle.stepRole === "review" ? cycle.reviewSessionId : cycle.executeSessionId;
-    logReview(this.deps.log, "cycle_finished", { cycleId: cycle.id, taskId: cycle.taskId, round: cycle.round, role: cycle.stepRole, sessionId, durationMs: elapsedMs(cycle.startedAt, at), ...(reason ? { reason } : {}) });
+    const sessionId = cycle.stepRole === "execute" ? cycle.executeSessionId : cycle.reviewSessionId;
+    logReview(this.deps.log, "cycle_finished", { cycleId: cycle.id, taskId: cycle.taskId, kind: cycle.kind, round: cycle.round, role: cycle.stepRole, sessionId, durationMs: elapsedMs(cycle.startedAt, at), ...(reason ? { reason } : {}) });
   }
 }

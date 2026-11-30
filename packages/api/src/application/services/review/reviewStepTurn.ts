@@ -10,11 +10,15 @@ import type { ReviewCycleFinisher } from "./reviewCycleFinisher";
 import type { ReviewStageLoader } from "./reviewStageLoader";
 import type { ReviewStepOpen } from "./reviewStepOpen";
 import { failReviewTurn } from "./reviewStepTurnFailure";
+import type { QaStepTurn } from "./qaStepTurn";
 import type { ReviewFixBatches } from "./reviewFixBatches";
 import type { BatchTurnResult, ReviewStepBatchTurn } from "./reviewStepBatchTurn";
 import { continueExecution } from "./reviewStepHandover";
 import { recordReviewOutcome } from "./reviewNotification";
 import type { WorkNotificationRecorder } from "../notifications/workNotificationRecorder";
+
+const REVIEW_EXECUTION_STAGE = "review";
+const INCOMPATIBLE_EXECUTION_STAGE = "A execução terminou com uma etapa incompatível com Revisão.";
 
 type TurnDao = Pick<ReviewCycleWorkerDao, "sessionTurn" | "openRound" | "recordReview" | "recordExecution" | "transition" | "previousReportPath">;
 type ReviewedRound = { cycle: ReviewCycleRecord; reportPath: string; reportVersionId: string; verdict: ReviewVerdict; at: Date };
@@ -29,6 +33,7 @@ export class ReviewStepTurn {
   constructor(private readonly deps: ReviewStepTurnDeps) {}
 
   async run(cycle: ReviewCycleRecord) {
+    if (cycle.kind === "qa") return this.deps.qa.run(cycle);
     if (!cycle.stepStartedAt || cycle.pendingAction) return;
     if (cycle.stepRole === "review") return this.review(cycle);
     return this.execution(cycle);
@@ -57,6 +62,7 @@ export class ReviewStepTurn {
     if (!result) return;
     const { loaded, batch } = result;
     if (!loaded.ok) return this.fail(cycle, turn, loaded.reason, batch);
+    if (loaded.stage !== REVIEW_EXECUTION_STAGE) return this.fail(cycle, turn, INCOMPATIBLE_EXECUTION_STAGE, batch);
     const at = this.deps.now();
     const next = applyStage({ state: cycle.state, role: "execute", round: cycle.round }, loaded.stage);
     const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: next.state, stepRole: next.role, round: next.round, stepStartedAt: at, failure: null } });

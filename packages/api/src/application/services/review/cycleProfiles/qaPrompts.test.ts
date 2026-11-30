@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { qaCaveatsPrompt, qaExecutionContinuationPrompt, qaExecutionInitialPrompt, qaExecutionPrompt, qaPlanningPrompt, qaReplacementPrompt, qaReportPath, qaRetestPrompt } from "./qaPrompts";
+
+const FOLDER = "docs/specs/login";
+const DOCUMENT = `${FOLDER}/qa/etapa.md`;
+const REPORT = "docs/qa/reports/2026-11-28-login-rodada-1.md";
+const DATE = new Date("2026-11-29T12:00:00Z");
+const RULES = `Suba o app conforme docs/qa/README.md e derrube-o ao terminar. Não corrija nada: pule o Passo 7 e registre cada achado no registro de bugs, porque outra sessão corrige. Salve o relatório em docs/qa/reports/2026-11-29-login-rodada-1.md e insira cada captura citada com a sintaxe de imagem do Markdown, com o caminho relativo ao relatório. Ao terminar, grave em ${DOCUMENT} a linha "relatorio: " com o caminho do relatório e a linha "etapa: execute" se o Verdict for not ready, "etapa: aprovada" se for ready ou "etapa: ressalvas" se for ready with blocked items.`;
+const BLOCKED = `Se não conseguir subir o app ou usar o browser, não continue: grave em ${DOCUMENT} a linha "etapa: bloqueada" e a linha "motivo: " com o que faltou, em uma frase.`;
+
+describe("QA cycle prompts", () => {
+  it("V-03a builds the exact planning prompt", () => {
+    expect(qaPlanningPrompt({ folder: FOLDER })).toBe(`/flow-dev:qa-report docs/qa Planeje um ciclo de QA de branch para as mudanças deste trabalho (commits da branch e mudanças não commitadas), cobrindo cada mudança visível para quem usa o produto. Ao terminar, grave em ${DOCUMENT} a linha "etapa: plano". ${BLOCKED}`);
+  });
+
+  it("V-03b builds the exact test prompt with rules and blocked fallback", () => {
+    expect(qaExecutionPrompt({ folder: FOLDER, round: 1, date: DATE })).toBe(`/flow-dev:qa-execution docs/qa Execute o ciclo de QA que você acabou de planejar. ${RULES} ${BLOCKED}`);
+  });
+
+  it("V-03c builds the exact retest with a controlled report path", () => {
+    expect(qaRetestPrompt({ folder: FOLDER, reportPath: REPORT, round: 2, date: DATE })).toBe(`/flow-dev:qa-execution docs/qa A execução corrigiu os bugs do relatório ${REPORT}. Reteste esses bugs, as jornadas que as correções tocaram e uma jornada vizinha. ${RULES.replace("rodada-1", "rodada-2")} ${BLOCKED}`);
+  });
+
+  it("V-03d and V-03e build exact initial and continuation execution prompts", () => {
+    expect(qaExecutionInitialPrompt({ folder: FOLDER, reportPath: REPORT })).toBe(`Corrija os bugs abertos do relatório de QA ${REPORT}, do maior impacto para o menor, com um teste de regressão por correção (falha antes, passa depois), e rode a suíte automatizada do projeto antes de terminar. Não altere docs/qa/. Não faça commit, push nem PR sem eu pedir. Ao terminar, grave a linha "etapa: qa" em ${DOCUMENT}.`);
+    expect(qaExecutionContinuationPrompt({ folder: FOLDER, reportPath: REPORT })).toBe(`O QA reprovou de novo em ${REPORT}. Corrija os bugs dele como antes e, ao terminar, grave "etapa: qa" em ${DOCUMENT}.`);
+  });
+
+  it("V-03f builds the exact caveats prompt", () => {
+    expect(qaCaveatsPrompt({ folder: FOLDER, reportPath: REPORT })).toBe(`Corrija o que depende de código nas ressalvas do relatório de QA ${REPORT} (bugs abertos e "Decisions for a Human" com recomendação), com um teste de regressão por correção, e rode a suíte automatizada do projeto. Não altere docs/qa/. Não faça commit, push nem PR sem eu pedir. Ao terminar, grave "etapa: qa" em ${DOCUMENT}.`);
+  });
+
+  it("V-03g selects planning, first test, retest, and executor replacement prompts", () => {
+    expect(qaReplacementPrompt({ folder: FOLDER, round: 1, role: "qa_plan", reportPath: null, date: DATE })).toBe(qaPlanningPrompt({ folder: FOLDER }));
+    expect(qaReplacementPrompt({ folder: FOLDER, round: 1, role: "qa", reportPath: null, date: DATE })).toBe(qaExecutionPrompt({ folder: FOLDER, round: 1, date: DATE }));
+    expect(qaReplacementPrompt({ folder: FOLDER, round: 2, role: "qa", reportPath: REPORT, date: DATE })).toBe(qaRetestPrompt({ folder: FOLDER, reportPath: REPORT, round: 2, date: DATE }));
+    expect(qaReplacementPrompt({ folder: FOLDER, round: 2, role: "execute", reportPath: REPORT, date: DATE })).toBe(qaExecutionInitialPrompt({ folder: FOLDER, reportPath: REPORT }));
+  });
+
+  it("V-03h derives report paths and refuses unsafe folders, reports, and rounds", () => {
+    expect(qaReportPath({ folder: FOLDER, round: 8, date: DATE })).toBe("docs/qa/reports/2026-11-29-login-rodada-8.md");
+    for (const folder of ["docs/specs/../other", "/tmp/spec", "docs\\specs\\login"]) expect(() => qaPlanningPrompt({ folder })).toThrowError(expect.objectContaining({ reason: "invalid_path" }));
+    expect(() => qaExecutionInitialPrompt({ folder: FOLDER, reportPath: "docs/specs/other/report.md" })).toThrowError(expect.objectContaining({ reason: "invalid_path" }));
+    expect(() => qaReportPath({ folder: FOLDER, round: 0, date: DATE })).toThrowError(expect.objectContaining({ reason: "invalid_path" }));
+  });
+});

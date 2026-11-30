@@ -71,7 +71,11 @@ export class ReviewCycleService {
     } catch (error) {
       const existing = await this.deps.cycles.findByRequestKey(input.actorId, input.requestKey);
       if (existing) return existing;
-      if (constraintName(error) === "task_review_cycles_task_active_unique") throw new TaskError("review_cycle_active", undefined, error);
+      if (constraintName(error) === "task_review_cycles_task_active_unique") {
+        try { requireNoActiveCycle(await this.deps.cycles.findOpen(input.taskId)); } catch (conflict) { throw new TaskError(conflict instanceof TaskError ? conflict.reason : "review_cycle_active", undefined, error); }
+        throw new TaskError("review_cycle_active", undefined, error);
+      }
+      if (constraintName(error) === "task_review_cycles_started_by_request_key_unique" && await this.deps.cycles.findByRequestKey(input.actorId, input.requestKey, "qa")) throw new TaskError("request_key_reused", undefined, error);
       throw error;
     }
   }

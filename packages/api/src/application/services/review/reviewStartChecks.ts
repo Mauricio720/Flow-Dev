@@ -20,7 +20,9 @@ export function requireCompleteTasks(set: TaskSet, partial: boolean) {
 }
 
 export function requireNoActiveCycle(cycle: unknown) {
-  if (cycle) throw new TaskError("review_cycle_active");
+  if (!cycle) return;
+  const kind = typeof cycle === "object" && cycle !== null && "kind" in cycle ? cycle.kind : "review";
+  throw new TaskError(kind === "qa" ? "qa_cycle_active" : "review_cycle_active");
 }
 
 export function requireNoOpenSessions(count: number, allowOpenSessions: boolean) {

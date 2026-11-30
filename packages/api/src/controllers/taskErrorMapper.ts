@@ -38,6 +38,8 @@ function taskErrorCode(reason: TaskError["reason"]): "BAD_REQUEST" | "CONFLICT" 
   if (reason === "review_cycle_active" || reason === "review_cycle_changed") return "CONFLICT";
   if (reason === "review_tasks_incomplete" || reason === "review_sessions_open" || reason === "review_criteria_missing") return "PRECONDITION_FAILED";
   if (reason === "review_action_invalid") return "BAD_REQUEST";
+  if (["qa_cycle_active", "qa_cycle_changed", "review_cycle_active"].includes(reason)) return "CONFLICT";
+  if (["qa_sessions_open", "qa_gate_closed"].includes(reason)) return "PRECONDITION_FAILED";
   if (reason === "publication_unavailable") return "PRECONDITION_FAILED";
   if (reason === "publication_base_invalid") return "BAD_REQUEST";
   if (reason === "publication_folder_busy" || reason === "publication_branch_exists") return "CONFLICT";

@@ -70,7 +70,9 @@ export const DIRECT_REVIEW_SCRIPT: SessionScriptStep[] = [
   { kind: "end_turn" },
 ];
 
-export async function writeSessionScript(clonePath: string, steps: SessionScriptStep[], purpose?: "route" | "review" | "review_execute") {
+export type ScriptPurpose = "route" | "review" | "review_execute" | "qa" | "qa_execute";
+
+export async function writeSessionScript(clonePath: string, steps: SessionScriptStep[], purpose?: ScriptPurpose) {
   await mkdir(sessionScriptDirectory, { recursive: true });
   const prefix = purpose ? `${purpose}-` : "";
   const file = join(sessionScriptDirectory, `${prefix}${createHash("sha256").update(clonePath).digest("hex")}.json`);

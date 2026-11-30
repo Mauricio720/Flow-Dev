@@ -19,6 +19,7 @@ export const taskReviewCycles = pgTable("task_review_cycles", {
   executorAgent: text("executor_agent").notNull(),
   executorModel: text("executor_model").notNull(),
   executorEffort: text("executor_effort").notNull(),
+  kind: text("kind").notNull().default("review"),
   reviewSessionId: uuid("review_session_id").references((): AnyPgColumn => taskTerminalSessions.id, { onDelete: "set null" }),
   executeSessionId: uuid("execute_session_id").references((): AnyPgColumn => taskTerminalSessions.id, { onDelete: "set null" }),
   tasksFolder: text("tasks_folder").notNull(),
@@ -42,7 +43,8 @@ export const taskReviewCycles = pgTable("task_review_cycles", {
   endedAt: timestamp("ended_at", { withTimezone: true }),
 }, (table) => [
   check("task_review_cycles_state_check", sql`${table.state} in ('reviewing','executing','caveats','failed','approved','accepted','stopped')`),
-  check("task_review_cycles_step_role_check", sql`${table.stepRole} in ('review','execute')`),
+  check("task_review_cycles_kind_check", sql`${table.kind} in ('review','qa')`),
+  check("task_review_cycles_step_role_check", sql`${table.stepRole} in ('review','execute','qa_plan','qa')`),
   check("task_review_cycles_reviewer_agent_check", sql`${table.reviewerAgent} in ('claude','codex')`),
   check("task_review_cycles_reviewer_model_check", sql`char_length(${table.reviewerModel}) between 1 and 64`),
   check("task_review_cycles_reviewer_effort_check", sql`char_length(${table.reviewerEffort}) between 1 and 64`),

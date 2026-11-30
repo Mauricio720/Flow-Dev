@@ -1,17 +1,18 @@
 import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, notInArray, or, sql } from "drizzle-orm";
 import type { ReviewCycleWorkerDao, ReviewSessionTurn } from "../../../../application/database/dao/reviewCycleWorkerDao";
 import type { ReviewCycleRecord } from "../../../../application/database/dao/reviewCycleDao";
-import type { ReviewAction, ReviewRole, ReviewVerdict } from "../../../../application/services/review/reviewCycleTypes";
+import type { CycleStepRole, ReviewAction, ReviewVerdict } from "../../../../application/services/review/reviewCycleTypes";
 import type { TerminalSessionStatus } from "../../../../application/terminal/terminalSessionStatus";
 import type { Database } from "../../client";
 import { taskArtifactVersions, taskArtifacts, taskReviewCycles, taskReviewFixBatches, taskReviewRounds, taskTerminalEvents, taskTerminalRequests, taskTerminalSessions } from "../../schema";
+import { recordReviewRound } from "./recordReviewRound";
 
 const OPEN_STATES = ["reviewing", "executing", "caveats", "failed"];
 const APPROVED_STATE = "approved";
 const FINAL_SESSION_STATES = ["ended", "launch_failed"];
 
 function cycleRecord(row: typeof taskReviewCycles.$inferSelect): ReviewCycleRecord {
-  return { ...row, reviewer: { agent: row.reviewerAgent as "claude" | "codex", model: row.reviewerModel, effort: row.reviewerEffort }, executor: { agent: row.executorAgent as "claude" | "codex", model: row.executorModel, effort: row.executorEffort }, state: row.state as ReviewCycleRecord["state"], stepRole: row.stepRole as ReviewRole, pendingAction: row.pendingAction as ReviewAction | null, basis: row.basis as ReviewCycleRecord["basis"] };
+  return { ...row, kind: row.kind as ReviewCycleRecord["kind"], reviewer: { agent: row.reviewerAgent as "claude" | "codex", model: row.reviewerModel, effort: row.reviewerEffort }, executor: { agent: row.executorAgent as "claude" | "codex", model: row.executorModel, effort: row.executorEffort }, state: row.state as ReviewCycleRecord["state"], stepRole: row.stepRole as CycleStepRole, pendingAction: row.pendingAction as ReviewAction | null, basis: row.basis as ReviewCycleRecord["basis"] };
 }
 
 export class DrizzleReviewCycleWorkerDao implements ReviewCycleWorkerDao {
@@ -22,9 +23,10 @@ export class DrizzleReviewCycleWorkerDao implements ReviewCycleWorkerDao {
     return rows.map(cycleRecord);
   }
 
-  async setSession(input: { cycleId: string; role: ReviewRole; sessionId: string; stepStartedAt: Date }) {
-    const session = input.role === "review" ? { reviewSessionId: input.sessionId } : { executeSessionId: input.sessionId };
-    const [row] = await this.database.update(taskReviewCycles).set({ ...session, stepStartedAt: input.stepStartedAt, updatedAt: input.stepStartedAt, revision: sql`${taskReviewCycles.revision} + 1` }).where(and(eq(taskReviewCycles.id, input.cycleId), isNull(input.role === "review" ? taskReviewCycles.reviewSessionId : taskReviewCycles.executeSessionId), isNull(taskReviewCycles.pendingAction), inArray(taskReviewCycles.state, OPEN_STATES))).returning();
+  async setSession(input: { cycleId: string; role: CycleStepRole; sessionId: string; stepStartedAt: Date }) {
+    const reviewRole = input.role === "review" || input.role === "qa_plan" || input.role === "qa";
+    const session = reviewRole ? { reviewSessionId: input.sessionId } : { executeSessionId: input.sessionId };
+    const [row] = await this.database.update(taskReviewCycles).set({ ...session, stepStartedAt: input.stepStartedAt, updatedAt: input.stepStartedAt, revision: sql`${taskReviewCycles.revision} + 1` }).where(and(eq(taskReviewCycles.id, input.cycleId), isNull(reviewRole ? taskReviewCycles.reviewSessionId : taskReviewCycles.executeSessionId), isNull(taskReviewCycles.pendingAction), inArray(taskReviewCycles.state, OPEN_STATES))).returning();
     return row ? cycleRecord(row) : null;
   }
 
@@ -39,7 +41,7 @@ export class DrizzleReviewCycleWorkerDao implements ReviewCycleWorkerDao {
   }
 
   async recordReview(input: Parameters<ReviewCycleWorkerDao["recordReview"]>[0]) {
-    await this.database.update(taskReviewRounds).set({ verdict: input.verdict, reportPath: input.reportPath, reportVersionId: input.reportVersionId, reviewSessionId: input.reviewSessionId, reviewedAt: input.reviewedAt }).where(and(eq(taskReviewRounds.cycleId, input.cycleId), eq(taskReviewRounds.number, input.number)));
+    await recordReviewRound(this.database, input);
   }
 
   async recordExecution(input: Parameters<ReviewCycleWorkerDao["recordExecution"]>[0]) {
@@ -65,8 +67,23 @@ export class DrizzleReviewCycleWorkerDao implements ReviewCycleWorkerDao {
     return row?.reportPath ?? null;
   }
 
+  async previousReportPaths(input: { cycleId: string; round: number }) {
+    const rows = await this.database.select({ reportPath: taskReviewRounds.reportPath }).from(taskReviewRounds).where(and(eq(taskReviewRounds.cycleId, input.cycleId), lt(taskReviewRounds.number, input.round), isNotNull(taskReviewRounds.reportPath)));
+    return rows.flatMap(({ reportPath }) => reportPath ? [reportPath] : []);
+  }
+
   async reportVersionId(input: { taskId: string; path: string }) {
     const [row] = await this.database.select({ id: taskArtifactVersions.id }).from(taskArtifactVersions).innerJoin(taskArtifacts, eq(taskArtifacts.id, taskArtifactVersions.artifactId)).where(and(eq(taskArtifacts.taskId, input.taskId), eq(taskArtifacts.relativePath, input.path))).orderBy(desc(taskArtifactVersions.version)).limit(1);
+    return row?.id ?? null;
+  }
+
+  async reportContentVersion(versionId: string) {
+    const [row] = await this.database.select({ content: taskArtifactVersions.content }).from(taskArtifactVersions).where(eq(taskArtifactVersions.id, versionId)).limit(1);
+    return row?.content ?? null;
+  }
+
+  async roundId(input: { cycleId: string; number: number }) {
+    const [row] = await this.database.select({ id: taskReviewRounds.id }).from(taskReviewRounds).where(and(eq(taskReviewRounds.cycleId, input.cycleId), eq(taskReviewRounds.number, input.number))).limit(1);
     return row?.id ?? null;
   }
 
