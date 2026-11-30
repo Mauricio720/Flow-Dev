@@ -7,12 +7,13 @@ import { buildPlanView } from "../tasks-set/planView";
 import type { PlanItemView } from "../tasks-set/planView";
 import type { GuardedRun, PlanRunGuards } from "./planRunGuards";
 import { PlanRunCompleter } from "./planRunCompleter";
+import type { WorkNotificationRecorder } from "../notifications/workNotificationRecorder";
 import type { PlanRunPauser } from "./planRunPauser";
 import { decidePlanRun } from "./planRunSelection";
 import type { PlanRunDecision } from "./planRunSelection";
 import type { PlanRunStepStart } from "./planRunStepStart";
 
-export type PlanRunStepDeps = { worker: PlanRunWorkerDao; runs: Pick<PlanRunDao, "transition">; guards: Pick<PlanRunGuards, "check">; starter: Pick<PlanRunStepStart, "start">; pauser: Pick<PlanRunPauser, "pause">; captureStop: (sessionId: string) => Promise<void>; controls: Pick<SessionControlDao, "requestEnd">; now: () => Date; hostId: string; log: PlanLog };
+export type PlanRunStepDeps = { worker: PlanRunWorkerDao; runs: Pick<PlanRunDao, "transition">; guards: Pick<PlanRunGuards, "check">; starter: Pick<PlanRunStepStart, "start">; pauser: Pick<PlanRunPauser, "pause">; captureStop: (sessionId: string) => Promise<void>; controls: Pick<SessionControlDao, "requestEnd">; now: () => Date; hostId: string; log: PlanLog; notifications?: WorkNotificationRecorder };
 type Evaluation = { guarded: GuardedRun; items: PlanItemView[]; decision: PlanRunDecision };
 
 const FIRST_POSITION = 1;

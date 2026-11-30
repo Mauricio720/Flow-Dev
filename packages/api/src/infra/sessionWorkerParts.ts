@@ -29,6 +29,7 @@ import { DrizzleReviewCycleWorkerDao } from "./database/dao/review/drizzleReview
 import { DrizzleIssueClaimDao } from "./database/dao/assigned-issues/drizzleIssueClaimDao";
 import { DrizzleTaskSetReadDao } from "./database/dao/artifacts/drizzleTaskSetReadDao";
 import { TaskSetLoader } from "../application/services/tasks-set/taskSetLoader";
+import { createWorkNotificationRecorderFor } from "./workNotificationComposition";
 import { DrizzleSessionStatusDao } from "./database/dao/terminal/drizzleSessionStatusDao";
 import { DrizzleTerminalSessionDao } from "./database/dao/terminal/drizzleTerminalSessionDao";
 import { buildSessionDetectors, type DetectorOverrides } from "./sessionDetectorParts";
@@ -61,7 +62,8 @@ export function buildWorkerParts(database: Database, overrides: WorkerOverrides)
   const log = overrides.log ?? new ConsoleSessionLog();
   const now = overrides.now ?? (() => new Date());
   const identity = { hostId: overrides.hostId ?? machineIdentity(), workerId: overrides.workerId ?? randomUUID() };
-  const sessions = new DrizzleTerminalSessionDao(database);
+  const notifications = createWorkNotificationRecorderFor(database);
+  const sessions = new DrizzleTerminalSessionDao(database, notifications);
   const account = buildAccountWorkerParts({ database, env, hostId: identity.hostId, gate: overrides.accountGate });
   const tools = overrides.tools ?? new PathToolLocator(env);
   const codexTools = new PathToolLocator(env);
@@ -77,7 +79,7 @@ export function buildWorkerParts(database: Database, overrides: WorkerOverrides)
   const cancellation = new RequestCancellation({ requests, registry: pending, gate, now });
   const exit = new SessionExitHandling({ sessions, status, messages, cancellation, registry, now, log, accounts: account.accounts });
   const tracker = new InflightTracker();
-  const broker = new SessionRequestBroker({ requests, status, registry: pending, tracker, gate, log });
+  const broker = new SessionRequestBroker({ requests, status, registry: pending, tracker, gate, log, notifications });
   const secretAnswerReceiver = new SecretAnswerReceiver({ requests, status, registry: pending, gate });
   const secretAnswerListener = overrides.secretAnswerSql ? new PostgresSecretAnswerListener(overrides.secretAnswerSql, (delivery) => secretAnswerReceiver.receive(delivery)) : null;
   const events = createTerminalEventController(database, { env });
@@ -91,7 +93,7 @@ export function buildWorkerParts(database: Database, overrides: WorkerOverrides)
   const control = new DrizzleSessionControlDao(database);
   const context = new FileSessionContextBuilder(env);
   const reviewLauncher = lazyReviewLauncher(() => createTerminalLauncher(database, { env, now, hostId: identity.hostId, tools, context, codexProbe }));
-  return { database, env, log, now, identity, sessions, requests, messages, status, registry, pending, cancellation, exit, handlers, recorder, hosts, control, tracker, secretAnswerListener, catalog, context, runtimes, reviewCycles, reviewClaims, reviewTaskSets, reviewLauncher, accountGate: account.gate };
+  return { database, env, log, now, identity, notifications, sessions, requests, messages, status, registry, pending, cancellation, exit, handlers, recorder, hosts, control, tracker, secretAnswerListener, catalog, context, runtimes, reviewCycles, reviewClaims, reviewTaskSets, reviewLauncher, accountGate: account.gate };
 }
 
 export type WorkerParts = ReturnType<typeof buildWorkerParts>;

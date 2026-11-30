@@ -6,6 +6,7 @@ import { tasksRouter } from "./tasks";
 import { assignedIssuesRouter } from "./assignedIssues";
 import { issueDeletionRouter } from "./issueDeletion";
 import { agentAccountsRouter } from "./agentAccounts";
+import { notificationsRouter } from "./notifications";
 
-export const appRouter = router({ health: healthRouter, projects: projectsRouter, access: accessRouter, tasks: tasksRouter, assignedIssues: assignedIssuesRouter, issueDeletion: issueDeletionRouter, agentAccounts: agentAccountsRouter });
+export const appRouter = router({ health: healthRouter, projects: projectsRouter, access: accessRouter, tasks: tasksRouter, assignedIssues: assignedIssuesRouter, issueDeletion: issueDeletionRouter, agentAccounts: agentAccountsRouter, notifications: notificationsRouter });
 export type AppRouter = typeof appRouter;

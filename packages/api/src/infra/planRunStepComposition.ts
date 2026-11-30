@@ -12,9 +12,9 @@ import { DrizzlePlanRunWorkerDao } from "./database/dao/plans/drizzlePlanRunWork
 import type { WorkerParts } from "./sessionWorkerParts";
 
 export function buildPlanRunSteps(parts: WorkerParts, log: PlanLog = new ConsolePlanLog()) {
-  const { database, identity } = parts;
+  const { database, identity, notifications } = parts;
   const runs = new DrizzlePlanRunDao(database);
-  const pauser = new PlanRunPauser({ runs, log });
+  const pauser = new PlanRunPauser({ runs, log, notifications });
   const guards = new PlanRunGuards({ claims: parts.reviewClaims, planning: parts.sessions, plans: new DrizzleExecutionPlanDao(database), loader: parts.reviewTaskSets, pauser });
   const starter = new PlanRunStepStart({ runs, launcher: parts.reviewLauncher, pauser, log });
   const worker = new DrizzlePlanRunWorkerDao(database);

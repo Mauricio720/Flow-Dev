@@ -7,12 +7,26 @@ Esta árvore guarda jornadas e cenários de uso real do Flow Dev. Os relatórios
 - `FLOW`: planejamento de uma Issue publicada.
 - `ISSUE`: criação e edição de Issues.
 - `WORK`: fila e acompanhamento de trabalho atribuído.
+- `AUTH`: entrada e retorno ao app depois de perder a sessão.
+- `NOTI`: notificações por e-mail (endereço, preferências, desativação e e-mails das etapas).
 
 ## Pontos de entrada
 
 - Aplicação web local: `http://localhost:3000`.
 - Inicie o ambiente documentado no README da raiz com `pnpm dev` e use uma conta/repositório de QA próprios.
 - Não use dados de produção nem altere o banco diretamente durante uma sessão.
+
+## Ambiente das sessões de notificações (`NOTI`)
+
+O `next dev` da porta 3000 pode pertencer a outro checkout; não o use para as sessões `NOTI`. Use o ambiente E2E do próprio worktree (skill `e2e-environment`):
+
+- `pnpm --dir apps/web e2e:prepare` recria o banco `flow_dev_e2e` e escreve `apps/web/.env.e2e`.
+- O servidor sobe em `http://127.0.0.1:3100` com `e2eServerEnvironment()` (`apps/web/e2e/fixtures/serverEnvironment.ts`), que aponta `RESEND_API_URL` para o Resend falso.
+- O Resend falso (`apps/web/e2e/fakeResend/fakeResendServer.ts`, porta 3198) guarda em memória o que recebe; `GET http://127.0.0.1:3198/__emails` devolve assunto, HTML, texto e destinatário. Ele é a caixa de entrada das sessões.
+- O worker de notificações (`packages/api/src/cli/notificationsWorker.ts`) e o worker de sessões rodam como em `apps/web/e2e/globalSetup.ts`.
+- Não existe login pela interface: a pessoa entra com `seed.user()`/`seed.operator()` e o cookie de `signInAs` (`apps/web/e2e/fixtures`). Os trabalhos vêm de `workSeed` e o agente é o roteiro falso de sessão.
+- O atraso dos e-mails de etapa é real (2 min). Um e-mail num endereço de verdade exige Resend real e domínio verificado; isso fica com uma pessoa (`blocked-verify`).
+- Prova de viabilidade em 2026-11-30: `pnpm --dir apps/web test:e2e e2e/notifications.spec.ts` passou (V-14, Chromium) com o worker de notificações e o Resend falso.
 
 ## Evidências
 

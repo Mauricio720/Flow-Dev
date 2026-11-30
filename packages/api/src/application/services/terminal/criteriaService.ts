@@ -8,13 +8,14 @@ import type { CriteriaBlock } from "./criteriaBlock";
 import { criteriaAdjustMessage, criteriaApprovedMessage, criteriaDiscardMessage } from "./criteriaPromptCopy";
 import { messageDerivedKey } from "./routeSwitchDiscardKey";
 import type { SessionLog } from "./sessionLog";
+import type { WorkNotificationRecorder } from "../notifications/workNotificationRecorder";
 
 const CRITERIA_DISCARD_NAMESPACE = Buffer.from("6ba7b8119dad11d180b400c04fd430c8", "hex");
 
 export type CriteriaCapture = (sessionId: string, path: string) => Promise<void>;
 export type CriteriaProposeInput = { sessionId: string; assistantMessageId: string; block: CriteriaBlock };
 export type CriteriaProposeOutcome = { kind: "proposed"; criteriaId: string } | { kind: "ignored" } | { kind: "discarded"; reason: CriteriaDiscardReason };
-export type CriteriaServiceDeps = { criteria: CriteriaDao; messages: Pick<SessionMessageDao, "insertUserMessage">; capture: CriteriaCapture; log: SessionLog; now: () => Date };
+export type CriteriaServiceDeps = { criteria: CriteriaDao; messages: Pick<SessionMessageDao, "insertUserMessage">; capture: CriteriaCapture; log: SessionLog; now: () => Date; notifications?: WorkNotificationRecorder };
 export type CriteriaDecideInput = { record: CriteriaRecord; sessionStatus: TerminalSessionStatus; artifactVersion: number; decision: CriteriaDecision; adjustment?: string; actorId: string; requestKey: string };
 export type CriteriaDecideResult = { record: CriteriaRecord; outcome: "decided" | "replayed" };
 const DECIDE_ERRORS = { already_decided: "criteria_decided", stale_version: "criteria_changed", not_found: "criteria_not_found" } as const;
@@ -54,6 +55,7 @@ export class CriteriaService {
     const result = await this.deps.criteria.insertPending({ taskId: context.session.taskId, planningDecisionId: accepted.decisionId, sessionId: input.sessionId, path, artifactId: captured.artifactId, artifactVersion: captured.version, proposedAt: this.deps.now() });
     if (!result.created) return { kind: "ignored" };
     this.deps.log.info("criteria.proposed", { sessionId: input.sessionId, taskId: context.session.taskId, criteriaId: result.record.id, path, version: captured.version });
+    await this.deps.notifications?.record({ code: "EV-03", projectId: context.session.projectId, taskId: context.session.taskId, occurrence: result.record.id, refs: { criteriaId: result.record.id } });
     return { kind: "proposed", criteriaId: result.record.id };
   }
 

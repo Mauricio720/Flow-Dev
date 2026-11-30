@@ -45,7 +45,7 @@ export async function readCriteriaProposalContext(database: Database, sessionId:
   const decisionId = row.currentDecisionId;
   const [confirmed, approved, pending] = await Promise.all([decisionId ? switchConfirmedInSession(database, sessionId, decisionId) : false, decisionId ? findApprovedForDecision(database, decisionId) : null, hasPending(database, sessionId)]);
   const { session } = row;
-  return { session: { id: session.id, taskId: session.taskId, purpose: session.purpose as SessionPurposeKind, route: session.route as PlanningRoute, status: session.status as TerminalSessionStatus }, currentDecisionId: decisionId, switchConfirmedInSession: confirmed, approvedPath: approved?.path ?? null, hasPendingProposal: pending };
+  return { session: { id: session.id, taskId: session.taskId, projectId: session.projectId, purpose: session.purpose as SessionPurposeKind, route: session.route as PlanningRoute, status: session.status as TerminalSessionStatus }, currentDecisionId: decisionId, switchConfirmedInSession: confirmed, approvedPath: approved?.path ?? null, hasPendingProposal: pending };
 }
 
 export async function capturedCriteriaVersion(database: Database, taskId: string, path: string): Promise<CapturedCriteria | null> {

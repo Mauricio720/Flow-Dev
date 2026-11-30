@@ -1,4 +1,5 @@
 import { LocalCheckoutService } from "../application/services/projects/localCheckoutService";
+import { createWorkNotificationRecorderFor } from "./workNotificationComposition";
 import { TerminalAttachmentService } from "../application/services/terminal/terminalAttachmentService";
 import { SessionAttachmentDelivery } from "../application/services/terminal/sessionAttachmentDelivery";
 import { IssueImageSelector } from "../application/services/terminal/issueImageSelector";
@@ -68,7 +69,7 @@ function composeTerminal(database: Database, overrides: TerminalOverrides = {}) 
   const attachments = new DrizzleTerminalAttachmentDao(database);
   const files = new DiskAttachmentFileStore(env);
   const delivery = new SessionAttachmentDelivery({ attachments, issueImages, files });
-  const sessions = new DrizzleTerminalSessionDao(database);
+  const sessions = new DrizzleTerminalSessionDao(database, createWorkNotificationRecorderFor(database));
   const authorization = overrides.workAuthorization ?? createWorkAuthorization(database);
   const accountResolution = new WorkAccountResolution(createWorkAccountService(database, authorization, hostId, env));
   const purposes = createPurposeResolver(database, overrides, service);
