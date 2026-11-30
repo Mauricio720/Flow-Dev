@@ -4,7 +4,6 @@ import { createGitRepository } from "./fixtures/gitRepository";
 import { attachmentPathsOf, readSessionPrompt, sessionContextOf } from "./fixtures/sessionFiles";
 import { JOURNEY_SCRIPT, writeSessionScript } from "./fixtures/sessionScript";
 
-const CONTROLLED_PROVIDERS_REASON = "Requer GitHub e quadro de projeto controlados, com acesso pessoal ao repositório: a tela do trabalho só libera a operadora com a verificação do GitHub.";
 
 test("E2E-010 a member links a local clone, sees it verified, is refused on a wrong folder and removes it", async ({ page, seed, signInAs }) => {
   const member = await seed.user();
@@ -53,7 +52,7 @@ const EDITED_PROMPT = "/flow-dev:direct-executor Use o componente Button existen
 const ATTACHMENTS_SECTION_SEPARATOR = "\n\nAnexos (leia antes de começar):\n";
 const NOTE_SIZE_LABEL = "6 B";
 const PNG_BYTES = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
-const FLOW_DEV_SKILLS = ["direct-executor", "spec-conformance", "spec-to-tasks", "spec-writer"];
+const FLOW_DEV_SKILLS = ["direct-executor", "flow-pull-request", "qa-execution", "qa-report", "spec-conformance", "spec-to-tasks", "spec-writer"];
 
 async function linkClone(page: Page, projectId: string, path: string) {
   await page.goto(`/projects/${projectId}/settings`);
@@ -63,7 +62,7 @@ async function linkClone(page: Page, projectId: string, path: string) {
 }
 
 async function startWithAttachments(page: Page, dialog: Locator) {
-  await dialog.getByLabel("Prompt").fill(EDITED_PROMPT);
+  await dialog.getByRole("textbox", { name: "Prompt" }).fill(EDITED_PROMPT);
   await dialog.getByLabel(/print do erro/).uncheck();
   const files = [{ name: "nota.md", mimeType: "text/markdown", buffer: Buffer.from("# nota") }, { name: "print.png", mimeType: "image/png", buffer: PNG_BYTES }];
   await dialog.getByLabel("Anexar arquivos").setInputFiles(files);
@@ -72,9 +71,8 @@ async function startWithAttachments(page: Page, dialog: Locator) {
   await expect(page.getByText(/Sessão iniciada por/)).toBeVisible();
 }
 
-test.fixme("V-10a and V-32g the operator starts the approved work with attachments and the service stores the session, the prompt and the files", async ({ page, seed, workSeed, signInAs, db }) => {
-  test.info().annotations.push({ type: "feature-gate", description: CONTROLLED_PROVIDERS_REASON });
-  const operator = await seed.user();
+test("V-10a and V-32g the operator starts the approved work with attachments and the service stores the session, the prompt and the files", async ({ page, seed, workSeed, signInAs, db }) => {
+  const operator = await seed.operator();
   const project = await seed.project({ label: "Execução", assignedTo: [operator] });
   const clone = await createGitRepository(project.repository);
   const work = await workSeed.approvedWork(project, operator);
@@ -83,7 +81,7 @@ test.fixme("V-10a and V-32g the operator starts the approved work with attachmen
   await linkClone(page, project.id, clone.path);
   await page.goto(`/projects/${project.id}/work/${work.taskId}`);
   await page.getByRole("button", { name: "Iniciar sessão" }).click();
-  await startWithAttachments(page, page.getByRole("dialog", { name: "Iniciar a sessão do Claude" }));
+  await startWithAttachments(page, page.getByRole("dialog", { name: "Iniciar sessão" }));
   const [session] = await db`select id, runtime, permission_mode, checkout_path from task_terminal_sessions where task_id = ${work.taskId}`;
   expect(session).toMatchObject({ runtime: "flow_dev", permission_mode: "bypass", checkout_path: clone.path });
   const prompt = await readSessionPrompt(session!.id);
