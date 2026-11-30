@@ -1,4 +1,4 @@
-import { e2eAuthSecret, e2eDatabaseUrl, e2eRepositoryTokenKey, fakeGithubUrl } from "./environment";
+import { e2eAuthSecret, e2eDatabaseUrl, e2eEmailSender, e2eRepositoryTokenKey, e2eResendApiKey, fakeGithubUrl, fakeResendUrl } from "./environment";
 import { terminalStateDirectory } from "./sessionFiles";
 import { sessionScriptDirectory } from "./sessionScript";
 
@@ -19,6 +19,9 @@ export function e2eServerEnvironment(baseURL: string): Record<string, string> {
     GITHUB_REPOSITORY_CLIENT_SECRET: E2E_GITHUB_OAUTH_CLIENT_SECRET,
     FLOW_DEV_GITHUB_API_URL: fakeGithubUrl,
     FLOW_DEV_NEXT_DIST_DIR: E2E_NEXT_DIST_DIR,
+    RESEND_API_KEY: e2eResendApiKey,
+    NOTIFICATION_EMAIL_FROM: e2eEmailSender,
+    RESEND_API_URL: fakeResendUrl,
   };
 }
 
