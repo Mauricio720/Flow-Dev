@@ -5,7 +5,7 @@ import type { SessionPurposeKind } from "../../terminal/sessionPurposeKind";
 import type { ResolvedPurpose } from "../../terminal/sessionPurposeInput";
 import type { VerifiedCheckout } from "../projects/localCheckoutService";
 
-export type ReviewPurpose = Extract<SessionPurposeKind, "review" | "review_execute">;
+export type ReviewPurpose = Extract<SessionPurposeKind, "review" | "review_execute" | "qa" | "qa_execute">;
 type LaunchBase = { actorId: string; taskId: string; projectId: string; requestKey: string; choice: AgentChoice; prompt: string };
 export type ReviewLaunchInput = LaunchBase & { purpose: ReviewPurpose; reviewCycleId: string };
 export type PlanItemLaunchInput = LaunchBase & { purpose: "plan_item"; planItemId: string };

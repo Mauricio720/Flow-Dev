@@ -11,6 +11,13 @@ function cycleAt(round: number, partial = false, basis: ReviewCycleRecord["basis
 }
 
 describe("retryPrompt", () => {
+  it("repeats the QA execution message for the current round and verdict", () => {
+    const reportPath = "docs/qa/reports/round.md";
+    const qa = (round: number) => ({ ...cycleAt(round), kind: "qa" as const });
+    expect(retryPrompt({ cycle: qa(1), role: "execute", reportPath, verdict: "rejected" })).toBe('Corrija os bugs abertos do relatório de QA docs/qa/reports/round.md, do maior impacto para o menor, com um teste de regressão por correção (falha antes, passa depois), e rode a suíte automatizada do projeto antes de terminar. Não altere docs/qa/. Não faça commit, push nem PR sem eu pedir. Ao terminar, grave a linha "etapa: qa" em docs/specs/x/qa/etapa.md.');
+    expect(retryPrompt({ cycle: qa(2), role: "execute", reportPath, verdict: "rejected" })).toBe('O QA reprovou de novo em docs/qa/reports/round.md. Corrija os bugs dele como antes e, ao terminar, grave "etapa: qa" em docs/specs/x/qa/etapa.md.');
+    expect(retryPrompt({ cycle: qa(1), role: "execute", reportPath, verdict: "caveats" })).toBe('Corrija o que depende de código nas ressalvas do relatório de QA docs/qa/reports/round.md (bugs abertos e "Decisions for a Human" com recomendação), com um teste de regressão por correção, e rode a suíte automatizada do projeto. Não altere docs/qa/. Não faça commit, push nem PR sem eu pedir. Ao terminar, grave "etapa: qa" em docs/specs/x/qa/etapa.md.');
+  });
   it("repeats the review prompt of the round", () => {
     expect(retryPrompt({ cycle: cycleAt(1), role: "review", reportPath: null, verdict: null })).toBe(reviewInitialPrompt({ folder: FOLDER, partial: false }));
     expect(retryPrompt({ cycle: cycleAt(3, true), role: "review", reportPath: null, verdict: null })).toBe(reviewContinuation({ folder: FOLDER, partial: true }));

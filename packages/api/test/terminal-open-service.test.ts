@@ -29,13 +29,13 @@ const scopeOf = (world: World) => ({ projectId: world.setup.project.id, taskId: 
 const serviceRunning = async (world: World) => (await world.harness.caller.terminal.preflight(scopeOf(world))).sessionService.running;
 
 describe("tasks.terminal.open with the sessions service", () => {
-  it("V-29b records the permission mode, the host and the four skills with the prompt, and starts nothing", async () => {
+  it("V-29b records the permission mode, the host and the Flow Dev skills with the prompt, and starts nothing", async () => {
     const world = await readySetup();
     const result = await world.harness.caller.terminal.open(openInput(world.setup, { permissionMode: "accept_edits", prompt: "/flow-dev:direct-executor siga" }));
     const [session] = await world.setup.database.select().from(taskTerminalSessions);
     expect(session).toMatchObject({ status: "opening", runtime: "flow_dev", permissionMode: "accept_edits", hostId: machineIdentity(), workerId: null });
     const skills = await readdir(join(sessionFolder(world.harness.state, result.sessionId), "contexto", "skills"));
-    expect(skills.sort()).toEqual(["direct-executor", "flow-pull-request", "spec-conformance", "spec-to-tasks", "spec-writer"]);
+    expect(skills.sort()).toEqual(["direct-executor", "flow-pull-request", "qa-execution", "qa-report", "spec-conformance", "spec-to-tasks", "spec-writer"]);
     expect(await readSessionPrompt(world.harness.state, result.sessionId)).toBe("/flow-dev:direct-executor siga");
   });
 

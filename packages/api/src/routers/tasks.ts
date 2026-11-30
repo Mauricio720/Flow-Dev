@@ -37,8 +37,11 @@ import { createProductionWorkAccountController } from "../infra/agentAccountComp
 import type { PublicationController } from "../controllers/publicationController";
 import { createProductionPublicationController } from "../infra/publicationComposition";
 import { createPublicationRouter } from "./publication";
+import type { QaCycleController } from "../controllers/qaCycleController";
+import { createProductionQaController } from "../infra/qaComposition";
+import { createQaRouter } from "./qa";
 
-export type TasksRouterExtras = { planning?: TaskPlanningController; terminal?: TerminalSessionController; artifacts?: TaskArtifactController; session?: SessionControllers; taskSet?: TaskSetController; plan?: ExecutionPlanController; planRun?: PlanRunController; review?: ReviewCycleController; worktree?: WorktreeChoiceController; workAccounts?: WorkAccountController; publication?: PublicationController };
+export type TasksRouterExtras = { planning?: TaskPlanningController; terminal?: TerminalSessionController; artifacts?: TaskArtifactController; session?: SessionControllers; taskSet?: TaskSetController; plan?: ExecutionPlanController; planRun?: PlanRunController; review?: ReviewCycleController; qa?: QaCycleController; worktree?: WorktreeChoiceController; workAccounts?: WorkAccountController; publication?: PublicationController };
 
 export function createTasksRouter(controller?: TasksController, publicationController?: TaskPublicationController, extras: TasksRouterExtras = {}) {
   const getController = lazyController(controller, createProductionTasksController);
@@ -51,6 +54,7 @@ export function createTasksRouter(controller?: TasksController, publicationContr
   const getPlanController = lazyController(extras.plan, createProductionPlanController);
   const getPlanRunController = lazyController(extras.planRun, createProductionPlanRunController);
   const getReviewController = lazyController(extras.review, createProductionReviewController);
+  const getQaController = lazyController(extras.qa, createProductionQaController);
   const getWorktreeController = lazyController(extras.worktree, createProductionWorktreeController);
   const getWorkAccountController = lazyController(extras.workAccounts, createProductionWorkAccountController);
   const getWorkPublicationController = lazyController(extras.publication, createProductionPublicationController);
@@ -74,6 +78,7 @@ export function createTasksRouter(controller?: TasksController, publicationContr
     taskSet: createTaskSetRouter(getTaskSetController),
     plan: createPlanRouter(getPlanController, getPlanRunController),
     review: createReviewRouter(getReviewController),
+    qa: createQaRouter(getQaController),
     session: createSessionRouter(getSessionController),
     worktree: createWorktreeRouter(getWorktreeController),
     workAccounts: createWorkAccountsRouter(getWorkAccountController),

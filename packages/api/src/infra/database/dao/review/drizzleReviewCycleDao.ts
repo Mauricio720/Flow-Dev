@@ -9,7 +9,7 @@ import { readReviewCycleView } from "./drizzleReviewCycleView";
 const OPEN_STATES = ["reviewing", "executing", "caveats", "failed"];
 
 function record(row: typeof taskReviewCycles.$inferSelect): ReviewCycleRecord {
-  return { ...row, reviewer: { agent: row.reviewerAgent as "claude" | "codex", model: row.reviewerModel, effort: row.reviewerEffort }, executor: { agent: row.executorAgent as "claude" | "codex", model: row.executorModel, effort: row.executorEffort }, state: row.state as ReviewCycleRecord["state"], stepRole: row.stepRole as ReviewCycleRecord["stepRole"], pendingAction: row.pendingAction as ReviewAction | null, basis: row.basis as ReviewBasis };
+  return { ...row, kind: row.kind as ReviewCycleRecord["kind"], reviewer: { agent: row.reviewerAgent as "claude" | "codex", model: row.reviewerModel, effort: row.reviewerEffort }, executor: { agent: row.executorAgent as "claude" | "codex", model: row.executorModel, effort: row.executorEffort }, state: row.state as ReviewCycleRecord["state"], stepRole: row.stepRole as ReviewCycleRecord["stepRole"], pendingAction: row.pendingAction as ReviewAction | null, basis: row.basis as ReviewBasis };
 }
 
 export class DrizzleReviewCycleDao implements ReviewCycleDao {
@@ -21,17 +21,21 @@ export class DrizzleReviewCycleDao implements ReviewCycleDao {
   }
 
   async findLatest(taskId: string) {
-    const [row] = await this.database.select().from(taskReviewCycles).where(eq(taskReviewCycles.taskId, taskId)).orderBy(desc(taskReviewCycles.startedAt)).limit(1);
+    return this.findLatestByKind(taskId, "review");
+  }
+
+  async findLatestByKind(taskId: string, kind: ReviewCycleRecord["kind"]) {
+    const [row] = await this.database.select().from(taskReviewCycles).where(and(eq(taskReviewCycles.taskId, taskId), eq(taskReviewCycles.kind, kind))).orderBy(desc(taskReviewCycles.startedAt)).limit(1);
     return row ? record(row) : null;
   }
 
-  async findByRequestKey(userId: string, requestKey: string) {
-    const [row] = await this.database.select().from(taskReviewCycles).where(and(eq(taskReviewCycles.startedBy, userId), eq(taskReviewCycles.requestKey, requestKey))).limit(1);
+  async findByRequestKey(userId: string, requestKey: string, kind: ReviewCycleRecord["kind"] = "review") {
+    const [row] = await this.database.select().from(taskReviewCycles).where(and(eq(taskReviewCycles.startedBy, userId), eq(taskReviewCycles.requestKey, requestKey), eq(taskReviewCycles.kind, kind))).limit(1);
     return row ? record(row) : null;
   }
 
   async create(input: NewReviewCycle) {
-    const [row] = await this.database.insert(taskReviewCycles).values({ taskId: input.taskId, projectId: input.projectId, hostId: input.hostId, startedBy: input.startedBy, requestKey: input.requestKey, reviewerAgent: input.reviewer.agent, reviewerModel: input.reviewer.model, reviewerEffort: input.reviewer.effort, executorAgent: input.executor.agent, executorModel: input.executor.model, executorEffort: input.executor.effort, tasksFolder: input.tasksFolder, partial: input.partial, basis: input.basis, criteriaId: input.criteriaId }).returning();
+    const [row] = await this.database.insert(taskReviewCycles).values({ taskId: input.taskId, projectId: input.projectId, hostId: input.hostId, startedBy: input.startedBy, requestKey: input.requestKey, reviewerAgent: input.reviewer.agent, reviewerModel: input.reviewer.model, reviewerEffort: input.reviewer.effort, executorAgent: input.executor.agent, executorModel: input.executor.model, executorEffort: input.executor.effort, tasksFolder: input.tasksFolder, partial: input.partial, basis: input.basis, criteriaId: input.criteriaId, kind: input.kind ?? "review", stepRole: input.stepRole }).returning();
     return record(row!);
   }
 
@@ -43,5 +47,9 @@ export class DrizzleReviewCycleDao implements ReviewCycleDao {
 
   view(cycleId: string) {
     return readReviewCycleView(this.database, cycleId);
+  }
+
+  viewQa(cycleId: string) {
+    return readReviewCycleView(this.database, cycleId, "qa");
   }
 }

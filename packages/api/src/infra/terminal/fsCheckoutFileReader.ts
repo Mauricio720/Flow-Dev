@@ -2,6 +2,7 @@ import { readFile, readdir, realpath, stat } from "node:fs/promises";
 import { isAbsolute, join, posix, relative, resolve, sep } from "node:path";
 import type { CheckoutFileReader, CheckoutRead } from "../../application/terminal/checkoutFileReader";
 import { MAX_ARTIFACT_BYTES } from "../../application/terminal/artifactCaptureTrigger";
+import { readBinaryInsideCheckout } from "./checkoutBinaryRead";
 
 const NOT_FOUND_CODE = "ENOENT";
 const PARENT_SEGMENT = "..";
@@ -38,6 +39,10 @@ async function readContent(file: string, relativePath: string): Promise<Checkout
 }
 
 export class FsCheckoutFileReader implements CheckoutFileReader {
+  readBinary(input: { checkoutPath: string; path: string }) {
+    return readBinaryInsideCheckout(input);
+  }
+
   async read(input: { checkoutPath: string; path: string }): Promise<CheckoutRead> {
     const root = await realPathOf(input.checkoutPath);
     const lexicalBase = typeof root === "string" ? root : resolve(input.checkoutPath);

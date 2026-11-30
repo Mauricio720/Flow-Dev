@@ -117,6 +117,7 @@ export { taskExecutionRuns } from "./schema/tasks/taskExecutionRuns";
 export { taskUnifiedPackageApprovals, taskUnifiedPackageFiles, taskUnifiedPackages } from "./schema/tasks/taskUnifiedPackages";
 export { taskIssueClaimAttempts, taskIssueClaims, taskIssueSnapshots, taskIssueSources } from "./schema/tasks/sources";
 export { taskReviewCycles, taskReviewRounds } from "./schema/tasks/reviewCycles";
+export { taskQaImages } from "./schema/tasks/qaImages";
 export { taskPublications } from "./schema/tasks/publications";
 export { taskAcceptanceCriteria } from "./schema/tasks/acceptanceCriteria";
 export { localMachines, localPairings, localProjectLinks } from "./schema/localMachines";

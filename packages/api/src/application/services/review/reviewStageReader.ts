@@ -37,7 +37,7 @@ function documentPath(folder: string) {
   return folder === "" ? "reviews/etapa.md" : `${folder}/reviews/etapa.md`;
 }
 
-function isSafeRelativePath(path: string) {
+export function isSafeRelativePath(path: string) {
   try {
     requireRelativePath(path);
     return true;
@@ -50,7 +50,7 @@ function isSafeFolder(folder: string) {
   return folder === "" || isSafeRelativePath(folder);
 }
 
-function wasUpdatedDuringStep(input: StageReadInput, path: string) {
+export function wasUpdatedDuringStep(input: Pick<StageReadInput, "stepStartedAt" | "modifiedAt" | "edits" | "sessionId">, path: string) {
   const startedAt = input.stepStartedAt.getTime();
   const modifiedAt = input.modifiedAt[path];
   if (modifiedAt && modifiedAt.getTime() > startedAt) return true;

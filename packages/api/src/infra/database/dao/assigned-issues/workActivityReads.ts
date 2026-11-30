@@ -13,6 +13,6 @@ export function lastActivitySql() {
     coalesce((select max(greatest(opened_at, coalesce(started_at, opened_at), coalesce(launch_failed_at, opened_at), coalesce(ended_at, opened_at))) from task_terminal_sessions where task_id = tasks.id), task_issue_claims.claimed_at),
     coalesce((select max(events.occurred_at) from task_terminal_sessions s cross join lateral (select max(occurred_at) as occurred_at from task_terminal_events where session_id = s.id) events where s.task_id = tasks.id), task_issue_claims.claimed_at),
     coalesce((select max(messages.occurred_at) from task_terminal_sessions s cross join lateral (select max(occurred_at) as occurred_at from task_terminal_messages where session_id = s.id) messages where s.task_id = tasks.id), task_issue_claims.claimed_at),
-    coalesce((select max(greatest(started_at, updated_at, coalesce(ended_at, updated_at))) from task_review_cycles where task_id = tasks.id), task_issue_claims.claimed_at)
+    coalesce((select max(greatest(started_at, updated_at, coalesce(ended_at, updated_at))) from task_review_cycles where task_id = tasks.id and kind = 'review'), task_issue_claims.claimed_at)
   )::text`.mapWith(String);
 }

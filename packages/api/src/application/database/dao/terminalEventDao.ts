@@ -1,10 +1,12 @@
 import type { TerminalEventKind } from "../../terminal/terminalEventKind";
 import type { TerminalSessionStatus } from "../../terminal/terminalSessionStatus";
+import type { SessionPurposeKind } from "../../terminal/sessionPurposeKind";
 
 export type AuthenticatedSession = { id: string; status: TerminalSessionStatus; checkoutPath: string };
 
 export type LockedSession = {
   id: string;
+  purpose: SessionPurposeKind;
   status: TerminalSessionStatus;
   checkoutPath: string;
   activeSkill: string | null;

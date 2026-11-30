@@ -61,4 +61,36 @@ describe("scripted write_file step", () => {
     expect(await readFile(join(context.clone, ".flow-spec/publicacao/p1.md"), "utf8")).toBe("status: OPENED");
     await expect(stat(join(context.clone, "sem-relatorio.md"))).rejects.toThrow();
   });
+
+  it("V-11a writes the exact PNG bytes of an explicit base64 step and emits no text event", async () => {
+    const context = await scene();
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0xff, 0xfe, 0x80]);
+    const runtime = new ScriptedSessionRuntime({ script: [{ kind: "write_file", path: "docs/qa/evidence/login.png", content: png.toString("base64"), encoding: "base64" }] });
+    await startWith(runtime, context).settled();
+    const written = await readFile(join(context.clone, "docs/qa/evidence/login.png"));
+    expect(written.equals(png)).toBe(true);
+    expect(context.hooks.some((hook) => hook.hook_event_name === "PostToolUse")).toBe(false);
+    expect(context.exits).toEqual([]);
+  });
+
+  it("V-11a keeps a textual file with a binary-looking extension as text", async () => {
+    const context = await scene();
+    const runtime = new ScriptedSessionRuntime({ script: [{ kind: "write_file", path: "nota.png", content: "texto puro" }] });
+    await startWith(runtime, context).settled();
+    expect(await readFile(join(context.clone, "nota.png"), "utf8")).toBe("texto puro");
+    expect(context.hooks.some((hook) => hook.hook_event_name === "PostToolUse")).toBe(true);
+  });
+
+  it.each([
+    ["content that is not base64", { content: "não é base64!", encoding: "base64" }, "O roteiro trouxe base64 inválido em corrompida.png"],
+    ["base64 with a broken length", { content: "iVBOR", encoding: "base64" }, "O roteiro trouxe base64 inválido em corrompida.png"],
+    ["empty base64", { content: "", encoding: "base64" }, "O roteiro trouxe base64 inválido em corrompida.png"],
+    ["an unknown encoding", { content: "aGk=", encoding: "latin1" }, "O roteiro usou uma codificação desconhecida em corrompida.png: latin1"],
+  ])("V-11a refuses %s without leaving a corrupted file", async (_name, patch, detail) => {
+    const context = await scene();
+    const runtime = new ScriptedSessionRuntime({ script: [{ kind: "write_file", path: "corrompida.png", ...patch } as never] });
+    await startWith(runtime, context).settled();
+    await expect(stat(join(context.clone, "corrompida.png"))).rejects.toThrow();
+    expect(context.exits).toEqual([{ kind: "failed", detail }]);
+  });
 });

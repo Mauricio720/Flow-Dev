@@ -11,7 +11,7 @@ const reviewSession = alias(taskTerminalSessions, "active_review_session");
 const executeSession = alias(taskTerminalSessions, "active_execute_session");
 
 export async function readReviewProgress(database: Database, taskIds: string[]) {
-  const rows = await database.select({ taskId: taskReviewCycles.taskId, state: taskReviewCycles.state, round: taskReviewCycles.round, stepRole: taskReviewCycles.stepRole, reviewerAgent: taskReviewCycles.reviewerAgent, executorAgent: taskReviewCycles.executorAgent, reviewStatus: reviewSession.status, executeStatus: executeSession.status }).from(taskReviewCycles).leftJoin(reviewSession, eq(reviewSession.id, taskReviewCycles.reviewSessionId)).leftJoin(executeSession, eq(executeSession.id, taskReviewCycles.executeSessionId)).where(and(inArray(taskReviewCycles.taskId, taskIds), inArray(taskReviewCycles.state, OPEN_STATES)));
+  const rows = await database.select({ taskId: taskReviewCycles.taskId, state: taskReviewCycles.state, round: taskReviewCycles.round, stepRole: taskReviewCycles.stepRole, reviewerAgent: taskReviewCycles.reviewerAgent, executorAgent: taskReviewCycles.executorAgent, reviewStatus: reviewSession.status, executeStatus: executeSession.status }).from(taskReviewCycles).leftJoin(reviewSession, eq(reviewSession.id, taskReviewCycles.reviewSessionId)).leftJoin(executeSession, eq(executeSession.id, taskReviewCycles.executeSessionId)).where(and(inArray(taskReviewCycles.taskId, taskIds), eq(taskReviewCycles.kind, "review"), inArray(taskReviewCycles.state, OPEN_STATES)));
   return new Map(rows.map((row) => {
     const role = roleFor(row.state, row.stepRole);
     const status = role === "review" ? row.reviewStatus : row.executeStatus;

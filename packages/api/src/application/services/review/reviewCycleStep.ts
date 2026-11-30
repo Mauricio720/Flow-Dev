@@ -38,12 +38,13 @@ export class ReviewCycleStep implements TickStep {
   }
 
   private logStarted(cycle: ReviewCycleRecord) {
-    logReview(this.deps.log, "cycle_started", { cycleId: cycle.id, taskId: cycle.taskId, round: cycle.round, role: cycle.stepRole, sessionId: null, durationMs: ZERO_DURATION_MS });
+    logReview(this.deps.log, "cycle_started", { cycleId: cycle.id, taskId: cycle.taskId, kind: cycle.kind, round: cycle.round, role: cycle.stepRole, sessionId: null, durationMs: ZERO_DURATION_MS });
   }
 }
 
 function needsSession(cycle: ReviewCycleRecord) {
   if (cycle.pendingAction) return false;
   if (cycle.state !== "reviewing" && cycle.state !== "executing") return false;
-  return (cycle.stepRole === "review" ? cycle.reviewSessionId : cycle.executeSessionId) === null;
+  const reviewSession = cycle.stepRole === "review" || cycle.stepRole === "qa_plan" || cycle.stepRole === "qa";
+  return (reviewSession ? cycle.reviewSessionId : cycle.executeSessionId) === null;
 }

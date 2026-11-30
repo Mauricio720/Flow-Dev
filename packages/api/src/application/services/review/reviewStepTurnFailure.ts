@@ -7,5 +7,5 @@ export async function failReviewTurn(input: { cycles: Pick<ReviewCycleWorkerDao,
   const { cycles, cycle, sessionId, reason, turnEndedAt, at, log } = input;
   const updated = await cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: "failed", stepRole: cycle.stepRole, round: cycle.round, stepStartedAt: turnEndedAt, failure: reason } });
   if (!updated) return;
-  logReview(log, "step_failed", { cycleId: cycle.id, taskId: cycle.taskId, round: cycle.round, role: cycle.stepRole, sessionId, durationMs: elapsedMs(cycle.stepStartedAt!, at), reason });
+  logReview(log, "step_failed", { cycleId: cycle.id, taskId: cycle.taskId, kind: cycle.kind, round: cycle.round, role: cycle.stepRole, sessionId, durationMs: elapsedMs(cycle.stepStartedAt!, at), reason });
 }
