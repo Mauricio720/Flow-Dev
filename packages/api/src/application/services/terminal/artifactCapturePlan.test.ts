@@ -23,8 +23,8 @@ describe("artifact capture plan", () => {
     expect(latestOccurrence([])).toBeNull();
   });
 
-  it("adds the Markdown files of the task folder that no edit event touched, as files of the plan", () => {
-    const folder = ["docs/specs/x/_tasks.md", "docs/specs/x/task_01.md", "docs/specs/x/notas.txt"];
+  it("adds the Markdown files of the task folder that no edit event touched, keeping the folder's skill", () => {
+    const folder = ["docs/specs/x/_tasks.md", "docs/specs/x/task_01.md", "docs/specs/x/notas.txt"].map((path) => ({ path, skill: "plano-de-execucao" }));
     expect(folderCandidates([touched("docs/specs/x/task_01.md")], folder)).toEqual([{ path: "docs/specs/x/_tasks.md", skill: "plano-de-execucao" }]);
     expect(folderCandidates([], [])).toEqual([]);
   });

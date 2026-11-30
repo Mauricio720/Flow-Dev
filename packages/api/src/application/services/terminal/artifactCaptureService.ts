@@ -41,9 +41,12 @@ export class ArtifactCaptureService {
     return outcomes;
   }
 
-  private folderFiles(session: CaptureSession): Promise<string[]> {
-    if (session.captureFolder === null) return Promise.resolve([]);
-    return this.deps.reader.listTopLevelMarkdown({ checkoutPath: session.checkoutPath, folder: session.captureFolder });
+  private async folderFiles(session: CaptureSession): Promise<CaptureCandidate[]> {
+    const listed = await Promise.all(session.captureFolders.map(async ({ folder, skill }) => {
+      const paths = await this.deps.reader.listTopLevelMarkdown({ checkoutPath: session.checkoutPath, folder });
+      return paths.map((path) => ({ path, skill }));
+    }));
+    return listed.flat();
   }
 
   private async captureFile(run: CaptureRun, file: CaptureCandidate): Promise<FileOutcome> {
