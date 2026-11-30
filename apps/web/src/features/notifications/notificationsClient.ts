@@ -1,0 +1,41 @@
+import { TRPC_UNAUTHORIZED } from "@/lib/projects/contract";
+import { trpc } from "@/lib/trpc/client";
+import { trpcCode } from "@/lib/trpc/error";
+import { GENERIC_FAILURE_MESSAGE, INVALID_EMAIL_MESSAGE, NOT_CONFIGURED_NOTICE, TOO_MANY_MESSAGE } from "./notificationsCopy";
+import { toNotificationSettings, type NotificationGroup, type NotificationSettings, type RawNotificationSettings } from "./types";
+
+export type NotificationFailure = { kind: "unauthorized" } | { kind: "failed"; reason: string | null; message: string };
+export type NotificationOutcome = { kind: "saved"; settings: NotificationSettings } | NotificationFailure;
+export type SwitchChange = { enabled?: boolean; groups?: Partial<Record<NotificationGroup, boolean>> };
+
+const FAILURE_MESSAGES: Record<string, string> = { invalid_email: INVALID_EMAIL_MESSAGE, too_many_requests: TOO_MANY_MESSAGE, not_configured: NOT_CONFIGURED_NOTICE };
+
+function failure(error: unknown): NotificationFailure {
+  if (trpcCode(error) === TRPC_UNAUTHORIZED) return { kind: "unauthorized" };
+  const reason = error instanceof Error ? error.message : null;
+  return { kind: "failed", reason, message: (reason && FAILURE_MESSAGES[reason]) || GENERIC_FAILURE_MESSAGE };
+}
+
+async function saved(request: Promise<RawNotificationSettings>): Promise<NotificationOutcome> {
+  try {
+    return { kind: "saved", settings: toNotificationSettings(await request) };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+export function requestSaveEmail(email: string) {
+  if (email.trim().length > 254) return Promise.resolve({ kind: "failed" as const, reason: "invalid_email", message: INVALID_EMAIL_MESSAGE });
+  return saved(trpc.notifications.settings.saveEmail.mutate({ email }));
+}
+export const requestResendConfirmation = () => saved(trpc.notifications.settings.resendConfirmation.mutate());
+export const requestUpdateSwitches = (change: SwitchChange) => saved(trpc.notifications.settings.update.mutate(change));
+
+export async function requestUnsubscribe(token: string): Promise<{ kind: "done" } | NotificationFailure> {
+  try {
+    await trpc.notifications.unsubscribe.mutate({ token });
+    return { kind: "done" };
+  } catch (error) {
+    return failure(error);
+  }
+}

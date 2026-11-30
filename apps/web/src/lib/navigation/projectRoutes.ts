@@ -50,6 +50,10 @@ export function expiredSessionPath(returnPath: string) {
   return `${EXPIRED_SESSION_PATH}&next=${encodeURIComponent(returnPath)}`;
 }
 
+export function signInRequiredPath(returnPath: string) {
+  return `/login?erro=confirmacao_email&next=${encodeURIComponent(returnPath)}`;
+}
+
 export function repositoryConnectPath(returnPath: string) {
   return `/api/github-repositories/connect?returnTo=${encodeURIComponent(safeReturnPath(returnPath, PROJECTS_PATH))}`;
 }
