@@ -2,6 +2,7 @@ import type { ReviewCycleRecord } from "./reviewCycleDao";
 import type { CycleStepRole, ReviewAction, ReviewCycleState, ReviewVerdict } from "../../services/review/reviewCycleTypes";
 import type { TerminalSessionStatus } from "../../terminal/terminalSessionStatus";
 import type { NewQaImage } from "./qaImageDao";
+import type { ReviewFixBatchRow } from "./reviewFixBatchDao";
 
 export type ReviewCycleNext = { state: ReviewCycleState; stepRole: CycleStepRole; round: number; stepStartedAt: Date | null; endedBy?: string | null; endedAt?: Date | null; failure?: string | null; stopReason?: string | null; attempt?: number; reviewSessionId?: string | null; executeSessionId?: string | null };
 export type ReviewSessionTurn = { taskId: string; projectId: string; checkoutPath: string; status: TerminalSessionStatus; interruptRequestedAt: Date | null; endRequestedAt: Date | null; endedAt: Date | null; launchFailedAt: Date | null; launchError: string | null; lastSignalAt: Date; lastTurnEndedAt: Date | null; pending: boolean; edits: { sessionId: string; path: string; at: Date }[] };
@@ -20,7 +21,10 @@ export interface ReviewCycleWorkerDao {
   reportVersionId(input: { taskId: string; path: string }): Promise<string | null>;
   reportContentVersion(versionId: string): Promise<string | null>;
   roundId(input: { cycleId: string; number: number }): Promise<string | null>;
+  reportVersionContent(input: { taskId: string; reportVersionId: string }): Promise<string | null>;
+  runningBatch(cycleId: string): Promise<ReviewFixBatchRow | null>;
   roundVerdict(input: { cycleId: string; number: number }): Promise<ReviewVerdict | null>;
+  roundReviewReport(input: { cycleId: string; number: number }): Promise<{ reportPath: string; reportVersionId: string; verdict: ReviewVerdict } | null>;
   activeSessionIds(cycleId: string): Promise<string[]>;
 }
 

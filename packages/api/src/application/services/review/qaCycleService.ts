@@ -30,7 +30,7 @@ export class QaCycleService {
     const [active, review, latestQa, defaults] = await Promise.all([this.deps.cycles.findOpen(taskId), this.deps.cycles.findLatestByKind(taskId, "review"), this.deps.cycles.findLatestByKind(taskId, "qa"), this.defaults(taskId)]);
     const reason = active ? active.kind === "qa" ? "qa_active" : "review_active" : review && ["approved", "accepted"].includes(review.state) ? null : "review_not_approved";
     const view = latestQa ? await this.deps.cycles.viewQa(latestQa.id) : null;
-    const cycle = view ? { id: view.id, state: view.state, round: view.round, revision: view.revision, stepRole: view.step.role, qa: view.reviewer, executor: view.executor, failure: view.failure, stopReason: view.stopReason, sessions: { qa: view.sessions.review, execute: view.sessions.execute }, pending: view.pendingAction !== null, needsAnswer: await this.needsAnswer(view.step.sessionId), rounds: view.rounds.map((round) => ({ number: round.number, verdict: round.verdict, reportPath: round.reportPath, reportVersionId: round.reportVersionId, at: round.at })) } : null;
+    const cycle = view ? { id: view.id, state: view.state, round: view.round, revision: view.revision, stepRole: view.step.role, qa: view.reviewer, executor: latestQa!.executor, failure: view.failure, stopReason: view.stopReason, sessions: { qa: view.sessions.review, execute: view.sessions.execute }, pending: view.pendingAction !== null, needsAnswer: await this.needsAnswer(view.step.sessionId), rounds: view.rounds.map((round) => ({ number: round.number, verdict: round.verdict, reportPath: round.reportPath, reportVersionId: round.reportVersionId, at: round.at })) } : null;
     return { gate: { open: reason === null, reason }, defaults, cycle };
   }
 
@@ -61,7 +61,7 @@ export class QaCycleService {
   }
 
   private async validateChoices(input: QaStartInput) {
-    await requireReviewChoices({ guard: this.deps.guard, agents: this.deps.agents, catalog: this.deps.catalog, taskId: input.taskId, choices: [input.qa, input.executor] });
+    await requireReviewChoices({ guard: this.deps.guard, agents: this.deps.agents, catalog: this.deps.catalog, taskId: input.taskId, choices: [{ choice: input.qa }, { choice: input.executor }] });
   }
 
   private async needsAnswer(sessionId: string | null) {

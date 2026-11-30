@@ -17,7 +17,13 @@ const PURPOSE_LABEL: Record<Exclude<ExecutionSession["purpose"], "route">, strin
   qa_execute: "Correção do QA",
 };
 
+const WHOLE_REPORT_FIX_LABEL = "(padrão)";
+const WHOLE_REPORT_FIX_NAME = "padrão";
+
+const fixLabelName = (label: string) => label === WHOLE_REPORT_FIX_LABEL ? WHOLE_REPORT_FIX_NAME : label;
+
 export function sessionPurposeTitle(session: ExecutionSession) {
   if (session.purpose === "route") return routeTrail(session.route, session.switchedTo);
+  if (session.fixLabel) return `${PURPOSE_LABEL[session.purpose]} · ${fixLabelName(session.fixLabel)}`;
   return PURPOSE_LABEL[session.purpose];
 }

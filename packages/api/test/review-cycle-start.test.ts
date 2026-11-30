@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { projectLocalCheckouts, taskReviewCycles } from "../src/infra/database/schema";
+import { projectLocalCheckouts, taskReviewCycles, taskReviewFixLabels } from "../src/infra/database/schema";
 import { DrizzleReviewCycleDao } from "../src/infra/database/dao/review/drizzleReviewCycleDao";
 import { closeTaskFixture } from "./task-api-support";
-import { CODEX, NO_CODEX_LOGIN, REVIEW_TASK_IDS, reviewCycleRows, reviewCycleWorld, reviewInput, seedActiveReviewSessions, seedReviewTasks } from "./review-cycle-support";
+import { CODEX, EXECUTOR, NO_CODEX_LOGIN, REVIEW_TASK_IDS, reviewCycleRows, reviewCycleWorld, reviewInput, seedActiveReviewSessions, seedReviewTasks } from "./review-cycle-support";
 import { seedTaskSet } from "./plan-support";
 
 afterEach(closeTaskFixture);
@@ -14,7 +14,7 @@ describe("review cycle get", () => {
     const ids = Array.from({ length: 7 }, (_value, index) => `task_${String(index + 1).padStart(2, "0")}`);
     await seedTaskSet(world, { ids, statuses: Object.fromEntries(ids.map((id) => [id, "completed"])) });
     const view = await world.service.get({ taskId: world.setup.taskId });
-    expect(view).toMatchObject({ cycle: null, defaults: { reviewer: { agent: "claude", model: "opus", effort: "medium" }, executor: { agent: "claude", model: "opus", effort: "medium" } }, tasks: { total: 7, completed: 7 }, activeSessions: 0 });
+    expect(view).toMatchObject({ cycle: null, defaults: { reviewer: { agent: "claude", model: "opus", effort: "medium" }, fixes: { default: { agent: "claude", model: "opus", effort: "max" }, byType: [] } }, tasks: { total: 7, completed: 7 }, activeSessions: 0 });
   });
 
   it("V-04b defaults to the reviewer and executor choices from the latest cycle", async () => {
@@ -22,10 +22,10 @@ describe("review cycle get", () => {
     const ids = ["task_01"];
     await seedTaskSet(world, { ids, statuses: { task_01: "completed" } });
     const cycles = new DrizzleReviewCycleDao(world.setup.database);
-    const cycle = await cycles.create({ taskId: world.setup.taskId, projectId: world.setup.project.id, hostId: "host-test", startedBy: world.setup.ownerId, requestKey: crypto.randomUUID(), reviewer: { agent: "claude", model: "sonnet", effort: "high" }, executor: { agent: "codex", model: "gpt-5", effort: "medium" }, tasksFolder: "docs/specs/login", partial: false });
+    const cycle = await cycles.create({ taskId: world.setup.taskId, projectId: world.setup.project.id, hostId: "host-test", startedBy: world.setup.ownerId, requestKey: crypto.randomUUID(), reviewer: { agent: "claude", model: "sonnet", effort: "high" }, executor: { agent: "codex", model: "gpt-5", effort: "medium" }, fixes: { default: { agent: "codex", model: "gpt-5", effort: "medium" }, byType: [] }, tasksFolder: "docs/specs/login", partial: false });
     await world.setup.database.update(taskReviewCycles).set({ state: "approved" }).where(eq(taskReviewCycles.id, cycle.id));
     const view = await world.service.get({ taskId: world.setup.taskId });
-    expect(view.defaults).toEqual({ reviewer: { agent: "claude", model: "sonnet", effort: "high" }, executor: { agent: "codex", model: "gpt-5", effort: "medium" } });
+    expect(view.defaults).toEqual({ reviewer: { agent: "claude", model: "sonnet", effort: "high" }, fixes: { default: { agent: "codex", model: "gpt-5", effort: "medium" }, byType: [] } });
   });
 
   it("V-04c rejects incomplete tasks unless partial review is selected", async () => {
@@ -41,7 +41,7 @@ describe("review cycle get", () => {
   it("V-04d refuses Codex when this machine has no Codex login", async () => {
     const world = await reviewCycleWorld({ codexProbe: NO_CODEX_LOGIN });
     await seedReviewTasks(world);
-    await expect(world.service.start(reviewInput(world, { executor: CODEX }))).rejects.toMatchObject({ reason: "agent_unavailable" });
+    await expect(world.service.start(reviewInput(world, { fixes: { default: EXECUTOR, byType: [{ type: "test", choice: CODEX }] } }))).rejects.toMatchObject({ reason: "agent_unavailable", fieldErrors: { type: "test", message: expect.stringContaining("test") } });
     expect(await reviewCycleRows(world)).toHaveLength(0);
   });
 

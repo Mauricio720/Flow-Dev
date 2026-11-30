@@ -23,3 +23,5 @@ export function reviewFailureMessage(error: unknown, fallback: string): string {
 }
 
 export const isReviewChanged = (error: unknown) => reviewReasonOf(error) === REVIEW_CHANGED_REASON;
+
+export const reviewFailureType = (error: unknown) => fieldErrorsOf(error).type ?? null;

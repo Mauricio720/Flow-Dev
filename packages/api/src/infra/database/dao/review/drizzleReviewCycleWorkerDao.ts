@@ -4,7 +4,7 @@ import type { ReviewCycleRecord } from "../../../../application/database/dao/rev
 import type { CycleStepRole, ReviewAction, ReviewVerdict } from "../../../../application/services/review/reviewCycleTypes";
 import type { TerminalSessionStatus } from "../../../../application/terminal/terminalSessionStatus";
 import type { Database } from "../../client";
-import { taskArtifactVersions, taskArtifacts, taskReviewCycles, taskReviewRounds, taskTerminalEvents, taskTerminalRequests, taskTerminalSessions } from "../../schema";
+import { taskArtifactVersions, taskArtifacts, taskReviewCycles, taskReviewFixBatches, taskReviewRounds, taskTerminalEvents, taskTerminalRequests, taskTerminalSessions } from "../../schema";
 import { recordReviewRound } from "./recordReviewRound";
 
 const OPEN_STATES = ["reviewing", "executing", "caveats", "failed"];
@@ -87,9 +87,25 @@ export class DrizzleReviewCycleWorkerDao implements ReviewCycleWorkerDao {
     return row?.id ?? null;
   }
 
+  async reportVersionContent(input: { taskId: string; reportVersionId: string }) {
+    const [row] = await this.database.select({ content: taskArtifactVersions.content }).from(taskArtifactVersions).innerJoin(taskArtifacts, eq(taskArtifacts.id, taskArtifactVersions.artifactId)).where(and(eq(taskArtifacts.taskId, input.taskId), eq(taskArtifactVersions.id, input.reportVersionId))).limit(1);
+    return row?.content ?? null;
+  }
+
+  async runningBatch(cycleId: string) {
+    const [row] = await this.database.select().from(taskReviewFixBatches).where(and(eq(taskReviewFixBatches.cycleId, cycleId), eq(taskReviewFixBatches.state, "running"))).limit(1);
+    return row ? { ...row, state: row.state as "running" } : null;
+  }
+
   async roundVerdict(input: { cycleId: string; number: number }) {
     const [row] = await this.database.select({ verdict: taskReviewRounds.verdict }).from(taskReviewRounds).where(and(eq(taskReviewRounds.cycleId, input.cycleId), eq(taskReviewRounds.number, input.number))).limit(1);
     return (row?.verdict ?? null) as ReviewVerdict | null;
+  }
+
+  async roundReviewReport(input: { cycleId: string; number: number }) {
+    const [row] = await this.database.select({ reportPath: taskReviewRounds.reportPath, reportVersionId: taskReviewRounds.reportVersionId, verdict: taskReviewRounds.verdict }).from(taskReviewRounds).where(and(eq(taskReviewRounds.cycleId, input.cycleId), eq(taskReviewRounds.number, input.number))).limit(1);
+    if (!row || row.reportPath === null || row.reportVersionId === null || row.verdict === null) return null;
+    return { reportPath: row.reportPath, reportVersionId: row.reportVersionId, verdict: row.verdict as ReviewVerdict };
   }
 
   async activeSessionIds(cycleId: string) {

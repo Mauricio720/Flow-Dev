@@ -13,7 +13,7 @@ function edit(path: string, sessionId = SESSION, at = LATER) {
 }
 
 function input(overrides: Partial<StageReadInput> = {}): StageReadInput {
-  return { role: "review", folder: FOLDER, stepStartedAt: START, sessionId: SESSION, edits: [edit(DOCUMENT), edit(REPORT)], modifiedAt: {}, content: `etapa: execute\nrelatorio: ${REPORT}`, previousReportNumber: 4, ...overrides };
+  return { role: "review", folder: FOLDER, stepStartedAt: START, sessionId: SESSION, edits: [edit(DOCUMENT), edit(REPORT)], modifiedAt: {}, content: `etapa: execute\nrelatorio: ${REPORT}`, previousReportNumber: 4, expectedBatch: null, legacy: true, ...overrides };
 }
 
 describe("review stage document", () => {
@@ -48,8 +48,22 @@ describe("review stage document", () => {
 
   it("V-01h reads only known keys, trims values and uses the report named by the document", () => {
     const content = `# título\n etapa : execute \n motivo: qualquer\n relatorio : ${REPORT} `;
-    expect(parseStageDocument(content)).toEqual({ etapa: "execute", relatorio: REPORT });
+    expect(parseStageDocument(content)).toEqual({ etapa: "execute", relatorio: REPORT, lote: null });
     expect(readStage(input({ content, edits: [edit(DOCUMENT), edit(REPORT), edit(`${FOLDER}/reviews/review-006.md`)] }))).toEqual({ ok: true, stage: "execute", reportPath: REPORT, reportNumber: 5 });
+  });
+
+  it("V-03f accepts only the expected batch number", () => {
+    expect(readStage(input({ role: "execute", content: "etapa: review\nlote: 2", expectedBatch: 2, legacy: false, edits: [edit(DOCUMENT)] }))).toEqual({ ok: true, stage: "review", reportPath: null, reportNumber: null });
+  });
+
+  it("V-03g rejects a different or missing batch number", () => {
+    expect(readStage(input({ role: "execute", content: "etapa: review\nlote: 3", expectedBatch: 2, legacy: false, edits: [edit(DOCUMENT)] }))).toMatchObject({ ok: false });
+    expect(readStage(input({ role: "execute", content: "etapa: review", expectedBatch: 2, legacy: false, edits: [edit(DOCUMENT)] }))).toMatchObject({ ok: false });
+  });
+
+  it("V-03h accepts a whole-report or legacy stage without a batch number", () => {
+    expect(readStage(input({ role: "execute", content: "etapa: review", expectedBatch: null, legacy: false, edits: [edit(DOCUMENT)] }))).toMatchObject({ ok: true, stage: "review" });
+    expect(readStage(input({ role: "execute", content: "etapa: review", expectedBatch: null, legacy: true, edits: [edit(DOCUMENT)] }))).toMatchObject({ ok: true, stage: "review" });
   });
 
   it("accepts a document and report written by a shell command after the step started", () => {

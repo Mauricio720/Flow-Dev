@@ -8,10 +8,12 @@ import type { SessionRuntimeKind } from "../../../../application/terminal/sessio
 import type { TerminalSessionStatus } from "../../../../application/terminal/terminalSessionStatus";
 import type { Database } from "../../client";
 import { agentAccounts, taskRouteSwitches, taskTerminalSessions, users } from "../../schema";
+import { queryFixLabels } from "./terminalFixLabelQuery";
 import { queryArtifactSummaries, queryAttachments, queryEventCounts, queryRecentEvents } from "./terminalExecutionQueries";
 
 const OPENING_STATUS = "opening";
 const UNCONFIRMED_STATUS = "unconfirmed";
+const REVIEW_EXECUTE_PURPOSE = "review_execute";
 
 export class DrizzleTerminalExecutionDao implements TerminalExecutionDao {
   constructor(private readonly database: Database) {}
@@ -19,7 +21,8 @@ export class DrizzleTerminalExecutionDao implements TerminalExecutionDao {
   async sessionsOf(taskId: string): Promise<ExecutionSessionRow[]> {
     const rows = await this.database.select({ id: taskTerminalSessions.id, status: taskTerminalSessions.status, runtime: taskTerminalSessions.runtime, route: taskTerminalSessions.route, name: users.name, displayName: users.displayName, openedAt: taskTerminalSessions.openedAt, lastSignalAt: taskTerminalSessions.lastSignalAt, endedAt: taskTerminalSessions.endedAt, droppedEvents: taskTerminalSessions.droppedEvents, filesRemovedAt: taskTerminalSessions.filesRemovedAt, purpose: taskTerminalSessions.purpose, planItemId: taskTerminalSessions.planItemId, agent: taskTerminalSessions.agent, accountId: taskTerminalSessions.agentAccountId, accountLabel: agentAccounts.label, accountOwnerUserId: agentAccounts.ownerUserId, accountRemovedAt: agentAccounts.removedAt, model: taskTerminalSessions.model, effort: taskTerminalSessions.effort }).from(taskTerminalSessions).innerJoin(users, eq(users.id, taskTerminalSessions.userId)).leftJoin(agentAccounts, eq(agentAccounts.id, taskTerminalSessions.agentAccountId)).where(eq(taskTerminalSessions.taskId, taskId)).orderBy(desc(taskTerminalSessions.openedAt));
     const switched = rows.length ? await this.confirmedSwitches(taskId) : new Map<string, ExecutionSwitchChoice>();
-    return rows.map(({ name, displayName, ...row }) => ({ ...row, switchedTo: switched.has(row.id) ? "direct_execution" as const : null, switchChoice: switched.get(row.id) ?? null, status: row.status as TerminalSessionStatus, runtime: row.runtime as SessionRuntimeKind, route: row.route as PlanningRoute, purpose: row.purpose as SessionPurposeKind, agent: row.agent as SessionAgent, userName: displayName ?? name }));
+    const fixLabels = await queryFixLabels(this.database, rows.filter((row) => row.purpose === REVIEW_EXECUTE_PURPOSE).map((row) => row.id));
+    return rows.map(({ name, displayName, ...row }) => ({ ...row, fixLabel: fixLabels.get(row.id) ?? null, switchedTo: switched.has(row.id) ? "direct_execution" as const : null, switchChoice: switched.get(row.id) ?? null, status: row.status as TerminalSessionStatus, runtime: row.runtime as SessionRuntimeKind, route: row.route as PlanningRoute, purpose: row.purpose as SessionPurposeKind, agent: row.agent as SessionAgent, userName: displayName ?? name }));
   }
 
   private async confirmedSwitches(taskId: string) {

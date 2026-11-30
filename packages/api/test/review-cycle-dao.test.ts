@@ -13,7 +13,7 @@ const REVIEWER = { agent: "claude" as const, model: "sonnet", effort: "high" };
 const EXECUTOR = { agent: "codex" as const, model: "gpt-5", effort: "medium" };
 
 function inputFor(context: Context): NewReviewCycle {
-  return { taskId: context.setup.taskId, projectId: context.setup.project.id, hostId: "host-test", startedBy: context.setup.ownerId, requestKey: crypto.randomUUID(), reviewer: REVIEWER, executor: EXECUTOR, tasksFolder: "docs/specs/test", partial: false };
+  return { taskId: context.setup.taskId, projectId: context.setup.project.id, hostId: "host-test", startedBy: context.setup.ownerId, requestKey: crypto.randomUUID(), reviewer: REVIEWER, executor: EXECUTOR, fixes: { default: EXECUTOR, byType: [] }, tasksFolder: "docs/specs/test", partial: false };
 }
 
 describe("review cycle DAO", () => {
@@ -40,7 +40,7 @@ describe("review cycle DAO", () => {
     const [version] = await context.setup.database.insert(taskArtifactVersions).values(versionValues(context.artifact.id)).returning();
     await context.setup.database.update(taskReviewCycles).set({ state: "executing", stepRole: "execute", round: 2, reviewSessionId: review!.id, executeSessionId: execute!.id }).where(eq(taskReviewCycles.id, cycle.id));
     await context.setup.database.insert(taskReviewRounds).values([{ cycleId: cycle.id, number: 1, verdict: "rejected", reportPath: "docs/specs/test/reviews/review-004.md", reportVersionId: version!.id, reviewSessionId: review!.id }, { cycleId: cycle.id, number: 2, verdict: null, reviewSessionId: review!.id, executeSessionId: execute!.id }]);
-    expect(await dao.view(cycle.id)).toMatchObject({ id: cycle.id, state: "executing", round: 2, reviewer: REVIEWER, executor: EXECUTOR, step: { role: "execute", sessionId: execute!.id, sessionStatus: "running" }, sessions: { review: review!.id, execute: execute!.id }, rounds: [{ number: 2, reportArtifactId: null }, { number: 1, verdict: "rejected", reportPath: "docs/specs/test/reviews/review-004.md", reportArtifactId: context.artifact.id }] });
+    expect(await dao.view(cycle.id)).toMatchObject({ id: cycle.id, state: "executing", round: 2, reviewer: REVIEWER, fixes: { default: EXECUTOR, byType: [] }, step: { role: "execute", sessionId: execute!.id, sessionStatus: "running" }, sessions: { review: review!.id, execute: execute!.id }, rounds: [{ number: 2, reportArtifactId: null }, { number: 1, verdict: "rejected", reportPath: "docs/specs/test/reviews/review-004.md", reportArtifactId: context.artifact.id }] });
     expect(await dao.view(crypto.randomUUID())).toBeNull();
   });
 

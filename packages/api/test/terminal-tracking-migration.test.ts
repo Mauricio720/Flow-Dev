@@ -10,6 +10,7 @@ afterEach(closeTaskFixture);
 const MIGRATION = "0047_terminal_tracking_artifacts";
 const ROLLBACK = `${MIGRATION}_rollback`;
 const REVIEW_CYCLE_ROLLBACK = "0053_review_cycles_rollback";
+const FIX_BATCH_ROLLBACK = "0063_review_fix_batches_rollback";
 const CRITERIA_ROLLBACK = "0060_acceptance_criteria_rollback";
 const QA_CYCLE_ROLLBACK = "0061_qa_cycles_rollback";
 const MAX_BYTES = 1_048_576;
@@ -17,6 +18,7 @@ const MAX_BYTES = 1_048_576;
 describe("0047 terminal tracking migration", () => {
   it("MIG-a keeps existing sessions opening and moves the failed launches to launch_failed", async () => {
     const { setup, decisionId } = await world();
+    await applyMigration(setup.client, FIX_BATCH_ROLLBACK);
     await applyMigration(setup.client, QA_CYCLE_ROLLBACK);
     await applyMigration(setup.client, CRITERIA_ROLLBACK);
     await applyMigration(setup.client, REVIEW_CYCLE_ROLLBACK);
@@ -30,6 +32,7 @@ describe("0047 terminal tracking migration", () => {
     await applyMigration(setup.client, "0053_review_cycles");
     await applyMigration(setup.client, "0060_acceptance_criteria");
     await applyMigration(setup.client, "0061_qa_cycles");
+    await applyMigration(setup.client, "0063_review_fix_batches");
     const rows = await setup.database.select().from(taskTerminalSessions);
     const byId = new Map(rows.map((row) => [row.id, row]));
     expect(byId.get(normal)).toMatchObject({ status: "opening", droppedEvents: 0, tokenHash: null });
@@ -81,6 +84,7 @@ describe("0047 terminal tracking migration", () => {
 
   it("MIG-e removes the new tables and columns on rollback and applies again", async () => {
     const { setup } = await world();
+    await applyMigration(setup.client, FIX_BATCH_ROLLBACK);
     await applyMigration(setup.client, QA_CYCLE_ROLLBACK);
     await applyMigration(setup.client, CRITERIA_ROLLBACK);
     await applyMigration(setup.client, REVIEW_CYCLE_ROLLBACK);
@@ -93,6 +97,7 @@ describe("0047 terminal tracking migration", () => {
     await applyMigration(setup.client, "0053_review_cycles");
     await applyMigration(setup.client, "0060_acceptance_criteria");
     await applyMigration(setup.client, "0061_qa_cycles");
+    await applyMigration(setup.client, "0063_review_fix_batches");
     const restored = await setup.client`select table_name from information_schema.tables where table_name in ('task_terminal_events','task_artifacts','task_artifact_versions')`;
     expect(restored).toHaveLength(3);
   });

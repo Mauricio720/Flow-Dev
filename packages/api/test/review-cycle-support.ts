@@ -35,7 +35,7 @@ const REQUEST_KEY = "30000000-0000-4000-8000-000000000001";
 export const NO_CODEX_LOGIN = { read: async () => ({ available: false, reason: "Codex não está conectado.", version: null, models: [], refreshedAt: HARNESS_NOW.toISOString() }) };
 
 export function reviewInput(world: Awaited<ReturnType<typeof reviewCycleWorld>>, overrides: Partial<ReviewStartInput> = {}): ReviewStartInput {
-  return { taskId: world.setup.taskId, projectId: world.setup.project.id, actorId: world.setup.ownerId, requestKey: REQUEST_KEY, reviewer: REVIEWER, executor: EXECUTOR, partial: false, allowOpenSessions: false, ...overrides };
+  return { taskId: world.setup.taskId, projectId: world.setup.project.id, actorId: world.setup.ownerId, requestKey: REQUEST_KEY, reviewer: REVIEWER, fixes: { default: EXECUTOR, byType: [] }, partial: false, allowOpenSessions: false, ...overrides };
 }
 
 export async function seedReviewTasks(world: Awaited<ReturnType<typeof reviewCycleWorld>>, incompleteIds: string[] = []) {

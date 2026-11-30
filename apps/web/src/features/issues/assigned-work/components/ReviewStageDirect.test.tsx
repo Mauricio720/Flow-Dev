@@ -24,7 +24,7 @@ beforeEach(() => {
 
 describe("ReviewStage on a direct work with approved criteria", () => {
   it("V-12i says what it reviews against, keeps the remembered choices and starts without the criteria flag", async () => {
-    reviewApi.get.query.mockResolvedValue(reviewOf(null, { basis: "criteria", criteria: CRITERIA, tasks: NO_TASKS, defaults: { reviewer: OPUS_MAX, executor: SONNET_HIGH } }));
+    reviewApi.get.query.mockResolvedValue(reviewOf(null, { basis: "criteria", criteria: CRITERIA, tasks: NO_TASKS, defaults: { reviewer: OPUS_MAX, fixes: { default: SONNET_HIGH, byType: [] } } }));
     reviewApi.start.mutate.mockResolvedValue(cycleOf({ basis: "criteria" }));
     mount([]);
     expect(await screen.findByText(`Revisa contra: Issue #41 e critérios em ${CRITERIA_PATH}`)).toBeTruthy();
@@ -34,7 +34,7 @@ describe("ReviewStage on a direct work with approved criteria", () => {
     expect(screen.queryByRole("button", ANYWAY)).toBeNull();
     await userEvent.click(screen.getByRole("button", START));
     expect(reviewApi.start.mutate).toHaveBeenCalledWith(expect.not.objectContaining({ withoutCriteria: expect.anything() }));
-    expect(reviewApi.start.mutate).toHaveBeenCalledWith(expect.objectContaining({ reviewer: OPUS_MAX, executor: SONNET_HIGH, partial: false }));
+    expect(reviewApi.start.mutate).toHaveBeenCalledWith(expect.objectContaining({ reviewer: OPUS_MAX, fixes: { default: SONNET_HIGH, byType: [] }, partial: false }));
   });
 
   it("V-12i keeps showing an earlier cycle opened without criteria as reviewed without criteria", async () => {

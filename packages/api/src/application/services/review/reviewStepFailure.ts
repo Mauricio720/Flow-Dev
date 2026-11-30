@@ -6,8 +6,11 @@ import { terminalMessage } from "../terminal/terminalErrorCatalog";
 import type { CycleStepRole } from "./reviewCycleTypes";
 import { SESSION_STEP_INTERRUPTED } from "./reviewCopy";
 import { elapsedMs, logReview } from "./reviewLog";
+import type { ReviewFixBatchDao } from "../../database/dao/reviewFixBatchDao";
+import { stageNotUpdatedReason } from "./reviewCopy";
+import { stageDocumentPath } from "./reviewPrompts";
 
-export type ReviewStepFailureDeps = { cycles: Pick<ReviewCycleWorkerDao, "sessionTurn" | "transition">; now: () => Date; log: SessionLog };
+export type ReviewStepFailureDeps = { cycles: Pick<ReviewCycleWorkerDao, "sessionTurn" | "transition">; batches: Pick<ReviewFixBatchDao, "runningBatch">; now: () => Date; log: SessionLog };
 
 export class ReviewStepFailure {
   constructor(private readonly deps: ReviewStepFailureDeps) {}
@@ -16,27 +19,28 @@ export class ReviewStepFailure {
     const sessionId = cycle.stepRole === "execute" ? cycle.executeSessionId : cycle.reviewSessionId;
     if (!sessionId) return;
     const turn = await this.deps.cycles.sessionTurn(sessionId);
-    const reason = sessionFailureReason(turn, cycle.stepStartedAt);
-    if (reason) await this.persist({ cycle, role: cycle.stepRole, sessionId, reason, at: this.deps.now() });
+    const batch = cycle.stepRole === "execute" ? await this.deps.batches.runningBatch(cycle.id) : null;
+    const reason = sessionFailureReason(turn, cycle.stepStartedAt, batch ? stageNotUpdatedReason({ stagePath: stageDocumentPath(cycle.tasksFolder), batch: batch.number === null ? undefined : { number: batch.number, label: batch.label } }) : null);
+    if (reason) await this.persist({ cycle, role: cycle.stepRole, sessionId, reason, at: this.deps.now(), batch });
   }
   async failOpen(input: { cycle: ReviewCycleRecord; role: CycleStepRole; error: unknown; at: Date }) {
     const { cycle, role, error, at } = input;
-    await this.persist({ cycle, role, sessionId: null, reason: openFailureMessage(error), at });
+    await this.persist({ cycle, role, sessionId: null, reason: openFailureMessage(error), at, batch: null });
   }
-  private async persist(input: { cycle: ReviewCycleRecord; role: CycleStepRole; sessionId: string | null; reason: string; at: Date }) {
-    const { cycle, role, sessionId, reason, at } = input;
+  private async persist(input: { cycle: ReviewCycleRecord; role: CycleStepRole; sessionId: string | null; reason: string; at: Date; batch: Awaited<ReturnType<ReviewFixBatchDao["runningBatch"]>> }) {
+    const { cycle, role, sessionId, reason, at, batch } = input;
     const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: "failed", stepRole: role, round: cycle.round, stepStartedAt: cycle.stepStartedAt ?? at, failure: reason } });
     if (!updated) return;
-    logReview(this.deps.log, "step_failed", { cycleId: cycle.id, taskId: cycle.taskId, kind: cycle.kind, round: cycle.round, role, sessionId, durationMs: elapsedMs(cycle.stepStartedAt ?? cycle.startedAt, at), reason });
+    logReview(this.deps.log, "step_failed", { cycleId: cycle.id, taskId: cycle.taskId, kind: cycle.kind, round: cycle.round, role, sessionId, durationMs: elapsedMs(cycle.stepStartedAt ?? cycle.startedAt, at), reason, ...(batch ? { number: batch.number, label: batch.label } : {}) });
   }
 }
 
-function sessionFailureReason(turn: ReviewSessionTurn | null, startedAt: Date) {
+function sessionFailureReason(turn: ReviewSessionTurn | null, startedAt: Date, batchReason: string | null) {
   if (!turn) return null;
   if (turn.status === "launch_failed" || turn.launchFailedAt) return turn.launchError ?? SESSION_STEP_INTERRUPTED;
   if (turn.interruptRequestedAt && turn.interruptRequestedAt > startedAt) return SESSION_STEP_INTERRUPTED;
   if (turn.status === "interrupted" && turn.lastSignalAt > startedAt) return SESSION_STEP_INTERRUPTED;
-  return turn.status === "ended" ? SESSION_STEP_INTERRUPTED : null;
+  return turn.status === "ended" ? batchReason ?? SESSION_STEP_INTERRUPTED : null;
 }
 
 export function openFailureMessage(error: unknown) {

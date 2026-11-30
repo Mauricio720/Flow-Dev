@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ReviewCycleRecord } from "../../database/dao/reviewCycleDao";
-import { caveatsPrompt, executeContinuation, executeInitialPrompt, reviewContinuation, reviewInitialPrompt } from "./reviewPrompts";
+import { batchRetryPrompt, caveatsPrompt, executeContinuation, executeInitialPrompt, reviewContinuation, reviewInitialPrompt } from "./reviewPrompts";
 import { retryPrompt } from "./reviewRetryPrompt";
 
 const FOLDER = "docs/specs/x";
@@ -26,6 +26,10 @@ describe("retryPrompt", () => {
   it("repeats the execution prompt of a rejected round", () => {
     expect(retryPrompt({ cycle: cycleAt(1), role: "execute", reportPath: REPORT, verdict: "rejected" })).toBe(executeInitialPrompt({ folder: FOLDER, reportPath: REPORT }));
     expect(retryPrompt({ cycle: cycleAt(2), role: "execute", reportPath: REPORT, verdict: "rejected" })).toBe(executeContinuation({ folder: FOLDER, reportPath: REPORT }));
+  });
+
+  it("V-03b retries only the batch of the current correction turn", () => {
+    expect(retryPrompt({ cycle: cycleAt(2), role: "execute", reportPath: REPORT, verdict: "rejected", batch: { number: 2, label: "backend" } })).toBe(batchRetryPrompt({ reportPath: REPORT, batchNumber: 2 }));
   });
 
   it("repeats the caveats message when the round ended with caveats", () => {

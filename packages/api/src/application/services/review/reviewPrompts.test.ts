@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { codexTurnInput } from "../terminal/codex/codexTurnInput";
-import { caveatsPrompt, executeContinuation, executeInitialPrompt, reviewContinuation, reviewInitialPrompt, stageDocumentPath } from "./reviewPrompts";
+import { batchCaveatsPrompt, batchContinuePrompt, batchRetryPrompt, batchStartPrompt, caveatsPrompt, executeContinuation, executeInitialPrompt, reviewContinuation, reviewInitialPrompt, stageDocumentPath } from "./reviewPrompts";
+import { stageNotUpdatedReason } from "./reviewCopy";
 
 const FOLDER = "docs/specs/x";
 const DOCUMENT = `${FOLDER}/reviews/etapa.md`;
@@ -31,6 +32,23 @@ describe("review cycle prompts", () => {
     expect(executeInitialPrompt({ folder: FOLDER, reportPath: REPORT })).toBe(`Corrija os achados do relatório ${REPORT}, na ordem do "Prompt de correção" dele, e rode as verificações que ele pede antes de terminar. ${protections} Ao terminar, grave a linha "etapa: review" em ${DOCUMENT}.`);
     expect(executeContinuation({ folder: FOLDER, reportPath: REPORT })).toBe(`A revisão reprovou de novo em ${REPORT}. Corrija os achados dele como antes e, ao terminar, grave "etapa: review" em ${DOCUMENT}.`);
     expect(caveatsPrompt({ folder: FOLDER, reportPath: REPORT })).toBe(`Corrija as ressalvas do relatório ${REPORT} que dependem de código, na ordem do "Prompt de correção" dele, e rode as verificações que ele pede antes de terminar. ${protections} Ao terminar, grave "etapa: review" em ${DOCUMENT}.`);
+  });
+
+  it("V-03a/b/c builds batch prompts with only the report path and batch number", () => {
+    const start = batchStartPrompt({ reportPath: REPORT, batchNumber: 2 });
+    expect(start).toContain("lote 2");
+    expect(start).toContain(REPORT);
+    expect(start).toContain("rode as verificações do lote");
+    expect(start).toContain('"etapa: review" e "lote: 2"');
+    expect(start).not.toContain("backend");
+    expect(start).not.toContain("achados");
+    expect(batchContinuePrompt({ reportPath: REPORT, batchNumber: 3 })).toContain("lote 3");
+    expect(batchCaveatsPrompt({ reportPath: REPORT, batchNumber: 2 })).toContain("Corrija as ressalvas do lote 2");
+  });
+
+  it("V-03e names the failed batch and keeps the existing whole-report reason", () => {
+    expect(stageNotUpdatedReason({ stagePath: DOCUMENT, batch: { number: 2, label: "backend" } })).toBe(`A sessão de correção do lote 2 (backend) terminou sem atualizar ${DOCUMENT}.`);
+    expect(stageNotUpdatedReason({ stagePath: DOCUMENT })).toBe(`A sessão de execução terminou sem atualizar ${DOCUMENT}.`);
   });
 
   it("V-03d gives a replacement session the initial prompt and current report", () => {

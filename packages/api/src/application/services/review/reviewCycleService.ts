@@ -17,8 +17,9 @@ import { resolveReviewTarget, type ReviewPlanningSource } from "./reviewStartTar
 import { upcomingBasis, type ReviewTarget } from "./reviewBasis";
 import { allowedActions } from "./reviewCycleRules";
 import type { ReviewAction } from "./reviewCycleTypes";
+import type { FixChoices } from "./reviewFixChoices";
 
-export type ReviewStartInput = { taskId: string; projectId: string; actorId: string; requestKey: string; reviewer: AgentChoice; executor: AgentChoice; partial: boolean; allowOpenSessions: boolean; withoutCriteria?: boolean };
+export type ReviewStartInput = { taskId: string; projectId: string; actorId: string; requestKey: string; reviewer: AgentChoice; fixes: FixChoices; partial: boolean; allowOpenSessions: boolean; withoutCriteria?: boolean };
 export type ReviewCycleServiceDeps = { cycles: Pick<ReviewCycleDao, "findOpen" | "findLatest" | "findByRequestKey" | "create" | "requestAction" | "view">; taskSets: Pick<TaskSetLoader, "load">; sessions: Pick<TerminalExecutionDao, "sessionsOf">; choices: Pick<WorktreeChoiceDao, "state">; projects: { findById(projectId: string): Promise<ProjectRecord | null> }; guard: Pick<TerminalOpenGuard, "assertServiceRunning" | "requireCheckout" | "assertSkills" | "assertTools">; agents: ReadonlySet<SessionAgent>; catalog: SessionCatalogStatus; hostId: string; planning: ReviewPlanningSource };
 
 export class ReviewCycleService {
@@ -28,7 +29,7 @@ export class ReviewCycleService {
     const [latest, set, sessions, facts] = await Promise.all([this.deps.cycles.findLatest(input.taskId), this.deps.taskSets.load(input.taskId), this.deps.sessions.sessionsOf(input.taskId), this.deps.planning.reviewFacts(input.taskId)]);
     const [cycle, agents] = await Promise.all([latest ? this.deps.cycles.view(latest.id) : Promise.resolve(null), this.agents()]);
     const tasks = set?.problem === null ? set.tasks : [];
-    return { cycle, defaults: reviewDefaults(latest), tasks: { total: tasks.length, completed: tasks.filter((task) => task.status === "completed").length }, activeSessions: sessions.filter((session) => isActiveSession(session.status)).length, agents, basis: latest?.basis ?? upcomingBasis(facts), criteria: criteriaView(facts) };
+    return { cycle, defaults: reviewDefaults(latest, cycle?.fixes), tasks: { total: tasks.length, completed: tasks.filter((task) => task.status === "completed").length }, activeSessions: sessions.filter((session) => isActiveSession(session.status)).length, agents, basis: latest?.basis ?? upcomingBasis(facts), criteria: criteriaView(facts) };
   }
 
   private async agents() {
@@ -44,7 +45,7 @@ export class ReviewCycleService {
     const [open, sessions] = await Promise.all([this.deps.cycles.findOpen(input.taskId), this.deps.sessions.sessionsOf(input.taskId)]);
     requireNoActiveCycle(open);
     requireNoOpenSessions(sessions.filter((session) => isActiveSession(session.status)).length, input.allowOpenSessions);
-    await requireReviewChoices({ guard: this.deps.guard, agents: this.deps.agents, catalog: this.deps.catalog, taskId: input.taskId, choices: [input.reviewer, input.executor] });
+    await requireReviewChoices({ guard: this.deps.guard, agents: this.deps.agents, catalog: this.deps.catalog, taskId: input.taskId, choices: [{ choice: input.reviewer }, { choice: input.fixes.default, type: "Padrão" }, ...input.fixes.byType.map(({ type, choice }) => ({ choice, type }))] });
     await this.deps.guard.assertServiceRunning();
     const project = await this.deps.projects.findById(input.projectId);
     if (!project) throw new TaskError("project_unavailable");
@@ -64,7 +65,7 @@ export class ReviewCycleService {
   }
 
   private async createCycle(input: ReviewStartInput, target: ReviewTarget) {
-    const cycle: NewReviewCycle = { taskId: input.taskId, projectId: input.projectId, hostId: this.deps.hostId, startedBy: input.actorId, requestKey: input.requestKey, reviewer: input.reviewer, executor: input.executor, tasksFolder: target.folder, partial: input.partial, basis: target.basis, criteriaId: target.criteriaId };
+    const cycle: NewReviewCycle = { taskId: input.taskId, projectId: input.projectId, hostId: this.deps.hostId, startedBy: input.actorId, requestKey: input.requestKey, reviewer: input.reviewer, executor: input.fixes.default, fixes: input.fixes, tasksFolder: target.folder, partial: input.partial, basis: target.basis, criteriaId: target.criteriaId };
     try {
       return await this.deps.cycles.create(cycle);
     } catch (error) {

@@ -46,7 +46,7 @@ export async function qaCycleWorld(options: Parameters<typeof readySetup>[0] = {
   const router = createTasksRouter(undefined, undefined, { qa: controller });
   const callerFor = (userId: string) => router.createCaller({ principal: { userId, sessionId: setup.sessionId }, requestId: "qa-test" });
   const input = (overrides: Partial<QaStartInput> = {}): QaStartInput => ({ taskId: setup.taskId, projectId: setup.project.id, actorId: setup.ownerId, requestKey: crypto.randomUUID(), qa: { agent: "claude", model: "opus", effort: "max" }, executor: { agent: "claude", model: "sonnet", effort: "high" }, confirmOpenSessions: false, ...overrides });
-  const reviewInput = (overrides: Partial<ReviewStartInput> = {}): ReviewStartInput => ({ taskId: setup.taskId, projectId: setup.project.id, actorId: setup.ownerId, requestKey: crypto.randomUUID(), reviewer: { agent: "claude", model: "opus", effort: "max" }, executor: { agent: "claude", model: "sonnet", effort: "high" }, partial: false, allowOpenSessions: false, ...overrides });
+  const reviewInput = (overrides: Partial<ReviewStartInput> = {}): ReviewStartInput => ({ taskId: setup.taskId, projectId: setup.project.id, actorId: setup.ownerId, requestKey: crypto.randomUUID(), reviewer: { agent: "claude", model: "opus", effort: "max" }, fixes: { default: { agent: "claude", model: "sonnet", effort: "high" }, byType: [] }, partial: false, allowOpenSessions: false, ...overrides });
   return { ...world, service, reviewService, controller, callerFor, input, reviewInput, hostId };
 }
 
