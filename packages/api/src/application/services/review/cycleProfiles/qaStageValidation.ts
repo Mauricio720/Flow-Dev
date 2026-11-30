@@ -34,13 +34,9 @@ function fieldsFrom(content: string | null) {
   return fields;
 }
 
-function updatedByTurn(input: QaStageReadInput, path: string) {
-  return input.edits.some((edit) => edit.path === path && edit.sessionId === input.sessionId && edit.at.getTime() > input.stepStartedAt.getTime());
-}
-
 function validReport(input: QaStageReadInput, path: string | null) {
   if (!path || !isSafeRelativePath(path) || !path.startsWith(QA_REPORT_DIRECTORY) || !path.endsWith(".md")) return false;
-  return !input.previousReportPaths.includes(path) && updatedByTurn(input, path);
+  return !input.previousReportPaths.includes(path) && wasUpdatedDuringStep(input, path);
 }
 
 function invalidDocumentReason(role: QaStageReadInput["role"], path: string) {
