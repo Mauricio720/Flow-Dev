@@ -20,7 +20,7 @@ Implementa, como funções puras, as regras da publicação: elegibilidade e mot
 
 ## Requisitos
 - REQ-001 e REQ-002 (com a RN-08 da spec `revisao-na-execucao-direta`): em qualquer rota, DEVE liberar só com o último ciclo de revisão `approved` ou `accepted`.
-- REQ-003: DEVE ficar indisponível com sessão do trabalho abrindo, rodando, sem confirmação ou com pergunta pendente, com publicação `publishing` ou com o trabalho encerrado.
+- REQ-003: DEVE ficar indisponível com sessão do trabalho abrindo, rodando ou sem confirmação, com publicação `publishing` ou com o trabalho encerrado.
 - REQ-004: ordem dos motivos: `no_issue` (premissa) → `work_closed` → `publishing` → `session_busy` → `review_not_approved`.
 - REQ-020: Publicar de novo segue a mesma regra (a existência de publicação aberta não libera nem bloqueia).
 - REQ-005: escolha da última publicação; sem publicação, Claude Code · Opus · Máximo.
@@ -84,7 +84,7 @@ Espelhe `application/services/review/reviewCycleRules.ts` (regra pura e seus tes
 - [ ] V-01a: rota PRD, último ciclo `approved`, sem sessão ocupada → `null` (liberada) · regra pura.
 - [ ] V-01b: rota Tech Spec, último ciclo `accepted` → `null` · regra pura.
 - [ ] V-01c: último ciclo `stopped`, `failed`, `reviewing`, `executing` ou `caveats`, e sem ciclo → `review_not_approved` · regra pura.
-- [ ] V-01d: ciclo `approved` e sessão do trabalho `opening`, `running`, sem confirmação ou com pergunta pendente → `session_busy`; sessão `waiting`, `interrupted` ou `ended` → `null` · regra pura.
+- [ ] V-01d: ciclo `approved` e sessão do trabalho `opening`, `running` ou sem confirmação → `session_busy`; sessão `asking`, `waiting`, `interrupted` ou `ended` → `null` · regra pura.
 - [ ] V-01e: ciclo `approved` e publicação `publishing` → `publishing` · regra pura.
 - [ ] V-01f: trabalho encerrado + publicação em andamento + sessão ocupada + ciclo `stopped` → `work_closed`; sem encerramento → `publishing`; sem publicação → `session_busy` (ordem do REQ-004) · regra pura.
 - [ ] V-01g: trabalho já Publicado e novo ciclo `reviewing` → `review_not_approved` (US-05 cen. 2) · regra pura.
