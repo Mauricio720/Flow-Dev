@@ -1,6 +1,7 @@
 import { access } from "node:fs/promises";
 import type { WorktreeRemoveResult, WorktreeRemoval, WorktreeTarget } from "../../application/worktrees/worktreeManager";
 import { runGit } from "../terminal/gitCommands";
+import { runProjectCleanup } from "./worktreeProjectCleanup";
 
 export async function inspectWorktreeRemoval(target: WorktreeTarget): Promise<WorktreeRemoval> {
   if (!(await exists(target.path))) return { kind: "blocked", reason: "missing" };
@@ -22,10 +23,12 @@ export async function inspectWorktreeRemoval(target: WorktreeTarget): Promise<Wo
 export async function removeGitWorktree(target: WorktreeTarget): Promise<WorktreeRemoveResult> {
   const check = await inspectWorktreeRemoval(target);
   if (check.kind === "blocked") return { kind: "refused", gitReason: check.reason };
+  const cleanup = await runProjectCleanup(target.path);
+  const cleanupFailure = cleanup.kind === "failed" ? { cleanupFailure: cleanup.reason } : {};
   const removed = await runGit(target.checkoutRoot, ["worktree", "remove", target.path]);
   if (!removed.ok) return { kind: "refused", gitReason: removed.stderr };
   const deleted = await runGit(target.checkoutRoot, ["branch", "-d", target.branch]);
-  return deleted.ok ? { kind: "removed", branchDeleted: true } : { kind: "removed", branchDeleted: false, gitReason: deleted.stderr };
+  return deleted.ok ? { kind: "removed", branchDeleted: true, ...cleanupFailure } : { kind: "removed", branchDeleted: false, gitReason: deleted.stderr, ...cleanupFailure };
 }
 
 async function exists(path: string) {

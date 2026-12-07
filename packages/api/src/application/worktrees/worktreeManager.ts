@@ -7,7 +7,7 @@ export type WorktreeFailure = { kind: "failed" };
 export type WorktreeInspection = WorktreeFolder | WorktreeConflict | WorktreeBranchBusy | WorktreeMissing;
 export type WorktreeEnsureResult = WorktreeFolder | WorktreeConflict | WorktreeBranchBusy | WorktreeFailure;
 export type WorktreeRemoval = { kind: "removable" } | { kind: "blocked"; reason: "dirty" | "unpushed" | "no_upstream" | "origin_unavailable" | "missing" };
-export type WorktreeRemoveResult = { kind: "removed"; branchDeleted: true } | { kind: "removed"; branchDeleted: false; gitReason: string } | { kind: "refused"; gitReason: string };
+export type WorktreeRemoveResult = ({ kind: "removed"; branchDeleted: true } | { kind: "removed"; branchDeleted: false; gitReason: string }) & { cleanupFailure?: string } | { kind: "refused"; gitReason: string };
 
 export interface WorktreeManager {
   inspect(target: WorktreeTarget): Promise<WorktreeInspection>;

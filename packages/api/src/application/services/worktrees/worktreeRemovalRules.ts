@@ -42,3 +42,7 @@ export function folderRefusedMessage(gitReason: string) {
 export function branchWarningOf(branch: string, gitReason: string) {
   return `Worktree removido; a branch ${branch} não pôde ser apagada: ${gitReason}`;
 }
+
+export function cleanupWarningOf(reason: string) {
+  return `Worktree removido, mas a limpeza do projeto (worktree:cleanup) falhou: ${reason}`;
+}

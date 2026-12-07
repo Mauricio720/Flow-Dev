@@ -16,11 +16,11 @@ describe("publication eligibility", () => {
     expect(publicationBlockReason({ ...ready, latestCycle: null })).toBe("review_not_approved");
   });
 
-  it.each(["opening", "running", "unconfirmed", "asking"] as const)("treats %s sessions as busy", (status) => {
+  it.each(["opening", "running", "unconfirmed"] as const)("treats %s sessions as busy", (status) => {
     expect(isSessionBusy(status)).toBe(true);
   });
 
-  it.each(["waiting", "interrupted", "ended", "launch_failed"] as const)("treats %s sessions as not busy", (status) => {
+  it.each(["asking", "waiting", "interrupted", "ended", "launch_failed"] as const)("treats %s sessions as not busy", (status) => {
     expect(isSessionBusy(status)).toBe(false);
   });
 

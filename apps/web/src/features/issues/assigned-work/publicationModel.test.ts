@@ -14,6 +14,11 @@ describe("publicationTabState", () => {
 
   it("hides the tab while publication is neither available nor started", () => {
     expect(publicationTabState(stageOf({ available: false, blockReason: "review_not_approved" }))).toBeNull();
+    expect(publicationTabState(stageOf({ available: false, blockReason: "no_issue" }))).toBeNull();
+  });
+
+  it("shows the tab with its reason when an approved work is blocked before publishing", () => {
+    expect(publicationTabState(stageOf({ available: false, blockReason: "session_busy" }))).toBe("yours");
   });
 });
 
