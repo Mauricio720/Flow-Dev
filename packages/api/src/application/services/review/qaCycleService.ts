@@ -13,7 +13,7 @@ import { TaskError } from "../tasks/taskErrors";
 import { requireReviewChoices } from "./reviewStartChecks";
 import { requireApprovedReview, requireNoCycle, requireSessionConfirmation } from "./qaStartChecks";
 import { allowedQaActions } from "./reviewCycleRules";
-import type { ReviewAction } from "./reviewCycleTypes";
+import { qaRetryAgentChange, type QaRetryChoices } from "./qaRetryAgents";
 
 export type QaStartInput = { taskId: string; projectId: string; actorId: string; requestKey: string; qa: AgentChoice; executor: AgentChoice; confirmOpenSessions: boolean };
 export type QaCycleServiceDeps = { cycles: Pick<ReviewCycleDao, "findOpen" | "findLatestByKind" | "findByRequestKey" | "create" | "viewQa" | "requestAction">; sessions: Pick<TerminalExecutionDao, "sessionsOf">; worker?: Pick<ReviewCycleWorkerDao, "sessionTurn">; choices: Pick<WorktreeChoiceDao, "state">; projects: { findById(projectId: string): Promise<ProjectRecord | null> }; guard: Pick<TerminalOpenGuard, "assertServiceRunning" | "requireCheckout" | "assertSkills" | "assertTools">; agents: ReadonlySet<SessionAgent>; catalog: SessionCatalogStatus; hostId: string };
@@ -51,16 +51,18 @@ export class QaCycleService {
     return this.create(input, approved);
   }
 
-  async request(input: { taskId: string; cycleId: string; revision: number; action: ReviewAction; by: string; at: Date }) {
+  async request(input: QaRetryChoices & { taskId: string; cycleId: string; revision: number; by: string; at: Date }) {
     const cycle = await this.deps.cycles.findLatestByKind(input.taskId, "qa");
     if (!cycle || cycle.id !== input.cycleId || cycle.revision !== input.revision) throw new TaskError("qa_cycle_changed");
     if (!allowedQaActions(cycle.state).includes(input.action)) throw new TaskError("review_action_invalid");
-    const updated = await this.deps.cycles.requestAction({ cycleId: cycle.id, revision: input.revision, action: input.action, by: input.by, at: input.at });
+    const agents = qaRetryAgentChange(cycle, input);
+    if (agents) await this.validateChoices({ taskId: input.taskId, qa: agents.reviewer, executor: agents.executor });
+    const updated = await this.deps.cycles.requestAction({ cycleId: cycle.id, revision: input.revision, action: input.action, by: input.by, at: input.at, agents });
     if (!updated) throw new TaskError("qa_cycle_changed");
     return { ok: true as const };
   }
 
-  private async validateChoices(input: QaStartInput) {
+  private async validateChoices(input: Pick<QaStartInput, "taskId" | "qa" | "executor">) {
     await requireReviewChoices({ guard: this.deps.guard, agents: this.deps.agents, catalog: this.deps.catalog, taskId: input.taskId, choices: [{ choice: input.qa }, { choice: input.executor }] });
   }
 

@@ -20,7 +20,7 @@ export function QaControls({ detail, view, agents, reader, stage, refresh }: Pro
     <div className="space-y-6">
       <QaCycleStatus cycle={cycle} reader={reader} />
       {cycle ? <QaSessionButton detail={detail} cycle={cycle} onMissing={refresh} /> : null}
-      {cycle && !reader ? <QaActions cycle={cycle} request={stage.request} /> : null}
+      {cycle && !reader ? <QaActions cycle={cycle} agents={agents} request={stage.request} /> : null}
       {!reader && qaCanStart(cycle) ? <QaStartForm key={cycle?.id ?? "none"} view={view} agents={agents} onStart={start} /> : null}
     </div>
   );

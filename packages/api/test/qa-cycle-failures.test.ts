@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { taskIssueClaims, taskReviewCycles, taskTerminalSessions, tasks } from "../src/infra/database/schema";
+import { taskIssueClaims, taskReviewCycles, taskTerminalMessages, taskTerminalSessions, tasks } from "../src/infra/database/schema";
 import { DrizzleReviewCycleWorkerDao } from "../src/infra/database/dao/review/drizzleReviewCycleWorkerDao";
 import { ReviewStepFailure } from "../src/application/services/review/reviewStepFailure";
 import { qaCycleWorkerWorld } from "./qa-cycle-support";
@@ -22,6 +22,20 @@ describe("QA cycle failures", () => {
     const stored = (await cycles.listForHost(world.worker.hostId)).find((candidate) => candidate.id === current.id)!;
     await new ReviewStepFailure({ cycles, now: world.clock.now, log: world.log }).run(stored);
     expect(await row(world)).toMatchObject({ state: "failed", stepRole: "qa", round: 1, failure: "A sessão foi interrompida ou encerrada antes de terminar a etapa." });
+  });
+
+  it("fails testing with the usage limit note when the account limit stopped the QA session", async () => {
+    const world = await qaCycleWorkerWorld(() => qaWithPlan([{ kind: "wait_message" }]));
+    await until(world, (current) => current.stepRole === "qa");
+    const current = await row(world);
+    world.clock.advance(1_000);
+    const limitNote = "Limite de uso da conta CLAUDE DEV atingido. Libera às 20:30; tente de novo depois disso ou use outra conta.";
+    await world.setup.database.insert(taskTerminalMessages).values({ sessionId: current.reviewSessionId!, role: "system", content: limitNote, occurredAt: world.clock.now() });
+    await world.setup.database.update(taskTerminalSessions).set({ status: "interrupted", lastSignalAt: world.clock.now() }).where(eq(taskTerminalSessions.id, current.reviewSessionId!));
+    const cycles = new DrizzleReviewCycleWorkerDao(world.setup.database);
+    const stored = (await cycles.listForHost(world.worker.hostId)).find((candidate) => candidate.id === current.id)!;
+    await new ReviewStepFailure({ cycles, now: world.clock.now, log: world.log }).run(stored);
+    expect(await row(world)).toMatchObject({ state: "failed", stepRole: "qa", failure: limitNote });
   });
 
   it("stops QA and ends both sessions when planning is no longer approved", async () => {

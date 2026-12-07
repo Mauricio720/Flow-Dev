@@ -27,6 +27,7 @@ export const QA_APPLYING = "Aplicando…";
 export const STOP_QA_LABEL = "Parar QA";
 export const END_QA_LABEL = "Encerrar QA";
 export const QA_RETRY_LABEL = "Tentar de novo";
+export const QA_RETRY_AGENTS_HINT = "Troque o agente ou o modelo antes de tentar de novo, se precisar. Quem mudar começa numa sessão nova.";
 export const QA_ACCEPT_LABEL = "Aceitar ressalvas";
 export const QA_FIX_LABEL = "Pedir correção";
 
