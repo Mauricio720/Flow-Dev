@@ -15,7 +15,7 @@ import { DrizzleTerminalSessionDao } from "../src/infra/database/dao/terminal/dr
 import { machineIdentity } from "../src/infra/terminal/machineIdentity";
 import { draft } from "./plan-support";
 import { silentLog } from "./plan-run-support";
-import { HOLD, leaveOpen, planRunWorkerWorld, planSessions, runRow, tickUntil, type PlanRunWorkerWorld } from "./plan-run-step-support";
+import { HOLD, ignoreContinuations, planRunWorkerWorld, planSessions, runRow, tickUntil, type PlanRunWorkerWorld } from "./plan-run-step-support";
 import { cycle } from "./session-worker-support";
 import { closeTaskFixture } from "./task-api-support";
 import { cleanupTerminalFolders } from "./terminal-support";
@@ -74,12 +74,12 @@ describe("PlanRunStep pause and resume", () => {
     await cycle(world);
     const failed = await runRow(world);
     expect(failed).toMatchObject({ state: "paused", pauseReason: "A Sessão 1 falhou ao abrir: o Claude Code não respondeu." });
-    script = leaveOpen("01");
+    script = ignoreContinuations("01");
     await world.service.resume(change(world, failed.revision));
     expect(await tickUntil(world, async () => (await runRow(world)).state === "paused")).toBe(true);
     const ended = await runRow(world);
     expect((await planSessions(world)).map((session) => session.planItemId)).toEqual([world.plan.items[0]!.id, world.plan.items[0]!.id]);
-    expect(ended).toMatchObject({ state: "paused", pauseReason: "A Sessão 1 terminou com tarefas não concluídas: 01." });
+    expect(ended).toMatchObject({ state: "paused", pauseReason: "A Sessão 1 terminou com tarefas não concluídas: 01. Ela parou de novo mesmo depois dos pedidos automáticos para continuar. Envie uma mensagem no terminal da sessão para ela seguir." });
     script = HOLD;
     await world.service.resume(change(world, ended.revision));
     await cycle(world);

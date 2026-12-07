@@ -8,6 +8,8 @@ import { TaskError } from "../tasks/taskErrors";
 import type { PlanLog } from "../tasks-set/planLog";
 import type { TaskSetLoader } from "../tasks-set/taskSetLoader";
 import { executionPromptOf, loadItem, requireStartable } from "./purposePlanItem";
+import { planItemStart, requireChoiceAllowed } from "./purposePlanItemStart";
+import type { SessionControlDao } from "../../terminal/sessionInteractionPorts";
 import { findSpec } from "./purposeSpecs";
 import { buildGenerationPrompt } from "./taskPlanPrompts";
 import type { SessionCatalogStatus } from "./sessionServiceStatus";
@@ -17,7 +19,8 @@ import type { RecentSessionChoiceDao } from "../../database/dao/recentSessionCho
 export type PurposeDeps = {
   specs: Pick<TaskSetReadDao, "specs">;
   loader: Pick<TaskSetLoader, "load">;
-  plans: Pick<ExecutionPlanDao, "find" | "markForced">;
+  plans: Pick<ExecutionPlanDao, "find" | "markForced" | "updateChoice">;
+  controls?: Pick<SessionControlDao, "requestEnd">;
   agents: ReadonlySet<SessionAgent>;
   catalog?: SessionCatalogStatus;
   recentChoices?: RecentSessionChoiceDao;
@@ -56,6 +59,8 @@ export class SessionPurposeResolver {
     if (!itemStart) return;
     const at = this.deps.now();
     await this.deps.plans.markForced({ itemId: itemStart.itemId, by: itemStart.force ? input.actorId : null, at: itemStart.force ? at : null });
+    if (itemStart.choice) await this.deps.plans.updateChoice({ itemId: itemStart.itemId, choice: itemStart.choice });
+    if (itemStart.replacesSessionId) await this.deps.controls?.requestEnd(itemStart.replacesSessionId, at);
     this.deps.log.itemStarted({ item: itemStart.itemId, session: input.sessionId, agent: columns.agent ?? null, model: columns.model ?? null, effort: columns.effort ?? null, force: itemStart.force });
   }
 
@@ -68,10 +73,10 @@ export class SessionPurposeResolver {
   private async planItem(taskId: string, purpose: Extract<OpenPurpose, { kind: "plan_item" }>): Promise<ResolvedPurpose> {
     const loaded = await loadItem(this.deps, { taskId, planItemId: purpose.planItemId });
     requireStartable(loaded);
-    await this.validateChoice(taskId, loaded.item.choice);
-    const blocked = loaded.readiness.blockedBy.length > 0 || loaded.readiness.waitingSessions.length > 0;
-    if (blocked && !purpose.force) throw new TaskError("plan_item_blocked");
-    return { columns: { purpose: "plan_item", planItemId: loaded.item.id, ...loaded.item.choice }, itemStart: { itemId: loaded.item.id, force: blocked } };
+    requireChoiceAllowed(loaded, purpose.choice);
+    const choice = purpose.choice ?? loaded.item.choice;
+    await this.validateChoice(taskId, choice);
+    return planItemStart(loaded, { choice, force: purpose.force === true });
   }
 
   private async availability(taskId: string) {

@@ -77,3 +77,18 @@ describe("Claude session choice", () => {
     await session.close();
   });
 });
+
+describe("Claude session usage limit", () => {
+  it("shows the limit text and ends the session as interrupted by the limit after the agent spoke", async () => {
+    Object.assign(sdk, { hold: new Promise(() => undefined), queries: 0 });
+    const said = (text: string) => ({ type: "assistant", parent_tool_use_id: null, message: { content: [{ type: "text", text }] } });
+    sdk.messages = [init("2.1.3"), said("trabalhando"), { ...said("You've hit your 5-hour limit"), error: "rate_limit" }];
+    const texts: string[] = [];
+    const exits: unknown[] = [];
+    const handlers = { onAssistantText: (text: string) => texts.push(text), onHook: () => undefined, onPermission: async () => ({ behavior: "deny" as const, message: "" }), onExit: (exit: unknown) => exits.push(exit) };
+    new AgentSdkSession({ sessionId: SESSION_ID, cwd: "/clone", contextDir: "/context", permissionMode: "ask_all", handlers, firstMessage: "oi" }, { locate: async () => "/bin/claude", env: {}, log });
+    await vi.waitFor(() => expect(exits).toEqual([{ kind: "crashed", detail: "You've hit your 5-hour limit", limit: true }]));
+    expect(texts).toEqual(["trabalhando", "You've hit your 5-hour limit"]);
+    sdk.hold = null;
+  });
+});

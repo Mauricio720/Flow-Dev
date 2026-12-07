@@ -12,9 +12,12 @@ import type { PlanRunPauser } from "./planRunPauser";
 import { decidePlanRun } from "./planRunSelection";
 import type { PlanRunDecision } from "./planRunSelection";
 import type { PlanRunStepStart } from "./planRunStepStart";
+import type { PlanRunContinuation } from "./planRunContinuation";
+import { continuedDecision } from "./planRunContinuedDecision";
+import type { CurrentSession } from "./planRunSelection";
 
-export type PlanRunStepDeps = { worker: PlanRunWorkerDao; runs: Pick<PlanRunDao, "transition">; guards: Pick<PlanRunGuards, "check">; starter: Pick<PlanRunStepStart, "start">; pauser: Pick<PlanRunPauser, "pause">; captureStop: (sessionId: string) => Promise<void>; controls: Pick<SessionControlDao, "requestEnd">; now: () => Date; hostId: string; log: PlanLog; notifications?: WorkNotificationRecorder };
-type Evaluation = { guarded: GuardedRun; items: PlanItemView[]; decision: PlanRunDecision };
+export type PlanRunStepDeps = { worker: PlanRunWorkerDao; runs: Pick<PlanRunDao, "transition">; guards: Pick<PlanRunGuards, "check">; starter: Pick<PlanRunStepStart, "start">; pauser: Pick<PlanRunPauser, "pause">; captureStop: (sessionId: string) => Promise<void>; controls: Pick<SessionControlDao, "requestEnd">; now: () => Date; hostId: string; log: PlanLog; notifications?: WorkNotificationRecorder; continuation: Pick<PlanRunContinuation, "continueSession"> };
+type Evaluation = { guarded: GuardedRun; items: PlanItemView[]; decision: PlanRunDecision; current: CurrentSession | null };
 
 const FIRST_POSITION = 1;
 
@@ -49,7 +52,7 @@ export class PlanRunStep implements TickStep {
     if (!guarded) return null;
     const items = buildPlanView({ plan: guarded.plan, set: guarded.set, canEdit: false, agents: [] }).items;
     const [working, current] = await Promise.all([this.deps.worker.agentWorking(run.taskId), this.current(run)]);
-    return { guarded, items, decision: decidePlanRun({ items, set: guarded.set, working, current }) };
+    return { guarded, items, current, decision: decidePlanRun({ items, set: guarded.set, working, current }) };
   }
 
   private async current(run: PlanRunRecord) {
@@ -59,7 +62,8 @@ export class PlanRunStep implements TickStep {
   }
 
   private async apply(run: PlanRunRecord, input: Evaluation) {
-    const { decision, items, guarded } = input;
+    const { items, guarded } = input;
+    const decision = await continuedDecision(this.deps.continuation, { taskId: run.taskId, runId: run.id, sessionId: run.currentSessionId, decision: input.decision, current: input.current, items, set: guarded.set });
     if (decision.kind === "pause") await this.deps.pauser.pause(run, decision);
     if (decision.kind === "complete") await this.completer.complete(run);
     if (decision.kind !== "start") return;

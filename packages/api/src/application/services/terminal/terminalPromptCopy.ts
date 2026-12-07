@@ -48,4 +48,5 @@ export const GENERATION_REQUEST = "Quebre em tarefas a spec";
 export const GENERATION_REVIEW_NOTE = "Salve os arquivos na pasta dela e pare para minha revisão. Não implemente.";
 export const EXECUTION_REQUEST = "Implemente, nesta ordem, as tarefas";
 export const EXECUTION_RULES = `Siga o "Como executar" do _tasks.md: uma mini-tarefa por vez; marque [x] e atualize o status no arquivo da tarefa e no _tasks.md só depois de rodar o "Pronto quando". Trabalhe até concluir todas essas tarefas, sem encerrar a resposta com trabalho pendente nem pedir confirmação para continuar. Pare ao terminar essas tarefas e não comece outras. Não faça commit, push nem PR sem eu pedir.`;
+export const CONTINUATION_NOTE = "Uma sessão anterior já trabalhou nessas tarefas e parou antes de terminar. Antes de mudar qualquer coisa, confira o estado atual do worktree (git status e git diff) e o registro de execução de cada tarefa, e continue de onde ela parou, sem refazer o que já está pronto.";
 export const ROOT_FOLDER_LOCATION = "na raiz do repositório";

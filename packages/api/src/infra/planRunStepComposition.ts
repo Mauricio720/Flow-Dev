@@ -1,4 +1,5 @@
 import { PausedPlanRunStep } from "../application/services/plan-run/pausedPlanRunStep";
+import { PlanRunContinuation } from "../application/services/plan-run/planRunContinuation";
 import { PlanRunCompleter } from "../application/services/plan-run/planRunCompleter";
 import { PlanRunGuards } from "../application/services/plan-run/planRunGuards";
 import { PlanRunPauser } from "../application/services/plan-run/planRunPauser";
@@ -19,6 +20,7 @@ export function buildPlanRunSteps(parts: WorkerParts, log: PlanLog = new Console
   const starter = new PlanRunStepStart({ runs, launcher: parts.reviewLauncher, pauser, log });
   const worker = new DrizzlePlanRunWorkerDao(database);
   const completer = new PlanRunCompleter({ worker, runs, controls: parts.control, now: parts.now, log });
-  const running = new PlanRunStep({ worker, runs, guards, starter, pauser, captureStop: (sessionId) => parts.recorder.captureStop(sessionId), controls: parts.control, now: parts.now, hostId: identity.hostId, log });
+  const continuation = new PlanRunContinuation({ worker, messages: parts.messages, log });
+  const running = new PlanRunStep({ worker, runs, guards, starter, pauser, continuation, captureStop: (sessionId) => parts.recorder.captureStop(sessionId), controls: parts.control, now: parts.now, hostId: identity.hostId, log });
   return [running, new PausedPlanRunStep({ worker, guards, completer, runs, log, hostId: identity.hostId })];
 }

@@ -7,6 +7,7 @@ export interface PlanLog {
   itemStarted(fields: PlanLogFields): void;
   runStarted(fields: PlanLogFields): void;
   runSessionStarted(fields: PlanLogFields): void;
+  runSessionContinued(fields: PlanLogFields): void;
   runPaused(fields: PlanLogFields): void;
   runResumed(fields: PlanLogFields): void;
   runCompleted(fields: PlanLogFields): void;
@@ -42,6 +43,10 @@ export class ConsolePlanLog implements PlanLog {
 
   runSessionStarted(fields: PlanLogFields) {
     console.info(formatPlanLog("run_session_started", fields));
+  }
+
+  runSessionContinued(fields: PlanLogFields) {
+    console.info(formatPlanLog("run_session_continued", fields));
   }
 
   runPaused(fields: PlanLogFields) {

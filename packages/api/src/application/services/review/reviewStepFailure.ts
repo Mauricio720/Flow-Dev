@@ -42,8 +42,14 @@ function sessionFailureReason(turn: ReviewSessionTurn | null, startedAt: Date, b
   if (!turn) return null;
   if (turn.status === "launch_failed" || turn.launchFailedAt) return turn.launchError ?? SESSION_STEP_INTERRUPTED;
   if (turn.interruptRequestedAt && turn.interruptRequestedAt > startedAt) return SESSION_STEP_INTERRUPTED;
-  if (turn.status === "interrupted" && turn.lastSignalAt > startedAt) return SESSION_STEP_INTERRUPTED;
-  return turn.status === "ended" ? batchReason ?? SESSION_STEP_INTERRUPTED : null;
+  if (turn.status === "interrupted" && turn.lastSignalAt > startedAt) return stopReason(turn, startedAt);
+  return turn.status === "ended" ? stopReason(turn, startedAt, batchReason) : null;
+}
+
+function stopReason(turn: ReviewSessionTurn, startedAt: Date, batchReason: string | null = null) {
+  const limit = turn.usageLimitNote;
+  if (limit && limit.at > startedAt) return limit.content;
+  return batchReason ?? SESSION_STEP_INTERRUPTED;
 }
 
 export function openFailureMessage(error: unknown) {

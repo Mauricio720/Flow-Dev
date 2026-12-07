@@ -17,7 +17,7 @@ export type ScriptStep =
   | { kind: "write_file"; path: string; content: string; shell?: boolean; pathFromPrompt?: string; encoding?: "utf8" | "base64" }
   | { kind: "wait_message" }
   | { kind: "end_turn" }
-  | { kind: "fail"; detail: string }
+  | { kind: "fail"; detail: string; limit?: true }
   | { kind: "crash" };
 
 export type ScriptContext = { sessionId: string; cwd: string; purpose: SessionPurposeKind };

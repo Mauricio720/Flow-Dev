@@ -52,7 +52,7 @@ describe("tasks.terminal.open for a plan session", () => {
     expect(world.runtime.starts[0]).toMatchObject({ sessionId, model: "sonnet", effort: "high" });
   });
 
-  it("V-37n rejects a choice sent inside the purpose of a plan session", async () => {
+  it("V-37n rejects a choice sent inside the purpose of a plan session that has not started yet", async () => {
     const world = await workerWorld();
     await seedTaskSet(world, { ids: ["task_01"] });
     const { items } = await seedStoredPlan(world, { items: [{ taskIds: ["task_01"] }] });

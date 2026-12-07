@@ -1,4 +1,4 @@
-import { and, eq, notInArray } from "drizzle-orm";
+import { and, eq, ne, notInArray } from "drizzle-orm";
 import { FINAL_SESSION_STATUSES } from "../../../../application/terminal/terminalSessionStatus";
 import { NO_ATTACHMENT_LINKS, type SessionAttachmentLinks } from "../../../../application/database/dao/terminalAttachmentLinks";
 import type { CreateTerminalSessionInput, CreatedTerminalSession, TerminalSessionDao } from "../../../../application/database/dao/terminalSessionDao";
@@ -41,8 +41,8 @@ export class DrizzleTerminalSessionDao implements TerminalSessionDao {
     });
   }
 
-  async hasActiveSession(taskId: string, userId: string) {
-    const filter = and(eq(taskTerminalSessions.taskId, taskId), eq(taskTerminalSessions.userId, userId), notInArray(taskTerminalSessions.status, [...FINAL_SESSION_STATUSES]));
+  async hasActiveSession(taskId: string, userId: string, exceptSessionId?: string) {
+    const filter = and(eq(taskTerminalSessions.taskId, taskId), eq(taskTerminalSessions.userId, userId), notInArray(taskTerminalSessions.status, [...FINAL_SESSION_STATUSES]), exceptSessionId ? ne(taskTerminalSessions.id, exceptSessionId) : undefined);
     const [row] = await this.database.select({ id: taskTerminalSessions.id }).from(taskTerminalSessions).where(filter).limit(1);
     return row !== undefined;
   }

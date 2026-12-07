@@ -5,7 +5,7 @@ import type { NewQaImage } from "./qaImageDao";
 import type { ReviewFixBatchRow } from "./reviewFixBatchDao";
 
 export type ReviewCycleNext = { state: ReviewCycleState; stepRole: CycleStepRole; round: number; stepStartedAt: Date | null; endedBy?: string | null; endedAt?: Date | null; failure?: string | null; stopReason?: string | null; attempt?: number; reviewSessionId?: string | null; executeSessionId?: string | null };
-export type ReviewSessionTurn = { taskId: string; projectId: string; checkoutPath: string; status: TerminalSessionStatus; interruptRequestedAt: Date | null; endRequestedAt: Date | null; endedAt: Date | null; launchFailedAt: Date | null; launchError: string | null; lastSignalAt: Date; lastTurnEndedAt: Date | null; pending: boolean; edits: { sessionId: string; path: string; at: Date }[] };
+export type ReviewSessionTurn = { taskId: string; projectId: string; checkoutPath: string; status: TerminalSessionStatus; interruptRequestedAt: Date | null; endRequestedAt: Date | null; endedAt: Date | null; launchFailedAt: Date | null; launchError: string | null; lastSignalAt: Date; lastTurnEndedAt: Date | null; usageLimitNote: { content: string; at: Date } | null; accountChanged: boolean; pending: boolean; edits: { sessionId: string; path: string; at: Date }[] };
 
 export interface ReviewCycleWorkerDao {
   listForHost(hostId: string): Promise<ReviewCycleRecord[]>;

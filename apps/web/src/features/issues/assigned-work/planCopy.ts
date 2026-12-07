@@ -35,6 +35,7 @@ export const startedPlaceText = (position: number) => `Sessão ${position} · ${
 export const START_LABEL = "Iniciar";
 export const START_ANYWAY_LABEL = "Iniciar mesmo assim";
 export const START_AGAIN_LABEL = "Iniciar de novo";
+export const CONTINUE_LABEL = "Continuar";
 export const READY_STATE = "Pronta";
 export const RUNNING_STATE = "Em execução";
 export const DONE_STATE = "Concluída";
@@ -49,6 +50,7 @@ export const forcedNoteText = (by: string, time: string) => `Iniciada com depend
 export const unfinishedText = (count: number) => `${count} ${count === 1 ? "tarefa não concluída" : "tarefas não concluídas"}`;
 export const blockedStateText = (waiting: string[]) => `Bloqueada: aguardando ${waiting.join(", ")}`;
 export const endedStateText = (unfinished: string) => `Encerrada · ${unfinished}`;
+export const interruptedStateText = (unfinished: string) => `Interrompida · ${unfinished}`;
 
 const ROOT_FOLDER_NAME = "a raiz do repositório";
 const folderName = (folder: string) => (folder === "" ? ROOT_FOLDER_NAME : folder);

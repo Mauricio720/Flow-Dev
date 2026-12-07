@@ -6,7 +6,7 @@ import type { StoredPlanItem } from "./planTypes";
 
 const edges: Array<[string, string]> = [["task_01", "task_02"]];
 const readinessOf = (item: StoredPlanItem, set: TaskSet, items: StoredPlanItem[] = [item]) => itemReadiness(item, { set, items });
-const sessionOf = (status: "running" | "ended" | "launch_failed"): StoredPlanItem["latestSession"] => ({ id: "session-1", status });
+const sessionOf = (status: "running" | "ended" | "launch_failed" | "interrupted"): StoredPlanItem["latestSession"] => ({ id: "session-1", status });
 
 describe("itemReadiness", () => {
   it("V-35g is ready when the dependency outside the item is completed, and blocked, naming the task and status, when it is open", () => {
@@ -27,6 +27,11 @@ describe("itemReadiness", () => {
     expect(readinessOf(storedItem({ id: "a", taskIds: ["task_01", "task_02"], started: true, latestSession: sessionOf("ended") }), set).state).toBe("ended");
     const allDone = taskSetOf({ ids: ["task_01", "task_02"], statuses: { task_01: "completed", task_02: "completed" } });
     expect(readinessOf(storedItem({ id: "a", taskIds: ["task_01", "task_02"], started: true, latestSession: sessionOf("running") }), allDone).state).toBe("done");
+  });
+
+  it("is interrupted, and startable again, when the latest session stopped without ending", () => {
+    const set = taskSetOf({ ids: ["task_01", "task_02"], statuses: { task_01: "completed" } });
+    expect(readinessOf(storedItem({ id: "a", taskIds: ["task_01", "task_02"], started: true, latestSession: sessionOf("interrupted") }), set)).toEqual({ state: "interrupted", blockedBy: [], waitingSessions: [] });
   });
 
   it("V-35i stays ended, with the open dependency in blockedBy, when the dependency outside the item is still open", () => {

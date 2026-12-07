@@ -44,4 +44,11 @@ describe("planIngestion in a plan session", () => {
     const plan = planIngestion({ session: sessionOf({ purpose }), summarized: editOf(path), now: NOW });
     expect(plan.events).toEqual([{ kind: "file_edit", summary: path, path, skill: null }]);
   });
+
+  it("keeps the Flow Dev skill active when the agent loads a helper skill before editing", () => {
+    const summarized: SummarizedHookEvent = { events: [{ kind: "skill", summary: "claude-api", path: null, skill: "claude-api" }, { kind: "file_edit", summary: "docs/specs/perfil/spec.md", path: "docs/specs/perfil/spec.md", skill: null }], claudeSessionId: null, endReason: null, captureTrigger: null };
+    const plan = planIngestion({ session: sessionOf({ purpose: "route", activeSkill: "spec-writer", captureFolder: null }), summarized, now: NOW });
+    expect(plan.events.map((event) => event.skill)).toEqual(["claude-api", "spec-writer"]);
+    expect(plan.changes).not.toHaveProperty("activeSkill");
+  });
 });

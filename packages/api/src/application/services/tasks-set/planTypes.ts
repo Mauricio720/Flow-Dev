@@ -2,7 +2,7 @@ import type { AgentChoice } from "../../terminal/sessionAgentCatalog";
 import type { TerminalSessionStatus } from "../../terminal/terminalSessionStatus";
 import type { ManifestEdge, TaskSet } from "./taskSetTypes";
 
-export type PlanItemState = "ready" | "blocked" | "running" | "ended" | "done" | "empty";
+export type PlanItemState = "ready" | "blocked" | "running" | "interrupted" | "ended" | "done" | "empty";
 export type PlanError = "plan_invalid_order" | "plan_task_unknown" | "plan_task_duplicated" | "plan_item_started" | "plan_limits" | "plan_after_order";
 
 export type PlanItemDraft = { id?: string; taskIds: string[]; choice: AgentChoice; after: number[] };

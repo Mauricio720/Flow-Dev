@@ -10,6 +10,7 @@ function PurposeChoice({ launch }: { launch: TerminalLaunch }) {
   const { preflight, purpose, choice } = launch;
   if (!preflight || !choice) return null;
   if (purpose.kind === "route") return <AgentChoiceField agents={preflight.agents} value={choice} onChange={launch.setChoice} disabled={launch.phase === "sending"} />;
+  if (purpose.kind === "plan_item" && purpose.continuing) return <AgentChoiceField agents={preflight.agents} value={choice} onChange={launch.setChoice} disabled={launch.phase === "sending"} />;
   if (purpose.kind === "plan_item") {
     return (
       <div className="space-y-2">

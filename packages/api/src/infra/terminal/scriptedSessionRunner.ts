@@ -49,7 +49,7 @@ export class ScriptedSessionRunner implements RuntimeHandle {
 
   private async run() {
     const { handlers, claudeSessionId, cwd, source, steps, firstMessage } = this.config;
-    if (steps[0]?.kind === "fail") return void this.exit({ kind: "failed", detail: steps[0].detail });
+    if (steps[0]?.kind === "fail") return void this.exit({ kind: "failed", detail: steps[0].detail, limit: steps[0].limit });
     handlers.onHook(sessionStartHook({ claudeSessionId, cwd, source }));
     this.push(firstMessage);
     this.buffered.shift();
@@ -65,7 +65,7 @@ export class ScriptedSessionRunner implements RuntimeHandle {
   private async execute(step: ScriptStep): Promise<"go" | "stop"> {
     if (this.skipping && step.kind !== "wait_message") return "go";
     switch (step.kind) {
-      case "fail": return this.exit({ kind: "failed", detail: step.detail });
+      case "fail": return this.exit({ kind: "failed", detail: step.detail, limit: step.limit });
       case "crash": return this.exit({ kind: "crashed" });
       case "wait_message": await this.waitMessage(); break;
       case "end_turn": this.config.handlers.onHook(sessionHook(this.config, { hook_event_name: "Stop" })); break;
@@ -92,7 +92,7 @@ export class ScriptedSessionRunner implements RuntimeHandle {
     this.buffered.shift();
   }
 
-  private exit(outcome: { kind: "failed" | "crashed"; detail?: string }): "stop" {
+  private exit(outcome: { kind: "failed" | "crashed"; detail?: string; limit?: true }): "stop" {
     this.closed = true;
     this.config.handlers.onExit(outcome);
     return "stop";

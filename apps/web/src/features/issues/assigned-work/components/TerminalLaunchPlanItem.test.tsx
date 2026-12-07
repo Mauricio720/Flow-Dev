@@ -49,4 +49,16 @@ describe("TerminalLaunchDialog for a plan session", () => {
     expect((within(dialog).getByRole("button", { name: "Iniciar sessão" }) as HTMLButtonElement).disabled).toBe(true);
     expect(open).not.toHaveBeenCalled();
   });
+
+  it("lets the person switch the agent and model when continuing an interrupted session, and sends the new choice", async () => {
+    open.mockResolvedValue({ sessionId: "s2", unavailableIssueImages: 0 });
+    const dialog = await openFor({ kind: "plan_item", planItemId: ITEM, continuing: true }, { choice: { agent: "codex", model: "gpt-6.1-sol", effort: "high" }, agents: AGENTS });
+    await userEvent.click(within(dialog).getByRole("radio", { name: /Claude Code/ }));
+    await userEvent.selectOptions(within(dialog).getByLabelText("Modelo"), "sonnet");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Iniciar sessão" }));
+    await waitFor(() => expect(open).toHaveBeenCalledOnce());
+    const sent = open.mock.calls[0]![0];
+    expect(sent.purpose).toMatchObject({ kind: "plan_item", planItemId: ITEM, choice: { agent: "claude", model: "sonnet" } });
+    expect(preflight).toHaveBeenCalledWith({ projectId: P, taskId: T, purpose: { kind: "plan_item", planItemId: ITEM } });
+  });
 });

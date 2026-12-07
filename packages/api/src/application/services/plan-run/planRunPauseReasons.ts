@@ -15,6 +15,14 @@ export function unfinishedMessage(position: number, openNumbers: string[]) {
   return `A Sessão ${position} terminou com tarefas não concluídas: ${openNumbers.join(", ")}.`;
 }
 
+export function questionStopMessage(position: number) {
+  return `A Sessão ${position} parou com uma pergunta para você. Responda no terminal da sessão.`;
+}
+
+export function exhaustedContinuationMessage(position: number, openNumbers: string[]) {
+  return `${unfinishedMessage(position, openNumbers)} Ela parou de novo mesmo depois dos pedidos automáticos para continuar. Envie uma mensagem no terminal da sessão para ela seguir.`;
+}
+
 export function launchFailedMessage(position: number, launchError: string | null) {
   return `A Sessão ${position} falhou ao abrir: ${(launchError ?? "motivo desconhecido").replace(TRAILING_PERIOD, "")}.`;
 }
@@ -36,6 +44,7 @@ function waitSentence(item: PlanItemView, context: { items: PlanItemView[]; set:
 
 function missingSentence(item: PlanItemView, position: number, context: { items: PlanItemView[]; set: TaskSet }) {
   if (item.state === "ended") return `A Sessão ${position} foi encerrada com tarefas não concluídas.`;
+  if (item.state === "interrupted") return `A Sessão ${position} foi interrompida com tarefas não concluídas.`;
   if (item.state === "blocked") return `A Sessão ${position} ${waitSentence(item, context)}`;
   return null;
 }

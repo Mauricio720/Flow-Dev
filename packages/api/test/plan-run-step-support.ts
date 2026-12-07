@@ -15,6 +15,9 @@ const MAX_TICKS = 8;
 
 export const completeTask = (number: string): ScriptStep[] => [{ kind: "write_file", path: `${FOLDER}/task_${number}.md`, content: taskFileWith({ status: "completed", minis: [true] }) }, { kind: "end_turn" }, { kind: "wait_message" }];
 export const leaveOpen = (number: string): ScriptStep[] => [{ kind: "write_file", path: `${FOLDER}/task_${number}.md`, content: taskFileWith({ status: "in_progress", minis: [false] }) }, { kind: "end_turn" }, { kind: "wait_message" }];
+const END_TURN_AGAIN: ScriptStep[] = [{ kind: "end_turn" }, { kind: "wait_message" }];
+export const ignoreContinuations = (number: string): ScriptStep[] => [...leaveOpen(number), ...END_TURN_AGAIN, ...END_TURN_AGAIN];
+export const finishAfterContinuation = (number: string): ScriptStep[] => [...leaveOpen(number), ...completeTask(number)];
 export const HOLD: ScriptStep[] = [{ kind: "wait_message" }];
 
 type Scripts = (context: ScriptContext, index: number) => ScriptStep[];

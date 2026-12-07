@@ -7,6 +7,7 @@ import type { PlanItemState, StoredPlanItem } from "../tasks-set/planTypes";
 import type { TaskSetLoader } from "../tasks-set/taskSetLoader";
 import type { TaskSet } from "../tasks-set/taskSetTypes";
 import { buildExecutionPrompt } from "./taskPlanPrompts";
+import { CONTINUATION_NOTE } from "./terminalPromptCopy";
 
 const UNSTARTABLE_STATES: ReadonlySet<PlanItemState> = new Set(["running", "done", "empty"]);
 
@@ -29,5 +30,6 @@ export function requireStartable({ readiness }: LoadedItem) {
 
 export function executionPromptOf({ item, set }: LoadedItem) {
   const paths = remainingTasks(item, set).flatMap((taskId) => set.tasks.find((task) => task.id === taskId)?.path ?? []);
-  return buildExecutionPrompt({ folder: set.folder, taskPaths: paths });
+  const prompt = buildExecutionPrompt({ folder: set.folder, taskPaths: paths });
+  return item.latestSession ? `${prompt} ${CONTINUATION_NOTE}` : prompt;
 }
