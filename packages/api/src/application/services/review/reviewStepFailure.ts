@@ -33,7 +33,7 @@ export class ReviewStepFailure {
     const { cycle, role, sessionId, reason, at, batch } = input;
     const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: "failed", stepRole: role, round: cycle.round, stepStartedAt: cycle.stepStartedAt ?? at, failure: reason } });
     if (!updated) return;
-    await recordReviewFailure({ notifications: this.deps.notifications, cycle });
+    await recordReviewFailure({ notifications: this.deps.notifications, cycle, detail: reason });
     logReview(this.deps.log, "step_failed", { cycleId: cycle.id, taskId: cycle.taskId, round: cycle.round, role, sessionId, durationMs: elapsedMs(cycle.stepStartedAt ?? cycle.startedAt, at), reason, ...(batch ? { number: batch.number, label: batch.label } : {}) });
   }
 }

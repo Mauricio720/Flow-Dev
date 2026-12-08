@@ -31,7 +31,7 @@ export function buildReviewStep(parts: WorkerParts) {
   const loader = new ReviewStageLoader({ cycles: parts.reviewCycles, files, captureStop: (sessionId, extra) => recorder.captureStop(sessionId, extra) });
   const images = new QaImageCapture({ files, images: new DrizzleQaImageDao(parts.database) });
   const qaRoundRecorder = new QaRoundRecorder({ cycles: parts.reviewCycles, images, log });
-  const qa = new QaStepTurn({ cycles: parts.reviewCycles, loader, recorder: qaRoundRecorder, open, messenger, finisher, now, log });
+  const qa = new QaStepTurn({ cycles: parts.reviewCycles, loader, recorder: qaRoundRecorder, open, messenger, finisher, now, log, notifications });
   const fixes = new ReviewFixBatches({ reports: parts.reviewCycles, batches, open, messenger, log, now });
   const batchTurn = new ReviewStepBatchTurn({ cycles: parts.reviewCycles, loader, fixes, now });
   const turn = new ReviewStepTurn({ cycles: parts.reviewCycles, loader, batchTurn, qa, open, messenger, finisher, fixes, now, log, notifications });

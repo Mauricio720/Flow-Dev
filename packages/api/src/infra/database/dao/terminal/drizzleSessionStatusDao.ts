@@ -22,7 +22,8 @@ export class DrizzleSessionStatusDao implements SessionStatusDao {
       if (!row) return null;
       const from = row.status as TerminalSessionStatus;
       const to = applySessionSignal(from, signal);
-      if (!to || to === from) return null;
+      if (!to) return null;
+      if (to === from) return signal === "request_opened" && to === "asking" ? { from, to } : null;
       await tx.update(sessions).set({ status: to }).where(eq(sessions.id, sessionId));
       return { from, to };
     });

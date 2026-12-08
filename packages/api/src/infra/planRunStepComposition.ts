@@ -19,8 +19,8 @@ export function buildPlanRunSteps(parts: WorkerParts, log: PlanLog = new Console
   const guards = new PlanRunGuards({ claims: parts.reviewClaims, planning: parts.sessions, plans: new DrizzleExecutionPlanDao(database), loader: parts.reviewTaskSets, pauser });
   const starter = new PlanRunStepStart({ runs, launcher: parts.reviewLauncher, pauser, log });
   const worker = new DrizzlePlanRunWorkerDao(database);
-  const completer = new PlanRunCompleter({ worker, runs, controls: parts.control, now: parts.now, log });
+  const completer = new PlanRunCompleter({ worker, runs, controls: parts.control, now: parts.now, log, notifications: parts.notifications });
   const continuation = new PlanRunContinuation({ worker, messages: parts.messages, log });
-  const running = new PlanRunStep({ worker, runs, guards, starter, pauser, continuation, captureStop: (sessionId) => parts.recorder.captureStop(sessionId), controls: parts.control, now: parts.now, hostId: identity.hostId, log });
+  const running = new PlanRunStep({ worker, runs, guards, starter, pauser, continuation, captureStop: (sessionId) => parts.recorder.captureStop(sessionId), controls: parts.control, now: parts.now, hostId: identity.hostId, log, notifications });
   return [running, new PausedPlanRunStep({ worker, guards, completer, runs, log, hostId: identity.hostId })];
 }

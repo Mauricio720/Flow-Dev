@@ -55,7 +55,8 @@ export class CriteriaService {
     const result = await this.deps.criteria.insertPending({ taskId: context.session.taskId, planningDecisionId: accepted.decisionId, sessionId: input.sessionId, path, artifactId: captured.artifactId, artifactVersion: captured.version, proposedAt: this.deps.now() });
     if (!result.created) return { kind: "ignored" };
     this.deps.log.info("criteria.proposed", { sessionId: input.sessionId, taskId: context.session.taskId, criteriaId: result.record.id, path, version: captured.version });
-    await this.deps.notifications?.record({ code: "EV-03", projectId: context.session.projectId, taskId: context.session.taskId, occurrence: result.record.id, refs: { criteriaId: result.record.id } });
+    const text = await this.deps.criteria.capturedContent(result.record);
+    await this.deps.notifications?.record({ code: "EV-03", projectId: context.session.projectId, taskId: context.session.taskId, occurrence: result.record.id, refs: { criteriaId: result.record.id }, ...(text ? { detail: { kind: "text", text } } : {}) });
     return { kind: "proposed", criteriaId: result.record.id };
   }
 

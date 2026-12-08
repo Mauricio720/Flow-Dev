@@ -44,6 +44,7 @@ export interface SessionMessageDao {
   listUndelivered(sessionId: string): Promise<SessionMessageRecord[]>;
   markDelivered(messageIds: string[], at: Date): Promise<void>;
   markUndelivered(messageIds: string[]): Promise<void>;
+  latestUsageLimitNote?(sessionId: string): Promise<{ content: string; at: Date } | null>;
 }
 
 export interface SessionRequestDao {

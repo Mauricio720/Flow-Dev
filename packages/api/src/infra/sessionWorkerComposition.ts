@@ -29,7 +29,7 @@ function buildSteps(parts: WorkerParts) {
   const { identity, log, now, registry, messages, status, cancellation, control, handlers, context, runtimes, recorder, accountGate } = parts;
   const starter = new SessionStarter({ sessions: parts.sessions, context, runtimes, handlers, registry, log, accountGate });
   return [
-    new OrphanRecoveryStep({ control, messages, cancellation, identity, now, log }),
+    new OrphanRecoveryStep({ control, messages, cancellation, identity, now, log, sessions: parts.sessions, notifications: parts.notifications }),
     new OpeningStep({ control, starter, identity, log }),
     new SessionResumeStep({ status, messages, runtimes, handlers, registry, context, exit: parts.exit, cancellation, identity, now, log, accountGate }),
     new MessageDeliveryStep({ registry, messages, sessions: parts.sessions, status, cancellation, flush: () => handlers.flush(), now, log }),

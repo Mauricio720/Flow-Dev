@@ -6,11 +6,13 @@ import { handoverExecution, handoverReview } from "./cycleTurnHandover";
 import { loadReviewTurn, recordCycleRound, turnTransition } from "./cycleTurnProfile";
 import { failReviewTurn } from "./reviewStepTurnFailure";
 import { logStageRead } from "./reviewLog";
+import { recordReviewFailure, recordReviewOutcome } from "./reviewNotification";
+import type { WorkNotificationRecorder } from "../notifications/workNotificationRecorder";
 
-export type QaStepTurnDeps = CycleTurnDeps;
+export type QaStepTurnDeps = CycleTurnDeps & { notifications?: WorkNotificationRecorder };
 
 export class QaStepTurn {
-  constructor(private readonly deps: CycleTurnDeps) {}
+  constructor(private readonly deps: QaStepTurnDeps) {}
 
   async run(cycle: ReviewCycleRecord) {
     if (!cycle.stepStartedAt || cycle.pendingAction) return;
@@ -33,6 +35,8 @@ export class QaStepTurn {
     const waits = next.ends || next.state === "caveats";
     const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: next.state, stepRole: next.role, round: next.round, stepStartedAt: waits ? null : at, endedBy: next.ends ? null : undefined, endedAt: next.ends ? at : undefined, failure: null } });
     if (!updated) return;
+    const report = loaded.reportVersionId ? await this.deps.cycles.reportContentVersion(loaded.reportVersionId) : null;
+    await recordReviewOutcome({ notifications: this.deps.notifications, cycle, state: next.state, round: next.round, detail: report ?? undefined });
     logStageRead(this.deps.log, { cycle, role: cycle.stepRole, sessionId: cycle.reviewSessionId!, stage: loaded.stage, reportPath: loaded.reportPath, at });
     if (next.state === "executing") await handoverExecution(this.deps, { cycle: updated, reportPath: loaded.reportPath, at });
     if (next.ends) await this.deps.finisher.finish(updated, at);
@@ -69,7 +73,10 @@ export class QaStepTurn {
     const next = turnTransition(cycle, "bloqueada");
     const failure = `O QA não conseguiu testar: ${reason ?? "motivo não informado"}`;
     const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: next.state, stepRole: next.role, round: next.round, stepStartedAt: turn.lastTurnEndedAt, failure } });
-    if (updated) logStageRead(this.deps.log, { cycle, role: cycle.stepRole, sessionId: cycle.reviewSessionId!, stage: "bloqueada", reportPath: null, at });
+    if (updated) {
+      await recordReviewFailure({ notifications: this.deps.notifications, cycle, detail: failure });
+      logStageRead(this.deps.log, { cycle, role: cycle.stepRole, sessionId: cycle.reviewSessionId!, stage: "bloqueada", reportPath: null, at });
+    }
   }
 
   private fail(cycle: ReviewCycleRecord, turn: ReviewSessionTurn, reason: string) {

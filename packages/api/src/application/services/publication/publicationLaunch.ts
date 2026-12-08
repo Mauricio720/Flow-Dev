@@ -25,7 +25,7 @@ export async function launchPublication(input: { record: PublicationRecord; task
     const reason = launchFailedReason(error instanceof TaskError ? taskErrorMessage(error.reason, error.fieldErrors) : error instanceof Error ? error.message : "erro desconhecido");
     const at = input.now();
     await input.publications.finish({ id: input.record.id, revision: input.record.revision, state: "blocked", prUrl: null, reason, report: null, at });
-    await recordPublicationOutcome({ notifications: input.notifications, record: input.record, outcome: { state: "blocked", prUrl: null } });
+    await recordPublicationOutcome({ notifications: input.notifications, record: input.record, outcome: { state: "blocked", prUrl: null, reason } });
     input.logFinished({ publicationId: input.record.id, taskId: input.record.taskId, sessionId: null, state: "blocked", durationMs: Math.max(0, at.getTime() - input.record.startedAt.getTime()), reason: "launch_failed" });
     return publicationView({ ...input.record, state: "blocked", reason, finishedAt: at }, input.task.repository)!;
   }

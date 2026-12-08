@@ -4,6 +4,7 @@ import { NO_ATTACHMENT_LINKS, type SessionAttachmentLinks } from "../../../../ap
 import type { CreateTerminalSessionInput, CreatedTerminalSession, TerminalSessionDao } from "../../../../application/database/dao/terminalSessionDao";
 import type { Database } from "../../client";
 import { taskTerminalSessions } from "../../schema";
+import { isUsageLimitNote } from "../../../../application/services/terminal/usageLimitNote";
 import { linkAttachments, releaseAttachments } from "./terminalAttachmentLinks";
 import { readLastOpened } from "./terminalLastOpened";
 import { readApprovedPlanning } from "./terminalPromptSource";
@@ -56,11 +57,11 @@ export class DrizzleTerminalSessionDao implements TerminalSessionDao {
   async markLaunchFailed(sessionId: string, reason: string) {
     const failed = await this.database.transaction(async (tx) => {
       const database = tx as unknown as Database;
-      const [row] = await database.update(taskTerminalSessions).set({ launchFailedAt: new Date(), launchError: reason, status: LAUNCH_FAILED_STATUS }).where(eq(taskTerminalSessions.id, sessionId)).returning({ taskId: taskTerminalSessions.taskId, projectId: taskTerminalSessions.projectId });
+      const [row] = await database.update(taskTerminalSessions).set({ launchFailedAt: new Date(), launchError: reason, status: LAUNCH_FAILED_STATUS }).where(eq(taskTerminalSessions.id, sessionId)).returning({ taskId: taskTerminalSessions.taskId, projectId: taskTerminalSessions.projectId, launchError: taskTerminalSessions.launchError });
       await releaseAttachments(database, sessionId);
       return row;
     });
-    if (failed) await this.notifications?.record({ code: "EV-13", projectId: failed.projectId, taskId: failed.taskId, occurrence: sessionId, refs: { sessionId } });
+    if (failed) await this.notifications?.record({ code: isUsageLimitNote(reason) ? "EV-20" : "EV-13", projectId: failed.projectId, taskId: failed.taskId, occurrence: sessionId, refs: { sessionId }, ...(failed.launchError ? { detail: { kind: "text", text: failed.launchError } } : {}) });
   }
 
   async markPrepared(sessionId: string, at: Date) {

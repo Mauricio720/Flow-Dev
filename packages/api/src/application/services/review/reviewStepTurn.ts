@@ -20,7 +20,7 @@ import type { WorkNotificationRecorder } from "../notifications/workNotification
 const REVIEW_EXECUTION_STAGE = "review";
 const INCOMPATIBLE_EXECUTION_STAGE = "A execução terminou com uma etapa incompatível com Revisão.";
 
-type TurnDao = Pick<ReviewCycleWorkerDao, "sessionTurn" | "openRound" | "recordReview" | "recordExecution" | "transition" | "previousReportPath">;
+type TurnDao = Pick<ReviewCycleWorkerDao, "sessionTurn" | "openRound" | "recordReview" | "recordExecution" | "transition" | "previousReportPath" | "reportContentVersion">;
 type ReviewedRound = { cycle: ReviewCycleRecord; reportPath: string; reportVersionId: string; verdict: ReviewVerdict; at: Date };
 
 export type ReviewStepTurnDeps = { cycles: TurnDao; loader: Pick<ReviewStageLoader, "review">; batchTurn: Pick<ReviewStepBatchTurn, "run">; qa: Pick<QaStepTurn, "run">; open: Pick<ReviewStepOpen, "open">; messenger: Pick<ReviewMessenger, "send">; finisher: Pick<ReviewCycleFinisher, "finish">; fixes: Pick<ReviewFixBatches, "plan" | "start">; now: () => Date; log: SessionLog; notifications?: WorkNotificationRecorder };
@@ -49,7 +49,8 @@ export class ReviewStepTurn {
     await this.recordReview({ cycle, reportPath: loaded.reportPath, reportVersionId: loaded.reportVersionId, verdict: next.verdict!, at });
     const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: next.state, stepRole: next.role, round: next.round, stepStartedAt: waitsForOperator(next) ? null : at, endedBy: next.ends ? null : undefined, endedAt: next.ends ? at : undefined, failure: null } });
     if (!updated) return;
-    await recordReviewOutcome({ notifications: this.deps.notifications, cycle, state: next.state, round: next.round });
+    const report = loaded.reportVersionId ? await this.deps.cycles.reportContentVersion(loaded.reportVersionId) : null;
+    await recordReviewOutcome({ notifications: this.deps.notifications, cycle, state: next.state, round: next.round, detail: report ?? undefined });
     logStageRead(this.deps.log, { cycle, role: "review", sessionId: cycle.reviewSessionId!, stage: loaded.stage, reportPath: loaded.reportPath, at });
     if (next.state === "executing") await continueExecution({ previous: cycle, updated, reportPath: loaded.reportPath, reportVersionId: loaded.reportVersionId, at, fixes: this.deps.fixes, open: this.deps.open, messenger: this.deps.messenger });
     if (next.ends) await this.deps.finisher.finish(updated, at);
@@ -89,7 +90,6 @@ export class ReviewStepTurn {
     await this.deps.cycles.openRound({ cycleId: cycle.id, number: cycle.round, reviewSessionId: cycle.reviewSessionId, executeSessionId: cycle.executeSessionId });
     await this.deps.cycles.recordReview({ cycleId: cycle.id, number: cycle.round, verdict, reportPath, reportVersionId, reviewSessionId: cycle.reviewSessionId!, reviewedAt: at });
   }
-
 }
 
 async function continueReview(input: { cycle: ReviewCycleRecord; at: Date; open: Pick<ReviewStepOpen, "open">; messenger: Pick<ReviewMessenger, "send"> }) {

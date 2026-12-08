@@ -22,6 +22,7 @@ describe("review, plan and publication notification points", () => {
     const caveats = await tickReviewUntil(world, (current) => current.state === "caveats");
     const rows = await recordedDeliveries(world.setup.database);
     expect(rows.map((row) => [row.kind, row.occurrenceKey, row.refs])).toEqual([["EV-05", `EV-05:${world.setup.taskId}:${caveats.id}:1`, { cycleId: caveats.id, round: 1 }]]);
+    expect(rows[0]!.content.detail).toEqual({ kind: "text", text: "Relatório de ressalvas" });
   });
 
   it("V-07b records EV-10 when the review is approved", async () => {
@@ -35,6 +36,7 @@ describe("review, plan and publication notification points", () => {
     const failed = await tickReviewUntil(world, (current) => current.state === "failed");
     const rows = await recordedDeliveries(world.setup.database);
     expect(rows.map((row) => [row.kind, row.refs])).toEqual([["EV-15", { cycleId: failed.id, round: 1 }]]);
+    expect(rows[0]!.content.detail).toEqual({ kind: "text", text: expect.any(String) });
   });
 
   it("V-07i records nothing when the operator accepts the approved review", async () => {
@@ -61,7 +63,9 @@ describe("review, plan and publication notification points", () => {
     await world.start();
     await tickUntil(world, async () => (await runRow(world)).state === "completed");
     const run = await runRow(world);
-    expect((await recordedDeliveries(world.setup.database)).map((row) => [row.kind, row.occurrenceKey, row.refs])).toEqual([["EV-08", `EV-08:${world.setup.taskId}:${run.id}`, { planRunId: run.id }]]);
+    const [delivery] = await recordedDeliveries(world.setup.database);
+    expect(delivery).toMatchObject({ kind: "EV-08", occurrenceKey: `EV-08:${world.setup.taskId}:${run.id}`, refs: { planRunId: run.id } });
+    expect(delivery!.content.detail).toBeUndefined();
   });
 
   it("V-07e records EV-14 when the system pauses the plan run", async () => {

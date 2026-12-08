@@ -77,7 +77,7 @@ export function buildWorkerParts(database: Database, overrides: WorkerOverrides)
   const pending = new PendingRequestRegistry();
   const gate = new SessionRequestGate();
   const cancellation = new RequestCancellation({ requests, registry: pending, gate, now });
-  const exit = new SessionExitHandling({ sessions, status, messages, cancellation, registry, now, log, accounts: account.accounts });
+  const exit = new SessionExitHandling({ sessions, status, messages, cancellation, registry, now, log, accounts: account.accounts, notifications });
   const tracker = new InflightTracker();
   const broker = new SessionRequestBroker({ requests, status, registry: pending, tracker, gate, log, notifications });
   const secretAnswerReceiver = new SecretAnswerReceiver({ requests, status, registry: pending, gate });
