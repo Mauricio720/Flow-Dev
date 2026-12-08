@@ -1,5 +1,4 @@
 import { TEST_TOKEN_SECRET } from "./support/notificationTokenSecret";
-import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { EmailSendError } from "../src/application/notifications/emailSender";
 import { createNotificationDispatcher } from "../src/application/services/notifications/notificationDispatcher";
@@ -9,11 +8,15 @@ import { DrizzleNotificationDeliveryDao } from "../src/infra/database/dao/notifi
 import { DrizzleNotificationSettingsDao } from "../src/infra/database/dao/notifications/drizzleNotificationSettingsDao";
 import { DrizzleNotificationRelevanceDao } from "../src/infra/database/dao/notifications/drizzleNotificationRelevanceDao";
 import { DrizzleIssueClaimDao } from "../src/infra/database/dao/assigned-issues/drizzleIssueClaimDao";
+import { createNotificationChannelPreferences } from "../src/application/services/notifications/notificationChannelPreferences";
+import { DrizzleNotificationChannelsDao } from "../src/infra/database/dao/notifications/drizzleNotificationChannelsDao";
 import { InMemoryEmailSender } from "./support/inMemoryEmailSender";
 import { publishedTask } from "./planning-support";
 import { closeTaskFixture } from "./task-api-support";
 
 const startedAt = new Date("2026-11-30T12:00:00Z");
+
+const emailFailureShownOnScreen = async (setup: Awaited<ReturnType<typeof retryFixture>>) => (await createNotificationChannelPreferences({ channels: setup.channelRecords }).readChannels(setup.ownerId)).email.lastFailureAt;
 
 async function retryFixture() {
   const setup = await publishedTask();
@@ -22,8 +25,9 @@ async function retryFixture() {
   const sender = new InMemoryEmailSender();
   const deliveries = new DrizzleNotificationDeliveryDao(setup.database);
   const settings = new DrizzleNotificationSettingsDao(setup.database);
-  const dispatcher = (clock: () => Date) => createNotificationDispatcher({ deliveries, settings, claims: new DrizzleIssueClaimDao(setup.database), relevance: createNotificationRelevance(new DrizzleNotificationRelevanceDao(setup.database)), sender, clock, log: () => {}, configured: true, tokenSecret: TEST_TOKEN_SECRET, baseUrl: "https://flow.example" });
-  return { ...setup, sender, dispatcher };
+  const channelRecords = new DrizzleNotificationChannelsDao(setup.database);
+  const dispatcher = (clock: () => Date) => createNotificationDispatcher({ deliveries, settings, channelRecords, claims: new DrizzleIssueClaimDao(setup.database), relevance: createNotificationRelevance(new DrizzleNotificationRelevanceDao(setup.database)), sender, clock, log: () => {}, configured: true, tokenSecret: TEST_TOKEN_SECRET, baseUrl: "https://flow.example" });
+  return { ...setup, sender, dispatcher, channelRecords };
 }
 
 describe("notification dispatch retries", () => {
@@ -41,9 +45,8 @@ describe("notification dispatch retries", () => {
       const thirdAt = new Date(secondAt.getTime() + 300_000);
       await setup.dispatcher(() => thirdAt).tick();
       [row] = await setup.database.select().from(notificationDeliveries);
-      const [settings] = await setup.database.select().from(userNotificationSettings);
       expect(row).toMatchObject({ state: "failed", attempts: 3, lastError: "rate_limited" });
-      expect(settings.lastFailureAt).toEqual(thirdAt);
+      expect(await emailFailureShownOnScreen(setup)).toEqual(thirdAt);
     } finally { await closeTaskFixture(); }
   });
   it("sends on the third attempt after two rate limits without leaving a failure warning", async () => {
@@ -56,10 +59,9 @@ describe("notification dispatch retries", () => {
       const thirdAt = new Date(secondAt.getTime() + 300_000);
       expect(await setup.dispatcher(() => thirdAt).tick()).toBe(1);
       const [row] = await setup.database.select().from(notificationDeliveries);
-      const [settings] = await setup.database.select().from(userNotificationSettings);
       expect(row).toMatchObject({ state: "sent", attempts: 2, sentAt: thirdAt, lastError: null });
       expect(setup.sender.sent).toHaveLength(3);
-      expect(settings.lastFailureAt).toBeNull();
+      expect(await emailFailureShownOnScreen(setup)).toBeNull();
     } finally { await closeTaskFixture(); }
   });
   it("fails a permanent error once and clears the warning after a later delivery", async () => {
@@ -69,11 +71,10 @@ describe("notification dispatch retries", () => {
       await setup.dispatcher(() => startedAt).tick();
       const [failed] = await setup.database.select().from(notificationDeliveries);
       expect(failed).toMatchObject({ state: "failed", attempts: 1, lastError: "rejected" });
-      await setup.database.update(userNotificationSettings).set({ lastFailureAt: startedAt }).where(eq(userNotificationSettings.userId, setup.ownerId));
+      expect(await emailFailureShownOnScreen(setup)).toEqual(startedAt);
       await setup.database.insert(notificationDeliveries).values({ userId: setup.ownerId, taskId: setup.taskId, projectId: setup.project.id, kind: "EV-11", occurrenceKey: `retry:${crypto.randomUUID()}`, refs: {}, content: { projectName: "Projeto", issueNumber: 41, issueTitle: "Exportar" }, dueAt: startedAt, nextAttemptAt: startedAt });
       await setup.dispatcher(() => startedAt).tick();
-      const [settings] = await setup.database.select().from(userNotificationSettings);
-      expect(settings.lastFailureAt).toBeNull();
+      expect(await emailFailureShownOnScreen(setup)).toBeNull();
     } finally { await closeTaskFixture(); }
   });
 });

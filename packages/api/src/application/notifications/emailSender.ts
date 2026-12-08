@@ -1,5 +1,7 @@
-export type OutgoingEmail = { to: string; subject: string; html: string; text: string; idempotencyKey: string };
-export type EmailSendFailure = { code: "rate_limited" | "unavailable" | "network" | "rejected" | "unauthorized"; transient: boolean };
+import type { ChannelMessage, ChannelSendFailure, ChannelSender } from "./channelSender";
+
+export type OutgoingEmail = ChannelMessage;
+export type EmailSendFailure = ChannelSendFailure;
 
 export class EmailSendError extends Error {
   constructor(readonly failure: EmailSendFailure) {
@@ -8,6 +10,6 @@ export class EmailSendError extends Error {
   }
 }
 
-export interface EmailSender {
+export interface EmailSender extends ChannelSender {
   send(email: OutgoingEmail): Promise<{ providerId: string }>;
 }

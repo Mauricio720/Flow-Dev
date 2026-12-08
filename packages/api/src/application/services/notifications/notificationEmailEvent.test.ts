@@ -19,4 +19,10 @@ describe("buildEventEmail", () => {
     expect(`${other.subject}${other.html}${other.text}`).not.toContain(common.pullRequestUrl);
     expect(`${pr.subject}${pr.html}${pr.text}`).not.toContain("segredo");
   });
+  it("V-07h escapes agent text in HTML and preserves it in plain text", () => {
+    const email = buildEventEmail({ code: "EV-16", content: { projectName: "Alpha", issueNumber: 41, issueTitle: "Exportar", detail: { kind: "text", text: "<b>branch protegida</b>" } }, links: { work: "https://flow.test/work", settings: "https://flow.test/settings", unsubscribe: "https://flow.test/unsubscribe" } });
+    expect(email.html).toContain("&lt;b&gt;branch protegida&lt;/b&gt;");
+    expect(email.text).toContain("<b>branch protegida</b>");
+    expect(email.subject).toBe("Flow Dev · #41 Exportar: a publicação foi bloqueada");
+  });
 });

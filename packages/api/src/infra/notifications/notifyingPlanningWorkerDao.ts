@@ -16,13 +16,13 @@ export class NotifyingPlanningWorkerDao implements TaskPlanningWorkerDao {
   async complete(input: PlanningSettlement) {
     await this.deps.inner.complete(input);
     const { claim } = input;
-    const decisionId = await this.decisionIdOf(claim.operationId);
-    if (decisionId) await this.deps.notifications.record({ code: "EV-01", projectId: claim.projectId, taskId: claim.taskId, occurrence: decisionId, refs: { decisionId } });
+    const decision = await this.decisionIdOf(claim.operationId);
+    if (decision) await this.deps.notifications.record({ code: "EV-01", projectId: claim.projectId, taskId: claim.taskId, occurrence: decision.id, refs: { decisionId: decision.id }, detail: { kind: "text", text: `Rota recomendada: ${decision.route}\n${decision.reasons.join("\n")}` } });
   }
   private async decisionIdOf(operationId: string) {
     try {
-      const [decision] = await this.deps.database.select({ id: taskPlanningDecisions.id }).from(taskPlanningDecisions).where(eq(taskPlanningDecisions.operationId, operationId)).limit(1);
-      return decision?.id ?? null;
+      const [decision] = await this.deps.database.select({ id: taskPlanningDecisions.id, route: taskPlanningDecisions.recommendedRoute, reasons: taskPlanningDecisions.reasons }).from(taskPlanningDecisions).where(eq(taskPlanningDecisions.operationId, operationId)).limit(1);
+      return decision ?? null;
     } catch {
       return null;
     }
@@ -30,6 +30,6 @@ export class NotifyingPlanningWorkerDao implements TaskPlanningWorkerDao {
   async fail(input: PlanningFailure) {
     await this.deps.inner.fail(input);
     const { claim } = input;
-    await this.deps.notifications.record({ code: "EV-12", projectId: claim.projectId, taskId: claim.taskId, occurrence: claim.operationId, refs: { operationId: claim.operationId } });
+    await this.deps.notifications.record({ code: "EV-12", projectId: claim.projectId, taskId: claim.taskId, occurrence: claim.operationId, refs: { operationId: claim.operationId }, detail: { kind: "text", text: input.reason } });
   }
 }

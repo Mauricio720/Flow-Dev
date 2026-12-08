@@ -5,6 +5,9 @@ import { DrizzleIssueClaimDao } from "../../src/infra/database/dao/assigned-issu
 import { DrizzleNotificationDeliveryDao } from "../../src/infra/database/dao/notifications/drizzleNotificationDeliveryDao";
 import { DrizzleNotificationRelevanceDao } from "../../src/infra/database/dao/notifications/drizzleNotificationRelevanceDao";
 import { DrizzleNotificationSettingsDao } from "../../src/infra/database/dao/notifications/drizzleNotificationSettingsDao";
+import { DrizzleNotificationChannelsDao } from "../../src/infra/database/dao/notifications/drizzleNotificationChannelsDao";
+import { createNotificationChannelPreferences } from "../../src/application/services/notifications/notificationChannelPreferences";
+import { DrizzleTelegramLinksDao } from "../../src/infra/database/dao/notifications/drizzleTelegramLinksDao";
 import type { OutgoingEmail } from "../../src/application/notifications/emailSender";
 import { InMemoryEmailSender } from "./inMemoryEmailSender";
 import { TEST_TOKEN_SECRET } from "./notificationTokenSecret";
@@ -14,7 +17,7 @@ type Setup = Awaited<ReturnType<typeof taskFixture>>;
 const LINK_TOKEN_PATTERN = /token=([0-9a-f]{64})/;
 
 export function settingsService(setup: Setup, clock: () => Date, nonces: string[] = []) {
-  return createNotificationSettingsService({ settings: new DrizzleNotificationSettingsDao(setup.database), deliveries: new DrizzleNotificationDeliveryDao(setup.database), clock, configured: true, tokenSecret: TEST_TOKEN_SECRET, generateNonce: () => nonces.shift()! });
+  return createNotificationSettingsService({ settings: new DrizzleNotificationSettingsDao(setup.database), deliveries: new DrizzleNotificationDeliveryDao(setup.database), channels: createNotificationChannelPreferences({ channels: new DrizzleNotificationChannelsDao(setup.database), clock }), clock, telegram: { configured: false, links: new DrizzleTelegramLinksDao(setup.database) }, configured: true, tokenSecret: TEST_TOKEN_SECRET, generateNonce: () => nonces.shift()! });
 }
 
 export function mailDispatcher(setup: Setup, sender: InMemoryEmailSender, clock: () => Date) {

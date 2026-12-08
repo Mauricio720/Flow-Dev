@@ -1,5 +1,6 @@
-export type NotificationEventCode = "EV-01" | "EV-02" | "EV-03" | "EV-04" | "EV-05" | "EV-06" | "EV-07" | "EV-08" | "EV-09" | "EV-10" | "EV-11" | "EV-12" | "EV-13" | "EV-14" | "EV-15" | "EV-16";
+export type NotificationEventCode = "EV-01" | "EV-02" | "EV-03" | "EV-04" | "EV-05" | "EV-06" | "EV-07" | "EV-08" | "EV-09" | "EV-10" | "EV-11" | "EV-12" | "EV-13" | "EV-14" | "EV-15" | "EV-16" | "EV-17" | "EV-18" | "EV-19" | "EV-20" | "EV-21";
 export type NotificationGroup = "waiting" | "completed" | "failures";
+export const NOTIFICATION_GROUPS: NotificationGroup[] = ["waiting", "completed", "failures"];
 export const NOTIFICATION_CATALOG: Record<NotificationEventCode, { group: NotificationGroup; subject: string; action: string }> = {
   "EV-01": { group: "waiting", subject: "o planejamento está pronto para aprovação", action: "Aprove o planejamento para continuar." },
   "EV-02": { group: "waiting", subject: "o agente fez uma pergunta", action: "Responda à pergunta no trabalho." },
@@ -17,4 +18,9 @@ export const NOTIFICATION_CATALOG: Record<NotificationEventCode, { group: Notifi
   "EV-14": { group: "failures", subject: "o plano de execução foi pausado", action: "Revise o plano de execução." },
   "EV-15": { group: "failures", subject: "a review falhou", action: "Revise a review e retome o trabalho." },
   "EV-16": { group: "failures", subject: "a publicação foi bloqueada", action: "Revise a publicação e tente novamente." },
+  "EV-17": { group: "completed", subject: "o QA aprovou o trabalho", action: "Consulte o trabalho no Flow Dev." },
+  "EV-18": { group: "waiting", subject: "o QA terminou com ressalvas", action: "Revise as ressalvas no trabalho." },
+  "EV-19": { group: "failures", subject: "o QA falhou", action: "Revise o QA e retome o trabalho." },
+  "EV-20": { group: "failures", subject: "a conta de IA atingiu o limite de uso", action: "Consulte o limite de uso no trabalho." },
+  "EV-21": { group: "failures", subject: "a sessão foi interrompida", action: "Verifique a sessão no trabalho." },
 };
