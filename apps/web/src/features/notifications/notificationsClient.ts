@@ -1,14 +1,15 @@
 import { TRPC_UNAUTHORIZED } from "@/lib/projects/contract";
 import { trpc } from "@/lib/trpc/client";
 import { trpcCode } from "@/lib/trpc/error";
-import { GENERIC_FAILURE_MESSAGE, INVALID_EMAIL_MESSAGE, NOT_CONFIGURED_NOTICE, TOO_MANY_MESSAGE } from "./notificationsCopy";
-import { toNotificationSettings, type NotificationGroup, type NotificationSettings, type RawNotificationSettings } from "./types";
+import { GENERIC_FAILURE_MESSAGE, INVALID_EMAIL_MESSAGE, NOT_CONFIGURED_NOTICE, TELEGRAM_NOT_CONFIGURED_NOTICE, TOO_MANY_MESSAGE } from "./notificationsCopy";
+import { toNotificationSettings, type NotificationChannel, type NotificationGroup, type NotificationSettings, type RawNotificationSettings } from "./types";
 
 export type NotificationFailure = { kind: "unauthorized" } | { kind: "failed"; reason: string | null; message: string };
 export type NotificationOutcome = { kind: "saved"; settings: NotificationSettings } | NotificationFailure;
-export type SwitchChange = { enabled?: boolean; groups?: Partial<Record<NotificationGroup, boolean>> };
+export type ChannelChange = { channel: NotificationChannel; enabled?: boolean; groups?: Partial<Record<NotificationGroup, boolean>> };
+export type TelegramInvite = { url: string; expiresAt: string };
 
-const FAILURE_MESSAGES: Record<string, string> = { invalid_email: INVALID_EMAIL_MESSAGE, too_many_requests: TOO_MANY_MESSAGE, not_configured: NOT_CONFIGURED_NOTICE };
+const FAILURE_MESSAGES: Record<string, string> = { invalid_email: INVALID_EMAIL_MESSAGE, too_many_requests: TOO_MANY_MESSAGE, not_configured: NOT_CONFIGURED_NOTICE, telegram_not_configured: TELEGRAM_NOT_CONFIGURED_NOTICE };
 
 function failure(error: unknown): NotificationFailure {
   if (trpcCode(error) === TRPC_UNAUTHORIZED) return { kind: "unauthorized" };
@@ -29,7 +30,18 @@ export function requestSaveEmail(email: string) {
   return saved(trpc.notifications.settings.saveEmail.mutate({ email }));
 }
 export const requestResendConfirmation = () => saved(trpc.notifications.settings.resendConfirmation.mutate());
-export const requestUpdateSwitches = (change: SwitchChange) => saved(trpc.notifications.settings.update.mutate(change));
+export const requestUpdateChannel = (change: ChannelChange) => saved(trpc.notifications.settings.updateChannel.mutate(change));
+export const requestSettings = () => saved(trpc.notifications.settings.get.query());
+export const requestUnlinkTelegram = () => saved(trpc.notifications.telegram.unlink.mutate());
+
+export async function requestTelegramLink(): Promise<{ kind: "invited"; invite: TelegramInvite } | NotificationFailure> {
+  try {
+    const link = await trpc.notifications.telegram.createLink.mutate();
+    return { kind: "invited", invite: { url: link.url, expiresAt: new Date(link.expiresAt).toISOString() } };
+  } catch (error) {
+    return failure(error);
+  }
+}
 
 export async function requestUnsubscribe(token: string): Promise<{ kind: "done" } | NotificationFailure> {
   try {

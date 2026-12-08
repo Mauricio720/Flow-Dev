@@ -1,11 +1,20 @@
 import type { RouterOutputs } from "@flow-dev/api";
 
 type TransportSettings = RouterOutputs["notifications"]["settings"]["get"];
-export type RawNotificationSettings = Omit<TransportSettings, "lastFailureAt"> & { lastFailureAt: Date | string | null };
-export type NotificationSettings = Omit<TransportSettings, "lastFailureAt"> & { lastFailureAt: string | null };
-export type NotificationGroup = keyof NotificationSettings["groups"];
+type TransportChannel = TransportSettings["channels"]["email"];
+type Moment = Date | string | null;
+
+export type NotificationChannel = keyof TransportSettings["channels"];
+export type NotificationGroup = keyof TransportSettings["groups"];
+export type ChannelSettings = Omit<TransportChannel, "lastFailureAt"> & { lastFailureAt: string | null };
+export type RawNotificationSettings = Omit<TransportSettings, "lastFailureAt" | "channels"> & { lastFailureAt: Moment; channels: Record<NotificationChannel, Omit<TransportChannel, "lastFailureAt"> & { lastFailureAt: Moment }> };
+export type NotificationSettings = Omit<TransportSettings, "lastFailureAt" | "channels"> & { lastFailureAt: string | null; channels: Record<NotificationChannel, ChannelSettings> };
+export type InboxItem = RouterOutputs["notifications"]["inbox"]["list"]["items"][number];
+
+const toIso = (moment: Moment) => (moment ? new Date(moment).toISOString() : null);
 
 export function toNotificationSettings(settings: RawNotificationSettings): NotificationSettings {
-  const failure = settings.lastFailureAt;
-  return { ...settings, lastFailureAt: failure ? new Date(failure).toISOString() : null };
+  const channel = (value: RawNotificationSettings["channels"][NotificationChannel]) => ({ ...value, lastFailureAt: toIso(value.lastFailureAt) });
+  const { email, app, telegram } = settings.channels;
+  return { ...settings, lastFailureAt: toIso(settings.lastFailureAt), channels: { email: channel(email), app: channel(app), telegram: channel(telegram) } };
 }

@@ -6,8 +6,8 @@ import { settingsOf, trpcFailure } from "@/test/notifications";
 import { NotificationsPage } from "./NotificationsPage";
 
 const saveEmail = vi.mocked(trpc.notifications.settings.saveEmail.mutate);
-const update = vi.mocked(trpc.notifications.settings.update.mutate);
-const SWITCH_LABELS = ["Receber notificações por e-mail", "Esperando você", "Etapa concluída", "Falhas"];
+const updateChannel = vi.mocked(trpc.notifications.settings.updateChannel.mutate);
+const SWITCH_LABELS = ["E-mail, Receber avisos", "E-mail, Esperando você", "E-mail, Etapa concluída", "E-mail, Falhas"];
 
 describe("V-13d the server has no e-mail delivery configured", () => {
   it("shows the notice and disables the field and the save button", () => {
@@ -22,7 +22,7 @@ describe("V-13e states of the page", () => {
   it("shows the form when there is no address", () => {
     render(<NotificationsPage initial={settingsOf()} />);
     expect(screen.getByLabelText("E-mail para notificações")).toBeDefined();
-    expect(screen.queryAllByRole("switch")).toHaveLength(0);
+    expect((screen.getByRole("switch", { name: "E-mail, Falhas" }) as HTMLInputElement).disabled).toBe(true);
     expect(screen.queryByText("Aguardando confirmação")).toBeNull();
   });
 
@@ -48,11 +48,11 @@ describe("V-13e states of the page", () => {
   });
 
   it("saves a switch change and shows the stored value", async () => {
-    update.mockResolvedValue({ ...settingsOf({ state: "confirmed", email: "ana@exemplo.com" }), groups: { waiting: true, completed: true, failures: false } });
+    updateChannel.mockResolvedValue(settingsOf({ state: "confirmed", email: "ana@exemplo.com", groups: { waiting: true, completed: true, failures: false } }));
     render(<NotificationsPage initial={settingsOf({ state: "confirmed", email: "ana@exemplo.com" })} />);
-    await userEvent.setup().click(screen.getByRole("switch", { name: "Falhas" }));
-    expect(update).toHaveBeenCalledWith({ groups: { failures: false } });
-    expect((await screen.findByRole("switch", { name: "Falhas" }) as HTMLInputElement).checked).toBe(false);
+    await userEvent.setup().click(screen.getByRole("switch", { name: "E-mail, Falhas" }));
+    expect(updateChannel).toHaveBeenCalledWith({ channel: "email", groups: { failures: false } });
+    expect((await screen.findByRole("switch", { name: "E-mail, Falhas" }) as HTMLInputElement).checked).toBe(false);
   });
 });
 

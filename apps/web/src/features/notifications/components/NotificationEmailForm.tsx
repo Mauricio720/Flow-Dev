@@ -12,7 +12,8 @@ const FIELD_CLASS = "h-10 rounded-lg border border-line bg-surface px-3 text-[15
 
 export function NotificationEmailForm({ state }: { state: NotificationSettingsState }) {
   const [email, setEmail] = useState("");
-  const { settings, busy, message } = state;
+  const { settings, busy } = state;
+  const message = state.messageFor("email");
   const disabled = busy || !settings.configured;
   function submit(event: FormEvent) {
     event.preventDefault();

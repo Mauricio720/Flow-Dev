@@ -1,32 +1,31 @@
 "use client";
 
 import { useState } from "react";
-import { requestResendConfirmation, requestSaveEmail, requestUpdateSwitches, type NotificationOutcome, type SwitchChange } from "../notificationsClient";
+import { requestResendConfirmation, requestSaveEmail, requestUnlinkTelegram, requestUpdateChannel, type ChannelChange, type NotificationOutcome } from "../notificationsClient";
 import type { NotificationSettings } from "../types";
-import { useNotificationSessionExpiry } from "./useNotificationSessionExpiry";
+import { useNotificationActions, type ActionScope } from "./useNotificationActions";
+import { useTelegramInvite } from "./useTelegramInvite";
+
+type SavedOutcome = Extract<NotificationOutcome, { kind: "saved" }>;
 
 export function useNotificationSettings(initial: NotificationSettings) {
-  const leave = useNotificationSessionExpiry();
   const [settings, setSettings] = useState(initial);
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  async function run(request: () => Promise<NotificationOutcome>) {
-    if (busy) return;
-    setBusy(true);
-    setMessage(null);
-    const outcome = await request();
-    setBusy(false);
-    if (outcome.kind === "saved") return setSettings(outcome.settings);
-    if (outcome.kind === "unauthorized") return leave();
-    setMessage(outcome.message);
+  const actions = useNotificationActions();
+  const telegram = useTelegramInvite({ linked: settings.telegram.linked, actions, onSettings: setSettings });
+  async function save(scope: ActionScope, request: () => Promise<NotificationOutcome>) {
+    const outcome = await actions.run<SavedOutcome>(scope, request);
+    if (outcome) setSettings(outcome.settings);
   }
   return {
     settings,
-    busy,
-    message,
-    saveEmail: (email: string) => run(() => requestSaveEmail(email)),
-    resend: () => run(requestResendConfirmation),
-    change: (change: SwitchChange) => run(() => requestUpdateSwitches(change)),
+    busy: actions.busy,
+    messageFor: actions.messageFor,
+    telegramInvite: telegram.invite,
+    connectTelegram: telegram.create,
+    disconnectTelegram: () => { telegram.forget(); return save("telegram", requestUnlinkTelegram); },
+    saveEmail: (email: string) => save("email", () => requestSaveEmail(email)),
+    resend: () => save("email", requestResendConfirmation),
+    change: (change: ChannelChange) => save("channels", () => requestUpdateChannel(change)),
   };
 }
 
