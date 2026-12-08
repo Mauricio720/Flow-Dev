@@ -11,5 +11,6 @@ describe("ShellHeader on a narrow viewport", () => {
     expect(screen.getByRole("navigation", { name: "Trilha" }).className).toContain("basis-full");
     expect(screen.getByRole("link", { name: "Contas de IA" }).querySelector("svg")).not.toBeNull();
     expect(screen.getByRole("link", { name: "Notificações" }).querySelector("svg")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Notificações, 0 não lidas" }).querySelector("svg")).not.toBeNull();
   });
 });
