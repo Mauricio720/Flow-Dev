@@ -78,3 +78,12 @@ export async function writeSessionScript(clonePath: string, steps: SessionScript
   const file = join(sessionScriptDirectory, `${prefix}${createHash("sha256").update(clonePath).digest("hex")}.json`);
   await writeFile(file, JSON.stringify(steps));
 }
+
+export const INBOX_SESSION_OPENING = "Vou conferir o texto do botão.";
+export const INBOX_SESSION_CLOSING = "Texto definido.";
+export const INBOX_QUESTION_SCRIPT: SessionScriptStep[] = [
+  { kind: "text", text: INBOX_SESSION_OPENING },
+  { kind: "ask", questions: BUTTON_TEXT_QUESTIONS },
+  { kind: "text", text: INBOX_SESSION_CLOSING },
+  { kind: "end_turn" },
+];

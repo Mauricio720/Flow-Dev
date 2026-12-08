@@ -1,4 +1,4 @@
-import { e2eAuthSecret, e2eDatabaseUrl, e2eEmailSender, e2eRepositoryTokenKey, e2eResendApiKey, fakeGithubUrl, fakeResendUrl } from "./environment";
+import { e2eAuthSecret, e2eDatabaseUrl, e2eEmailSender, e2eRepositoryTokenKey, e2eResendApiKey, e2eTelegramBotToken, e2eTelegramBotUsername, fakeGithubUrl, fakeResendUrl, fakeTelegramUrl } from "./environment";
 import { terminalStateDirectory } from "./sessionFiles";
 import { sessionScriptDirectory } from "./sessionScript";
 
@@ -22,6 +22,9 @@ export function e2eServerEnvironment(baseURL: string): Record<string, string> {
     RESEND_API_KEY: e2eResendApiKey,
     NOTIFICATION_EMAIL_FROM: e2eEmailSender,
     RESEND_API_URL: fakeResendUrl,
+    TELEGRAM_BOT_TOKEN: e2eTelegramBotToken,
+    TELEGRAM_BOT_USERNAME: e2eTelegramBotUsername,
+    TELEGRAM_API_URL: fakeTelegramUrl,
   };
 }
 
