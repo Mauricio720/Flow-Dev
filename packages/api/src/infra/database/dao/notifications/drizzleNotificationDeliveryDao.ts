@@ -8,7 +8,7 @@ const CLAIM_LEASE_MS = 5 * 60 * 1000;
 export class DrizzleNotificationDeliveryDao implements NotificationDeliveryDao {
   constructor(private readonly database: Database) {}
   async insertIgnoringDuplicate(input: NewNotificationDelivery) {
-    await this.database.insert(notificationDeliveries).values(input).onConflictDoNothing({ target: notificationDeliveries.occurrenceKey });
+    await this.database.insert(notificationDeliveries).values(input).onConflictDoNothing({ target: [notificationDeliveries.channel, notificationDeliveries.occurrenceKey] });
   }
   async claimDue(now: Date, limit: number) {
     return this.database.transaction(async (tx) => {
@@ -18,6 +18,10 @@ export class DrizzleNotificationDeliveryDao implements NotificationDeliveryDao {
       const claimed = await tx.update(notificationDeliveries).set({ nextAttemptAt: leaseUntil }).where(inArray(notificationDeliveries.id, due.map((row) => row.id))).returning();
       return claimed.sort((first, second) => first.createdAt.getTime() - second.createdAt.getTime()) as unknown as NotificationDelivery[];
     });
+  }
+  async saveTelegramQuestionProgress(input: { id: string; chatId: string; questionKeys: string[] }) {
+    const progress = JSON.stringify({ chatId: input.chatId, questionKeys: input.questionKeys });
+    await this.database.update(notificationDeliveries).set({ refs: sql`jsonb_set(${notificationDeliveries.refs}, '{telegramQuestionProgress}', ${progress}::jsonb, true)` }).where(eq(notificationDeliveries.id, input.id));
   }
   async markSent(input: { id: string; at: Date; providerId: string }) {
     await this.database.update(notificationDeliveries).set({ state: "sent", sentAt: input.at, providerId: input.providerId, lastError: null }).where(eq(notificationDeliveries.id, input.id));
@@ -30,6 +34,9 @@ export class DrizzleNotificationDeliveryDao implements NotificationDeliveryDao {
   }
   async markFailed(input: { id: string; attempts: number; lastError: string }) {
     await this.database.update(notificationDeliveries).set({ state: "failed", attempts: input.attempts, lastError: input.lastError }).where(eq(notificationDeliveries.id, input.id));
+  }
+  async discardPendingForChannel(userId: string, channel: "email" | "telegram", reason: string) {
+    await this.database.update(notificationDeliveries).set({ state: "discarded", discardReason: reason }).where(and(eq(notificationDeliveries.userId, userId), eq(notificationDeliveries.channel, channel), eq(notificationDeliveries.state, "pending")));
   }
   async countConfirmationsSince(userId: string, since: Date) {
     const [result] = await this.database.select({ count: sql<number>`count(*)::int` }).from(notificationDeliveries).where(and(eq(notificationDeliveries.userId, userId), eq(notificationDeliveries.kind, "address_confirmation"), gte(notificationDeliveries.createdAt, since)));

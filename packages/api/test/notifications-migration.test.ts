@@ -25,9 +25,11 @@ describe("0064 notifications migration", () => {
       await setup.database.insert(tasks).values({ id: setup.taskId, projectId: setup.project.id, authorUserId: setup.ownerId, repositoryId: "202", repositoryNodeId: "R_202" });
       await setup.database.insert(userNotificationSettings).values({ userId: setup.ownerId, unsubscribeTokenHash: "hash" });
       await expect(setup.client`insert into user_notification_settings (user_id, unsubscribe_token_hash, pending_email) values (${setup.ownerId}, 'partial-hash', 'ana@empresa.com')`).rejects.toThrow();
-      await setup.database.insert(notificationDeliveries).values({ userId: setup.ownerId, taskId: setup.taskId, projectId: setup.project.id, kind: "EV-08", occurrenceKey: "EV-08:task:run", dueAt: new Date(), nextAttemptAt: new Date() });
+      const at = new Date().toISOString();
+      await setup.client`insert into notification_deliveries (user_id, task_id, project_id, kind, occurrence_key, due_at, next_attempt_at) values (${setup.ownerId}, ${setup.taskId}, ${setup.project.id}, 'EV-08', 'EV-08:task:run', ${at}, ${at})`;
       await setup.database.delete(tasks).where(eq(tasks.id, setup.taskId));
-      expect(await setup.database.select().from(notificationDeliveries)).toHaveLength(0);
+      const [deliveries] = await setup.client`select count(*)::int as count from notification_deliveries`;
+      expect(deliveries.count).toBe(0);
       await setup.database.delete(users).where(eq(users.id, setup.ownerId));
       expect(await setup.database.select().from(userNotificationSettings)).toHaveLength(0);
     } finally {
