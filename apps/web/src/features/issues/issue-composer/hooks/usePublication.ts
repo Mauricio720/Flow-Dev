@@ -32,7 +32,7 @@ async function approve({ context, keys, preview, assignToSelf }: Approval) {
 export function usePublication(context: PublicationContext) {
   const [state, setState] = useState<PreviewState>({ status: "idle" });
   const [approving, setApproving] = useState(false);
-  const [assignToSelf, setAssignToSelf] = useState(false);
+  const [assignToSelf, setAssignToSelf] = useState(true);
   const [keys] = useState(createRequestKeys);
   function fail(error: unknown) {
     const failure = publicationFailure(error);
