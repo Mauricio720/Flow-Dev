@@ -2,6 +2,7 @@ import { formatMoment } from "@/lib/tasks/formatMoment";
 import type { QaRoundView } from "../qaContract";
 import { QA_ROUNDS_HEADING, QA_ROUND_IN_PROGRESS, qaRoundLabel } from "../qaCopy";
 import { VERDICT_LABEL } from "../reviewCopy";
+import { QA_BAR_COPY } from "../stageBarCopy";
 
 type Props = { rounds: QaRoundView[]; selected: number | null; onSelect: (round: number) => void };
 
@@ -16,7 +17,7 @@ function RoundSummary({ round }: { round: QaRoundView }) {
 }
 
 export function QaRoundList({ rounds, selected, onSelect }: Props) {
-  if (rounds.length === 0) return null;
+  if (rounds.length === 0) return <p className="text-sm text-ink-2">{QA_BAR_COPY.noRounds}</p>;
   return (
     <div className="space-y-2">
       <h3 className="text-sm font-medium text-ink">{QA_ROUNDS_HEADING}</h3>

@@ -8,7 +8,7 @@ import { cycleOf, reviewOf } from "@/test/review";
 import { timelineOf } from "@/test/session";
 import { stageOf } from "@/test/publication";
 import { taskApi } from "@/test/taskApi";
-import { mountStages, qaGet, reviewGet, running, selectedTab, tabNames, taskSetGet, withSessions } from "@/test/operatorStages";
+import { allTabNames, mountStages, qaGet, reviewGet, running, selectedTab, tabNames, taskSetGet, withSessions } from "@/test/operatorStages";
 import { setOf, taskOf, viewOf } from "@/test/taskSet";
 import type { QaCycleView } from "../qaContract";
 
@@ -67,7 +67,7 @@ describe("OperatorStages QA tab", () => {
     taskSetGet.mockResolvedValue(viewOf(null, []));
     serveQa(null, "review_not_approved");
     await mountStages(withSessions([]));
-    expect(screen.queryAllByRole("tab")).toEqual([]);
+    expect(allTabNames()).toEqual(["PlanejamentoConcluída", "DetalhesFonte, permissões e contas"]);
     expect(screen.queryByRole("region", { name: "QA da feature" })).toBeNull();
     expect(qaGet).not.toHaveBeenCalled();
   });

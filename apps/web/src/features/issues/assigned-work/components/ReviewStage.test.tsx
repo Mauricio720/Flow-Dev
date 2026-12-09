@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { buttonNames, mount, POLL_MS, serve } from "@/test/reviewStage";
+import { buttonNames, mount, POLL_MS, serve, stageBarRegion } from "@/test/reviewStage";
 import { CYCLE_ID, EXECUTE_SESSION_ID, REVIEW_SESSION_ID, cycleOf, reviewOf } from "@/test/review";
 import { sessionOf } from "@/test/execution";
 import { timelineOf } from "@/test/session";
@@ -18,25 +18,25 @@ beforeEach(() => {
 });
 
 describe("ReviewStage actions", () => {
-  it.each([["reviewing", ["Parar revisão"]], ["executing", ["Parar revisão"]], ["caveats", ["Aceitar ressalvas", "Pedir correção"]], ["failed", ["Tentar de novo", "Encerrar revisão"]]] as [ReviewState, string[]][])("V-11a offers only the actions of %s", async (state, expected) => {
+  it.each([["reviewing", ["Parar revisão"]], ["executing", ["Parar revisão"]], ["caveats", ["Pedir correção", "Aceitar ressalvas"]], ["failed", ["Encerrar revisão", "Tentar de novo"]]] as [ReviewState, string[]][])("V-11a offers only the actions of %s", async (state, expected) => {
     serve(cycleOf({ state, failure: "A sessão foi interrompida ou encerrada antes de terminar a etapa.", step: { role: "review", sessionId: null, sessionStatus: null, batch: null } }));
     mount([]);
-    const region = await screen.findByRole("region", { name: "Revisão da feature" });
-    expect(buttonNames(region)).toEqual(expected);
+    await screen.findByRole("region", { name: "Revisão da feature" });
+    expect(buttonNames(stageBarRegion())).toEqual(expected);
   });
 
-  it.each(["approved", "accepted", "stopped"] as ReviewState[])("V-11a shows the start form after %s", async (state) => {
+  it.each(["approved", "accepted", "stopped"] as ReviewState[])("V-11a offers Iniciar revisão in the bar after %s and keeps the form out of the panel", async (state) => {
     serve(cycleOf({ state }));
     mount([]);
-    expect(await screen.findByRole("button", { name: "Iniciar revisão" })).toBeTruthy();
-    expect(screen.getByRole("group", { name: "Revisão" })).toBeTruthy();
+    expect(await within(stageBarRegion()).findByRole("button", { name: "Iniciar revisão" })).toBeTruthy();
+    expect(screen.queryByRole("group", { name: "Revisão" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Parar revisão" })).toBeNull();
   });
 
   it("V-11a shows Aplicando… and no action while a request waits for the service", async () => {
     serve(cycleOf({ state: "reviewing", pendingAction: "stop" }));
     mount([]);
-    expect(await screen.findByText("Aplicando…")).toBeTruthy();
+    expect(within(await screen.findByRole("region", { name: "Estado e ações da etapa" })).getByText("Aplicando…")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Parar revisão" })).toBeNull();
   });
 

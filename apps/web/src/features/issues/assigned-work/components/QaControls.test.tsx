@@ -89,8 +89,8 @@ describe("QaControls states", () => {
     [{ state: "reviewing", stepRole: "qa_plan" }, `Rodada 1 · Planejando com ${ACTIVE_CHOICE}`, ["Parar QA"]],
     [{ state: "reviewing", stepRole: "qa" }, `Rodada 1 · Testando com ${ACTIVE_CHOICE}`, ["Parar QA"]],
     [{ state: "executing", stepRole: "execute", round: 2 }, `Rodada 2 · Executando com ${ACTIVE_CHOICE}`, ["Parar QA"]],
-    [{ state: "caveats", round: 2 }, "Aprovado com ressalvas na rodada 2. Aceite as ressalvas ou peça mais uma correção.", ["Aceitar ressalvas", "Pedir correção"]],
-    [{ state: "failed", round: 2, failure: "A sessão de QA terminou sem atualizar docs/specs/login/qa/etapa.md." }, "Parado por falha na rodada 2: A sessão de QA terminou sem atualizar docs/specs/login/qa/etapa.md.", ["Tentar de novo", "Encerrar QA"]],
+    [{ state: "caveats", round: 2 }, "Aprovado com ressalvas na rodada 2. Aceite as ressalvas ou peça mais uma correção.", ["Pedir correção", "Aceitar ressalvas"]],
+    [{ state: "failed", round: 2, failure: "A sessão de QA terminou sem atualizar docs/specs/login/qa/etapa.md." }, "Parado por falha na rodada 2: A sessão de QA terminou sem atualizar docs/specs/login/qa/etapa.md.", ["Encerrar QA", "Tentar de novo"]],
     [{ state: "approved", round: 2 }, "Aprovado na rodada 2", []],
     [{ state: "accepted", round: 2 }, "Ressalvas aceitas na rodada 2", []],
     [{ state: "stopped", round: 2, stopReason: null }, "Parado por você na rodada 2", []],
@@ -106,13 +106,13 @@ describe("QaControls states", () => {
   it("V-10f waits for the answer of a pending question and for the operator when reading", async () => {
     serveQa(qaCycleOf({ needsAnswer: true }));
     const { unmount } = mountQa();
-    expect(await screen.findByText("Rodada 1 · Aguardando sua resposta na conversa")).toBeTruthy();
+    expect(await screen.findByText("Sessão aguardando sua resposta")).toBeTruthy();
     unmount();
     mountQa([], true);
     expect(await screen.findByText("Rodada 1 · Aguardando a pessoa operadora")).toBeTruthy();
   });
 
-  it("V-10f asks before stopping, then sends the stop with the cycle revision", async () => {
+  it("V-04d V-10f asks before stopping, then sends the stop with the cycle revision", async () => {
     serveQa(qaCycleOf({ revision: 4 }));
     qaApi.request.mutate.mockResolvedValue({ ok: true });
     mountQa();

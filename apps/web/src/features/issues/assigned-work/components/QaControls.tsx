@@ -1,27 +1,35 @@
 "use client";
 
 import type { TaskDetail } from "../contract";
+import { useQaRequest } from "../hooks/useQaRequest";
 import type { QaTab } from "../hooks/useQaTab";
 import { useStartedQaDialog } from "../hooks/useStartedQaDialog";
+import { qaBar, type QaBarAction } from "../qaBarModel";
 import type { QaGetView } from "../qaContract";
-import { qaCanStart } from "../qaModel";
 import type { AgentOption } from "../terminalContract";
-import { QaActions } from "./QaActions";
-import { QaCycleStatus } from "./QaCycleStatus";
+import { QaActions, type QaRequestedAction } from "./QaActions";
+import { QaRetryAction } from "./QaRetryAction";
 import { QaSessionButton } from "./QaSessionButton";
-import { QaStartForm } from "./QaStartForm";
+import { QaStartAction } from "./QaStartAction";
 
-type Props = { detail: TaskDetail; view: QaGetView; agents: AgentOption[]; reader: boolean; stage: Pick<QaTab, "start" | "request">; refresh: () => Promise<void> };
+type Props = { detail: TaskDetail; view: QaGetView; agents: AgentOption[]; stage: Pick<QaTab, "start" | "request">; refresh: () => Promise<void>; onMessage: (message: string | null) => void };
 
-export function QaControls({ detail, view, agents, reader, stage, refresh }: Props) {
-  const cycle = view.cycle;
+const ALWAYS_MOUNTED: readonly QaBarAction[] = ["retry", "start"];
+
+export function QaControls({ detail, view, agents, stage, refresh, onMessage }: Props) {
+  const { cycle } = view;
   const start = useStartedQaDialog(stage.start, cycle?.sessions.qa ?? null);
-  return (
-    <div className="space-y-6">
-      <QaCycleStatus cycle={cycle} reader={reader} />
-      {cycle ? <QaSessionButton detail={detail} cycle={cycle} onMissing={refresh} /> : null}
-      {cycle && !reader ? <QaActions cycle={cycle} agents={agents} request={stage.request} /> : null}
-      {!reader && qaCanStart(cycle) ? <QaStartForm key={cycle?.id ?? "none"} view={view} agents={agents} onStart={start} /> : null}
-    </div>
-  );
+  const controls = useQaRequest({ cycle, request: stage.request });
+  const model = qaBar({ cycle, gate: view.gate, reader: false });
+  const shown = [...model.secondary, ...(model.primary ? [model.primary] : [])];
+  const sequence = [...shown, ...ALWAYS_MOUNTED.filter((action) => !shown.includes(action))];
+  const isPrimary = (action: QaBarAction) => model.primary === action;
+  const renderAction = (action: QaBarAction) => {
+    if (action === "start") return <QaStartAction key={action} view={view} agents={agents} start={start} visible={shown.includes(action)} primary={isPrimary(action)} disabledReason={model.primaryDisabledReason} />;
+    if (!cycle) return null;
+    if (action === "retry") return <QaRetryAction key={action} cycle={cycle} agents={agents} controls={controls} visible={shown.includes(action)} primary={isPrimary(action)} onMessage={onMessage} />;
+    if (action === "view_terminal") return <QaSessionButton key={action} detail={detail} cycle={cycle} onMissing={refresh} primary={isPrimary(action)} />;
+    return <QaActions key={action} action={action as QaRequestedAction} primary={isPrimary(action)} cycle={cycle} controls={controls} onMessage={onMessage} />;
+  };
+  return <>{sequence.map(renderAction)}</>;
 }

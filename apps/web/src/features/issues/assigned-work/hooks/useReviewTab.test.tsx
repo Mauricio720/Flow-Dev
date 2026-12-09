@@ -4,14 +4,23 @@ import { detailWith } from "@/test/execution";
 import { cycleOf, reviewOf } from "@/test/review";
 import { timelineOf } from "@/test/session";
 import { taskApi } from "@/test/taskApi";
+import { SessionDialogScope } from "../components/SessionDialogScope";
+import { StageTabs } from "../components/StageTabs";
 import { useReviewTab } from "./useReviewTab";
 
 const reviewApi = taskApi.review;
 const POLL_MS = 3_000;
+const refresh = async () => undefined;
 
 function Host({ enabled = true }: { enabled?: boolean }) {
-  const { tab } = useReviewTab({ detail: detailWith([]), enabled, reader: false, refresh: async () => undefined });
-  return <>{tab?.panel}</>;
+  const detail = detailWith([]);
+  const { tab } = useReviewTab({ detail, enabled, reader: false, refresh });
+  if (!tab) return null;
+  return (
+    <SessionDialogScope scope={{ projectId: detail.task.projectId, taskId: detail.task.id }} sessions={[]} reader={false}>
+      <StageTabs tabs={[tab]} current={tab.id} canAct />
+    </SessionDialogScope>
+  );
 }
 
 async function advance(ms: number) {
