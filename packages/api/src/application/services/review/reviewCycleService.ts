@@ -15,12 +15,12 @@ import { TaskError } from "../tasks/taskErrors";
 import { requireNoActiveCycle, requireNoOpenSessions, requireReviewChoices } from "./reviewStartChecks";
 import { resolveReviewTarget, type ReviewPlanningSource } from "./reviewStartTarget";
 import { upcomingBasis, type ReviewTarget } from "./reviewBasis";
-import { allowedActions } from "./reviewCycleRules";
-import type { ReviewAction } from "./reviewCycleTypes";
+import { requestReviewCycleAction, type ReviewRequestInput } from "./reviewCycleRequest";
+import type { ReviewRetryBatches } from "./reviewRetryAgents";
 import type { FixChoices } from "./reviewFixChoices";
 
 export type ReviewStartInput = { taskId: string; projectId: string; actorId: string; requestKey: string; reviewer: AgentChoice; fixes: FixChoices; partial: boolean; allowOpenSessions: boolean; withoutCriteria?: boolean };
-export type ReviewCycleServiceDeps = { cycles: Pick<ReviewCycleDao, "findOpen" | "findLatest" | "findByRequestKey" | "create" | "requestAction" | "view">; taskSets: Pick<TaskSetLoader, "load">; sessions: Pick<TerminalExecutionDao, "sessionsOf">; choices: Pick<WorktreeChoiceDao, "state">; projects: { findById(projectId: string): Promise<ProjectRecord | null> }; guard: Pick<TerminalOpenGuard, "assertServiceRunning" | "requireCheckout" | "assertSkills" | "assertTools">; agents: ReadonlySet<SessionAgent>; catalog: SessionCatalogStatus; hostId: string; planning: ReviewPlanningSource };
+export type ReviewCycleServiceDeps = { cycles: Pick<ReviewCycleDao, "findOpen" | "findLatest" | "findByRequestKey" | "create" | "requestAction" | "view">; taskSets: Pick<TaskSetLoader, "load">; sessions: Pick<TerminalExecutionDao, "sessionsOf">; choices: Pick<WorktreeChoiceDao, "state">; projects: { findById(projectId: string): Promise<ProjectRecord | null> }; guard: Pick<TerminalOpenGuard, "assertServiceRunning" | "requireCheckout" | "assertSkills" | "assertTools">; agents: ReadonlySet<SessionAgent>; catalog: SessionCatalogStatus; hostId: string; planning: ReviewPlanningSource; batches: ReviewRetryBatches };
 
 export class ReviewCycleService {
   constructor(private readonly deps: ReviewCycleServiceDeps) {}
@@ -55,12 +55,9 @@ export class ReviewCycleService {
     return this.viewOf(created.id);
   }
 
-  async request(input: { taskId: string; cycleId: string; revision: number; action: ReviewAction; by: string; at: Date }): Promise<ReviewCycleView> {
-    const cycle = await this.deps.cycles.findLatest(input.taskId);
-    if (!cycle || cycle.id !== input.cycleId || cycle.revision !== input.revision) throw new TaskError("review_cycle_changed");
-    if (!allowedActions(cycle.state).includes(input.action)) throw new TaskError("review_action_invalid");
-    const updated = await this.deps.cycles.requestAction({ cycleId: cycle.id, revision: input.revision, action: input.action, by: input.by, at: input.at });
-    if (!updated) throw new TaskError("review_cycle_changed");
+  async request(input: ReviewRequestInput): Promise<ReviewCycleView> {
+    const validate = (taskId: string, choice: AgentChoice) => requireReviewChoices({ guard: this.deps.guard, agents: this.deps.agents, catalog: this.deps.catalog, taskId, choices: [{ choice }] });
+    const updated = await requestReviewCycleAction({ cycles: this.deps.cycles, batches: this.deps.batches, validate }, input);
     return this.viewOf(updated.id);
   }
 

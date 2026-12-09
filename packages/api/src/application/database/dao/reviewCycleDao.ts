@@ -15,7 +15,8 @@ export type ReviewCycleRecord = {
 };
 
 export type NewReviewCycle = Pick<ReviewCycleRecord, "taskId" | "projectId" | "hostId" | "startedBy" | "requestKey" | "tasksFolder" | "partial" | "basis" | "criteriaId"> & { reviewer: AgentChoice; executor: AgentChoice; kind?: ReviewCycleKind; stepRole?: "review" | "execute" | "qa_plan" | "qa"; fixes?: FixChoices };
-export type CycleAgentChange = { reviewer: AgentChoice; executor: AgentChoice; clearReviewSession: boolean; clearExecuteSession: boolean };
+export type CycleFixLabelChange = { label: string; choice: AgentChoice; chosen: boolean };
+export type CycleAgentChange = { reviewer: AgentChoice; executor: AgentChoice; clearReviewSession: boolean; clearExecuteSession: boolean; fixLabel?: CycleFixLabelChange };
 export type ReviewRoundView = { number: number; verdict: ReviewVerdict | null; reportPath: string | null; reportArtifactId: string | null; reviewSessionId: string | null; executeSessionId: string | null };
 export type ReviewStepView = { role: ReviewRole; sessionId: string | null; sessionStatus: TerminalSessionStatus | null };
 
