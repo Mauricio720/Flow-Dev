@@ -5,8 +5,11 @@ import type { PublicationLog } from "./publicationLog";
 import type { PublicationOutcome } from "./publicationReport";
 import type { WorkNotificationRecorder } from "../notifications/workNotificationRecorder";
 import { recordPublicationOutcome } from "./publicationNotification";
+import type { PublicationWorktreeCleanup } from "./publicationWorktreeCleanup";
 
-export type PublicationFinisherDeps = { publications: Pick<PublicationDao, "finish">; controls: Pick<SessionControlDao, "requestEnd">; files: PublicationReportFiles; log: Pick<PublicationLog, "finished">; notifications?: WorkNotificationRecorder };
+export type PublicationFinisherDeps = { publications: Pick<PublicationDao, "finish">; controls: Pick<SessionControlDao, "requestEnd">; files: PublicationReportFiles; log: Pick<PublicationLog, "finished">; notifications?: WorkNotificationRecorder; worktreeCleanup?: Pick<PublicationWorktreeCleanup, "afterOpened"> };
+
+const OPENED_STATE = "opened";
 
 export class PublicationFinisher {
   constructor(private readonly deps: PublicationFinisherDeps) {}
@@ -18,6 +21,7 @@ export class PublicationFinisher {
     await this.deps.files.remove({ folder, publicationId: record.id });
     if (record.sessionId) await this.deps.controls.requestEnd(record.sessionId, at);
     this.deps.log.finished({ publicationId: record.id, taskId: record.taskId, sessionId: record.sessionId, state: outcome.state, durationMs: Math.max(0, at.getTime() - record.startedAt.getTime()), reason: outcome.category });
+    if (outcome.state === OPENED_STATE) await this.deps.worktreeCleanup?.afterOpened(record);
     return true;
   }
 }

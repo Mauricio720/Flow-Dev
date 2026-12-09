@@ -10,8 +10,9 @@ import { useNotificationSettings } from "../hooks/useNotificationSettings";
 import { NOTIFICATIONS_HEADING, NOTIFICATIONS_INTRO, NOT_CONFIGURED_NOTICE, lastFailureNote } from "../notificationsCopy";
 import type { NotificationSettings } from "../types";
 import { NotificationEmailForm } from "./NotificationEmailForm";
+import { NotificationChannelGrid } from "./NotificationChannelGrid";
 import { NotificationStatus } from "./NotificationStatus";
-import { NotificationSwitches } from "./NotificationSwitches";
+import { NotificationTelegramSection } from "./NotificationTelegramSection";
 
 const BACK_LABEL = "Voltar aos projetos";
 
@@ -34,7 +35,8 @@ export function NotificationsPage({ initial }: { initial: NotificationSettings }
         {settings.lastFailureAt && <p role="status" className="rounded-lg border border-line bg-surface p-3 text-sm text-destructive">{lastFailureNote(formatFailureDate(settings.lastFailureAt))}</p>}
         <NotificationEmailForm state={state} />
         <NotificationStatus state={state} statusRef={statusRef} />
-        <NotificationSwitches state={state} />
+        <NotificationTelegramSection state={state} />
+        <NotificationChannelGrid state={state} />
       </main>
     </div>
   );

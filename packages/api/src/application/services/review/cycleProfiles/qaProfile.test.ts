@@ -38,6 +38,12 @@ describe("QA cycle profile", () => {
     expect(qaProfile.readStage(input("qa", "execute", { reportPath: "docs/specs/x/report.md" }))).toMatchObject({ ok: false });
   });
 
+  it("V-01c accepts a report written outside the edit tools when the file changed during the turn", () => {
+    const documentOnly = [{ sessionId: SESSION, path: DOCUMENT, at: LATER }];
+    expect(qaProfile.readStage(input("qa", "execute", { edits: documentOnly, modifiedAt: { [REPORT]: LATER } }))).toMatchObject({ ok: true, stage: "execute", reportPath: REPORT });
+    expect(qaProfile.readStage(input("qa", "execute", { edits: documentOnly, modifiedAt: { [REPORT]: START } }))).toMatchObject({ ok: false });
+  });
+
   it("V-01d refuses absolute, traversing, and previously used report paths", () => {
     for (const reportPath of ["/tmp/report.md", "docs/qa/reports/../report.md", REPORT]) {
       expect(qaProfile.readStage(input("qa", "execute", { reportPath, previousReportPaths: [REPORT] }))).toMatchObject({ ok: false, reason: `O relatório indicado em ${DOCUMENT} não é novo.` });

@@ -1,46 +1,54 @@
 import type { NotificationDeliveryDao } from "../../database/dao/notificationDeliveryDao";
-import type { NotificationSettingsDao, NotificationSettingsRow } from "../../database/dao/notificationSettingsDao";
+import type { NotificationSettingsDao } from "../../database/dao/notificationSettingsDao";
+import type { TelegramLinksDao } from "../../database/dao/telegramLinksDao";
+import type { NotificationChannel } from "../../notifications/channelSender";
+import { NotificationSettingsError } from "./notificationSettingsError";
+import { toSettingsView } from "./notificationSettingsView";
 import { normalizeNotificationEmail } from "./notificationEmailAddress";
 import { queueConfirmation, confirmAddress } from "./notificationConfirmation";
 import { generateNotificationNonce, hashNotificationToken } from "./notificationTokens";
+import type { NotificationChannelPreferences } from "./notificationChannelPreferences";
 
-export type NotificationSettingsView = { configured: boolean; state: "none" | "pending" | "confirmed"; email: string | null; pendingEmail: string | null; enabled: boolean; groups: { waiting: boolean; completed: boolean; failures: boolean }; lastFailureAt: Date | null };
-export class NotificationSettingsError extends Error {
-  constructor(readonly reason: "not_configured" | "invalid_email" | "too_many_requests" | "no_pending" | "invalid_link") { super(reason); }
-}
-type ServiceInput = { settings: NotificationSettingsDao; deliveries: NotificationDeliveryDao; clock?: () => Date; generateNonce?: () => string; tokenSecret: string; configured: boolean };
+export { NotificationSettingsError };
+type ServiceInput = { settings: NotificationSettingsDao; deliveries: NotificationDeliveryDao; channels: NotificationChannelPreferences; telegram: { configured: boolean; links: Pick<TelegramLinksDao, "findByUser"> }; clock?: () => Date; generateNonce?: () => string; tokenSecret: string; configured: boolean };
+
+type ChannelChange = { channel: NotificationChannel; enabled?: boolean; groups?: { waiting?: boolean; completed?: boolean; failures?: boolean } };
 
 export function createNotificationSettingsService(input: ServiceInput) {
   const clock = input.clock ?? (() => new Date());
   const confirmation = { settings: input.settings, deliveries: input.deliveries, clock, generateNonce: input.generateNonce ?? generateNotificationNonce, tokenSecret: input.tokenSecret };
+  const getView = async (userId: string) => {
+    const [row, channels, link] = await Promise.all([input.settings.get(userId), input.channels.readChannels(userId), input.telegram.links.findByUser(userId)]);
+    return toSettingsView({ row, configured: input.configured, channels, telegram: { configured: input.telegram.configured, link } });
+  };
   return {
-    get: async (userId: string) => toView(await input.settings.get(userId), input.configured),
+    get: getView,
     saveEmail: async (userId: string, rawEmail: string) => {
       if (!input.configured) throw new NotificationSettingsError("not_configured");
       const email = normalizeNotificationEmail(rawEmail);
       if (!email) throw new NotificationSettingsError("invalid_email");
       await requestConfirmation(confirmation, userId, email);
-      return toView(await input.settings.get(userId), input.configured);
+      return getView(userId);
     },
     resendConfirmation: async (userId: string) => {
       if (!input.configured) throw new NotificationSettingsError("not_configured");
       const existing = await input.settings.get(userId);
       if (!existing?.pendingEmail) throw new NotificationSettingsError("no_pending");
       await requestConfirmation(confirmation, userId, existing.pendingEmail);
-      return toView(await input.settings.get(userId), input.configured);
+      return getView(userId);
     },
     confirm: async (userId: string, token: string) => {
       if (!await confirmAddress(input.settings, userId, token, clock())) throw new NotificationSettingsError("invalid_link");
-      return toView(await input.settings.get(userId), input.configured);
+      return getView(userId);
     },
-    update: async (userId: string, switches: { enabled?: boolean; groups?: { waiting?: boolean; completed?: boolean; failures?: boolean } }) => {
-      await input.settings.updateSwitches({ userId, enabled: switches.enabled, waitingEnabled: switches.groups?.waiting, completedEnabled: switches.groups?.completed, failuresEnabled: switches.groups?.failures, at: clock() });
-      return toView(await input.settings.get(userId), input.configured);
+    updateChannel: async (userId: string, change: ChannelChange) => {
+      await input.channels.updateChannel(userId, change);
+      return getView(userId);
     },
     unsubscribe: async (token: string) => {
       const row = await input.settings.findByUnsubscribeHash(hashNotificationToken(token));
       if (!row) throw new NotificationSettingsError("invalid_link");
-      await input.settings.updateSwitches({ userId: row.userId, enabled: false, at: clock() });
+      await input.channels.updateChannel(row.userId, { channel: "email", enabled: false });
       return { done: true as const };
     },
   };
@@ -49,8 +57,4 @@ export function createNotificationSettingsService(input: ServiceInput) {
 async function requestConfirmation(confirmation: Parameters<typeof queueConfirmation>[0], userId: string, email: string) {
   try { await queueConfirmation(confirmation, userId, email); }
   catch (error) { if (error instanceof Error && error.message === "too_many_requests") throw new NotificationSettingsError("too_many_requests"); throw error; }
-}
-
-function toView(row: NotificationSettingsRow | null, configured: boolean): NotificationSettingsView {
-  return { configured, state: !row?.email && !row?.pendingEmail ? "none" : row.pendingEmail ? "pending" : "confirmed", email: row?.email ?? null, pendingEmail: row?.pendingEmail ?? null, enabled: row?.enabled ?? true, groups: { waiting: row?.waitingEnabled ?? true, completed: row?.completedEnabled ?? true, failures: row?.failuresEnabled ?? true }, lastFailureAt: row?.lastFailureAt ?? null };
 }

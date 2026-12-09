@@ -1,5 +1,5 @@
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
-import type { NewReviewCycle, ReviewCycleDao, ReviewCycleRecord } from "../../../../application/database/dao/reviewCycleDao";
+import type { CycleAgentChange, NewReviewCycle, ReviewCycleDao, ReviewCycleRecord } from "../../../../application/database/dao/reviewCycleDao";
 import type { ReviewAction } from "../../../../application/services/review/reviewCycleTypes";
 import type { ReviewBasis } from "../../../../application/services/review/reviewBasis";
 import type { Database } from "../../client";
@@ -50,9 +50,9 @@ export class DrizzleReviewCycleDao implements ReviewCycleDao {
     await batches.saveChosenLabels({ cycleId: input.cycleId, labels: input.fixes.byType.map(({ type, choice }) => ({ label: type, choice })) });
   }
 
-  async requestAction(input: { cycleId: string; revision: number; action: ReviewAction; by: string; at: Date }) {
+  async requestAction(input: { cycleId: string; revision: number; action: ReviewAction; by: string; at: Date; agents?: CycleAgentChange }) {
     const filter = and(eq(taskReviewCycles.id, input.cycleId), eq(taskReviewCycles.revision, input.revision), isNull(taskReviewCycles.pendingAction));
-    const [row] = await this.database.update(taskReviewCycles).set({ pendingAction: input.action, pendingBy: input.by, pendingAt: input.at, revision: sql`${taskReviewCycles.revision} + 1`, updatedAt: input.at }).where(filter).returning();
+    const [row] = await this.database.update(taskReviewCycles).set({ pendingAction: input.action, pendingBy: input.by, pendingAt: input.at, revision: sql`${taskReviewCycles.revision} + 1`, updatedAt: input.at, ...agentColumns(input.agents) }).where(filter).returning();
     return row ? record(row) : null;
   }
 
@@ -63,4 +63,11 @@ export class DrizzleReviewCycleDao implements ReviewCycleDao {
   viewQa(cycleId: string) {
     return readReviewCycleView(this.database, cycleId, "qa");
   }
+}
+
+function agentColumns(change: CycleAgentChange | undefined) {
+  if (!change) return {};
+  const { reviewer, executor } = change;
+  const sessions = { ...(change.clearReviewSession ? { reviewSessionId: null } : {}), ...(change.clearExecuteSession ? { executeSessionId: null } : {}) };
+  return { reviewerAgent: reviewer.agent, reviewerModel: reviewer.model, reviewerEffort: reviewer.effort, executorAgent: executor.agent, executorModel: executor.model, executorEffort: executor.effort, ...sessions };
 }

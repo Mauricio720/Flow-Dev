@@ -9,6 +9,7 @@ import type { TerminalScope } from "../terminalContract";
 
 export type QaStartOutcome = { kind: "started" } | { kind: "sessions_open"; count: number } | { kind: "failed"; message: string };
 export type QaStartChoices = Omit<QaStartBody, "requestKey">;
+export type QaRetryAgents = Pick<QaStartBody, "qa" | "executor">;
 
 export function useQaActions(scope: TerminalScope, read: () => Promise<void>) {
   const requestKey = useRef(crypto.randomUUID());
@@ -25,9 +26,9 @@ export function useQaActions(scope: TerminalScope, read: () => Promise<void>) {
       return { kind: "failed", message: qaFailureMessage(error, QA_START_FAILED) };
     }
   };
-  const request = async (cycleId: string, revision: number, action: QaAction): Promise<string | null> => {
+  const request = async (cycleId: string, revision: number, action: QaAction, agents?: QaRetryAgents): Promise<string | null> => {
     try {
-      await requestQaAction(scope, { cycleId, revision, action });
+      await requestQaAction(scope, { cycleId, revision, action, ...agents });
       await read();
       return null;
     } catch (error) {

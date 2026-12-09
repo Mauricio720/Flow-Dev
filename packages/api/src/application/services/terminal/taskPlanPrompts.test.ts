@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildExecutionPrompt, buildGenerationPrompt } from "./taskPlanPrompts";
 
-const EXECUTION_TAIL = 'Siga o "Como executar" do _tasks.md: uma mini-tarefa por vez; marque [x] e atualize o status no arquivo da tarefa e no _tasks.md só depois de rodar o "Pronto quando". Pare ao terminar essas tarefas e não comece outras. Não faça commit, push nem PR sem eu pedir.';
+const EXECUTION_TAIL = 'Siga o "Como executar" do _tasks.md: uma mini-tarefa por vez; marque [x] e atualize o status no arquivo da tarefa e no _tasks.md só depois de rodar o "Pronto quando". Trabalhe até concluir todas essas tarefas, sem encerrar a resposta com trabalho pendente nem pedir confirmação para continuar. Pare ao terminar essas tarefas e não comece outras. Não faça commit, push nem PR sem eu pedir.';
 
 describe("task plan prompts", () => {
   it("V-37c builds the generation prompt with the spec path, exactly as the spec words it", () => {

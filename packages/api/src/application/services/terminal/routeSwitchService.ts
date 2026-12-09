@@ -49,7 +49,7 @@ export class RouteSwitchService {
     const result = await this.deps.routeSwitches.insertPending({ taskId: context.session.taskId, planningDecisionId: context.currentDecisionId, sessionId: input.sessionId, fromRoute: context.session.route as "prd" | "tech_spec", summary: block.summary, reasons: block.reasons, proposedAt: this.deps.now() });
     if (!result.created) return { kind: "ignored" };
     this.deps.log.info("route_switch_proposed", { sessionId: input.sessionId, taskId: context.session.taskId, proposalId: result.record.id });
-    await this.deps.notifications?.record({ code: "EV-04", projectId: context.session.projectId, taskId: context.session.taskId, occurrence: result.record.id, refs: { routeSwitchId: result.record.id } });
+    await this.deps.notifications?.record({ code: "EV-04", projectId: context.session.projectId, taskId: context.session.taskId, occurrence: result.record.id, refs: { routeSwitchId: result.record.id }, detail: { kind: "text", text: `${result.record.summary}\n${result.record.reasons.join("\n")}` } });
     return { kind: "proposed", proposalId: result.record.id };
   }
 }

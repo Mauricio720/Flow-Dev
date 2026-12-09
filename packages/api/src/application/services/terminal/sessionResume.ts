@@ -66,8 +66,14 @@ export class SessionResumeStep implements TickStep {
 
   private async onExit(session: TerminalSessionRecord, outcome: RuntimeExit, queued: SessionMessageRecord[]) {
     if (outcome.kind !== "failed") return this.deps.exit.handle(session, outcome);
+    if (outcome.limit) return this.pauseOnLimit(session, outcome, queued);
     this.deps.registry.delete(session.id);
     await this.fail(session.id, queued);
+  }
+
+  private async pauseOnLimit(session: TerminalSessionRecord, outcome: RuntimeExit, queued: SessionMessageRecord[]) {
+    await this.deps.exit.handle(session, { ...outcome, kind: "crashed" });
+    await this.deps.messages.markUndelivered(queued.map((message) => message.id));
   }
 
   private async fail(sessionId: string, queued: SessionMessageRecord[], reason = RESUME_FAILED_REASON, note = RESUME_FAILED_NOTE) {

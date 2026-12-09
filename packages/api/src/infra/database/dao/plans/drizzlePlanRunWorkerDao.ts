@@ -6,6 +6,7 @@ import { FINAL_SESSION_STATUSES } from "../../../../application/terminal/termina
 import type { TerminalSessionStatus } from "../../../../application/terminal/terminalSessionStatus";
 import type { Database } from "../../client";
 import { taskSessionPlanRuns, taskSessionPlans, taskTerminalRequests, taskTerminalSessions, tasks } from "../../schema";
+import { planRunTurnState } from "./planRunTurnState";
 
 const RUNNING: PlanRunState = "running";
 const PAUSED: PlanRunState = "paused";
@@ -44,5 +45,9 @@ export class DrizzlePlanRunWorkerDao implements PlanRunWorkerDao {
     const filter = and(eq(taskTerminalSessions.taskId, taskId), eq(taskTerminalSessions.purpose, PLAN_ITEM_PURPOSE), notInArray(taskTerminalSessions.status, [...FINAL_SESSION_STATUSES]));
     const rows = await this.database.select({ id: taskTerminalSessions.id }).from(taskTerminalSessions).where(filter);
     return rows.map((row) => row.id);
+  }
+
+  turnState(sessionId: string) {
+    return planRunTurnState(this.database, sessionId);
   }
 }

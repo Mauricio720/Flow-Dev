@@ -34,9 +34,9 @@ export class TerminalSessionController {
     const planning = await this.requireApproved(input.taskId);
     const existing = await this.deps.sessions.findByRequestKey(actor.userId, input.requestKey);
     if (existing && !existing.launchFailedAt) return openedResult(existing);
-    if (!input.allowAdditional && await this.deps.sessions.hasActiveSession(input.taskId, actor.userId)) throw new TaskError("session_already_active");
-    await this.deps.guard.assertServiceRunning();
     const resolved = await this.deps.purposes.resolve(input.taskId, input.purpose);
+    if (!input.allowAdditional && await this.deps.sessions.hasActiveSession(input.taskId, actor.userId, resolved.itemStart?.replacesSessionId)) throw new TaskError("session_already_active");
+    await this.deps.guard.assertServiceRunning();
     this.deps.guard.assertPrompt(input.prompt);
     const repository = await this.repositoryOf(input.projectId);
     const checkout = await this.deps.guard.requireCheckout({ userId: actor.userId, projectId: input.projectId, repository });

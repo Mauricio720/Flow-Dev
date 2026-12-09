@@ -9,13 +9,13 @@ import { world } from "./terminal-tracking-support";
 afterEach(closeTaskFixture);
 
 const MIGRATION = "0048_session_interaction";
-const ROLLBACK = `${MIGRATION}_rollback`;
+const ROLLBACKS = ["0065_notification_channels_rollback", `${MIGRATION}_rollback`];
 const MAX_MESSAGE_LENGTH = 50_000;
 
 describe("0048 session interaction migration", () => {
   it("V-32a keeps a Spec B session as runtime terminal with permission mode bypass", async () => {
     const { setup, decisionId } = await world();
-    await applyMigration(setup.client, ROLLBACK);
+    for (const rollback of ROLLBACKS) await applyMigration(setup.client, rollback);
     const id = crypto.randomUUID();
     await setup.client`insert into task_terminal_sessions (id, task_id, project_id, user_id, planning_decision_id, route, request_key, checkout_path, dirty, status) values (${id}, ${setup.taskId}, ${setup.project.id}, ${setup.ownerId}, ${decisionId}, 'tech_spec', ${crypto.randomUUID()}, '/work/shop', false, 'waiting')`;
     await applyMigration(setup.client, MIGRATION);
@@ -70,7 +70,7 @@ describe("0048 session interaction migration", () => {
 
   it("V-32a removes the new tables and columns on rollback, maps the new statuses back and applies again", async () => {
     const { setup, session } = await flowDevWorld({ status: "asking" });
-    await applyMigration(setup.client, ROLLBACK);
+    for (const rollback of ROLLBACKS) await applyMigration(setup.client, rollback);
     const tables = await setup.client`select table_name from information_schema.tables where table_name in ('task_terminal_messages','task_terminal_requests','terminal_session_hosts')`;
     expect(tables).toHaveLength(0);
     const columns = await setup.client`select column_name from information_schema.columns where table_name = 'task_terminal_sessions' and column_name in ('runtime','permission_mode','host_id','worker_id','interrupt_requested_at','end_requested_at')`;

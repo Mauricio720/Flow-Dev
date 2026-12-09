@@ -3,6 +3,7 @@ import type { ArtifactCaptureDao, ArtifactCaptureStore, CaptureSession, TouchedF
 import type { Database } from "../../client";
 import { taskTerminalEvents, taskTerminalSessions } from "../../schema";
 import { lockSessionWithFolder } from "../terminal/lockedSessionFolder";
+import { captureFoldersOf } from "./sessionCaptureFolders";
 import { findLatestVersion, insertFailure, insertVersion, removeFailure } from "./artifactVersionWrites";
 
 const FILE_EDIT_KIND = "file_edit";
@@ -47,8 +48,9 @@ export class DrizzleArtifactCaptureDao implements ArtifactCaptureDao {
       const database = tx as unknown as Database;
       const found = await lockSessionWithFolder(database, sessionId);
       if (!found) return null;
-      const { row, captureFolder } = found;
-      const session: CaptureSession = { id: row.id, taskId: row.taskId, projectId: row.projectId, checkoutPath: row.checkoutPath, lastCaptureAt: row.lastCaptureAt, captureFolder };
+      const { row } = found;
+      const captureFolders = await captureFoldersOf(database, found);
+      const session: CaptureSession = { id: row.id, taskId: row.taskId, projectId: row.projectId, checkoutPath: row.checkoutPath, lastCaptureAt: row.lastCaptureAt, captureFolders };
       return work(session, new DrizzleArtifactCaptureStore(database));
     });
   }

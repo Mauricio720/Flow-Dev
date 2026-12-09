@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { logNotificationConfiguration } from "../src/cli/notificationsWorker";
+import { logNotificationConfiguration, runNotificationWorker } from "../src/cli/notificationsWorker";
 import { createNotificationDispatcher } from "../src/application/services/notifications/notificationDispatcher";
 import { createNotificationRelevance } from "../src/application/services/notifications/notificationRelevance";
 import { notificationDeliveries } from "../src/infra/database/schema";
@@ -16,6 +16,18 @@ import { publishedTask } from "./planning-support";
 import { closeTaskFixture } from "./task-api-support";
 
 describe("notification worker configuration", () => {
+  it("keeps delivery ticks running beside the Telegram update loop", async () => {
+    const abort = new AbortController();
+    let deliveryTicks = 0;
+    let telegramPolls = 0;
+    let resolutionRuns = 0;
+    let finishTelegramPoll = () => {};
+    const wait = async () => { if (deliveryTicks === 2) { abort.abort(); finishTelegramPoll(); } };
+    await runNotificationWorker({ worker: { tick: async () => { deliveryTicks += 1; return 0; } } as never, signal: abort.signal, log: () => {}, wait, telegram: { runOnce: async () => { telegramPolls += 1; await new Promise<void>((resolve) => { finishTelegramPoll = resolve; }); } }, resolutionSync: { runOnce: async () => { resolutionRuns += 1; } } });
+    expect(deliveryTicks).toBe(2);
+    expect(telegramPolls).toBe(1);
+    expect(resolutionRuns).toBeGreaterThan(0);
+  });
   it("logs disabled configuration and discards queued rows without sending", async () => {
     const entries: Array<Record<string, string>> = [];
     logNotificationConfiguration(false, (entry) => entries.push(entry));

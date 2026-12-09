@@ -11,7 +11,7 @@ import { readySetup } from "./terminal-open-support";
 
 export const RUN_KEY = "40000000-0000-4000-8000-000000000001";
 
-export const silentLog: PlanLog = { manifestInvalid: () => undefined, saved: () => undefined, conflict: () => undefined, itemStarted: () => undefined, runStarted: () => undefined, runSessionStarted: () => undefined, runPaused: () => undefined, runResumed: () => undefined, runCompleted: () => undefined };
+export const silentLog: PlanLog = { manifestInvalid: () => undefined, saved: () => undefined, conflict: () => undefined, itemStarted: () => undefined, runStarted: () => undefined, runSessionStarted: () => undefined, runSessionContinued: () => undefined, runPaused: () => undefined, runResumed: () => undefined, runCompleted: () => undefined };
 
 export async function planRunWorld(options: Parameters<typeof readySetup>[0] = {}) {
   const world = await readySetup(options);

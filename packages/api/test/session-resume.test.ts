@@ -68,4 +68,21 @@ describe("session resume after a restart", () => {
     expect(await sessionRowOf(world.setup, id)).toMatchObject({ status: "ended", endReason: "resume_failed" });
     expect((await messagesOf(world, id)).find((row) => row.content === "Pode seguir")).toMatchObject({ undelivered: true });
   });
+
+  it("keeps the session interrupted and says when the account frees up when the usage limit blocks the resume", async () => {
+    const world = await brokerWorld([], { claudeSessionIdFor: () => "abc" });
+    const id = await world.open();
+    await cycle(world);
+    await sendMessage(world, id, "Pode seguir");
+    const limitDetail = "You've hit your 5-hour limit · resets 8:30pm (America/Sao_Paulo)";
+    const next = await restartedWorker(world, new ScriptedSessionRuntime({ resumeScript: [{ kind: "fail", detail: limitDetail, limit: true }] }));
+    await next.worker.supervisor.tick();
+    await world.settle();
+    await next.worker.idle();
+    expect(await sessionRowOf(world.setup, id)).toMatchObject({ status: "interrupted", endReason: null });
+    const notes = await systemNotes(world, id);
+    expect(notes).toContain("Limite de uso da conta login padrão atingido. Libera às 20:30; tente de novo depois disso ou use outra conta.");
+    expect(notes).not.toContain(RESUME_FAILED);
+    expect((await messagesOf(world, id)).find((row) => row.content === "Pode seguir")).toMatchObject({ undelivered: true });
+  });
 });

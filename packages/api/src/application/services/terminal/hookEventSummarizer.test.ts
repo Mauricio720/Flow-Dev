@@ -89,6 +89,18 @@ describe("hook event summarizer", () => {
     expect(summarize(postToolUse("Write", { file_path: "/tmp/nota.md" })).events[0]).toMatchObject({ kind: "file_edit", path: "/tmp/nota.md", summary: "/tmp/nota.md" });
   });
 
+  it("keeps working when Claude stops a turn with background work still in flight", () => {
+    const backgroundTask = { id: "b1", type: "shell", status: "running", description: "pnpm test", command: "pnpm test" };
+    expect(summarize({ hook_event_name: "Stop", background_tasks: [backgroundTask] })).toMatchObject({ events: [], captureTrigger: null });
+    expect(summarize({ hook_event_name: "Stop", background_tasks: [] })).toMatchObject({ events: [{ kind: "waiting" }], captureTrigger: "stop" });
+  });
+
+  it("summarizes a background task notification instead of copying its raw text", () => {
+    const notification = "<task-notification> <task-id>b1</task-id> <output-file>/tmp/b1.output</output-file> <status>completed</status> <summary>Background command \"pnpm test\" completed (exit code 0)</summary> </task-notification>";
+    expect(summarize(prompt(notification)).events).toEqual([{ kind: "prompt", summary: "Processo em segundo plano terminou: Background command \"pnpm test\" completed (exit code 0)", path: null, skill: null }]);
+    expect(summarize(prompt("<task-notification><task-id>b2</task-id></task-notification>")).events[0]!.summary).toBe("Processo em segundo plano terminou");
+  });
+
   it("does not end the session on SessionEnd caused by /clear", () => {
     expect(summarize(fixture("session-end-clear"))).toMatchObject({ events: [], endReason: null, captureTrigger: "session_end" });
   });

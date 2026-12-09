@@ -10,6 +10,9 @@ const DEFAULT_BASE_URL = "http://127.0.0.1:3100";
 const DEFAULT_FAKE_GITHUB_PORT = "3199";
 const DEFAULT_FAKE_RESEND_PORT = "3198";
 const E2E_RESEND_API_KEY = "e2e-resend-key";
+const DEFAULT_FAKE_TELEGRAM_PORT = "3197";
+const E2E_TELEGRAM_BOT_TOKEN = "e2e-telegram-token";
+const E2E_TELEGRAM_BOT_USERNAME = "flow_dev_e2e_bot";
 const E2E_EMAIL_SENDER = "Flow Dev <notificacoes@flowdev.test>";
 
 function previousEnvironment(): Record<string, string | undefined> {
@@ -18,6 +21,10 @@ function previousEnvironment(): Record<string, string | undefined> {
 
 function secret() {
   return randomBytes(SECRET_BYTES).toString("base64url");
+}
+
+function telegramEnvironment(port: string) {
+  return { E2E_FAKE_TELEGRAM_PORT: port, TELEGRAM_BOT_TOKEN: E2E_TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_USERNAME: E2E_TELEGRAM_BOT_USERNAME, TELEGRAM_API_URL: `http://127.0.0.1:${port}` };
 }
 
 function e2eEnvironment(databaseUrl: string) {
@@ -33,6 +40,7 @@ function e2eEnvironment(databaseUrl: string) {
     RESEND_API_KEY: E2E_RESEND_API_KEY,
     NOTIFICATION_EMAIL_FROM: E2E_EMAIL_SENDER,
     RESEND_API_URL: `http://127.0.0.1:${fakeResendPort}`,
+    ...telegramEnvironment(previous.E2E_FAKE_TELEGRAM_PORT ?? DEFAULT_FAKE_TELEGRAM_PORT),
   };
 }
 

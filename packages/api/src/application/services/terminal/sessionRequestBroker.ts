@@ -43,14 +43,15 @@ export class SessionRequestBroker implements SessionPermissions {
     const payload = isQuestion ? questionPayload(request) : permissionPayload(session, request);
     const kind = isQuestion ? "question" : request.permissionKind === "command" ? "permission" : request.permissionKind ?? "permission";
     const stored = await this.deps.requests.insertRequest({ sessionId: session.id, kind, toolUseId: request.toolUseId, payload });
-    const transition = await this.deps.status.transition(session.id, "request_opened");
+    const statusAfterOpen = await this.deps.status.transition(session.id, "request_opened");
     this.deps.log.info("request_opened", { sessionId: session.id, kind: stored.kind, tool: request.toolName });
-    if (transition?.to === "asking") await this.notifyAsking(session, stored.id);
+    if (statusAfterOpen?.to === "asking") await this.notifyAsking(session, stored);
     return stored;
   }
 
-  private notifyAsking(session: TerminalSessionRecord, requestId: string) {
-    return this.deps.notifications?.record({ code: "EV-02", projectId: session.projectId, taskId: session.taskId, occurrence: `${session.id}:${requestId}`, refs: { sessionId: session.id, requestId } });
+  private notifyAsking(session: TerminalSessionRecord, request: SessionRequestRecord) {
+    const detail = "questions" in request.payload ? { kind: "question" as const, requestId: request.id, questions: request.payload.questions } : { kind: "permission" as const, requestId: request.id, title: request.payload.title };
+    return this.deps.notifications?.record({ code: "EV-02", projectId: session.projectId, taskId: session.taskId, occurrence: `${session.id}:${request.id}`, refs: { sessionId: session.id, requestId: request.id }, detail });
   }
 }
 

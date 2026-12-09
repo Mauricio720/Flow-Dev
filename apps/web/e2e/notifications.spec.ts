@@ -8,7 +8,7 @@ test("V-14 a person registers an address, confirms it from the e-mail link and k
   const address = `e2e-${randomUUID().slice(0, 8)}@exemplo.com`;
   await signInAs(page, person);
   await page.goto(`/projects/${project.id}`);
-  await page.getByRole("link", { name: "Notificações" }).click();
+  await page.getByRole("link", { name: "Notificações", exact: true }).click();
   await expect(page).toHaveURL(/\/settings\/notifications$/);
   await page.getByLabel("E-mail para notificações").fill(address);
   await page.getByRole("button", { name: "Enviar link de confirmação" }).click();
@@ -19,9 +19,9 @@ test("V-14 a person registers an address, confirms it from the e-mail link and k
   await expect(page.getByRole("status").filter({ hasText: "E-mail confirmado" })).toBeVisible();
   await page.getByRole("link", { name: "Ir para Notificações" }).click();
   await expect(page.getByText(`Os e-mails serão enviados para ${address}.`)).toBeVisible();
-  await page.getByRole("switch", { name: "Falhas" }).click();
-  await expect(page.getByRole("switch", { name: "Falhas" })).not.toBeChecked();
+  await page.getByRole("switch", { name: "E-mail, Falhas" }).click();
+  await expect(page.getByRole("switch", { name: "E-mail, Falhas" })).not.toBeChecked();
   await page.reload();
-  await expect(page.getByRole("switch", { name: "Falhas" })).not.toBeChecked();
-  await expect(page.getByRole("switch", { name: "Esperando você" })).toBeChecked();
+  await expect(page.getByRole("switch", { name: "E-mail, Falhas" })).not.toBeChecked();
+  await expect(page.getByRole("switch", { name: "E-mail, Esperando você" })).toBeChecked();
 });

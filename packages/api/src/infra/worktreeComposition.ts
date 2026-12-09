@@ -1,4 +1,5 @@
 import type { WorkAuthorization } from "../application/services/assigned-issues/workAuthorization";
+import { PublicationWorktreeCleanup } from "../application/services/publication/publicationWorktreeCleanup";
 import { SessionFolderService } from "../application/services/worktrees/sessionFolderService";
 import { WorktreeChoiceService } from "../application/services/worktrees/worktreeChoiceService";
 import { ConsoleWorktreeLog, type WorktreeLog } from "../application/services/worktrees/worktreeLog";
@@ -17,10 +18,19 @@ export function createSessionFolderService(database: Database) {
   return new SessionFolderService({ choices: new DrizzleWorktreeChoiceDao(database), worktrees: new GitWorktreeManager(new ExecGitCheckoutInspector()) });
 }
 
-export function createWorktreeController(database: Database, overrides: WorktreeOverrides = {}) {
+function createWorktreeChoiceService(database: Database, overrides: WorktreeOverrides) {
   const removal = createWorktreeRemovalService(database);
-  const choices = new WorktreeChoiceService({ choices: new DrizzleWorktreeChoiceDao(database), plannings: new DrizzleTerminalSessionDao(database), removal, log: overrides.log ?? new ConsoleWorktreeLog(), clock: overrides.now });
+  return new WorktreeChoiceService({ choices: new DrizzleWorktreeChoiceDao(database), plannings: new DrizzleTerminalSessionDao(database), removal, log: overrides.log ?? new ConsoleWorktreeLog(), clock: overrides.now });
+}
+
+export function createWorktreeController(database: Database, overrides: WorktreeOverrides = {}) {
+  const choices = createWorktreeChoiceService(database, overrides);
   return new WorktreeChoiceController({ authorization: overrides.workAuthorization ?? createWorkAuthorization(database), choices, stages: createPublicationStageLoader(database) });
+}
+
+export function createPublicationWorktreeCleanup(database: Database, overrides: WorktreeOverrides = {}) {
+  const log = overrides.log ?? new ConsoleWorktreeLog();
+  return new PublicationWorktreeCleanup({ stages: createPublicationStageLoader(database), worktrees: createWorktreeChoiceService(database, { ...overrides, log }), log });
 }
 
 export function createProductionWorktreeController() {

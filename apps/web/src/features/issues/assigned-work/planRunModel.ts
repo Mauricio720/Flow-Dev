@@ -1,7 +1,8 @@
 import type { PlanView } from "./planContract";
-import { COMPLETED_TEXT, RUNNING_TEXT, pausedByText, pausedReasonText, runningSessionText } from "./planRunCopy";
+import { COMPLETED_TEXT, RUNNING_TEXT, pausedByText, pausedReasonText, runningSessionText, sessionPausedText } from "./planRunCopy";
 
 const COMPLETED = "completed";
+const PAUSED = "paused";
 const FIRST_POSITION = 1;
 
 export function canRunPlan(view: PlanView, dirty: boolean) {
@@ -17,4 +18,11 @@ export function runStatusText(view: PlanView): string | null {
   if (run.state === "paused") return run.reason ? pausedReasonText(run.reason) : pausedByText(run.pausedBy ?? "");
   const position = view.items.findIndex((item) => item.id === run.currentItemId) + FIRST_POSITION;
   return position >= FIRST_POSITION ? runningSessionText(position) : RUNNING_TEXT;
+}
+
+export function sessionPauseNotice(view: PlanView | null, sessionId: string): string | null {
+  const run = view?.run;
+  if (!run || run.state !== PAUSED || !run.reason) return null;
+  const current = view.items.find((item) => item.id === run.currentItemId);
+  return current?.latestSessionId === sessionId ? sessionPausedText(run.reason) : null;
 }

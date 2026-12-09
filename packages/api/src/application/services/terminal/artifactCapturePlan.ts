@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import type { LatestVersion, TouchedFile } from "../../database/dao/artifactCaptureDao";
-import { PLAN_EXECUTION_SKILL } from "./planCaptureRule";
 
 const MARKDOWN_SUFFIX = ".md";
 
@@ -28,7 +27,7 @@ export function untouchedExtras(touched: TouchedFile[], extra: CaptureCandidate[
   return extra.filter((candidate) => candidate.path.endsWith(MARKDOWN_SUFFIX) && !touchedPaths.has(candidate.path));
 }
 
-export function folderCandidates(touched: TouchedFile[], folderFiles: string[]): CaptureCandidate[] {
+export function folderCandidates(touched: TouchedFile[], folderFiles: CaptureCandidate[]): CaptureCandidate[] {
   const touchedPaths = new Set(touched.map((file) => file.path));
-  return folderFiles.filter((path) => path.endsWith(MARKDOWN_SUFFIX) && !touchedPaths.has(path)).map((path) => ({ path, skill: PLAN_EXECUTION_SKILL }));
+  return folderFiles.filter((file) => file.path.endsWith(MARKDOWN_SUFFIX) && !touchedPaths.has(file.path));
 }

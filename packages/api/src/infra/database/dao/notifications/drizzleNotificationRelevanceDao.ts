@@ -12,18 +12,21 @@ import { taskOperations } from "../../schema/tasks/operations";
 import { taskPublications } from "../../schema/tasks/publications";
 import { taskSessionPlanRuns } from "../../schema/tasks/sessionPlanRuns";
 import { NotificationCaptureRelevanceReads } from "./notificationCaptureRelevanceReads";
+import { NotificationChannelRelevanceReads } from "./notificationChannelRelevanceReads";
 
+const LIMIT_STOPPED_STATUSES = ["interrupted", "launch_failed", "ended"];
 const reference = (delivery: NotificationDelivery, key: string) => delivery.refs[key];
 
 export class DrizzleNotificationRelevanceDao implements NotificationRelevanceDao {
   private readonly captureReads: NotificationCaptureRelevanceReads;
-  constructor(private readonly database: Database) { this.captureReads = new NotificationCaptureRelevanceReads(database); }
+  private readonly channelReads: NotificationChannelRelevanceReads;
+  constructor(private readonly database: Database) { this.captureReads = new NotificationCaptureRelevanceReads(database); this.channelReads = new NotificationChannelRelevanceReads(database); }
   async isStillRelevant(delivery: NotificationDelivery) {
     if (delivery.kind === "EV-11") return true;
     if (!delivery.taskId) return false;
     switch (delivery.kind) {
       case "EV-01": return this.decisionPending(reference(delivery, "decisionId"));
-      case "EV-02": return this.sessionAsking(reference(delivery, "sessionId"));
+      case "EV-02": return this.channelReads.ev02Relevant(delivery);
       case "EV-03": return this.criteriaPending(reference(delivery, "criteriaId"));
       case "EV-04": return this.routeSwitchPending(reference(delivery, "routeSwitchId"));
       case "EV-05": return this.caveatsCurrent(reference(delivery, "cycleId"), reference(delivery, "round"));
@@ -37,6 +40,11 @@ export class DrizzleNotificationRelevanceDao implements NotificationRelevanceDao
       case "EV-14": return this.planPaused(reference(delivery, "planRunId"));
       case "EV-15": return this.reviewFailed(reference(delivery, "cycleId"));
       case "EV-16": return this.publicationBlocked(reference(delivery, "publicationId"), delivery.taskId);
+      case "EV-17": return this.channelReads.qaApproved(reference(delivery, "cycleId"), delivery.taskId);
+      case "EV-18": return this.channelReads.qaState(reference(delivery, "cycleId"), "caveats");
+      case "EV-19": return this.channelReads.qaState(reference(delivery, "cycleId"), "failed");
+      case "EV-20": return this.channelReads.sessionEventCurrent(reference(delivery, "sessionId"), delivery.taskId, LIMIT_STOPPED_STATUSES);
+      case "EV-21": return this.channelReads.sessionEventCurrent(reference(delivery, "sessionId"), delivery.taskId, ["interrupted"]);
       default: return false;
     }
   }

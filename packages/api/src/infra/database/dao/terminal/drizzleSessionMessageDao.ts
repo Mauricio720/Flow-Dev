@@ -1,8 +1,9 @@
-import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, like } from "drizzle-orm";
 import type { InsertAssistantMessageInput, InsertSystemMessageInput, InsertUserMessageInput, InsertedUserMessage, SessionMessageDao, SessionMessageRecord } from "../../../../application/terminal/sessionInteractionPorts";
 import type { MessageRole } from "../../../../application/terminal/sessionInteraction";
 import type { Database } from "../../client";
 import { taskTerminalMessages } from "../../schema";
+import { USAGE_LIMIT_NOTE_PREFIX } from "../../../../application/services/terminal/usageLimitNote";
 
 const USER_ROLE = "user";
 const ASSISTANT_ROLE = "assistant";
@@ -51,5 +52,10 @@ export class DrizzleSessionMessageDao implements SessionMessageDao {
   async markUndelivered(messageIds: string[]) {
     if (messageIds.length === 0) return;
     await this.database.update(taskTerminalMessages).set({ undelivered: true }).where(inArray(taskTerminalMessages.id, messageIds));
+  }
+
+  async latestUsageLimitNote(sessionId: string) {
+    const [row] = await this.database.select({ content: taskTerminalMessages.content, at: taskTerminalMessages.occurredAt }).from(taskTerminalMessages).where(and(eq(taskTerminalMessages.sessionId, sessionId), eq(taskTerminalMessages.role, SYSTEM_ROLE), like(taskTerminalMessages.content, `${USAGE_LIMIT_NOTE_PREFIX}%`))).orderBy(desc(taskTerminalMessages.occurredAt)).limit(1);
+    return row ?? null;
   }
 }

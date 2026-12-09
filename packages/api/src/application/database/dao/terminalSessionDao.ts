@@ -95,6 +95,6 @@ export interface TerminalSessionDao {
   markAgentVersion?(sessionId: string, version: string): Promise<void>;
   markPrepared(sessionId: string, at: Date): Promise<void>;
   lastOpened(taskId: string): Promise<LastTerminalOpening | null>;
-  hasActiveSession(taskId: string, userId: string): Promise<boolean>;
+  hasActiveSession(taskId: string, userId: string, exceptSessionId?: string): Promise<boolean>;
   hasActiveSessionAtPath(path: string): Promise<boolean>;
 }

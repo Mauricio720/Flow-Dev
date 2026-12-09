@@ -8,10 +8,11 @@ import type { QaCycleService, QaStartInput } from "../application/services/revie
 import type { QaContentService } from "../application/services/review/qaContentService";
 import type { QaContentInput, QaPlanInput } from "../application/database/dao/qaContentDao";
 import type { SessionPrincipal } from "../context";
+import type { AgentChoice } from "../application/terminal/sessionAgentCatalog";
 
 export type QaScope = { projectId: string; taskId: string };
 export type QaStartRequest = Omit<QaStartInput, "actorId">;
-export type QaRequest = { projectId: string; taskId: string; cycleId: string; revision: number; action: "stop" | "retry" | "accept" | "fix" };
+export type QaRequest = { projectId: string; taskId: string; cycleId: string; revision: number; action: "stop" | "retry" | "accept" | "fix"; qa?: AgentChoice; executor?: AgentChoice };
 type Deps = { service: Pick<QaCycleService, "get" | "start" | "request">; content: Pick<QaContentService, "content" | "plan">; repositories: Pick<RepositoryAccessService, "requireRead">; tasks: Pick<TaskSetReadDao, "taskInProject">; authorization: Pick<WorkAuthorization, "requireOperate">; now?: () => Date };
 
 export class QaCycleController {

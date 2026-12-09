@@ -7,7 +7,7 @@ import { buildHooks } from "./agentSdkHooks";
 import { agentSdkExit } from "./agentSdkExit";
 import { AgentSdkChoice } from "./agentSdkChoice";
 import { AgentInfoReporter } from "./agentSdkInfoReporter";
-import { assistantTextOf, initSessionId, launchBlockingText } from "./agentSdkMessages";
+import { assistantErrorExit, assistantTextOf, initSessionId } from "./agentSdkMessages";
 import { buildQueryOptions } from "./agentSdkQueryOptions";
 import { StderrTail } from "./agentSdkStderrTail";
 import { sessionEndHook, sessionStartHook } from "./syntheticHooks";
@@ -58,8 +58,7 @@ export class AgentSdkSession implements RuntimeHandle {
     try {
       const claudePath = await this.deps.locate();
       if (!claudePath) throw new Error("Claude Code não encontrado no PATH");
-      const { setup } = this;
-      const options = buildQueryOptions({ cwd: setup.cwd, contextDir: setup.contextDir, permissionMode: setup.permissionMode, claudePath, env: this.deps.env, canUseTool: this.canUseTool, hooks: buildHooks((payload) => setup.handlers.onHook(payload)), resumeId: setup.resumeId, model: setup.model, effort: setup.effort, credentialHome: setup.credentialHome, stderr: (data) => this.stderrTail.remember(data) });
+      const options = buildQueryOptions({ cwd: this.setup.cwd, contextDir: this.setup.contextDir, permissionMode: this.setup.permissionMode, claudePath, env: this.deps.env, canUseTool: this.canUseTool, hooks: buildHooks((payload) => this.setup.handlers.onHook(payload)), resumeId: this.setup.resumeId, model: this.setup.model, effort: this.setup.effort, credentialHome: this.setup.credentialHome, stderr: (data) => this.stderrTail.remember(data) });
       this.current = query({ prompt: this.queue, options });
       for await (const message of this.current) this.handle(message);
       this.finish(this.closing ? { kind: "ended" } : { kind: "crashed", detail: "O Claude Code encerrou sem pedido" });
@@ -73,15 +72,16 @@ export class AgentSdkSession implements RuntimeHandle {
     const id = initSessionId(message);
     this.agentInfo.observe(message);
     if (id && this.claudeSessionId === null) this.announceStart(id);
-    const blocked = launchBlockingText(message);
-    if (blocked !== null && !this.spoke) {
-      this.finish({ kind: "failed", detail: blocked });
-      return void this.close();
-    }
-    const text = assistantTextOf(message);
-    if (text === null) return;
-    this.spoke = true;
-    this.setup.handlers.onAssistantText(text);
+    const exit = assistantErrorExit(message, this.spoke);
+    const text = exit?.kind === "failed" ? null : assistantTextOf(message);
+    this.spoke ||= text !== null;
+    if (text !== null) this.setup.handlers.onAssistantText(text);
+    if (exit) this.stop(exit);
+  }
+
+  private stop(exit: RuntimeExit) {
+    this.finish(exit);
+    void this.close();
   }
 
   private announceStart(claudeSessionId: string) {

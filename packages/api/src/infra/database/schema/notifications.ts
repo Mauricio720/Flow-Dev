@@ -24,6 +24,7 @@ export const notificationDeliveries = pgTable("notification_deliveries", {
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   taskId: uuid("task_id").references(() => tasks.id, { onDelete: "cascade" }),
   projectId: uuid("project_id"),
+  channel: text("channel").default("email").notNull(),
   kind: text("kind").notNull(),
   occurrenceKey: text("occurrence_key").notNull(),
   refs: jsonb("refs").notNull().default({}),
@@ -37,4 +38,4 @@ export const notificationDeliveries = pgTable("notification_deliveries", {
   discardReason: text("discard_reason"),
   lastError: text("last_error"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-}, (table) => [unique("notification_deliveries_occurrence_unique").on(table.occurrenceKey), index("notification_deliveries_due_idx").on(table.nextAttemptAt).where(sql`${table.state} = 'pending'`), check("notification_deliveries_state_check", sql`${table.state} in ('pending','sent','discarded','failed')`), check("notification_deliveries_attempts_check", sql`${table.attempts} >= 0`)]);
+}, (table) => [unique("notification_deliveries_channel_occurrence_unique").on(table.channel, table.occurrenceKey), index("notification_deliveries_due_idx").on(table.nextAttemptAt).where(sql`${table.state} = 'pending'`), check("notification_deliveries_state_check", sql`${table.state} in ('pending','sent','discarded','failed')`), check("notification_deliveries_attempts_check", sql`${table.attempts} >= 0`), check("notification_deliveries_channel_check", sql`${table.channel} in ('email','telegram')`)]);

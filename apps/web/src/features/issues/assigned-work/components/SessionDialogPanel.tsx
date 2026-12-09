@@ -9,10 +9,13 @@ import { historyAccountText, sessionAccountText } from "../workAccountsCopy";
 import { sessionPurposeTitle } from "../sessionDialogCopy";
 import { ExecutionEventList } from "./ExecutionEventList";
 import { ExecutionStatus } from "./ExecutionStatus";
+import { PlanRunPauseNotice } from "./PlanRunPauseNotice";
 import { SessionAttachmentList } from "./SessionAttachmentList";
 import { SessionConversation } from "./SessionConversation";
 
 type Props = { scope: TaskScope; session: ExecutionSession; reader: boolean };
+
+const PLAN_ITEM_PURPOSE = "plan_item";
 
 function TerminalRuntimeBody({ session, reader }: { session: ExecutionSession; reader: boolean }) {
   return (
@@ -32,6 +35,7 @@ export function SessionDialogPanel({ scope, session, reader }: Props) {
     <div className="space-y-4">
       <p className="text-sm text-ink-2 [overflow-wrap:anywhere]">{history}</p>
       <p className="text-xs text-ink-3">{sessionAccountText(historyAccountText(session.account))}</p>
+      {session.purpose === PLAN_ITEM_PURPOSE ? <PlanRunPauseNotice scope={scope} sessionId={session.id} /> : null}
       {session.runtime === "flow_dev" ? <SessionConversation scope={{ ...scope, sessionId: session.id }} session={session} reader={reader} /> : <TerminalRuntimeBody session={session} reader={reader} />}
       <SessionAttachmentList attachments={session.attachments} />
     </div>

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BellIcon, ChevronRightIcon, GitHubMark, SettingsIcon } from "@/components/icons";
+import { ChevronRightIcon, GitHubMark, MessageIcon, SettingsIcon } from "@/components/icons";
 import { SignOutButton } from "@/components/shared/SignOutButton";
 import { Button } from "@/components/ui/button";
+import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { AI_ACCOUNTS_PATH } from "@/lib/navigation/accountRoutes";
 import { NOTIFICATIONS_PATH } from "@/lib/navigation/notificationRoutes";
 import { PROJECTS_PATH, projectPath } from "@/lib/navigation/projectRoutes";
@@ -42,7 +43,8 @@ export function ShellHeader({ project, section, drawer }: Props) {
         </ol>
       </nav>
       <Button variant="ghost" size="sm" asChild><Link href={AI_ACCOUNTS_PATH} aria-label={AI_ACCOUNTS_LABEL}><SettingsIcon /><span className="sm:hidden">IA</span><span className="hidden sm:inline">{AI_ACCOUNTS_LABEL}</span></Link></Button>
-      <Button variant="ghost" size="sm" asChild><Link href={NOTIFICATIONS_PATH} aria-label={NOTIFICATIONS_LABEL}><BellIcon /><span className="sm:hidden">E-mail</span><span className="hidden sm:inline">{NOTIFICATIONS_LABEL}</span></Link></Button>
+      <Button variant="ghost" size="sm" asChild><Link href={NOTIFICATIONS_PATH} aria-label={NOTIFICATIONS_LABEL}><MessageIcon /><span className="sm:hidden">Avisos</span><span className="hidden sm:inline">{NOTIFICATIONS_LABEL}</span></Link></Button>
+      <NotificationBell />
       {url && (
         <Button variant="ghost" size="sm" asChild>
           <a href={url} target="_blank" rel="noopener noreferrer" aria-label="Repositório no GitHub">

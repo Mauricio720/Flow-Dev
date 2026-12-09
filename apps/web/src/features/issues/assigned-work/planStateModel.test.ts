@@ -21,6 +21,7 @@ describe("planStateModel", () => {
   it("V-40r counts the tasks of an ended session that are not completed, in the singular and the plural", () => {
     expect(planStateText(planItemOf("a", ["task_01", "task_02"], { state: "ended", started: true }), TASKS)).toBe("Encerrada · 1 tarefa não concluída");
     expect(planStateText(planItemOf("a", ["task_02", "task_03"], { state: "ended", started: true }), TASKS)).toBe("Encerrada · 2 tarefas não concluídas");
+    expect(planStateText(planItemOf("a", ["task_02", "task_03"], { state: "interrupted", started: true }), TASKS)).toBe("Interrompida · 2 tarefas não concluídas");
   });
 
   it("V-40q writes who started the session with open dependencies, and when", () => {
@@ -29,10 +30,11 @@ describe("planStateModel", () => {
   });
 
   it("chooses the start action by the state, asking to force when a dependency is open", () => {
-    expect(launchActionOf(planItemOf("a", ["task_01"], { state: "ready" }))).toEqual({ label: "Iniciar", force: false });
-    expect(launchActionOf(planItemOf("a", ["task_02"], { state: "blocked", blockedBy: [{ taskId: "task_01", status: "pending" }] }))).toEqual({ label: "Iniciar mesmo assim", force: true });
-    expect(launchActionOf(planItemOf("a", ["task_02"], { state: "ended" }))).toEqual({ label: "Iniciar de novo", force: false });
-    expect(launchActionOf(planItemOf("a", ["task_02"], { state: "ended", blockedBy: [{ taskId: "task_01", status: "pending" }] }))).toEqual({ label: "Iniciar de novo", force: true });
+    expect(launchActionOf(planItemOf("a", ["task_01"], { state: "ready" }))).toEqual({ label: "Iniciar", force: false, continuing: false });
+    expect(launchActionOf(planItemOf("a", ["task_02"], { state: "blocked", blockedBy: [{ taskId: "task_01", status: "pending" }] }))).toEqual({ label: "Iniciar mesmo assim", force: true, continuing: false });
+    expect(launchActionOf(planItemOf("a", ["task_02"], { state: "ended" }))).toEqual({ label: "Iniciar de novo", force: false, continuing: true });
+    expect(launchActionOf(planItemOf("a", ["task_02"], { state: "ended", blockedBy: [{ taskId: "task_01", status: "pending" }] }))).toEqual({ label: "Iniciar de novo", force: true, continuing: true });
+    expect(launchActionOf(planItemOf("a", ["task_02"], { state: "interrupted" }))).toEqual({ label: "Continuar", force: false, continuing: true });
     expect(launchActionOf(planItemOf("a", ["task_01"], { state: "running" }))).toBeNull();
     expect(launchActionOf(planItemOf("a", ["task_01"], { state: "done" }))).toBeNull();
   });

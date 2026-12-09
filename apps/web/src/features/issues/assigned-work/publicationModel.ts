@@ -1,4 +1,4 @@
-import type { PublicationStageView } from "./publicationContract";
+import type { PublicationBlockReason, PublicationStageView } from "./publicationContract";
 import { BLOCKED_HEADLINE, NOT_PUBLISHED_YET, PUBLISHED_HEADLINE, PUBLISHING_HEADLINE, REMOVED_HEADLINE, blockReasonText } from "./publicationCopy";
 import type { StageTabState } from "./stageTabs";
 
@@ -8,6 +8,7 @@ export type PublicationAction = "publish" | "retry" | "republish" | "remove";
 const PHASE_TAB_STATE: Record<PublicationPhase, StageTabState> = { none: "yours", blocked: "yours", publishing: "current", opened: "done", removed: "done" };
 const PHASE_HEADLINE: Record<PublicationPhase, string> = { none: NOT_PUBLISHED_YET, publishing: PUBLISHING_HEADLINE, opened: PUBLISHED_HEADLINE, blocked: BLOCKED_HEADLINE, removed: REMOVED_HEADLINE };
 const PHASE_ACTIONS: Record<PublicationPhase, PublicationAction[]> = { none: ["publish"], publishing: [], opened: ["republish", "remove"], blocked: ["retry"], removed: [] };
+const STAGE_NOT_REACHED_REASONS: readonly PublicationBlockReason[] = ["review_not_approved", "no_issue"];
 const ISSUE_NUMBER_PATTERN = /(\d+)$/;
 const PULL_NUMBER_PATTERN = /\/pull\/(\d+)$/;
 
@@ -18,7 +19,7 @@ export function publicationPhase(stage: PublicationStageView): PublicationPhase 
 
 export function publicationTabState(stage: PublicationStageView): StageTabState | null {
   const phase = publicationPhase(stage);
-  if (phase === "none" && !stage.available) return null;
+  if (phase === "none" && stage.blockReason && STAGE_NOT_REACHED_REASONS.includes(stage.blockReason)) return null;
   return PHASE_TAB_STATE[phase];
 }
 

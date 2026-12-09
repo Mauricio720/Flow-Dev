@@ -20,6 +20,7 @@ import { requireDatabase } from "./database/client";
 import { DrizzleAccessDao } from "./database/dao/drizzleAccessDao";
 import { DrizzleTaskSetReadDao } from "./database/dao/artifacts/drizzleTaskSetReadDao";
 import { DrizzleExecutionPlanDao } from "./database/dao/plans/drizzleExecutionPlanDao";
+import { DrizzleSessionControlDao } from "./database/dao/terminal/drizzleSessionControlDao";
 import { REGISTERED_SESSION_AGENTS } from "./registeredSessionAgents";
 import { DrizzleLocalCheckoutDao } from "./database/dao/projects/drizzleLocalCheckoutDao";
 import { DrizzleProjectDao } from "./database/dao/projects/drizzleProjectDao";
@@ -83,7 +84,7 @@ function createPurposeResolver(database: Database, overrides: TerminalOverrides,
   const taskSets = new DrizzleTaskSetReadDao(database);
   const log = new ConsolePlanLog();
   const hostId = overrides.hostId ?? machineIdentity();
-  return new SessionPurposeResolver({ specs: taskSets, loader: new TaskSetLoader(taskSets, log), plans: new DrizzleExecutionPlanDao(database), agents: overrides.agents ?? REGISTERED_SESSION_AGENTS, catalog, recentChoices: new DrizzleRecentSessionChoiceDao(database), log, now: overrides.now ?? (() => new Date()) });
+  return new SessionPurposeResolver({ specs: taskSets, loader: new TaskSetLoader(taskSets, log), plans: new DrizzleExecutionPlanDao(database), controls: new DrizzleSessionControlDao(database), agents: overrides.agents ?? REGISTERED_SESSION_AGENTS, catalog, recentChoices: new DrizzleRecentSessionChoiceDao(database), log, now: overrides.now ?? (() => new Date()) });
 }
 
 export function createProductionTerminalController() {

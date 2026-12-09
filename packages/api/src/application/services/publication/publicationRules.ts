@@ -4,7 +4,7 @@ import type { TerminalSessionStatus } from "../../terminal/terminalSessionStatus
 export type PublicationBlockReason = "work_closed" | "publishing" | "session_busy" | "review_not_approved" | "no_issue";
 export type EligibilityInput = { hasIssue: boolean; workClosed: boolean; publishing: boolean; sessionBusy: boolean; latestCycle: { state: ReviewCycleState; partial: boolean } | null };
 const PUBLISHABLE_STATES: readonly ReviewCycleState[] = ["accepted"];
-const BUSY_SESSION_STATES: readonly TerminalSessionStatus[] = ["opening", "running", "unconfirmed", "asking"];
+const BUSY_SESSION_STATES: readonly TerminalSessionStatus[] = ["opening", "running", "unconfirmed"];
 
 export function publicationBlockReason(input: EligibilityInput): PublicationBlockReason | null {
   if (!input.hasIssue) return "no_issue";

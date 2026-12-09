@@ -186,6 +186,12 @@ export const SettingsIcon = (p: IconProps) => (
   </Stroke>
 );
 
+export const MessageIcon = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M4 5h16v11H9l-5 4z" />
+  </Stroke>
+);
+
 export const BellIcon = (p: IconProps) => (
   <Stroke {...p}>
     <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />

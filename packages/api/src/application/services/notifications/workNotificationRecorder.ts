@@ -2,25 +2,37 @@ import type { NotificationDeliveryDao } from "../../database/dao/notificationDel
 import type { NotificationContentDao } from "../../database/dao/notificationContentDao";
 import type { IssueClaimDao } from "../../database/dao/issueClaimDao";
 import { NOTIFICATION_CATALOG, type NotificationEventCode } from "./notificationCatalog";
+import type { Question } from "../../terminal/sessionInteraction";
+import type { NotificationInboxDao } from "../../database/dao/notificationInboxDao";
+import type { NotificationChannelPreferences } from "./notificationChannelPreferences";
+import { buildChannelRecords } from "./notificationFanOut";
 
-export type WorkNotificationEvent = { code: NotificationEventCode; projectId: string; taskId: string; occurrence: string; refs: Record<string, string | number>; content?: { pullRequestUrl?: string } };
+export type NotificationDetail = { kind: "text"; text: string } | { kind: "question"; requestId: string; questions: Question[] } | { kind: "permission"; requestId: string; title: string };
+export type WorkNotificationEvent = { code: NotificationEventCode; projectId: string; taskId: string; occurrence: string; refs: Record<string, string | number>; content?: { pullRequestUrl?: string }; detail?: NotificationDetail };
 export interface WorkNotificationRecorder { record(event: WorkNotificationEvent): Promise<void> }
-type RecorderDependencies = { deliveries: NotificationDeliveryDao; claims: Pick<IssueClaimDao, "claimByTask">; contents?: NotificationContentDao; clock: () => Date; log: (event: Record<string, unknown>) => void };
-const DISPATCH_DELAY_MS = 120_000;
-
-export function createWorkNotificationRecorder({ deliveries, claims, contents, clock, log }: RecorderDependencies): WorkNotificationRecorder {
+type RecorderDependencies = { deliveries: NotificationDeliveryDao; inbox: NotificationInboxDao; channels: Pick<NotificationChannelPreferences, "readChannels">; claims: Pick<IssueClaimDao, "claimByTask">; contents?: NotificationContentDao; clock: () => Date; log: (event: Record<string, unknown>) => void };
+export function createWorkNotificationRecorder({ deliveries, inbox, channels, claims, contents, clock, log }: RecorderDependencies): WorkNotificationRecorder {
   return { record: async (event) => {
     try {
       const claim = await claims.claimByTask(event.projectId, event.taskId);
       if (!claim?.operatorUserId) return;
       const work = contents ? await contents.workContent(event.projectId, event.taskId) : {};
       if (!work) return;
-      const dueAt = new Date(clock().getTime() + DISPATCH_DELAY_MS);
-      await deliveries.insertIgnoringDuplicate({ userId: claim.operatorUserId, taskId: event.taskId, projectId: event.projectId, kind: event.code, occurrenceKey: `${event.code}:${event.taskId}:${event.occurrence}`, refs: event.refs, content: { ...work, ...event.content }, dueAt, nextAttemptAt: dueAt });
+      const preferences = await channels.readChannels(claim.operatorUserId);
+      const records = buildChannelRecords({ event, userId: claim.operatorUserId, preferences, now: clock(), work });
+      await writeRecords({ records, inbox, deliveries, log, event });
     } catch {
       log({ event: "notification_record_failed", kind: event.code, taskId: event.taskId });
     }
   } };
+}
+
+async function writeRecords({ records, inbox, deliveries, log, event }: { records: ReturnType<typeof buildChannelRecords>; inbox: NotificationInboxDao; deliveries: NotificationDeliveryDao; log: RecorderDependencies["log"]; event: WorkNotificationEvent }) {
+  const writes = [];
+  if (records.inboxItem) writes.push(inbox.insertIfAbsent(records.inboxItem));
+  writes.push(...records.deliveries.map((delivery) => deliveries.insertIgnoringDuplicate(delivery)));
+  const results = await Promise.allSettled(writes);
+  if (results.some((result) => result.status === "rejected")) log({ event: "notification_record_failed", kind: event.code, taskId: event.taskId });
 }
 
 export const NOOP_WORK_NOTIFICATION_RECORDER: WorkNotificationRecorder = { record: async () => {} };

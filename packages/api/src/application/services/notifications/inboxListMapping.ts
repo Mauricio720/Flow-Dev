@@ -1,0 +1,21 @@
+import type { NotificationInboxRecord } from "../../database/dao/notificationInboxDao";
+import { NOTIFICATION_CATALOG, type NotificationEventCode } from "./notificationCatalog";
+
+type InboxContent = { projectName?: string; issueNumber?: number; issueTitle?: string };
+
+export function toInboxItem(record: NotificationInboxRecord) {
+  const content = record.content as InboxContent;
+  const code = record.kind as NotificationEventCode;
+  return {
+    id: record.id,
+    code,
+    subject: NOTIFICATION_CATALOG[code].subject,
+    projectName: content.projectName ?? "",
+    issueNumber: content.issueNumber ?? 0,
+    issueTitle: content.issueTitle ?? "",
+    workPath: `/projects/${record.projectId}/work/${record.taskId}`,
+    createdAt: record.createdAt,
+    readAt: record.readAt,
+    resolvedAt: record.resolvedAt,
+  };
+}

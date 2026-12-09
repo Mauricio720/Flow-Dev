@@ -367,3 +367,4 @@ Nenhuma. As respostas das três rodadas de 2026-11-29 estão registradas em §4,
 ## Histórico
 
 - 2026-11-29 — Criação da spec, com as decisões de três rodadas de perguntas.
+- 2026-12-08 — A DEC-06 (e-mail só com metadados) e o item "Texto do agente no e-mail" da §4 foram revogados por escolha da operadora: ver a DEC-06 de [notificacoes-multicanal](../notificacoes-multicanal/spec.md) (Issue #36).

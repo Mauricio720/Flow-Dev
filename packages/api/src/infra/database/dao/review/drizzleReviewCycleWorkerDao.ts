@@ -6,6 +6,8 @@ import type { TerminalSessionStatus } from "../../../../application/terminal/ter
 import type { Database } from "../../client";
 import { taskArtifactVersions, taskArtifacts, taskReviewCycles, taskReviewFixBatches, taskReviewRounds, taskTerminalEvents, taskTerminalRequests, taskTerminalSessions } from "../../schema";
 import { recordReviewRound } from "./recordReviewRound";
+import { latestUsageLimitNote } from "./latestUsageLimitNote";
+import { sessionAccountChanged } from "./sessionAccountChanged";
 
 const OPEN_STATES = ["reviewing", "executing", "caveats", "failed"];
 const APPROVED_STATE = "approved";
@@ -59,7 +61,7 @@ export class DrizzleReviewCycleWorkerDao implements ReviewCycleWorkerDao {
     const [lastTurn] = await this.database.select({ occurredAt: taskTerminalEvents.occurredAt }).from(taskTerminalEvents).where(and(eq(taskTerminalEvents.sessionId, sessionId), eq(taskTerminalEvents.kind, "waiting"))).orderBy(desc(taskTerminalEvents.occurredAt)).limit(1);
     const [pending] = await this.database.select({ id: taskTerminalRequests.id }).from(taskTerminalRequests).where(and(eq(taskTerminalRequests.sessionId, sessionId), eq(taskTerminalRequests.status, "pending"))).limit(1);
     const edits = await this.database.select({ sessionId: taskTerminalEvents.sessionId, path: taskTerminalEvents.path, at: taskTerminalEvents.occurredAt }).from(taskTerminalEvents).where(and(eq(taskTerminalEvents.sessionId, sessionId), eq(taskTerminalEvents.kind, "file_edit"), sql`${taskTerminalEvents.path} is not null`)).orderBy(asc(taskTerminalEvents.occurredAt));
-    return { taskId: session.taskId, projectId: session.projectId, checkoutPath: session.checkoutPath, status: session.status as TerminalSessionStatus, interruptRequestedAt: session.interruptRequestedAt, endRequestedAt: session.endRequestedAt, endedAt: session.endedAt, launchFailedAt: session.launchFailedAt, launchError: session.launchError, lastSignalAt: session.lastSignalAt, lastTurnEndedAt: lastTurn?.occurredAt ?? null, pending: pending !== undefined, edits: edits.map((edit) => ({ sessionId: edit.sessionId, path: edit.path!, at: edit.at })) };
+    return { taskId: session.taskId, projectId: session.projectId, checkoutPath: session.checkoutPath, status: session.status as TerminalSessionStatus, interruptRequestedAt: session.interruptRequestedAt, endRequestedAt: session.endRequestedAt, endedAt: session.endedAt, launchFailedAt: session.launchFailedAt, launchError: session.launchError, lastSignalAt: session.lastSignalAt, lastTurnEndedAt: lastTurn?.occurredAt ?? null, usageLimitNote: await latestUsageLimitNote(this.database, sessionId), accountChanged: await sessionAccountChanged(this.database, sessionId), pending: pending !== undefined, edits: edits.map((edit) => ({ sessionId: edit.sessionId, path: edit.path!, at: edit.at })) };
   }
 
   async previousReportPath(input: { cycleId: string; round: number }) {

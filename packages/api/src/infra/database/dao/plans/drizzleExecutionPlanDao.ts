@@ -1,5 +1,5 @@
 import { asc, eq } from "drizzle-orm";
-import type { ExecutionPlanDao, ForcedMark, SavePlanInput, SavePlanResult } from "../../../../application/database/dao/executionPlanDao";
+import type { ExecutionPlanDao, ForcedMark, ItemChoiceChange, SavePlanInput, SavePlanResult } from "../../../../application/database/dao/executionPlanDao";
 import type { StoredPlan, StoredPlanItem } from "../../../../application/services/tasks-set/planTypes";
 import type { SessionAgent } from "../../../../application/terminal/sessionAgentCatalog";
 import type { Database } from "../../client";
@@ -25,6 +25,10 @@ export class DrizzleExecutionPlanDao implements ExecutionPlanDao {
 
   async markForced(input: ForcedMark) {
     await this.database.update(taskSessionPlanItems).set({ forcedBy: input.by, forcedAt: input.at }).where(eq(taskSessionPlanItems.id, input.itemId));
+  }
+
+  async updateChoice({ itemId, choice }: ItemChoiceChange) {
+    await this.database.update(taskSessionPlanItems).set({ agent: choice.agent, model: choice.model, effort: choice.effort }).where(eq(taskSessionPlanItems.id, itemId));
   }
 
   private async items(planId: string): Promise<StoredPlanItem[]> {

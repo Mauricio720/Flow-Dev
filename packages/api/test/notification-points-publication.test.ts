@@ -38,9 +38,9 @@ describe("publication notification points", () => {
 
   it("V-07h records EV-16 when the publication is blocked", async () => {
     const { world, database, step } = await publicationWithNotifications();
-    await world.writeReport(world.publication.id, "status: BLOCKED\nreason: gh auth status falhou");
+    await world.writeReport(world.publication.id, "status: BLOCKED\nreason: branch protegida");
     await world.completeTurn();
     await step.run();
-    expect((await recordedDeliveries(database)).map((row) => [row.kind, row.refs])).toEqual([["EV-16", { publicationId: world.publication.id }]]);
+    expect((await recordedDeliveries(database)).map((row) => [row.kind, row.refs, row.content.detail])).toEqual([["EV-16", { publicationId: world.publication.id }, { kind: "text", text: "branch protegida" }]]);
   });
 });

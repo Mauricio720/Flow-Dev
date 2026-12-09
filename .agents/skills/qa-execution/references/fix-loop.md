@@ -69,6 +69,8 @@ Before the run's Final Status: **run the project's full automated suite once.** 
 
 (The suite was green at Step 1 — the gate catches what *this run's fixes* changed.)
 
+Long suites cost minutes each: run the full suite once, with the project's normal cache (no `--force` or other cache-busting flags), in the background when it takes minutes, and wait for it to end instead of polling it with sleep loops. When something fails, rerun only the failing files until they pass, then confirm with a single full run. Never run two full suites of the same checkout at the same time.
+
 ## Anti-patterns
 
 - **Fix-forward inside the session** — patching mid-walk destroys role fidelity and hides how a real user experiences the bug.

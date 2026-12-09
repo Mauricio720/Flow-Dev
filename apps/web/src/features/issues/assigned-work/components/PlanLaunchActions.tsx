@@ -22,7 +22,7 @@ export function PlanLaunchActions({ item, items, detail, onOpened }: Props) {
   return (
     <>
       {stage === "confirming" ? <PlanForceConfirm numbers={forceWaits(item, items)} onConfirm={() => setStage("dialog")} onCancel={close} /> : <Button ref={trigger} type="button" size="sm" onClick={() => setStage(action.force ? "confirming" : "dialog")}>{action.label}</Button>}
-      {stage === "dialog" && <TerminalLaunchDialog projectId={detail.task.projectId} taskId={detail.task.id} purpose={{ kind: "plan_item", planItemId: item.id, ...(action.force ? { force: true } : {}) }} trigger={trigger} onClose={close} onOpened={(result) => { dialog?.show(result.sessionId, trigger.current); void onOpened(); }} />}
+      {stage === "dialog" && <TerminalLaunchDialog projectId={detail.task.projectId} taskId={detail.task.id} purpose={{ kind: "plan_item", planItemId: item.id, ...(action.force ? { force: true } : {}), ...(action.continuing ? { continuing: true } : {}) }} trigger={trigger} onClose={close} onOpened={(result) => { dialog?.show(result.sessionId, trigger.current); void onOpened(); }} />}
     </>
   );
 }

@@ -26,7 +26,8 @@ describe("planning notification points", () => {
     await startPlanning(setup);
     await notifyingWorker(setup, new FakePlanningGateway()).tick();
     const [decision] = await setup.database.select().from(taskPlanningDecisions);
-    expect(await recordedDeliveries(setup.database)).toEqual([{ kind: "EV-01", occurrenceKey: `EV-01:${setup.taskId}:${decision!.id}`, refs: { decisionId: decision!.id }, content: { projectName: setup.project.name, issueNumber: 41, issueTitle: "Título" }, userId: setup.ownerId, taskId: setup.taskId }]);
+    const [delivery] = await recordedDeliveries(setup.database);
+    expect(delivery).toMatchObject({ kind: "EV-01", occurrenceKey: `EV-01:${setup.taskId}:${decision!.id}`, refs: { decisionId: decision!.id }, content: { projectName: setup.project.name, issueNumber: 41, issueTitle: "Título", detail: { kind: "text", text: `Rota recomendada: ${decision!.recommendedRoute}\n${decision!.reasons.join("\n")}` } }, userId: setup.ownerId, taskId: setup.taskId });
   });
 
   it("V-05b records EV-12 once when planning fails without a retry scheduled", async () => {
@@ -37,6 +38,7 @@ describe("planning notification points", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ kind: "EV-12", userId: setup.ownerId, taskId: setup.taskId });
     expect(rows[0]!.refs).toEqual({ operationId: expect.any(String) });
+    expect(rows[0]!.content.detail).toEqual({ kind: "text", text: expect.any(String) });
   });
 
   it("V-05c records nothing while a transient failure is only requeued", async () => {

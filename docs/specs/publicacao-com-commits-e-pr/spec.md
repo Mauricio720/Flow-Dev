@@ -127,7 +127,7 @@ Como pessoa operadora, quero remover o worktree depois de publicar, para não ac
 **Elegibilidade (US-01, US-02, US-05)**
 - **REQ-001** (US-01): QUANDO a rota efetiva for PRD ou Tech Spec, o sistema DEVE liberar a publicação só se o último ciclo de revisão do trabalho estiver Aprovada ou Ressalvas aceitas.
 - **REQ-002** (US-02): QUANDO a rota efetiva for Execução direta, o sistema DEVE liberar a publicação somente se o último ciclo de revisão do trabalho estiver Aprovada ou Ressalvas aceitas, mesmo que uma sessão direta tenha concluído um turno.
-- **REQ-003** (US-01, US-02): ENQUANTO houver sessão do trabalho abrindo, rodando, sem confirmação ou com pergunta pendente, uma publicação em andamento ou o trabalho local encerrado, o sistema DEVE manter a publicação indisponível, com o motivo.
+- **REQ-003** (US-01, US-02): ENQUANTO houver sessão do trabalho abrindo, rodando ou sem confirmação, uma publicação em andamento ou o trabalho local encerrado, o sistema DEVE manter a publicação indisponível, com o motivo.
 - **REQ-004** (US-01, US-02): O sistema DEVE mostrar a cada visita o motivo de indisponibilidade de maior prioridade, nesta ordem: trabalho encerrado, publicação em andamento, sessão trabalhando, falta de revisão aprovada.
 
 **Início (US-01, US-04)**

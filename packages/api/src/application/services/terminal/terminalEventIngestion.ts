@@ -1,5 +1,6 @@
 import type { LockedSession, NewTerminalEvent, SessionChanges } from "../../database/dao/terminalEventDao";
 import type { ArtifactCaptureTrigger } from "../../terminal/artifactCaptureTrigger";
+import { FLOW_DEV_SKILLS } from "../../terminal/sessionContext";
 import { isActiveSession, type TerminalSessionStatus } from "../../terminal/terminalSessionStatus";
 import type { SummarizedHookEvent } from "./hookEventSummarizer";
 import { PLAN_EXECUTION_SKILL, isPlanTaskFile } from "./planCaptureRule";
@@ -32,10 +33,14 @@ function planSkillOf(event: NewTerminalEvent, session: LockedSession) {
   return inPlanFolder ? PLAN_EXECUTION_SKILL : null;
 }
 
+function isFlowDevSkill(skill: string | null) {
+  return FLOW_DEV_SKILLS.some((known) => known === skill);
+}
+
 function advance(input: { progress: Progress; event: NewTerminalEvent; session: LockedSession }): { stored: NewTerminalEvent; progress: Progress } {
   const { progress, event, session } = input;
   const status = applyTerminalEvent(progress.status, event.kind) ?? progress.status;
-  const activeSkill = event.kind === "skill" ? event.skill : progress.activeSkill;
+  const activeSkill = event.kind === "skill" && isFlowDevSkill(event.skill) ? event.skill : progress.activeSkill;
   const stored = event.kind === "file_edit" ? { ...event, skill: progress.activeSkill ?? planSkillOf(event, session) } : event;
   return { stored, progress: { status, activeSkill } };
 }

@@ -8,3 +8,4 @@ export const RUN_FAILED = "Não foi possível mudar a execução do plano agora.
 export const runningSessionText = (position: number) => `${RUNNING_TEXT} · Sessão ${position}`;
 export const pausedReasonText = (reason: string) => `Pausada: ${reason}`;
 export const pausedByText = (name: string) => `Pausada por ${name}`;
+export const sessionPausedText = (reason: string) => `Execução do plano pausada: ${reason}`;

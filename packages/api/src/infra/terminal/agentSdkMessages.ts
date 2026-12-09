@@ -1,4 +1,5 @@
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
+import type { RuntimeExit } from "../../application/terminal/agentSessionRuntime";
 import { mainAssistantText } from "../../application/services/terminal/assistantTextFilter";
 
 export function initSessionId(message: SDKMessage): string | null {
@@ -20,4 +21,14 @@ const LAUNCH_BLOCKING_ERRORS: ReadonlySet<string> = new Set(["authentication_fai
 export function launchBlockingText(message: SDKMessage): string | null {
   if (message.type !== "assistant" || !message.error || !LAUNCH_BLOCKING_ERRORS.has(message.error)) return null;
   return assistantTextOf(message) ?? message.error;
+}
+
+const USAGE_LIMIT_ERROR = "rate_limit";
+
+export function assistantErrorExit(message: SDKMessage, spoke: boolean): RuntimeExit | null {
+  if (message.type !== "assistant" || !message.error) return null;
+  const kind = spoke ? "crashed" : "failed";
+  if (message.error === USAGE_LIMIT_ERROR) return { kind, detail: assistantTextOf(message) ?? message.error, limit: true };
+  const blocked = launchBlockingText(message);
+  return blocked !== null && !spoke ? { kind, detail: blocked } : null;
 }

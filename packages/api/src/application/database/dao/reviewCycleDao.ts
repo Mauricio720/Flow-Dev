@@ -15,6 +15,7 @@ export type ReviewCycleRecord = {
 };
 
 export type NewReviewCycle = Pick<ReviewCycleRecord, "taskId" | "projectId" | "hostId" | "startedBy" | "requestKey" | "tasksFolder" | "partial" | "basis" | "criteriaId"> & { reviewer: AgentChoice; executor: AgentChoice; kind?: ReviewCycleKind; stepRole?: "review" | "execute" | "qa_plan" | "qa"; fixes?: FixChoices };
+export type CycleAgentChange = { reviewer: AgentChoice; executor: AgentChoice; clearReviewSession: boolean; clearExecuteSession: boolean };
 export type ReviewRoundView = { number: number; verdict: ReviewVerdict | null; reportPath: string | null; reportArtifactId: string | null; reviewSessionId: string | null; executeSessionId: string | null };
 export type ReviewStepView = { role: ReviewRole; sessionId: string | null; sessionStatus: TerminalSessionStatus | null };
 
@@ -24,7 +25,7 @@ export interface ReviewCycleDao {
   findLatestByKind(taskId: string, kind: ReviewCycleKind): Promise<ReviewCycleRecord | null>;
   findByRequestKey(userId: string, requestKey: string, kind?: ReviewCycleKind): Promise<ReviewCycleRecord | null>;
   create(input: NewReviewCycle): Promise<ReviewCycleRecord>;
-  requestAction(input: { cycleId: string; revision: number; action: ReviewAction; by: string; at: Date }): Promise<ReviewCycleRecord | null>;
+  requestAction(input: { cycleId: string; revision: number; action: ReviewAction; by: string; at: Date; agents?: CycleAgentChange }): Promise<ReviewCycleRecord | null>;
   view(cycleId: string): Promise<ReviewCycleView | null>;
   viewQa(cycleId: string): Promise<ReviewCycleView | null>;
 }
