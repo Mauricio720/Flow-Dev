@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { createGitRepository } from "./fixtures/gitRepository";
+import { expectStageBarInViewport } from "./fixtures/stageBar";
 import { BUTTON_TEXT_QUESTION, ROUTE_SWITCH_CLOSING, ROUTE_SWITCH_EXPLANATION, ROUTE_SWITCH_FENCE, ROUTE_SWITCH_OPENING, ROUTE_SWITCH_REASONS, ROUTE_SWITCH_SCRIPT, ROUTE_SWITCH_SUMMARY, writeSessionScript } from "./fixtures/sessionScript";
 
 const START = { name: "Iniciar sessão" };
@@ -17,6 +18,7 @@ async function linkClone(page: Page, projectId: string, path: string) {
 
 async function startRouteSession(page: Page, work: { projectId: string; taskId: string }) {
   await page.goto(`/projects/${work.projectId}/work/${work.taskId}`);
+  await expectStageBarInViewport(page, "Aprovado", START);
   await page.getByRole("button", START).click();
   await page.getByRole("dialog", START).getByRole("button", START).click();
   await expect(page.getByText(ROUTE_SWITCH_OPENING)).toBeVisible(WITHIN_TEN_SECONDS);

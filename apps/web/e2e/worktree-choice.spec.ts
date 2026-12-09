@@ -2,6 +2,7 @@ import { dirname, join } from "node:path";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { commitBase, createGitRepository } from "./fixtures/gitRepository";
+import { expectStageBarInViewport } from "./fixtures/stageBar";
 import { WORKTREE_SCRIPT, WORKTREE_SESSION_TEXT, writeSessionScript } from "./fixtures/sessionScript";
 
 const START = { name: "Iniciar sessão" };
@@ -36,6 +37,7 @@ test("V-W22 the operator chooses a worktree after the approval and the first ses
   await signInAs(page, operator);
   await linkClone(page, project.id, clone.path);
   await page.goto(`/projects/${project.id}/work/${work.taskId}`);
+  await expectStageBarInViewport(page, "Escolha onde trabalhar antes de iniciar", START);
   await chooseWorktree(page);
   await page.getByRole("button", START).click();
   const dialog = page.getByRole("dialog", START);

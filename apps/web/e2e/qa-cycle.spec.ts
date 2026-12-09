@@ -3,16 +3,20 @@ import { expect, test } from "./fixtures";
 import { createGitRepository } from "./fixtures/gitRepository";
 import { EXECUTION_MESSAGE, FIRST_BUG, PLAN_FLOWCHART_LABEL, QA_EXECUTE_SCRIPT, QA_SCRIPT, RETEST_RESULT, SCREENSHOT_ALT } from "./fixtures/qaCycleScripts";
 import { seedReviewedWork, seedVerifiedClone } from "./fixtures/qaCycleSeed";
+import { expectStageBarInViewport, stageBar, stageTab } from "./fixtures/stageBar";
 import { writeSessionScript } from "./fixtures/sessionScript";
 
 const WITHIN_THIRTY_SECONDS = { timeout: 30_000 };
 const TALL_VIEWPORT = { width: 1280, height: 2400 };
 const AGENT_CHOICE = "Claude Code · Opus · Médio";
+const START_QA = { name: "Iniciar QA" };
 
 async function startQa(page: Page, work: { projectId: string; taskId: string }) {
   await page.goto(`/projects/${work.projectId}/work/${work.taskId}`);
-  await page.getByRole("tab", { name: /^QA/ }).click();
-  await page.getByRole("button", { name: "Iniciar QA" }).click();
+  await stageTab(page, /^QA/).click();
+  await expectStageBarInViewport(page, "O QA ainda não começou.", START_QA);
+  await stageBar(page).getByRole("button", START_QA).click();
+  await page.getByRole("dialog", START_QA).getByRole("button", START_QA).click();
   const terminal = page.getByRole("dialog", { name: "Terminal" });
   await expect(terminal).toBeVisible(WITHIN_THIRTY_SECONDS);
   await terminal.getByRole("button", { name: "Fechar" }).click();
@@ -25,7 +29,7 @@ async function expectLoadedImage(page: Page) {
 }
 
 async function tellExecutionToFix(page: Page) {
-  await page.getByRole("button", { name: /^Ver terminal/ }).click();
+  await stageBar(page).getByRole("button", { name: /^Ver terminal/ }).click();
   const terminal = page.getByRole("dialog", { name: "Terminal" });
   const message = terminal.getByRole("textbox", { name: "Mensagem para o Claude" });
   await expect(message).toBeVisible(WITHIN_THIRTY_SECONDS);
@@ -45,13 +49,14 @@ test("V-11b the operator starts QA, reads the plan and the rejected round with i
   await page.setViewportSize(TALL_VIEWPORT);
   await signInAs(page, operator);
   await startQa(page, { projectId: project.id, taskId: work.taskId });
-  const plan = page.getByRole("region", { name: "Plano" });
-  const flowchart = plan.getByRole("img", { name: PLAN_FLOWCHART_LABEL });
-  await expect(flowchart.locator("svg")).toBeVisible(WITHIN_THIRTY_SECONDS);
-  await expect(flowchart).toContainText("Abrir a tela");
   await expect(page.getByRole("list", { name: "Rodadas" }).getByText("Reprovada")).toBeVisible(WITHIN_THIRTY_SECONDS);
   await expect(page.getByText(FIRST_BUG)).toBeVisible();
   await expectLoadedImage(page);
+  await page.getByRole("tab", { name: "Plano de QA", exact: true }).click();
+  const flowchart = page.getByRole("region", { name: "Plano" }).getByRole("img", { name: PLAN_FLOWCHART_LABEL });
+  await expect(flowchart.locator("svg")).toBeVisible(WITHIN_THIRTY_SECONDS);
+  await expect(flowchart).toContainText("Abrir a tela");
+  await page.getByRole("tab", { name: "Rodadas", exact: true }).click();
   await expect(page.getByText(`Rodada 1 · Executando com ${AGENT_CHOICE}`)).toBeVisible(WITHIN_THIRTY_SECONDS);
   await tellExecutionToFix(page);
   await expect(page.getByText("Aprovado na rodada 2")).toBeVisible(WITHIN_THIRTY_SECONDS);

@@ -16,7 +16,7 @@ const BEFORE_PLAN_OPERATIONS = ["task_worktree_choices", "task_route_switches", 
 const AFTER_PLAN_OPERATIONS = ["task_issue_snapshots", "task_issue_sources", "task_publication_attempts", "task_operations", "task_draft_revisions"] as const;
 
 export type SeededWork = { taskId: string; issueNumber: number; imageId: string };
-export type ApprovedWorkOptions = { body?: string; route?: "direct_execution" | "prd" | "tech_spec"; worktree?: "worktree" | "checkout" | null; issueNumber?: number };
+export type ApprovedWorkOptions = { body?: string; route?: "direct_execution" | "prd" | "tech_spec"; worktree?: "worktree" | "checkout" | null; issueNumber?: number; planning?: "approved" | "review" };
 
 export class WorkSeed {
   private readonly taskIds: string[] = [];
@@ -24,7 +24,7 @@ export class WorkSeed {
   constructor(private readonly sql: Sql) {}
 
   async approvedWork(project: SeededProject, operator: SeededUser, options: ApprovedWorkOptions = {}): Promise<SeededWork> {
-    const { body = DEFAULT_BODY, route = DEFAULT_ROUTE, worktree = DEFAULT_WORKTREE_MODE, issueNumber = DEFAULT_ISSUE_NUMBER } = options;
+    const { body = DEFAULT_BODY, route = DEFAULT_ROUTE, worktree = DEFAULT_WORKTREE_MODE, issueNumber = DEFAULT_ISSUE_NUMBER, planning = "approved" } = options;
     const issueUrl = `https://github.com/e2e/e2e/issues/${issueNumber}`;
     const taskId = randomUUID();
     const imageId = randomUUID();
@@ -43,8 +43,8 @@ export class WorkSeed {
     await sql`insert into task_operations (id, task_id, kind, state, initiated_session_id, base_task_version, source_format_version, source_snapshot_id, requester_user_id, input_hash) values (${ids.planOperation}, ${taskId}, 'plan', 'succeeded', ${randomUUID()}, 1, 2, ${ids.snapshot}, ${operator.id}, ${"b".repeat(64)})`;
     await sql`update tasks set planning_operation_id = ${ids.planOperation} where id = ${taskId}`;
     await sql`insert into task_planning_decisions (id, task_id, source_format_version, source_snapshot_id, requester_user_id, operation_id, execution_id, recommended_route, selected_route, decision_source, complexity, summary, reasons, uncertainties) values (${ids.decision}, ${taskId}, 2, ${ids.snapshot}, ${operator.id}, ${ids.planOperation}, ${randomUUID()}, ${route}, ${route}, 'AI', 'low', 'Resumo', ${PLANNING_REASONS}::text::jsonb, '[]'::jsonb)`;
-    await sql`update task_planning_decisions set status = 'approved', approved_by_user_id = ${operator.id}, approved_at = now() where id = ${ids.decision}`;
-    await sql`update tasks set planning_status = 'approved', planning_decision_id = ${ids.decision} where id = ${taskId}`;
+    if (planning === "approved") await sql`update task_planning_decisions set status = 'approved', approved_by_user_id = ${operator.id}, approved_at = now() where id = ${ids.decision}`;
+    await sql`update tasks set planning_status = ${planning}, planning_decision_id = ${ids.decision} where id = ${taskId}`;
     if (worktree) await sql`insert into task_worktree_choices (task_id, mode, chosen_by_user_id) values (${taskId}, ${worktree}, ${operator.id})`;
     await sql`insert into task_images (id, task_id, project_id, uploaded_by_user_id, content_type, byte_size, sha256, content) values (${imageId}, ${taskId}, ${project.id}, ${operator.id}, 'image/png', 11, ${"c".repeat(64)}, ${Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3])})`;
     this.taskIds.push(taskId);
