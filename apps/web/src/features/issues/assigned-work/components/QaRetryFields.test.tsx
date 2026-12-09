@@ -21,9 +21,11 @@ describe("QaActions retry choices", () => {
   it("offers QA and Execução on a failed cycle and retries with the changed model", async () => {
     serveQa(qaCycleOf({ state: "failed", failure: "x", revision: 3, qa: SONNET_HIGH, executor: OPUS_MAX }));
     mountQa();
-    const executor = await screen.findByRole("group", { name: "Execução" });
+    await userEvent.click(await screen.findByRole("button", { name: "Tentar de novo" }));
+    const dialog = screen.getByRole("dialog");
+    const executor = within(dialog).getByRole("group", { name: "Execução" });
     await userEvent.selectOptions(within(executor).getByLabelText("Modelo"), "Sonnet");
-    await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Tentar de novo" }));
     expect(qaApi.request.mutate).toHaveBeenCalledWith(expect.objectContaining({ revision: 3, action: "retry", qa: SONNET_HIGH, executor: { agent: "claude", model: "sonnet", effort: "max" } }));
   });
 

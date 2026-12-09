@@ -3,7 +3,7 @@ import { sessionOf } from "@/test/execution";
 import { PLANNING_TAB_ID, REVIEW_TAB_ID, SPEC_TAB_ID, TASKS_TAB_ID, type StageTab } from "./stageTabs";
 import { GENERATE_PURPOSES, activeSessionTabIds, latestSessionOf, settledStageTabIds, withSessionAttention } from "./sessionStageModel";
 
-const tab = (id: string): StageTab => ({ id, label: id, state: "current", panel: null });
+const tab = (id: string): StageTab => ({ id, label: id, state: "current", panel: null, bar: { headline: id } });
 
 describe("sessionStageModel", () => {
   it("picks the latest session of the given purposes", () => {

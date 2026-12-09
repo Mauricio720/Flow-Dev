@@ -6,11 +6,11 @@ import type { QaCycleView } from "../qaContract";
 import { QA_PURPOSES, latestSessionOf } from "../sessionStageModel";
 import { SessionTerminalButton } from "./SessionTerminalButton";
 
-type Props = { detail: TaskDetail; cycle: QaCycleView; onMissing: () => Promise<void> | void };
+type Props = { detail: TaskDetail; cycle: QaCycleView; onMissing: () => Promise<void> | void; primary?: boolean };
 
 const EXECUTE_ROLE = "execute";
 
-export function QaSessionButton({ detail, cycle, onMissing }: Props) {
+export function QaSessionButton({ detail, cycle, onMissing, primary = false }: Props) {
   const requested = useRef<string | null>(null);
   const current = cycle.stepRole === EXECUTE_ROLE ? cycle.sessions.execute : cycle.sessions.qa;
   const stepSessionId = current ?? cycle.sessions.qa ?? cycle.sessions.execute;
@@ -21,5 +21,5 @@ export function QaSessionButton({ detail, cycle, onMissing }: Props) {
     void onMissing();
   }, [stepSessionId, known, onMissing]);
   const sessionId = known ? stepSessionId : latestSessionOf(detail.execution.sessions, QA_PURPOSES)?.id;
-  return <SessionTerminalButton sessionId={sessionId} />;
+  return <SessionTerminalButton sessionId={sessionId} primary={primary} />;
 }

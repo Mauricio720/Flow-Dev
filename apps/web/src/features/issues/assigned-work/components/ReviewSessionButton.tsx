@@ -6,9 +6,9 @@ import type { ReviewStep } from "../reviewContract";
 import { REVIEW_PURPOSES, latestSessionOf } from "../sessionStageModel";
 import { SessionTerminalButton } from "./SessionTerminalButton";
 
-type Props = { detail: TaskDetail; step: ReviewStep | null; onMissing: () => Promise<void> | void };
+type Props = { detail: TaskDetail; step: ReviewStep | null; onMissing: () => Promise<void> | void; primary?: boolean };
 
-export function ReviewSessionButton({ detail, step, onMissing }: Props) {
+export function ReviewSessionButton({ detail, step, onMissing, primary = false }: Props) {
   const requested = useRef<string | null>(null);
   const stepSessionId = step?.sessionId ?? null;
   const known = detail.execution.sessions.some((candidate) => candidate.id === stepSessionId);
@@ -18,5 +18,5 @@ export function ReviewSessionButton({ detail, step, onMissing }: Props) {
     void onMissing();
   }, [stepSessionId, known, onMissing]);
   const sessionId = known ? stepSessionId : latestSessionOf(detail.execution.sessions, REVIEW_PURPOSES)?.id;
-  return <SessionTerminalButton sessionId={sessionId} />;
+  return <SessionTerminalButton sessionId={sessionId} primary={primary} />;
 }

@@ -55,7 +55,7 @@ describe("PlanSessionConditions", () => {
     await mountEditor(planOf([planItemOf(A, ["task_01"]), planItemOf(B, ["task_02"], { state: "blocked", after: [A], waitingSessions: [A] })], { canEdit: false }), false, FLAT);
     expect(within(sessionCard(2)).getByText("Começa depois de: Sessão 1")).toBeTruthy();
     expect(screen.queryByRole("group", { name: "Começa depois de" })).toBeNull();
-    expect(screen.queryByRole("button")).toBeNull();
+    expect(within(screen.getByRole("region", { name: "Plano de execução" })).queryByRole("button")).toBeNull();
     expect(document.querySelectorAll('[draggable="true"]')).toHaveLength(0);
   });
 });

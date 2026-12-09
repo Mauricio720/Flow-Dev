@@ -1,10 +1,12 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { createGitRepository } from "./fixtures/gitRepository";
+import { expectStageBarInViewport, stageBar, stageTab } from "./fixtures/stageBar";
 import { COMPLETED_TASK_FILES, FIX_BATCH_REVIEW_SCRIPT, fixBatchScript } from "./fixtures/reviewFixBatchScripts";
 import { writeSessionScript } from "./fixtures/sessionScript";
 
 const WITHIN_FIFTEEN_SECONDS = { timeout: 15_000 };
+const START_REVIEW = { name: "Iniciar revisão" };
 const TECH_SPEC_ROUTE = { route: "tech_spec" as const };
 
 async function linkClone(page: Page, projectId: string, path: string) {
@@ -14,9 +16,9 @@ async function linkClone(page: Page, projectId: string, path: string) {
   await expect(page.getByText(/^Verificada em /)).toBeVisible();
 }
 
-async function chooseRefactorSonnetLow(page: Page) {
-  await page.getByRole("button", { name: "Escolher por tipo" }).click();
-  const refactor = page.getByRole("group", { name: "refactor", exact: true });
+async function chooseRefactorSonnetLow(dialog: Locator) {
+  await dialog.getByRole("button", { name: "Escolher por tipo" }).click();
+  const refactor = dialog.getByRole("group", { name: "refactor", exact: true });
   await refactor.getByRole("checkbox", { name: "Seguir o padrão" }).uncheck();
   await refactor.getByLabel("Modelo").selectOption("sonnet");
   await refactor.getByLabel("Esforço").selectOption("low");
@@ -54,9 +56,12 @@ test("V-13 the operator chooses refactor by type and the rejected review is fixe
   await signInAs(page, operator);
   await linkClone(page, project.id, clone.path);
   await page.goto(`/projects/${project.id}/work/${work.taskId}`);
-  await page.getByRole("tab", { name: /^Revisão/ }).click();
-  await chooseRefactorSonnetLow(page);
-  await page.getByRole("button", { name: "Iniciar revisão" }).click();
+  await stageTab(page, /^Revisão/).click();
+  await expectStageBarInViewport(page, "A revisão ainda não começou.", START_REVIEW);
+  await stageBar(page).getByRole("button", START_REVIEW).click();
+  const startDialog = page.getByRole("dialog", START_REVIEW);
+  await chooseRefactorSonnetLow(startDialog);
+  await startDialog.getByRole("button", START_REVIEW).click();
   await closeTerminal(page);
   await expect(page.getByText("Correções:").locator("xpath=following-sibling::dd")).toHaveText("Padrão Claude Code · Opus · Máximo; refactor Claude Code · Sonnet · Baixo");
   await expect(page.getByText("Rodada 1 · Corrigindo lote 1 de 2 (backend) com Claude Code")).toBeVisible(WITHIN_FIFTEEN_SECONDS);

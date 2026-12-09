@@ -7,13 +7,11 @@ import type { Project } from "@/lib/projects/contract";
 import { projectWorkPath, projectWorkTaskPath } from "@/lib/navigation/projectRoutes";
 import type { WorkDetailLoad, WorkSnapshot } from "../contract";
 import { useWorkDetail } from "../hooks/useWorkDetail";
-import { workStarted } from "../workStarted";
 import { OperatorStages } from "./OperatorStages";
 import { WorkAccessNotice } from "./WorkAccessNotice";
 import { WorkAccountsScope } from "./WorkAccountsScope";
-import { WorkAccountsSection } from "./WorkAccountsSection";
 import { WorkHeader } from "./WorkHeader";
-import { NotStartedNote, SourceChangedNotice } from "./WorkNotices";
+import { SourceChangedNotice } from "./WorkNotices";
 
 type Props = { project: Project; initial: WorkDetailLoad };
 
@@ -32,11 +30,9 @@ export function WorkDetail({ project, initial }: Props) {
           <Link href={projectWorkPath(project.id)}><BranchIcon />Voltar para Trabalho atribuído</Link>
         </Button>
         {failure && <WorkAccessNotice projectId={project.id} failure={failure} returnPath={returnPath} onRetry={() => void work.refresh()} />}
-        {snapshot && <WorkHeader snapshot={snapshot} projectId={project.id} />}
+        {snapshot && <WorkHeader snapshot={snapshot} />}
         {snapshot?.view.sourceChanged && <SourceChangedNotice />}
-        {snapshot && !workStarted(snapshot) && <NotStartedNote />}
         <WorkAccountsScope taskId={initial.taskId} operate={canOperate(snapshot)}>
-          <WorkAccountsSection />
           {snapshot && <OperatorStages project={project} snapshot={snapshot} refresh={work.refresh} onFailure={work.report} />}
         </WorkAccountsScope>
       </div>

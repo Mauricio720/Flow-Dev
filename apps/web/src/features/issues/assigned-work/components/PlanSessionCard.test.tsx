@@ -8,7 +8,7 @@ import { P, T, approvedDetail } from "@/test/tasks";
 import { setOf, taskOf } from "@/test/taskSet";
 import { OPUS_MAX, preflightOf } from "@/test/terminal";
 import type { ExecutionSession } from "../executionContract";
-import { ExecutionPlanEditor } from "./ExecutionPlanEditor";
+import { PlanEditorHost } from "@/test/PlanEditorHost";
 import { SessionDialogScope } from "./SessionDialogScope";
 
 const getPlan = vi.mocked(trpc.tasks.plan.get.query);
@@ -23,7 +23,7 @@ async function mount(view: ReturnType<typeof planOf>, props: { reader?: boolean;
   const sessions = props.sessions ?? [];
   render(
     <SessionDialogScope scope={SCOPE} sessions={sessions} reader={props.reader ?? false}>
-      <ExecutionPlanEditor scope={SCOPE} detail={{ ...approvedDetail(), execution: { sessions, artifacts: [] } }} set={SET} reader={props.reader ?? false} />
+      <PlanEditorHost detail={{ ...approvedDetail(), execution: { sessions, artifacts: [] } }} set={SET} reader={props.reader ?? false} />
     </SessionDialogScope>,
   );
   await act(async () => undefined);

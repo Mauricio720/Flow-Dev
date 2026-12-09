@@ -1,4 +1,5 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
 import { sessionOf } from "@/test/execution";
@@ -13,8 +14,11 @@ export const reviewGet = vi.mocked(trpc.tasks.review.get.query);
 export const qaGet = vi.mocked(trpc.tasks.qa.get.query);
 export const running = () => sessionOf({ status: "running", runtime: "terminal" });
 export const withSessions = (sessions: ReturnType<typeof sessionOf>[]): TaskDetail => ({ ...approvedDetail(), execution: { sessions, artifacts: [] } });
-export const tabNames = () => screen.getAllByRole("tab").map((tab) => tab.textContent);
-export const selectedTab = () => screen.getAllByRole("tab").find((tab) => tab.getAttribute("aria-selected") === "true")?.textContent;
+const stageTabs = () => within(screen.getByRole("tablist", { name: "Etapas do trabalho" })).getAllByRole("tab");
+export const allTabNames = () => stageTabs().map((tab) => tab.textContent);
+export const tabNames = () => allTabNames().filter((name) => !name?.startsWith("Detalhes"));
+export const openDetails = () => userEvent.click(screen.getByRole("tab", { name: /^Detalhes/ }));
+export const selectedTab = () => stageTabs().find((tab) => tab.getAttribute("aria-selected") === "true")?.textContent;
 
 export async function mountStages(detail: TaskDetail, viewerCanOperate = true) {
   if (!qaGet.getMockImplementation()) qaGet.mockResolvedValue(qaOf(null));

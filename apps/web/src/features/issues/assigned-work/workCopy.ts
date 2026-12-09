@@ -16,6 +16,10 @@ export const CLAIM_STATE_NOTE: Record<WorkView["claim"]["state"], string> = {
   claimed: "A Issue tem uma pessoa operadora responsável.",
 };
 
+export const CLAIMED_BY_YOU_LABEL = "Reivindicada · você";
+export const CLAIMED_BY_OTHER_LABEL = "Reivindicada · outra pessoa do projeto";
+export const READ_ONLY_LABEL = "Somente leitura";
+export const DETAILS_LEGEND = "Fonte, permissões e contas";
 export const OPERATOR_NOTE = "Você é a pessoa operadora. Cada etapa só começa quando você pedir.";
 export const OBSERVER_NOTE = "Você acompanha em modo leitura. Nenhuma ação operacional está disponível para você.";
 export const NOT_STARTED_TITLE = "Trabalho ainda não iniciado";

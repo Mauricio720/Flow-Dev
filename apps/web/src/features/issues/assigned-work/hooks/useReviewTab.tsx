@@ -1,26 +1,49 @@
 "use client";
 
+import { useState, type ReactNode } from "react";
+import { ReviewActions } from "../components/ReviewActions";
+import { ReviewSessionButton } from "../components/ReviewSessionButton";
+import { reviewSubTabs } from "../components/ReviewStage";
 import type { TaskDetail } from "../contract";
+import { reviewBar } from "../reviewBarModel";
+import { REVIEW_LOADING } from "../reviewCopy";
 import { reviewIsFinal, reviewTabState } from "../reviewModel";
+import type { StageBarContent } from "../stageBarContract";
+import { stateBar } from "../stageBarCopy";
 import { REVIEW_TAB_ID, REVIEW_TAB_LABEL, type StageTab } from "../stageTabs";
-import { ReviewStage } from "../components/ReviewStage";
 import type { AgentOption } from "../terminalContract";
-import { useReviewStage } from "./useReviewStage";
+import { useReviewStage, type ReviewStage } from "./useReviewStage";
 
 const ACCEPTED_STATE = "accepted";
 const QA_GATE_STATES: readonly string[] = ["approved", ACCEPTED_STATE];
 
 type Input = { detail: TaskDetail; enabled: boolean; reader: boolean; refresh: () => Promise<void> };
+type BarInput = Input & { stage: ReviewStage; message: string | null; onMessage: (message: string | null) => void };
 
 export type ReviewTabResult = { tab: StageTab | null; open: boolean; accepted: boolean; approved: boolean; agents: AgentOption[]; stateKey: string };
 
-export function useReviewTab({ detail, enabled, reader, refresh }: Input): ReviewTabResult {
-  const scope = { projectId: detail.task.projectId, taskId: detail.task.id };
-  const stage = useReviewStage(scope, enabled);
-  const view = stage.view;
-  const cycle = view?.cycle ?? null;
-  const qaGate = { approved: cycle !== null && QA_GATE_STATES.includes(cycle.state), agents: view?.agents ?? [], stateKey: `${cycle?.id ?? "none"}:${cycle?.state ?? "none"}` };
-  if (!enabled) return { tab: null, open: false, accepted: false, ...qaGate };
-  const panel = <ReviewStage detail={detail} reader={reader} refresh={refresh} stage={stage} />;
-  return { tab: { id: REVIEW_TAB_ID, label: REVIEW_TAB_LABEL, state: reviewTabState(cycle), panel }, open: cycle !== null && !reviewIsFinal(cycle.state), accepted: cycle?.state === ACCEPTED_STATE, ...qaGate };
+const alertOf = (message: string | null): ReactNode => (message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null);
+
+function reviewBarContent({ detail, reader, refresh, stage, message, onMessage }: BarInput): StageBarContent {
+  const { view } = stage;
+  const notice = alertOf(message ?? stage.failure);
+  if (!view) return { ...stateBar(reviewTabState(null), reader), message: notice };
+  const model = reviewBar({ cycle: view.cycle, reader });
+  const readerTerminal = view.cycle ? <ReviewSessionButton detail={detail} step={view.cycle.step} onMissing={refresh} /> : null;
+  const primary = reader ? readerTerminal : <ReviewActions detail={detail} view={view} stage={stage} refresh={refresh} onMessage={onMessage} />;
+  return { headline: model.headline, message: notice, primary };
+}
+
+export function useReviewTab(input: Input): ReviewTabResult {
+  const { detail, enabled } = input;
+  const stage = useReviewStage({ projectId: detail.task.projectId, taskId: detail.task.id }, enabled);
+  const [message, setMessage] = useState<string | null>(null);
+  const cycle = stage.view?.cycle ?? null;
+  const gate = { approved: cycle !== null && QA_GATE_STATES.includes(cycle.state), agents: stage.view?.agents ?? [], stateKey: `${cycle?.id ?? "none"}:${cycle?.state ?? "none"}` };
+  if (!enabled) return { tab: null, open: false, accepted: false, ...gate };
+  const bar = reviewBarContent({ ...input, stage, message, onMessage: setMessage });
+  const subTabs = stage.view ? reviewSubTabs({ detail, view: stage.view }) : undefined;
+  const panel = subTabs || stage.failure ? null : <p role="status" className="text-sm text-ink-2">{REVIEW_LOADING}</p>;
+  const tab = { id: REVIEW_TAB_ID, label: REVIEW_TAB_LABEL, state: reviewTabState(cycle), bar, panel, subTabs };
+  return { tab, open: cycle !== null && !reviewIsFinal(cycle.state), accepted: cycle?.state === ACCEPTED_STATE, ...gate };
 }

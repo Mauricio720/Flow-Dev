@@ -1,49 +1,40 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Button } from "@/components/ui/button";
+import type { TaskDetail } from "../contract";
+import { useReviewRequest } from "../hooks/useReviewRequest";
 import type { ReviewStage } from "../hooks/useReviewStage";
-import type { ReviewAction, ReviewCycleView } from "../reviewContract";
-import type { AgentOption } from "../terminalContract";
-import { ACCEPT_REVIEW_LABEL, ACTION_LABEL, END_REVIEW_LABEL, REVIEW_APPLYING, STOP_CONFIRM_LABEL, STOP_CONFIRM_MESSAGE } from "../reviewCopy";
-import { reviewActions, reviewRetryChoice } from "../reviewModel";
+import type { ReviewGetView } from "../reviewContract";
+import { reviewBar, type ReviewBarAction } from "../reviewBarModel";
+import { REVIEW_BAR_LABEL, REVIEW_REQUEST_OF, type RequestedBarAction } from "../reviewBarLabels";
+import { STOP_CONFIRM_LABEL, STOP_CONFIRM_MESSAGE } from "../reviewCopy";
 import { ReviewConfirm } from "./ReviewConfirm";
-import { ReviewRetryField } from "./ReviewRetryField";
+import { ReviewSessionButton } from "./ReviewSessionButton";
+import { ReviewStartAction } from "./ReviewStartAction";
 
-type Props = { cycle: ReviewCycleView; agents: AgentOption[]; request: ReviewStage["request"] };
+type Props = { detail: TaskDetail; view: ReviewGetView; stage: ReviewStage; refresh: () => Promise<void>; onMessage: (message: string | null) => void };
 
-const CONFIRMED_ACTION: ReviewAction = "stop";
-const ACCEPT_ACTION: ReviewAction = "accept";
-const RETRY_ACTION: ReviewAction = "retry";
+const CONFIRMED_ACTION: ReviewBarAction = "stop";
 
-export function ReviewActions({ cycle, agents, request }: Props) {
-  const [busy, setBusy] = useState(false);
-  const [confirming, setConfirming] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [retryChoice, setRetryChoice] = useState(() => reviewRetryChoice(cycle));
-  const trigger = useRef<HTMLButtonElement>(null);
-  const actions = reviewActions(cycle);
-  const run = async (action: ReviewAction) => {
-    setConfirming(false);
-    setBusy(true);
-    setMessage(await request(cycle.id, cycle.revision, action, action === RETRY_ACTION ? retryChoice : undefined));
-    setBusy(false);
+export function ReviewActions({ detail, view, stage, refresh, onMessage }: Props) {
+  const { cycle } = view;
+  const stopTrigger = useRef<HTMLButtonElement>(null);
+  const controls = useReviewRequest({ cycle, request: stage.request, onMessage });
+  const model = reviewBar({ cycle, reader: false });
+  const shown = [...model.secondary, ...(model.primary ? [model.primary] : [])];
+  const sequence = shown.includes("start") ? shown : [...shown, "start" as const];
+  const renderAction = (action: ReviewBarAction) => {
+    if (action === "start") return <ReviewStartAction key={action} view={view} start={stage.start} visible={shown.includes(action)} primary={model.primary === action} />;
+    if (action === "view_terminal") return <ReviewSessionButton key={action} detail={detail} step={cycle?.step ?? null} onMissing={refresh} primary={model.primary === action} />;
+    const requested = action as RequestedBarAction;
+    const request = () => (action === CONFIRMED_ACTION ? controls.setConfirming(true) : void controls.run(REVIEW_REQUEST_OF[requested]));
+    return <Button key={action} ref={action === CONFIRMED_ACTION ? stopTrigger : undefined} type="button" size="sm" variant={model.primary === action ? "default" : "outline"} disabled={controls.busy} onClick={request}>{REVIEW_BAR_LABEL[requested]}</Button>;
   };
-  if (cycle.pendingAction) return <p role="status" className="text-sm text-ink-2">{REVIEW_APPLYING}</p>;
-  if (actions.length === 0) return null;
-  const labelOf = (action: ReviewAction) => {
-    if (cycle.state === "failed" && action === CONFIRMED_ACTION) return END_REVIEW_LABEL;
-    return cycle.state === "approved" && action === ACCEPT_ACTION ? ACCEPT_REVIEW_LABEL : ACTION_LABEL[action];
-  };
-  const needsConfirm = (action: ReviewAction) => action === CONFIRMED_ACTION && cycle.state !== "failed";
   return (
-    <div className="space-y-2">
-      {actions.includes(RETRY_ACTION) ? <ReviewRetryField cycle={cycle} agents={agents} value={retryChoice} disabled={busy} onChange={setRetryChoice} /> : null}
-      <div className="flex flex-wrap gap-2">
-        {actions.map((action) => <Button key={action} ref={needsConfirm(action) ? trigger : undefined} type="button" variant={action === "retry" || action === "accept" ? "default" : "outline"} disabled={busy} onClick={() => (needsConfirm(action) ? setConfirming(true) : void run(action))}>{labelOf(action)}</Button>)}
-      </div>
-      {message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null}
-      {confirming ? <ReviewConfirm message={STOP_CONFIRM_MESSAGE} confirmLabel={STOP_CONFIRM_LABEL} trigger={trigger} busy={busy} destructive onConfirm={() => void run(CONFIRMED_ACTION)} onCancel={() => setConfirming(false)} /> : null}
-    </div>
+    <>
+      {sequence.map(renderAction)}
+      {controls.confirming ? <ReviewConfirm message={STOP_CONFIRM_MESSAGE} confirmLabel={STOP_CONFIRM_LABEL} trigger={stopTrigger} busy={controls.busy} destructive onConfirm={() => void controls.run(REVIEW_REQUEST_OF.stop)} onCancel={() => controls.setConfirming(false)} /> : null}
+    </>
   );
 }

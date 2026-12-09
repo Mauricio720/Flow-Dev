@@ -38,7 +38,7 @@ describe("ExecutionPlanEditor shortcuts and read-only", () => {
     expect(screen.getByText("Esquema")).toBeTruthy();
     expect(screen.queryAllByRole("combobox")).toHaveLength(0);
     expect(screen.queryByRole("group", { name: "Atalhos do plano" })).toBeNull();
-    expect(screen.queryByRole("button")).toBeNull();
+    expect(within(screen.getByRole("region", { name: "Plano de execução" })).queryByRole("button")).toBeNull();
   });
 
   it("V-40p keeps the plan read-only for a person who only follows the work, even if the server said canEdit", async () => {

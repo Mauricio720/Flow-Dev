@@ -1,6 +1,7 @@
 import type { ArtifactViewerState } from "../hooks/useArtifactViewer";
 import type { ReviewRoundView } from "../reviewContract";
 import { ROUNDS_HEADING, ROUND_IN_PROGRESS, VERDICT_LABEL } from "../reviewCopy";
+import { REVIEW_BAR_COPY } from "../stageBarCopy";
 import { ReviewBatchList } from "./ReviewBatchList";
 
 type Props = { rounds: ReviewRoundView[]; viewer: ArtifactViewerState };
@@ -16,7 +17,7 @@ function ReportLink({ round, viewer }: { round: ReviewRoundView; viewer: Artifac
 }
 
 export function ReviewRoundList({ rounds, viewer }: Props) {
-  if (rounds.length === 0) return null;
+  if (rounds.length === 0) return <p className="text-sm text-ink-2">{REVIEW_BAR_COPY.noRounds}</p>;
   return (
     <div className="space-y-2">
       <h3 className="text-sm font-medium text-ink">{ROUNDS_HEADING}</h3>

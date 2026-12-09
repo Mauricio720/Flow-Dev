@@ -1,12 +1,12 @@
-import { cleanup, screen } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { PR_URL, blockedOf, openedOf, publicationOf, stageOf } from "@/test/publication";
-import { actionButtons, mountPublication as mount } from "@/test/publicationStage";
+import { actionButtons, mountPublication as mount, openPublishDialog } from "@/test/publicationStage";
 import { taskApi } from "@/test/taskApi";
 import { AGENTS } from "@/test/terminal";
 
-const selected = (label: string) => (screen.getByLabelText(label) as HTMLSelectElement).selectedOptions[0]!.text;
+const selected = (dialog: HTMLElement, label: string) => (within(dialog).getByLabelText(label) as HTMLSelectElement).selectedOptions[0]!.text;
 
 describe("PublicationStage form", () => {
   beforeEach(() => {
@@ -14,18 +14,17 @@ describe("PublicationStage form", () => {
     taskApi.publication.start.mutate.mockResolvedValue(publicationOf());
   });
 
-  it("V-09a shows the branch, the editable base, the reference and the agent, and publishes with the edited base", async () => {
+  it("V-05d V-09a shows the branch, the editable base, the reference and the agent, and publishes with the edited base", async () => {
     await mount(stageOf());
-    expect(screen.getByText("flow/issue-42")).toBeTruthy();
-    expect((screen.getByLabelText("Base do PR") as HTMLInputElement).value).toBe("development");
-    expect(screen.getByText("Fecha a Issue #42")).toBeTruthy();
-    expect([selected("Agente"), selected("Modelo"), selected("Esforço")]).toEqual(["Claude Code", "Opus", "Máximo"]);
-    const publish = screen.getByRole("button", { name: "Publicar" }) as HTMLButtonElement;
-    expect(publish.disabled).toBe(false);
     expect(screen.getByText("Ainda não publicado").closest("[aria-live='polite']")).not.toBeNull();
-    await userEvent.clear(screen.getByLabelText("Base do PR"));
-    await userEvent.type(screen.getByLabelText("Base do PR"), "main");
-    await userEvent.click(publish);
+    const dialog = await openPublishDialog("Publicar");
+    expect(within(dialog).getByText("flow/issue-42")).toBeTruthy();
+    expect((within(dialog).getByLabelText("Base do PR") as HTMLInputElement).value).toBe("development");
+    expect(within(dialog).getByText("Fecha a Issue #42")).toBeTruthy();
+    expect([selected(dialog, "Agente"), selected(dialog, "Modelo"), selected(dialog, "Esforço")]).toEqual(["Claude Code", "Opus", "Máximo"]);
+    await userEvent.clear(within(dialog).getByLabelText("Base do PR"));
+    await userEvent.type(within(dialog).getByLabelText("Base do PR"), "main");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Publicar" }));
     expect(taskApi.publication.start.mutate).toHaveBeenCalledWith(expect.objectContaining({ baseBranch: "main", choice: { agent: "claude", model: "opus", effort: "max" }, requestKey: expect.any(String) }));
   });
 
@@ -37,7 +36,8 @@ describe("PublicationStage form", () => {
 
   it("V-09a tells the operator which branch will be created when the work has no worktree", async () => {
     await mount(stageOf({ worktree: null, defaults: { ...stageOf().defaults, baseBranch: "feature/x", createsBranchFrom: "feature/x" } }));
-    expect(screen.getByText("Será criada a branch flow/issue-42 a partir de feature/x")).toBeTruthy();
+    const dialog = await openPublishDialog("Publicar");
+    expect(within(dialog).getByText("Será criada a branch flow/issue-42 a partir de feature/x")).toBeTruthy();
   });
 });
 
