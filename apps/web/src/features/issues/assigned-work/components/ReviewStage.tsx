@@ -34,7 +34,7 @@ export function ReviewStage({ detail, reader, refresh, stage: shared }: Props) {
       <ReviewCycleStatus cycle={cycle} reader={reader} />
       {cycle ? <ReviewSessionButton detail={detail} step={cycle.step} onMissing={refresh} /> : null}
       {basisLine ? <p className="text-sm text-ink-2 [overflow-wrap:anywhere]">{basisLine}</p> : null}
-      {cycle && !reader ? <ReviewActions cycle={cycle} request={stage.request} /> : null}
+      {cycle && !reader ? <ReviewActions key={`${cycle.id}:${cycle.state}:${cycle.round}`} cycle={cycle} agents={view.agents} request={stage.request} /> : null}
       {!reader && reviewCanStart(cycle) ? <ReviewStartForm key={cycle?.id ?? "none"} view={view} onStart={start} /> : null}
       {cycle ? <ReviewRoundList rounds={cycle.rounds} viewer={viewer} /> : null}
       <ArtifactViewer viewer={viewer} />

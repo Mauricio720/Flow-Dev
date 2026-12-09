@@ -1,6 +1,7 @@
 import { agentChoiceLabel, agentLabel } from "./agentChoiceCopy";
 import type { TaskDetail } from "./contract";
-import type { ReviewAction, ReviewCycleView, ReviewGetView, ReviewState } from "./reviewContract";
+import type { ReviewAction, ReviewBatchView, ReviewCycleView, ReviewGetView, ReviewState } from "./reviewContract";
+import type { AgentChoice } from "./terminalContract";
 import { REVIEW_AWAITING_ANSWER, REVIEW_NOT_STARTED, caveatsHeadline, executingWith, failedRoundHeadline, fixingBatchWith, fixingWholeReportWith, reviewingWith, reviewsAgainstCriteria, reviewsAgainstIssue, roundPrefix } from "./reviewCopy";
 import type { StageTabState } from "./stageTabs";
 
@@ -11,12 +12,25 @@ const DIRECT_ROUTE = "direct_execution";
 const ROUTE_PURPOSE = "route";
 const TASKS_BASIS = "tasks";
 const APPROVED_VERDICT = "approved";
+const EXECUTE_ROLE = "execute";
+const RETRYABLE_BATCH_STATES: readonly ReviewBatchView["state"][] = ["failed", "running"];
 const TAB_STATE: Record<ReviewState, StageTabState> = { reviewing: "current", executing: "current", caveats: "yours", failed: "failed", approved: "yours", accepted: "done", stopped: "pending" };
 const ACTIONS: Record<ReviewState, ReviewAction[]> = { reviewing: ["stop"], executing: ["stop"], caveats: ["accept", "fix"], failed: ["retry", "stop"], approved: ["accept"], accepted: [], stopped: [] };
 
 export const reviewIsFinal = (state: ReviewState) => FINAL_STATES.includes(state);
 export const reviewNeedsAnswer = (cycle: ReviewCycleView) => !reviewIsFinal(cycle.state) && cycle.step.sessionStatus === ASKING_STATUS;
 export const reviewActions = (cycle: ReviewCycleView): ReviewAction[] => (cycle.pendingAction ? [] : ACTIONS[cycle.state]);
+export function reviewRetryBatch(cycle: ReviewCycleView): ReviewBatchView | null {
+  if (cycle.step.role !== EXECUTE_ROLE) return null;
+  const round = cycle.rounds.find(({ number }) => number === cycle.round);
+  return round?.batches.find(({ state }) => RETRYABLE_BATCH_STATES.includes(state)) ?? null;
+}
+
+export function reviewRetryChoice(cycle: ReviewCycleView): AgentChoice {
+  if (cycle.step.role !== EXECUTE_ROLE) return cycle.reviewer;
+  return reviewRetryBatch(cycle)?.choice ?? cycle.fixes.default;
+}
+
 export const reviewCanStart = (cycle: ReviewCycleView | null) => cycle === null || reviewIsFinal(cycle.state);
 
 export function reviewTabState(cycle: ReviewCycleView | null): StageTabState {

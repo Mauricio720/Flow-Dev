@@ -16,6 +16,8 @@ export const START_ANYWAY_LABEL = "Iniciar mesmo assim";
 export const STOP_REVIEW_LABEL = "Parar revisão";
 export const END_REVIEW_LABEL = "Encerrar revisão";
 export const RETRY_REVIEW_LABEL = "Tentar de novo";
+export const REVIEW_RETRY_AGENT_HINT = "Troque o agente ou o modelo antes de tentar de novo, se precisar. Se mudar, a etapa começa numa sessão nova.";
+export const retryFixFieldLabel = (batch: { number: number | null; label: string } | null) => batch ? `Correção · ${batchName(batch)}` : FIXES_FIELD_LABEL;
 export const ACCEPT_CAVEATS_LABEL = "Aceitar ressalvas";
 export const ACCEPT_REVIEW_LABEL = "Aceitar revisão";
 export const REQUEST_FIX_LABEL = "Pedir correção";
