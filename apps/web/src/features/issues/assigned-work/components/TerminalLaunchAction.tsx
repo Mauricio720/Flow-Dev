@@ -1,16 +1,16 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
 import type { TaskDetail } from "../contract";
 import { useSessionDialog } from "../sessionDialogContext";
 import type { TerminalOpened } from "../terminalContract";
 import { TERMINAL_ACTION_LABEL, unavailableImagesNotice } from "../terminalCopy";
+import { BarAction } from "./BarAction";
 import { TerminalLaunchDialog } from "./TerminalLaunchDialog";
 
-type Props = { detail: TaskDetail; onOpened: () => Promise<void> | void };
+type Props = { detail: TaskDetail; onOpened: () => Promise<void> | void; disabledReason?: string };
 
-export function TerminalLaunchAction({ detail, onOpened }: Props) {
+export function TerminalLaunchAction({ detail, onOpened, disabledReason }: Props) {
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -22,9 +22,9 @@ export function TerminalLaunchAction({ detail, onOpened }: Props) {
   };
   return (
     <>
-      <Button ref={trigger} type="button" size="sm" disabled={detail.worktree.mode === null} onClick={() => setOpen(true)}>{TERMINAL_ACTION_LABEL}</Button>
+      <BarAction ref={trigger} type="button" size="sm" disabled={detail.worktree.mode === null} disabledReason={detail.worktree.mode === null ? disabledReason : undefined} onClick={() => setOpen(true)}>{TERMINAL_ACTION_LABEL}</BarAction>
       {open && <TerminalLaunchDialog projectId={detail.task.projectId} taskId={detail.task.id} trigger={trigger} onClose={() => setOpen(false)} onOpened={opened} />}
-      {notice && <p role="status" className="text-sm text-ink-2">{notice}</p>}
+      {notice && <p role="status" className="basis-full text-sm text-ink-2">{notice}</p>}
     </>
   );
 }

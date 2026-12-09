@@ -8,7 +8,7 @@ import { P, T, approvedDetail } from "@/test/tasks";
 import { setOf, taskOf } from "@/test/taskSet";
 import { OPUS_MAX, preflightOf } from "@/test/terminal";
 import type { ExecutionSession } from "../executionContract";
-import { ExecutionPlanEditor } from "./ExecutionPlanEditor";
+import { PlanEditorHost } from "@/test/PlanEditorHost";
 import { SessionDialogScope } from "./SessionDialogScope";
 
 const SCOPE = { projectId: P, taskId: T };
@@ -20,7 +20,7 @@ async function mount(state: "ready" | "running", sessions: ExecutionSession[]) {
   vi.mocked(trpc.tasks.plan.get.query).mockResolvedValue(planOf([planItemOf(ITEM, ["task_01"], { state, started: state === "running", latestSessionId: state === "running" ? "s9" : null })]));
   render(
     <SessionDialogScope scope={SCOPE} sessions={sessions} reader={false}>
-      <ExecutionPlanEditor scope={SCOPE} detail={{ ...approvedDetail(), execution: { sessions, artifacts: [] } }} set={SET} reader={false} />
+      <PlanEditorHost detail={{ ...approvedDetail(), execution: { sessions, artifacts: [] } }} set={SET} reader={false} />
     </SessionDialogScope>,
   );
   await act(async () => undefined);

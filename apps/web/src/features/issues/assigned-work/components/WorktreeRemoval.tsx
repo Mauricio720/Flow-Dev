@@ -1,34 +1,28 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import type { PublicationStageView } from "../publicationContract";
+import { useRef, useState } from "react";
 import { REMOVE_CONFIRM_LABEL, REMOVE_CONFIRM_TEXT, REMOVE_WORKTREE_LABEL } from "../publicationCopy";
-import { removeBlockText } from "../publicationModel";
+import { BarAction } from "./BarAction";
 import { ReviewConfirm } from "./ReviewConfirm";
 
-type Props = { stage: PublicationStageView; onRemove: () => Promise<string | null> };
+type Props = { onRemove: () => Promise<string | null>; disabledReason?: string; onMessage: (message: string | null) => void };
 
-export function WorktreeRemoval({ stage, onRemove }: Props) {
+export function WorktreeRemoval({ onRemove, disabledReason, onMessage }: Props) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const reasonId = useId();
-  const blocked = removeBlockText(stage);
   const confirm = async () => {
     setBusy(true);
+    onMessage(null);
     const message = await onRemove();
     setBusy(false);
     setConfirming(false);
-    setFailure(message);
+    onMessage(message);
   };
   return (
-    <div className="space-y-2">
-      <Button ref={trigger} type="button" variant="outline" disabled={busy || blocked !== null} aria-describedby={blocked ? reasonId : undefined} onClick={() => setConfirming(true)}>{REMOVE_WORKTREE_LABEL}</Button>
-      {blocked ? <p id={reasonId} className="text-sm text-ink-2">{blocked}</p> : null}
-      {failure ? <p role="alert" className="text-sm text-destructive">{failure}</p> : null}
+    <>
+      <BarAction ref={trigger} type="button" size="sm" variant="outline" disabled={busy} disabledReason={disabledReason} onClick={() => setConfirming(true)}>{REMOVE_WORKTREE_LABEL}</BarAction>
       {confirming ? <ReviewConfirm message={REMOVE_CONFIRM_TEXT} confirmLabel={REMOVE_CONFIRM_LABEL} trigger={trigger} busy={busy} destructive onConfirm={() => void confirm()} onCancel={() => setConfirming(false)} /> : null}
-    </div>
+    </>
   );
 }
