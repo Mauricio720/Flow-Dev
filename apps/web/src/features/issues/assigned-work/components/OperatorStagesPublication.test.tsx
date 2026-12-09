@@ -1,7 +1,7 @@
-import { cleanup, screen } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
-import { mountStages, reviewGet, tabNames, taskSetGet, withSessions } from "@/test/operatorStages";
+import { allTabNames, mountStages, reviewGet, tabNames, taskSetGet, withSessions } from "@/test/operatorStages";
 import { openedOf, publicationOf, stageOf, worktreeOf } from "@/test/publication";
 import { cycleOf, reviewOf } from "@/test/review";
 import { taskApi } from "@/test/taskApi";
@@ -17,7 +17,7 @@ function reviewedRoute() {
 }
 
 async function openTab(name: RegExp) {
-  await userEvent.click(screen.getByRole("tab", { name }));
+  await userEvent.click(within(screen.getByRole("tablist", { name: "Etapas do trabalho" })).getByRole("tab", { name }));
 }
 
 describe("OperatorStages publication tab", () => {
@@ -45,7 +45,7 @@ describe("OperatorStages publication tab", () => {
     cleanup();
     publicationGet.mockResolvedValue(stageOf({ available: false, blockReason: "review_not_approved" }));
     await mountStages(withSessions([]));
-    expect(screen.queryAllByRole("tab")).toEqual([]);
+    expect(allTabNames()).toEqual(["PlanejamentoConcluída", "DetalhesFonte, permissões e contas"]);
     expect(screen.queryByRole("region", { name: "Publicação" })).toBeNull();
   });
 
@@ -72,5 +72,14 @@ describe("OperatorStages publication tab", () => {
     await openTab(/^Planejamento/);
     expect(screen.queryByRole("button", { name: "Iniciar sessão" })).toBeNull();
   });
-});
 
+  it("V-05g leaves the bars of Tarefas, Revisão, QA and Publicação without any operational button once the worktree was removed", async () => {
+    reviewedRoute();
+    publicationGet.mockResolvedValue(closedStage());
+    await mountStages(withSessions([]));
+    for (const name of [/^Tarefas/, /^Revisão/, /^QA/, /^Publicação/]) {
+      await openTab(name);
+      expect(within(screen.getByRole("region", { name: "Estado e ações da etapa" })).queryAllByRole("button")).toEqual([]);
+    }
+  });
+});

@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { buttonNames, mount, POLL_MS, serve } from "@/test/reviewStage";
+import { buttonNames, mount, openSubTab, POLL_MS, serve, stageBarRegion } from "@/test/reviewStage";
 import { EXECUTE_SESSION_ID, REVIEW_SESSION_ID, cycleOf, reviewOf, roundOf } from "@/test/review";
 import { OPUS_MAX } from "@/test/terminal";
 import { timelineOf } from "@/test/session";
@@ -22,12 +22,13 @@ describe("ReviewStage content", () => {
     taskApi.artifacts.get.query.mockReset().mockResolvedValue({ path: rounds[2]!.reportPath!, version: 1, skill: "review", sessionId: null, capturedAt: "2026-11-25T10:00:00.000Z", content: "# Relatório" });
     taskApi.artifacts.list.query.mockReset().mockResolvedValue([]);
     mount([]);
-    const list = await screen.findByRole("list", { name: "Rodadas" });
-    const items = within(list).getAllByRole("listitem").map((item) => item.textContent);
-    expect(items).toEqual(["Rodada 3Reprovadareview-003.md", "Rodada 2Reprovadareview-002.md", "Rodada 1Aprovadareview-001.md"]);
-    expect(screen.getByText("Parcial")).toBeTruthy();
+    expect(await screen.findByText("Parcial")).toBeTruthy();
     expect(screen.getByText("Revisão:").nextSibling?.textContent).toBe("Claude Code · Opus · Máximo");
     expect(screen.getByText("Correções:").nextSibling?.textContent).toBe("Padrão Claude Code · Opus · Máximo");
+    await openSubTab("Rodadas");
+    const list = screen.getByRole("list", { name: "Rodadas" });
+    const items = within(list).getAllByRole("listitem").map((item) => item.textContent);
+    expect(items).toEqual(["Rodada 3Reprovadareview-003.md", "Rodada 2Reprovadareview-002.md", "Rodada 1Aprovadareview-001.md"]);
     await userEvent.click(within(list).getByRole("button", { name: "review-001.md" }));
     await waitFor(() => expect(taskApi.artifacts.get.query).toHaveBeenCalledWith(expect.objectContaining({ artifactId: rounds[2]!.reportArtifactId })));
   });
@@ -62,6 +63,8 @@ describe("ReviewStage readers", () => {
     serve(cycleOf({ state: "caveats", round: 2, rounds: [roundOf(1), roundOf(2, { verdict: "caveats" })] }));
     mount([], true);
     expect(await screen.findByText("Aprovada com ressalvas na rodada 2. Aceite as ressalvas ou peça mais uma correção.")).toBeTruthy();
+    expect(buttonNames(stageBarRegion())).toEqual([]);
+    await openSubTab("Rodadas");
     expect(within(screen.getByRole("list", { name: "Rodadas" })).getAllByRole("listitem")).toHaveLength(2);
     expect(buttonNames(screen.getByRole("region", { name: "Revisão da feature" }))).toEqual(["review-002.md", "review-001.md"]);
   });

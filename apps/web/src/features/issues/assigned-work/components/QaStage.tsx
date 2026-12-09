@@ -1,29 +1,50 @@
-"use client";
-
-import type { TaskDetail } from "../contract";
+import type { ReactNode } from "react";
 import type { QaTab } from "../hooks/useQaTab";
-import { QA_LOADING, QA_STAGE_LABEL } from "../qaCopy";
+import type { QaGetView } from "../qaContract";
+import { QA_PLAN_LOADING, QA_STAGE_LABEL } from "../qaCopy";
 import { planReady } from "../qaModel";
-import type { AgentOption } from "../terminalContract";
-import { QaControls } from "./QaControls";
+import type { StageSubTabsConfig } from "../stageBarContract";
+import { QA_BAR_COPY, SUB_TAB_LABELS } from "../stageBarCopy";
+import { QA_PLAN_SUB_TAB_ID, ROUNDS_SUB_TAB_ID, qaSubTab } from "../subTabModel";
+import { QaChoiceSummary } from "./QaChoiceSummary";
 import { QaPlan } from "./QaPlan";
 import { QaReport } from "./QaReport";
 import { QaRoundList } from "./QaRoundList";
 
-type Props = { detail: TaskDetail; agents: AgentOption[]; reader: boolean; refresh: () => Promise<void>; stage: QaTab };
+type Input = { view: QaGetView; stage: QaTab };
 
-export function QaStage({ detail, agents, reader, refresh, stage }: Props) {
-  const { view, failure } = stage;
-  if (!view) return failure ? <p role="alert" className="text-sm text-destructive">{failure}</p> : <p role="status" className="text-sm text-ink-2">{QA_LOADING}</p>;
-  const cycle = view.cycle;
-  const round = cycle?.rounds.find((candidate) => candidate.number === stage.selectedRound);
+const Panel = ({ view, children }: { view: QaGetView; children: ReactNode }) => (
+  <section aria-label={QA_STAGE_LABEL} className="space-y-8">
+    {view.cycle ? <QaChoiceSummary qa={view.cycle.qa} executor={view.cycle.executor} /> : null}
+    {children}
+  </section>
+);
+
+function PlanPanel({ view, stage }: Input) {
+  const { cycle } = view;
+  if (!cycle) return <p className="text-sm text-ink-2">{QA_BAR_COPY.noPlan}</p>;
+  if (!planReady(cycle)) return <p role="status" className="text-sm text-ink-2">{QA_PLAN_LOADING}</p>;
+  return <QaPlan plan={stage.plan} ready />;
+}
+
+function RoundsPanel({ view, stage }: Input) {
+  const rounds = view.cycle?.rounds ?? [];
+  const round = rounds.find((candidate) => candidate.number === stage.selectedRound);
   return (
-    <section aria-label={QA_STAGE_LABEL} className="space-y-8">
-      {failure ? <p role="alert" className="text-sm text-destructive">{failure}</p> : null}
-      <QaControls detail={detail} view={view} agents={agents} reader={reader} stage={stage} refresh={refresh} />
-      {cycle ? <QaPlan plan={stage.plan} ready={planReady(cycle)} /> : null}
-      {cycle ? <QaRoundList rounds={cycle.rounds} selected={stage.selectedRound} onSelect={stage.select} /> : null}
+    <>
+      <QaRoundList rounds={rounds} selected={stage.selectedRound} onSelect={stage.select} />
       <QaReport round={round} report={stage.report} />
-    </section>
+    </>
   );
+}
+
+export function qaSubTabs({ view, stage }: Input): StageSubTabsConfig {
+  return {
+    label: QA_BAR_COPY.subTabsLabel,
+    flowId: qaSubTab(view.cycle),
+    items: [
+      { id: QA_PLAN_SUB_TAB_ID, label: SUB_TAB_LABELS.qaPlan, panel: <Panel view={view}><PlanPanel view={view} stage={stage} /></Panel> },
+      { id: ROUNDS_SUB_TAB_ID, label: SUB_TAB_LABELS.rounds, panel: <Panel view={view}><RoundsPanel view={view} stage={stage} /></Panel> },
+    ],
+  };
 }

@@ -13,8 +13,12 @@ const LIST_FRAME = "grid auto-cols-fr grid-flow-col gap-1 overflow-x-auto rounde
 const TAB_FRAME = "flex min-w-[148px] items-center gap-2 rounded-lg px-2.5 py-2 text-left transition-colors focus-visible:-outline-offset-2 sm:min-w-0";
 const SELECTED_TAB = "bg-raised shadow-raised ring-1 ring-line";
 const IDLE_TAB = "hover:bg-ink/5";
+const STATELESS_INK = "text-ink-3";
 
 export const stageTabDomId = (id: string) => `stage-tab-${id}`;
+
+const captionOf = (tab: StageTab, captions: Record<StageTabState, string>) => (tab.state === null ? tab.caption ?? tab.bar.headline : captions[tab.state]);
+const inkOf = (tab: StageTab) => (tab.state === null ? STATELESS_INK : STATE_INK[tab.state]);
 
 export function StageTabList({ tabs, activeId, panelId, canAct, onPick }: Props) {
   const captions = canAct ? STAGE_TAB_STATE_LABELS : READER_TAB_STATE_LABELS;
@@ -32,10 +36,10 @@ export function StageTabList({ tabs, activeId, panelId, canAct, onPick }: Props)
         const selected = tab.id === activeId;
         return (
           <button key={tab.id} id={stageTabDomId(tab.id)} type="button" role="tab" aria-selected={selected} aria-controls={panelId} tabIndex={selected ? 0 : -1} onClick={() => onPick(tab.id)} className={cn(TAB_FRAME, selected ? SELECTED_TAB : IDLE_TAB)}>
-            <StageStop state={tab.state} />
+            {tab.state === null ? null : <StageStop state={tab.state} />}
             <span className="min-w-0">
               <span className={cn("block truncate text-sm leading-snug", selected ? "font-semibold text-ink" : "font-medium text-ink-2")}>{tab.label}</span>
-              <span className={cn("block truncate text-xs", STATE_INK[tab.state])}>{captions[tab.state]}</span>
+              <span className={cn("block truncate text-xs", inkOf(tab))}>{captionOf(tab, captions)}</span>
             </span>
           </button>
         );

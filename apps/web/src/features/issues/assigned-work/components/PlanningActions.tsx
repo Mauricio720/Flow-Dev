@@ -1,51 +1,57 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type { TaskDetail } from "../contract";
 import type { PlanningActions as Actions } from "../hooks/usePlanningActions";
-import { CONFLICT_NOTICE, START_ACTION_LABEL, UNCERTAIN_NOTICE } from "../planningCopy";
-import { reasonMessage } from "../taskCopy";
-import { PlanningRouteSelector } from "./PlanningRouteSelector";
+import { START_ACTION_LABEL, UNKNOWN_PLANNING_NOTICE } from "../planningCopy";
+import { planningBar, type PlanningBarAction } from "../planningBarModel";
+import { planningLifecycle } from "../planningModel";
+import { ROUTE_PURPOSES, latestSessionOf } from "../sessionStageModel";
+import type { StageBarContent } from "../stageBarContract";
+import { PlanningCommandNotice } from "./PlanningCommandNotice";
 import { ReplanControl } from "./ReplanControl";
+import { SessionTerminalButton } from "./SessionTerminalButton";
 import { TerminalLaunchAction } from "./TerminalLaunchAction";
 
-type Props = { detail: TaskDetail; actions: Actions };
+export type PlanningBarContext = { detail: TaskDetail; actions: Actions | null; started: boolean; onRefresh: () => void; onChangeRoute: () => void };
+type OperatorContext = PlanningBarContext & { actions: Actions };
+type ActionOptions = { reason?: string; primary?: boolean };
 
-function CommandNotice({ actions }: { actions: Actions }) {
-  const { phase, failure } = actions.command;
-  if (phase === "conflict") return <div role="alert" className="space-y-2"><p className="text-sm text-destructive">{CONFLICT_NOTICE}</p><Button type="button" variant="outline" size="sm" onClick={actions.reviewed}>Revisar a rota salva</Button></div>;
-  if (phase === "uncertain" || phase === "resend") return <div role="status" className="space-y-2"><p className="text-sm text-ink-2">{UNCERTAIN_NOTICE}</p><Button type="button" variant="outline" size="sm" onClick={phase === "resend" ? actions.resend : () => void actions.reconcile()}>{phase === "resend" ? "Reenviar a mesma ação" : "Verificar envio"}</Button></div>;
-  if (phase === "rejected" && failure) return <p role="alert" className="text-sm text-destructive">{reasonMessage(failure.reason)}</p>;
-  return null;
+const BUTTON = { type: "button", size: "sm" } as const;
+const NOTICE_PHASES = ["conflict", "uncertain", "resend", "rejected"];
+const isSending = (actions: Actions) => actions.command.phase === "sending";
+
+function retryFailed(detail: TaskDetail, actions: Actions) {
+  const operation = detail.planning.operation;
+  return operation ? actions.retry(operation.id) : undefined;
 }
 
-function ReviewControls({ detail, actions }: Props) {
-  const [choosing, setChoosing] = useState(false);
-  const decision = detail.planning.decision;
-  const busy = actions.command.phase === "sending";
-  if (!decision) return null;
-  if (choosing) return <PlanningRouteSelector saved={decision.selectedRoute} busy={busy} onChoose={actions.setDraftRoute} onSave={(route) => { void actions.saveRoute(route); setChoosing(false); }} onCancel={() => { actions.setDraftRoute(null); setChoosing(false); }} />;
-  const blocked = busy || actions.dirty || actions.approvalBlocked || !detail.planning.permissions.canApprove;
-  return (
-    <div className="flex flex-wrap gap-2">
-      <Button type="button" variant="outline" size="sm" disabled={busy || !detail.planning.permissions.canSelectRoute} onClick={() => setChoosing(true)}>Alterar rota</Button>
-      <Button type="button" variant="publish" size="sm" disabled={blocked} onClick={() => void actions.approve()}>Aprovar planejamento</Button>
-    </div>
-  );
+const OPERATOR_ACTIONS: Record<Exclude<PlanningBarAction, "view_terminal" | "refresh">, (context: OperatorContext, reason?: string) => ReactNode> = {
+  analyze: ({ detail, actions }) => <Button {...BUTTON} disabled={isSending(actions) || !detail.planning.permissions.canStart} onClick={() => void actions.start()}>{START_ACTION_LABEL}</Button>,
+  retry: ({ detail, actions }) => <Button {...BUTTON} disabled={isSending(actions) || !detail.planning.permissions.canRetry || !detail.planning.operation} onClick={() => void retryFailed(detail, actions)}>Tentar novamente</Button>,
+  approve: ({ detail, actions }) => <Button {...BUTTON} variant="publish" disabled={isSending(actions) || actions.dirty || actions.approvalBlocked || !detail.planning.permissions.canApprove} onClick={() => void actions.approve()}>Aprovar planejamento</Button>,
+  change_route: ({ detail, actions, onChangeRoute }) => <Button {...BUTTON} variant="outline" disabled={isSending(actions) || !detail.planning.permissions.canSelectRoute} onClick={onChangeRoute}>Alterar rota</Button>,
+  start_session: ({ detail, actions }, reason) => <TerminalLaunchAction detail={detail} onOpened={actions.refresh} disabledReason={reason} />,
+  replan: ({ actions }) => <ReplanControl busy={isSending(actions)} onReplan={() => void actions.replan()} />,
+};
+
+function renderAction(action: PlanningBarAction | null, context: PlanningBarContext, options: ActionOptions = {}): ReactNode {
+  if (action === null) return null;
+  const sessionId = latestSessionOf(context.detail.execution.sessions, ROUTE_PURPOSES)?.id;
+  if (action === "view_terminal") return <SessionTerminalButton sessionId={sessionId} primary={options.primary} />;
+  if (action === "refresh") return <Button {...BUTTON} variant="outline" onClick={context.onRefresh}>Atualizar</Button>;
+  return context.actions ? OPERATOR_ACTIONS[action]({ ...context, actions: context.actions }, options.reason) : null;
 }
 
-export function PlanningActions({ detail, actions }: Props) {
-  const { planning } = detail;
-  const busy = actions.command.phase === "sending";
-  return (
-    <div className="space-y-3 empty:hidden">
-      <CommandNotice actions={actions} />
-      {planning.status === "awaiting" && <Button type="button" size="sm" disabled={busy || !planning.permissions.canStart} onClick={() => void actions.start()}>{START_ACTION_LABEL}</Button>}
-      {planning.status === "failed" && planning.operation && <Button type="button" size="sm" disabled={busy || !planning.permissions.canRetry} onClick={() => void actions.retry(planning.operation!.id)}>Tentar novamente</Button>}
-      {planning.status === "review" && <ReviewControls detail={detail} actions={actions} />}
-      {planning.status === "approved" && planning.permissions.canOpenTerminal && <TerminalLaunchAction detail={detail} onOpened={actions.refresh} />}
-      {planning.status === "approved" && planning.permissions.canReplan && <ReplanControl busy={busy} onReplan={() => void actions.replan()} />}
-    </div>
-  );
+function barMessage({ detail, actions }: PlanningBarContext): ReactNode {
+  if (planningLifecycle(detail.planning) === "unknown") return <p role="alert" className="text-sm text-ink-2">{UNKNOWN_PLANNING_NOTICE}</p>;
+  if (!actions || !NOTICE_PHASES.includes(actions.command.phase)) return null;
+  return <PlanningCommandNotice actions={actions} />;
+}
+
+export function planningBarContent(context: PlanningBarContext): StageBarContent {
+  const model = planningBar({ detail: context.detail, started: context.started, reader: context.actions === null });
+  const secondary = model.secondary.map((action) => <Fragment key={action}>{renderAction(action, context)}</Fragment>);
+  return { headline: model.headline, detail: model.detail, message: barMessage(context), primary: renderAction(model.primary, context, { reason: model.primaryDisabledReason, primary: true }), secondary };
 }

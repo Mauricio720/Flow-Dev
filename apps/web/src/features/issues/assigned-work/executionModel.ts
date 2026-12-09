@@ -33,13 +33,17 @@ export function executionTimelineState(session: ExecutionSession): TimelineState
 
 const READER_WAITING_STATUSES: readonly TerminalSessionStatus[] = ["waiting", "asking"];
 
+export function awaitsOperatorAnswer(session: ExecutionSession): boolean {
+  return READER_WAITING_STATUSES.includes(session.status);
+}
+
 export function sessionStatusLabel(session: ExecutionSession, options: { reader: boolean }): string {
   if (session.status === "unconfirmed") return session.runtime === "flow_dev" ? FLOW_DEV_UNCONFIRMED_MESSAGE : UNCONFIRMED_MESSAGE;
   return sessionShortLabel(session, options);
 }
 
 export function sessionShortLabel(session: ExecutionSession, options: { reader: boolean }): string {
-  if (READER_WAITING_STATUSES.includes(session.status) && options.reader) return READER_WAITING_LABEL;
+  if (awaitsOperatorAnswer(session) && options.reader) return READER_WAITING_LABEL;
   return SESSION_STATUS_LABEL[session.status];
 }
 

@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import type { PlanningDetail } from "./contract";
+import type { StageBarContent, StageSubTabsConfig } from "./stageBarContract";
 import type { PlanningLifecycle, TimelineState } from "./planningModel";
 import type { TaskSetView } from "./taskSetContract";
 import { allTasksCompleted, isSetReadable } from "./taskSetModel";
 
 export type StageTabState = TimelineState | "yours";
-export type StageTab = { id: string; label: string; state: StageTabState; panel: ReactNode };
+export type StageTab = { id: string; label: string; state: StageTabState | null; panel: ReactNode; bar: StageBarContent; caption?: string; subTabs?: StageSubTabsConfig };
 
 export const PLANNING_TAB_ID = "planning";
 export const PLANNING_TAB_LABEL = "Planejamento";
@@ -19,6 +20,8 @@ export const QA_TAB_ID = "qa";
 export const QA_TAB_LABEL = "QA";
 export const PUBLICATION_TAB_ID = "publication";
 export const PUBLICATION_TAB_LABEL = "Publicação";
+export const DETAILS_TAB_ID = "details";
+export const DETAILS_TAB_LABEL = "Detalhes";
 export const STAGE_TAB_STATE_LABELS: Record<StageTabState, string> = { done: "Concluída", current: "Em andamento", failed: "Falhou", pending: "Pendente", yours: "Aguardando você" };
 export const READER_TAB_STATE_LABELS: Record<StageTabState, string> = { ...STAGE_TAB_STATE_LABELS, yours: "Aguardando a pessoa operadora" };
 

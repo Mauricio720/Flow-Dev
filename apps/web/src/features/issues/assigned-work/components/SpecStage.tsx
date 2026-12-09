@@ -1,18 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
-import { formatMoment } from "@/lib/tasks/formatMoment";
-import type { TaskDetail } from "../contract";
 import { useArtifactViewer } from "../hooks/useArtifactViewer";
-import { ROUTE_PURPOSES, latestSessionOf } from "../sessionStageModel";
 import type { SpecItem } from "../taskSetContract";
 import { SPECS_LIST_LABEL, SPEC_STAGE_LABEL } from "../taskSetCopy";
 import type { TerminalScope } from "../terminalContract";
 import { ArtifactViewer } from "./ArtifactViewer";
-import { GenerateTasksAction } from "./GenerateTasksAction";
-import { SessionTerminalButton } from "./SessionTerminalButton";
 
-type Props = { scope: TerminalScope; specs: SpecItem[]; detail: TaskDetail; canGenerate: boolean; onOpened: () => Promise<void> | void };
+type Props = { scope: TerminalScope; specs: SpecItem[] };
 
 function SpecPicker({ specs, openId, onOpen }: { specs: SpecItem[]; openId: string | null; onOpen: (artifactId: string) => void }) {
   if (specs.length < 2) return null;
@@ -23,7 +18,7 @@ function SpecPicker({ specs, openId, onOpen }: { specs: SpecItem[]; openId: stri
   );
 }
 
-export function SpecStage({ scope, specs, detail, canGenerate, onOpened }: Props) {
+export function SpecStage({ scope, specs }: Props) {
   const viewer = useArtifactViewer(scope);
   const { open, artifactId } = viewer;
   const latest = specs[0] ?? null;
@@ -32,10 +27,6 @@ export function SpecStage({ scope, specs, detail, canGenerate, onOpened }: Props
   }, [latest, artifactId, open]);
   return (
     <section aria-label={SPEC_STAGE_LABEL} className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {latest ? <time dateTime={latest.updatedAt} className="font-mono text-xs tabular-nums text-ink-3" suppressHydrationWarning>{formatMoment(latest.updatedAt)}</time> : <span />}
-        <div className="flex flex-wrap items-center gap-2"><SessionTerminalButton sessionId={latestSessionOf(detail.execution.sessions, ROUTE_PURPOSES)?.id} />{canGenerate ? <GenerateTasksAction detail={detail} specs={specs} onOpened={onOpened} /> : null}</div>
-      </div>
       <SpecPicker specs={specs} openId={artifactId} onOpen={(id) => void open(id)} />
       <ArtifactViewer viewer={viewer} closable={false} />
     </section>

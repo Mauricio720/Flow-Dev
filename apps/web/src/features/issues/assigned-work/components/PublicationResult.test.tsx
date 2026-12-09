@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { PREVIOUS_PR_URL, PR_URL, blockedOf, openedOf, publicationOf, stageOf, worktreeOf } from "@/test/publication";
-import { actionButtons, mountPublication as mount } from "@/test/publicationStage";
+import { actionButtons, mountPublication as mount, openPublishDialog } from "@/test/publicationStage";
 import { taskApi } from "@/test/taskApi";
 import { AGENTS } from "@/test/terminal";
 
@@ -22,7 +22,7 @@ describe("PublicationStage results", () => {
     expect(screen.getByRole("link", { name: "PR #57" }).getAttribute("href")).toBe("https://github.com/acme/app/pull/57");
     expect(textList("Commits")).toEqual(["feat(web): add publication stage", "test(web): cover publication"]);
     expect(textList("Deixados de fora")).toEqual([".env.local"]);
-    expect(actionButtons()).toEqual(["Publicar de novo", "Remover worktree"]);
+    expect(actionButtons()).toEqual(["Remover worktree", "Publicar de novo"]);
   });
 
   it("V-09d shows Não publicado with the reason, the commit, the previous PR and retries with a new key", async () => {
@@ -31,8 +31,8 @@ describe("PublicationStage results", () => {
     expect(screen.getByText("gh auth status falhou; rode gh auth login")).toBeTruthy();
     expect(textList("Commits")).toEqual(["feat(api): publish"]);
     expect(screen.getByRole("link", { name: "PR #51" }).getAttribute("href")).toBe(PREVIOUS_PR_URL);
-    await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
-    await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    await userEvent.click(within(await openPublishDialog("Tentar de novo")).getByRole("button", { name: "Tentar de novo" }));
+    await userEvent.click(within(await openPublishDialog("Tentar de novo")).getByRole("button", { name: "Tentar de novo" }));
     const keys = taskApi.publication.start.mutate.mock.calls.map(([input]) => input.requestKey);
     expect(keys).toHaveLength(2);
     expect(new Set(keys).size).toBe(2);
@@ -46,7 +46,7 @@ describe("PublicationStage results", () => {
     expect(actionButtons()).toEqual([]);
   });
 
-  it("V-09h asks for confirmation before removing and explains why removal is disabled", async () => {
+  it("V-05e V-09h asks for confirmation before removing and explains why removal is disabled", async () => {
     taskApi.worktree.remove.mutate.mockResolvedValue({ ...removedStage(), branchWarning: null });
     await mount(stageOf({ latest: openedOf() }));
     await userEvent.click(screen.getByRole("button", { name: "Remover worktree" }));
@@ -56,10 +56,11 @@ describe("PublicationStage results", () => {
     expect(screen.getByText("Worktree removido")).toBeTruthy();
   });
 
-  it("V-09h disables Remover worktree with the visible reason", async () => {
+  it("V-05e V-09h disables Remover worktree with the visible reason linked by aria-describedby", async () => {
     await mount(stageOf({ latest: openedOf(), worktree: worktreeOf({ removable: false, removeBlockReason: "Há mudanças não commitadas no worktree" }) }));
-    expect((screen.getByRole("button", { name: "Remover worktree" }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText("Há mudanças não commitadas no worktree")).toBeTruthy();
+    const remove = screen.getByRole("button", { name: "Remover worktree" }) as HTMLButtonElement;
+    expect(remove.disabled).toBe(true);
+    expect(screen.getByText("Há mudanças não commitadas no worktree").id).toBe(remove.getAttribute("aria-describedby"));
   });
 
   it("V-09i shows the branch warning returned by the removal", async () => {

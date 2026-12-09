@@ -15,6 +15,10 @@ const CONFIRM_TEXT = "Não há critérios aprovados. A revisão confere só a Is
 const START = { name: "Iniciar revisão" };
 const ANYWAY = { name: "Revisar mesmo assim" };
 
+const openStartDialog = async () => {
+  await userEvent.click(await screen.findByRole("button", START));
+  return screen.getByRole("dialog", { name: "Iniciar revisão" });
+};
 const valueOf = (element: HTMLElement) => (element as HTMLSelectElement).value;
 
 beforeEach(() => {
@@ -28,11 +32,12 @@ describe("ReviewStage on a direct work with approved criteria", () => {
     reviewApi.start.mutate.mockResolvedValue(cycleOf({ basis: "criteria" }));
     mount([]);
     expect(await screen.findByText(`Revisa contra: Issue #41 e critérios em ${CRITERIA_PATH}`)).toBeTruthy();
-    expect(screen.getAllByLabelText("Modelo").map(valueOf)).toEqual(["opus", "sonnet"]);
-    expect(screen.getAllByLabelText("Esforço").map(valueOf)).toEqual(["max", "high"]);
-    expect(screen.queryByText(/tarefas/)).toBeNull();
-    expect(screen.queryByRole("button", ANYWAY)).toBeNull();
-    await userEvent.click(screen.getByRole("button", START));
+    const dialog = await openStartDialog();
+    expect(within(dialog).getAllByLabelText("Modelo").map(valueOf)).toEqual(["opus", "sonnet"]);
+    expect(within(dialog).getAllByLabelText("Esforço").map(valueOf)).toEqual(["max", "high"]);
+    expect(within(dialog).queryByText(/tarefas/)).toBeNull();
+    expect(within(dialog).queryByRole("button", ANYWAY)).toBeNull();
+    await userEvent.click(within(dialog).getByRole("button", START));
     expect(reviewApi.start.mutate).toHaveBeenCalledWith(expect.not.objectContaining({ withoutCriteria: expect.anything() }));
     expect(reviewApi.start.mutate).toHaveBeenCalledWith(expect.objectContaining({ reviewer: OPUS_MAX, fixes: { default: SONNET_HIGH, byType: [] }, partial: false }));
   });
@@ -57,13 +62,14 @@ describe("ReviewStage on a direct work without approved criteria", () => {
   it("V-12j warns, disables the normal start and starts without criteria only after the exact confirmation", async () => {
     reviewApi.start.mutate.mockResolvedValue(cycleOf({ basis: "issue" }));
     mount([]);
-    expect(await screen.findByText("Sem critérios aprovados neste trabalho.")).toBeTruthy();
-    expect((screen.getByRole("button", START) as HTMLButtonElement).disabled).toBe(true);
-    await userEvent.click(screen.getByRole("button", ANYWAY));
+    const dialog = await openStartDialog();
+    expect(within(dialog).getByText("Sem critérios aprovados neste trabalho.")).toBeTruthy();
+    expect((within(dialog).getByRole("button", START) as HTMLButtonElement).disabled).toBe(true);
+    await userEvent.click(within(dialog).getByRole("button", ANYWAY));
     await userEvent.click(within(screen.getByRole("dialog", { name: CONFIRM_TEXT })).getByRole("button", { name: "Cancelar" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("dialog", { name: CONFIRM_TEXT })).toBeNull();
     expect(reviewApi.start.mutate).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole("button", ANYWAY));
+    await userEvent.click(within(dialog).getByRole("button", ANYWAY));
     await userEvent.click(within(screen.getByRole("dialog", { name: CONFIRM_TEXT })).getByRole("button", ANYWAY));
     expect(reviewApi.start.mutate).toHaveBeenCalledWith(expect.objectContaining({ withoutCriteria: true, partial: false, allowOpenSessions: false }));
   });

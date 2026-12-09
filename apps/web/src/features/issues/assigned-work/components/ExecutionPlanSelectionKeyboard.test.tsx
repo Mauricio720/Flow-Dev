@@ -11,7 +11,7 @@ const TITLES = ["Esquema", "Rotas", "Tela", "Docs"];
 const titlesIn = (container: HTMLElement) => TITLES.filter((title) => within(container).queryByText(title));
 const chooseButton = (position: number) => within(sessionCard(position)).getByRole("button", { name: "Adicionar tarefas" });
 const chooseControls = () => screen.queryAllByRole("button", { name: /^(Adicionar tarefas|Nova sessão)$/ });
-const saveButton = () => screen.getByRole("button", { name: "Salvar" }) as HTMLButtonElement;
+const saveButton = () => screen.getByRole("button", { name: "Salvar" });
 
 async function tabUntil(target: HTMLElement) {
   for (let presses = 0; presses < 40 && document.activeElement !== target; presses += 1) await userEvent.tab();
@@ -36,7 +36,7 @@ describe("ExecutionPlanEditor task choice by keyboard, cancel and read only", ()
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(titlesIn(sessionCard(1))).toEqual(["Esquema", "Tela"]);
     await waitFor(() => expect(document.activeElement).toBe(chooseButton(1)));
-    expect(saveButton().disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: "Salvar" })).toBeNull();
   });
 
   it("V-02i closes with Cancelar without changing the draft, and the focus goes back to Adicionar tarefas", async () => {
@@ -48,7 +48,7 @@ describe("ExecutionPlanEditor task choice by keyboard, cancel and read only", ()
     expect(screen.queryByRole("dialog")).toBeNull();
     expect([titlesIn(sessionCard(1)), titlesIn(sessionCard(2))]).toEqual([["Esquema", "Tela"], ["Rotas", "Docs"]]);
     await waitFor(() => expect(document.activeElement).toBe(trigger));
-    expect(saveButton().disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: "Salvar" })).toBeNull();
   });
 
   it("V-02j shows the message of the server when the order chosen in the dialogs is refused", async () => {

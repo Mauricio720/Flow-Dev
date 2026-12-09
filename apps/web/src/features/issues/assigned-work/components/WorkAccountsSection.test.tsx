@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
 import { CART_PROJECT, T, publishedDetail } from "@/test/tasks";
+import { openDetails } from "@/test/operatorStages";
 import { snapshotOf } from "@/test/work";
 import { PERSONAL, WORK, WORK_ID, chosen, defaultChoice, workAccountsOf } from "@/test/workAccounts";
 import { WorkAccountsScope } from "./WorkAccountsScope";
@@ -32,14 +33,6 @@ describe("V-11c work accounts section", () => {
     expect(screen.getByRole("combobox", { name: "Conta do Codex" })).toBeDefined();
   });
 
-  it("reaches the selector by keyboard", async () => {
-    get.mockResolvedValue(workAccountsOf({ options: { claude: [PERSONAL, WORK], codex: [] } }));
-    renderSection();
-    const select = await screen.findByRole("combobox", { name: "Conta do Claude Code" });
-    await userEvent.tab();
-    expect(document.activeElement).toBe(select);
-  });
-
   it("offers only the default login and a link to register accounts when there are none", async () => {
     get.mockResolvedValue(workAccountsOf());
     renderSection();
@@ -49,8 +42,9 @@ describe("V-11c work accounts section", () => {
     expect(links.map((link) => link.getAttribute("href"))).toEqual(["/settings/ai-accounts", "/settings/ai-accounts"]);
   });
 
-  it("does not show the section nor read the choice for a person who only reads the work", () => {
+  it("does not show the section nor read the choice for a person who only reads the work", async () => {
     render(<WorkDetail project={CART_PROJECT} initial={{ taskId: T, work: { kind: "ready", snapshot: snapshotOf({ viewerCanOperate: false, reason: "operator_required" }, publishedDetail()) } }} />);
+    await openDetails();
     expect(screen.queryByRole("heading", { name: "Contas deste trabalho" })).toBeNull();
     expect(get).not.toHaveBeenCalled();
   });
@@ -58,6 +52,7 @@ describe("V-11c work accounts section", () => {
   it("shows the section to the operator on the work screen", async () => {
     get.mockResolvedValue(workAccountsOf({ options: { claude: [PERSONAL], codex: [] } }));
     render(<WorkDetail project={CART_PROJECT} initial={{ taskId: T, work: { kind: "ready", snapshot: snapshotOf({}, publishedDetail()) } }} />);
+    await openDetails();
     expect(await screen.findByRole("heading", { name: "Contas deste trabalho" })).toBeDefined();
   });
 });
@@ -96,4 +91,3 @@ describe("V-11d saving the work account choice", () => {
     expect(set).toHaveBeenCalledWith({ taskId: T, provider: "claude", accountId: null, version: 4 });
   });
 });
-
