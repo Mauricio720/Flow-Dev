@@ -1,35 +1,42 @@
 "use client";
 
-import { useCallback, useState } from "react";
 import type { TaskDetail } from "../contract";
 import { SPEC_TAB_ID, SPEC_TAB_LABEL, TASKS_TAB_ID, TASKS_TAB_LABEL, tasksTabState, type StageTab } from "../stageTabs";
-import type { TaskSetView } from "../taskSetContract";
 import { hasTasksTab, isSetReadable } from "../taskSetModel";
 import type { TerminalScope } from "../terminalContract";
+import { specBarContent, tasksBarContent, type TasksBarContext } from "../components/TasksBarActions";
 import { SpecStage } from "../components/SpecStage";
-import { TasksStage } from "../components/TasksStage";
+import { tasksSubTabs } from "../components/TasksSubTabs";
+import { useExecutionPlan } from "./useExecutionPlan";
+import { usePlanRun } from "./usePlanRun";
 import { useTaskSet } from "./useTaskSet";
 
 type Input = { detail: TaskDetail; approved: boolean; reader: boolean; refresh: () => Promise<void> };
-type SpecTabInput = { scope: TerminalScope; view: TaskSetView; detail: TaskDetail; reader: boolean; onOpened: () => Promise<void> };
+type TasksTab = { tab: StageTab | null; specTab: StageTab | null; hasSet: boolean; readable: boolean };
 
-function specTabOf({ scope, view, detail, reader, onOpened }: SpecTabInput): StageTab | null {
-  if (view.specs.length === 0) return null;
-  const panel = <SpecStage scope={scope} specs={view.specs} detail={detail} canGenerate={!reader && view.set === null} onOpened={onOpened} />;
-  return { id: SPEC_TAB_ID, label: SPEC_TAB_LABEL, state: "done", panel };
+function specTabOf(scope: TerminalScope, context: TasksBarContext): StageTab {
+  const panel = <SpecStage scope={scope} specs={context.view.specs} />;
+  return { id: SPEC_TAB_ID, label: SPEC_TAB_LABEL, state: "done", panel, bar: specBarContent(context) };
 }
 
-export function useTasksTab({ detail, approved, reader, refresh }: Input): { tab: StageTab | null; specTab: StageTab | null; hasSet: boolean; readable: boolean } {
+const NONE: TasksTab = { tab: null, specTab: null, hasSet: false, readable: false };
+
+export function useTasksTab({ detail, approved, reader, refresh }: Input): TasksTab {
   const scope = { projectId: detail.task.projectId, taskId: detail.task.id };
-  const [live, setLive] = useState<TaskSetView | null>(null);
-  const [waiting, setWaiting] = useState(true);
-  const initial = useTaskSet(scope, { enabled: approved, poll: waiting });
-  const onView = useCallback((view: TaskSetView) => setLive(view), []);
-  const view = live ?? initial.data;
-  if (waiting && view?.set) setWaiting(false);
-  if (!hasTasksTab(view)) return { tab: null, specTab: null, hasSet: false, readable: false };
-  const reload = async () => { await initial.refresh(); await refresh(); };
-  const panel = <TasksStage scope={scope} detail={detail} reader={reader} onView={onView} onOpened={refresh} />;
-  const specTab = specTabOf({ scope, view, detail, reader, onOpened: reload });
-  return { tab: { id: TASKS_TAB_ID, label: TASKS_TAB_LABEL, state: tasksTabState(view), panel }, specTab, hasSet: view.set !== null, readable: view.set !== null && isSetReadable(view.set) };
+  const set = useTaskSet(scope, { enabled: approved, poll: true });
+  const view = set.data;
+  const readable = view?.set != null && isSetReadable(view.set);
+  const plan = useExecutionPlan(scope, { enabled: approved && readable });
+  const run = usePlanRun({ scope, view: plan.view, onChanged: plan.refresh });
+  const reload = async () => {
+    await set.refresh();
+    await refresh();
+  };
+  if (!hasTasksTab(view)) return NONE;
+  const context: TasksBarContext = { detail, view, plan, run, reader, onOpened: reload };
+  const state = tasksTabState(view);
+  const tab: StageTab = { id: TASKS_TAB_ID, label: TASKS_TAB_LABEL, state, panel: null, bar: tasksBarContent(context), subTabs: tasksSubTabs({ ...context, scope, source: set }) };
+  const specTab = view.specs.length === 0 ? null : specTabOf(scope, context);
+  return { tab, specTab, hasSet: view.set !== null, readable };
 }
+

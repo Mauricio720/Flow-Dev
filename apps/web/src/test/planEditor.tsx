@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
-import { ExecutionPlanEditor } from "@/features/issues/assigned-work/components/ExecutionPlanEditor";
+import { PlanEditorHost } from "./PlanEditorHost";
 import { trpc } from "@/lib/trpc/client";
 import { planItemOf, planOf } from "./plan";
 import { P, T, approvedDetail } from "./tasks";
@@ -17,7 +17,7 @@ export const twoSessions = (patch = {}) => planOf([planItemOf(A, ["task_01", "ta
 
 export async function mountEditor(view = twoSessions(), reader = false, set = SET) {
   vi.mocked(trpc.tasks.plan.get.query).mockResolvedValue(view);
-  render(<ExecutionPlanEditor scope={SCOPE} detail={approvedDetail()} set={set} reader={reader} />);
+  render(<PlanEditorHost detail={approvedDetail()} set={set} reader={reader} />);
   await act(async () => undefined);
 }
 

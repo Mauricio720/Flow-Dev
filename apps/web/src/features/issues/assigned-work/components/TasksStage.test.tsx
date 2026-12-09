@@ -2,7 +2,7 @@ import { act, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
 import { artifactOf, detailWith } from "@/test/execution";
-import { P, T, approvedDetail } from "@/test/tasks";
+import { P, T } from "@/test/tasks";
 import { FOLDER, setOf, taskOf, viewOf } from "@/test/taskSet";
 import { TasksStage } from "./TasksStage";
 
@@ -11,7 +11,7 @@ const SCOPE = { projectId: P, taskId: T };
 const POLL_MS = 5_000;
 
 async function mount(patch: Partial<Parameters<typeof TasksStage>[0]> = {}, detail = detailWith([])) {
-  const view = render(<TasksStage scope={SCOPE} detail={detail} reader={false} {...patch} />);
+  const view = render(<TasksStage scope={SCOPE} detail={detail} {...patch} />);
   await act(async () => undefined);
   return view;
 }
@@ -21,11 +21,11 @@ beforeEach(() => {
 });
 
 describe("TasksStage", () => {
-  it("V-40a shows the empty note with a spec and no set", async () => {
+  it("V-40a shows no task list and no error with a spec and no set", async () => {
     get.mockResolvedValue(viewOf(null));
     await mount();
-    expect(screen.getByText("Nenhuma tarefa gerada ainda.")).toBeTruthy();
     expect(screen.queryByRole("list", { name: "Tarefas" })).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("V-40b lists the tasks in manifest order with their text and the dependencies as numbers", async () => {
@@ -85,20 +85,5 @@ describe("TasksStage", () => {
     await act(async () => void vi.advanceTimersByTime(POLL_MS));
     expect(screen.getByRole("alert").textContent).toBe("Não foi possível carregar as tarefas agora. Tentaremos de novo.");
     expect(screen.getByRole("button", { name: /01 — Tarefa 01/ })).toBeTruthy();
-  });
-
-  it("offers to generate the tasks again to the operator when a set already exists, and not to a reader", async () => {
-    get.mockResolvedValue(viewOf(setOf([taskOf("01")])));
-    const operator = await mount({}, approvedDetail());
-    expect(screen.getByRole("button", { name: "Gerar tarefas de novo" })).toBeTruthy();
-    operator.unmount();
-    await mount({ reader: true }, approvedDetail());
-    expect(screen.queryByRole("button", { name: "Gerar tarefas de novo" })).toBeNull();
-  });
-
-  it("offers to generate the tasks again when the manifest cannot be read", async () => {
-    get.mockResolvedValue(viewOf({ ...setOf([]), problem: "o grafo de tarefas está ausente" }));
-    await mount({}, approvedDetail());
-    expect(screen.getByRole("button", { name: "Gerar tarefas de novo" })).toBeTruthy();
   });
 });

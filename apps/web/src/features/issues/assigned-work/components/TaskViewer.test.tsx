@@ -24,7 +24,7 @@ beforeEach(() => {
 });
 
 async function openTwo() {
-  render(<TasksStage scope={SCOPE} detail={detailWith([])} reader={false} />);
+  render(<TasksStage scope={SCOPE} detail={detailWith([])} />);
   await userEvent.click(await screen.findByRole("button", { name: /^02 — Rotas/ }));
   return screen.findByRole("article");
 }
@@ -44,7 +44,7 @@ describe("opening a task and the overview", () => {
   it("V-40h opens the overview with the manifest rendered", async () => {
     list.mockResolvedValue([{ id: MANIFEST_ID, path: `${FOLDER}/_tasks.md`, versions: [version(1, "spec-to-tasks")] }]);
     get.mockResolvedValue(content(`${FOLDER}/_tasks.md`, 1, "spec-to-tasks", "# Tarefas: Login"));
-    render(<TasksStage scope={SCOPE} detail={detailWith([])} reader={false} />);
+    render(<TasksStage scope={SCOPE} detail={detailWith([])} />);
     await userEvent.click(await screen.findByRole("button", { name: "Visão geral" }));
     const article = await screen.findByRole("article");
     expect(within(article).getByRole("heading", { level: 2, name: `${FOLDER}/_tasks.md` })).toBeTruthy();

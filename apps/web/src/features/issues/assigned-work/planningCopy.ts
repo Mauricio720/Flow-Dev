@@ -37,7 +37,8 @@ export const REPLAN_COPY = {
   back: "Voltar",
 };
 
-export const OPERATION_STATE_LABEL: Record<string, string> = { queued: "Na fila do planejamento", running: "Planejamento em análise", failed: "Análise falhou", succeeded: "Análise concluída" };
+export const ANALYSIS_FAILED_LABEL = "Análise falhou";
+export const OPERATION_STATE_LABEL: Record<string, string> = { queued: "Na fila do planejamento", running: "Planejamento em análise", failed: ANALYSIS_FAILED_LABEL, succeeded: "Análise concluída" };
 
 export const PLANNING_REASON_MESSAGE: Record<string, string> = {
   planning_conflict: CONFLICT_NOTICE,

@@ -7,7 +7,7 @@ import { pausePlanRun, resumePlanRun, startPlanRun } from "../planRunClient";
 import { RUN_FAILED } from "../planRunCopy";
 import type { TerminalScope } from "../terminalContract";
 
-type Input = { scope: TerminalScope; view: PlanView; onChanged: () => Promise<void> | void };
+type Input = { scope: TerminalScope; view: PlanView | null; onChanged: () => Promise<void> | void };
 
 function runMessage(error: unknown) {
   const data = trpcData(error);
@@ -33,7 +33,7 @@ export function usePlanRun({ scope, view, onChanged }: Input) {
       await onChanged();
     }
   };
-  const revision = view.run?.revision ?? 0;
+  const revision = view?.run?.revision ?? 0;
   return {
     busy,
     failure,

@@ -1,12 +1,11 @@
-import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type { TaskSetData } from "../taskSetContract";
 import { OVERVIEW_LABEL, TASK_SET_HEADING, taskSetSummaryText } from "../taskSetCopy";
 import { taskSetSummary } from "../taskSetModel";
 
-type Props = { set: TaskSetData; onOverview: () => void; actions: ReactNode };
+type Props = { set: TaskSetData; onOverview: () => void };
 
-export function TaskSetHeader({ set, onOverview, actions }: Props) {
+export function TaskSetHeader({ set, onOverview }: Props) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div className="min-w-0 space-y-1">
@@ -16,7 +15,6 @@ export function TaskSetHeader({ set, onOverview, actions }: Props) {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" size="sm" variant="secondary" onClick={onOverview}>{OVERVIEW_LABEL}</Button>
-        {actions}
       </div>
     </header>
   );
