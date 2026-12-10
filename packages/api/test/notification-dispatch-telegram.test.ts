@@ -52,9 +52,11 @@ describe("Telegram notification delivery and retries", () => {
       await setup.dispatcher(fake.url).tick();
       expect(await setup.messages.findOpenByRequest(setup.request!.id)).toHaveLength(1);
       expect(fake.sentMessages()).toHaveLength(1);
+      expect(fake.calls().filter((call) => call.path.endsWith("/sendMessage")).map((call) => call.body.parse_mode)).toEqual(["HTML", "HTML"]);
       await setup.dispatcher(fake.url, () => new Date(NOW.getTime() + 60_000)).tick();
       expect(await setup.database.select().from(telegramQuestionMessages)).toHaveLength(2);
       expect(fake.sentMessages()).toHaveLength(2);
+      expect(fake.sentMessages().every((message) => message.parse_mode === "HTML")).toBe(true);
       expect(fake.calls().filter((call) => call.path.endsWith("/sendMessage"))).toHaveLength(3);
     } finally { await fake.stop(); await closeTaskFixture(); }
   });
@@ -84,7 +86,10 @@ describe("Telegram notification delivery and retries", () => {
       expect(fake.sentMessages()[0]).not.toHaveProperty("reply_markup");
       await setup.dispatcher(fake.url, () => new Date(NOW.getTime() + 60_000)).tick();
       expect(fake.sentMessages()).toHaveLength(2);
-      expect(fake.sentMessages()[1]!.text).toContain("Qual escopo?");
+      if (kind === "secret") {
+        expect(fake.sentMessages()[1]!.text).toContain("Pergunta sigilosa: responda no Flow Dev");
+        expect(fake.sentMessages()[1]!.text).not.toContain("Qual escopo?");
+      } else expect(fake.sentMessages()[1]!.text).toContain("Qual escopo?");
       expect(fake.calls().filter((call) => call.path.endsWith("/sendMessage"))).toHaveLength(3);
       if (kind === "secret") expect(await setup.database.select().from(telegramQuestionMessages)).toHaveLength(0);
     } finally { await fake.stop(); await closeTaskFixture(); }

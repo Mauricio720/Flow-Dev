@@ -3,15 +3,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePolling } from "@/hooks/usePolling";
 import { trpc } from "@/lib/trpc/client";
+import type { UnreadSummary } from "../types";
 
 export const INBOX_POLL_INTERVAL_MS = 15_000;
 
+const INITIAL_SUMMARY: UnreadSummary = { count: 0, latest: null, alerts: { sound: false, highlight: false, appEnabled: false } };
+
 export function useUnreadCount() {
-  const [unread, setUnread] = useState(0);
+  const [summary, setSummary] = useState(INITIAL_SUMMARY);
   const refresh = useCallback(async () => {
     try {
-      const { count } = await trpc.notifications.inbox.unreadCount.query();
-      setUnread(count);
+      const { count, latest, alerts } = await trpc.notifications.inbox.unreadCount.query();
+      setSummary({ count, latest, alerts });
     } catch {
       return;
     }
@@ -19,6 +22,7 @@ export function useUnreadCount() {
   useEffect(() => {
     void Promise.resolve().then(refresh);
   }, [refresh]);
-  usePolling(() => void refresh(), INBOX_POLL_INTERVAL_MS);
-  return { unread, setUnread, refresh };
+  usePolling(() => void refresh(), INBOX_POLL_INTERVAL_MS, { whenHidden: true });
+  const setUnread = (count: number) => setSummary((current) => ({ ...current, count }));
+  return { unread: summary.count, latest: summary.latest, alerts: summary.alerts, setUnread, refresh };
 }

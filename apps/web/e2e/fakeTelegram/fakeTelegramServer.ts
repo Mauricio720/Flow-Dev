@@ -34,6 +34,7 @@ export async function start(listenPort = 0) {
     editedMessages: () => requests.filter((entry) => entry.path.endsWith("/editMessageText")).map((entry) => entry.body),
     failNext: (method: string, status: number, body?: unknown) => failures.set(method, [...(failures.get(method) ?? []), { status, body, successfulCallsBeforeFailure: 0 }]),
     failAfter: (method: string, successfulCalls: number, status: number, body?: unknown) => failures.set(method, [...(failures.get(method) ?? []), { status, body, successfulCallsBeforeFailure: successfulCalls }]),
+    failParseMode: (method: string) => failures.set(method, [...(failures.get(method) ?? []), { status: 400, body: { ok: false, description: "Bad Request: can't parse entities: Unsupported start tag" }, successfulCallsBeforeFailure: 0 }]),
     stop: () => new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve())),
   };
 }

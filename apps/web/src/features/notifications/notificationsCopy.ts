@@ -48,3 +48,12 @@ export const DISCONNECT_TELEGRAM_LABEL = "Desconectar";
 export const connectedNote = (displayName: string) => `Conectado como ${displayName}`;
 export const telegramLinkNote = (time: string) => `O link vale por 15 min, até ${time}. Abra-o no Telegram e toque em "Iniciar".`;
 export const telegramFailureNote = (formattedDate: string) => `A última mensagem do Telegram não foi entregue em ${formattedDate}`;
+export const ALERTS_HEADING = "Alertas no navegador";
+export const ALERT_SWITCH_LABELS = { sound: "Tocar som", highlight: "Destacar a aba" } as const;
+export const ALERTS_APP_OFF_REASON = "Ligue a coluna App para receber alertas";
+export const ALLOW_NOTIFICATIONS_LABEL = "Permitir notificações do navegador";
+export const BROWSER_PERMISSION_NOTES = {
+  granted: "Notificações do navegador permitidas",
+  denied: "O navegador bloqueou as notificações deste site. Libere nas configurações do navegador.",
+  unsupported: "Este navegador não mostra notificações do sistema",
+} as const;

@@ -3,6 +3,7 @@ import type { NotificationSettingsDao } from "../../database/dao/notificationSet
 import type { IssueClaimDao } from "../../database/dao/issueClaimDao";
 import type { EmailSender, OutgoingEmail } from "../../notifications/emailSender";
 import type { ChannelMessage, ChannelSender } from "../../notifications/channelSender";
+import { UnbuildableMessageError } from "../../notifications/unbuildableMessageError";
 import type { NotificationChannelPreferences } from "./notificationChannelPreferences";
 import type { TelegramLinksDao } from "../../database/dao/telegramLinksDao";
 import type { NotificationChannelsDao } from "../../database/dao/notificationChannelsDao";
@@ -43,22 +44,29 @@ async function processDelivery(delivery: NotificationDelivery, input: Dispatcher
   const settings = await input.settings.get(delivery.userId);
   const to = delivery.channel === "telegram" ? (link ? String(link.chatId) : null) : currentDestination(delivery, settings);
   if (!to) { await input.deliveries.markDiscarded(delivery.id, "no_address"); input.log("notification_discarded", { ...fields, reason: "no_address" }); return false; }
-  const message = buildOutgoingMessage(delivery, to, input);
-  let result: { providerId: string };
-  try { result = await senderFor(delivery, input).send(message); }
-  catch (error) {
+  let message: ChannelMessage;
+  let result: { providerId: string; formatFallback?: boolean };
+  try {
+    message = buildOutgoingMessage(delivery, to, input);
+    result = await senderFor(delivery, input).send(message);
+  } catch (error) {
     await handleSendFailure({ delivery, error, now, deliveries: input.deliveries, settings: input.settings, channels: input.channelRecords, log: input.log });
     return false;
   }
   await input.deliveries.markSent({ id: delivery.id, at: now, providerId: result.providerId });
   await recordLastFailure({ settings: input.settings, channels: input.channelRecords }, { userId: delivery.userId, channel: delivery.channel, at: null });
+  if (result.formatFallback) input.log("telegram_format_fallback", { code: message.telegram?.code ?? null });
   input.log("notification_sent", fields);
   return true;
 }
 
 function buildOutgoingMessage(delivery: NotificationDelivery, to: string, input: DispatcherInput): ChannelMessage {
-  if (delivery.channel === "telegram") return buildOutgoingTelegram(delivery, to, input);
-  return buildOutgoingEmail(delivery, to, input);
+  try {
+    if (delivery.channel === "telegram") return buildOutgoingTelegram(delivery, to, input);
+    return buildOutgoingEmail(delivery, to, input);
+  } catch {
+    throw new UnbuildableMessageError();
+  }
 }
 
 function buildOutgoingEmail(delivery: NotificationDelivery, to: string, input: DispatcherInput): OutgoingEmail {
@@ -79,7 +87,7 @@ function buildOutgoingTelegram(delivery: NotificationDelivery, to: string, input
   const content = delivery.content as { projectName: string; issueNumber: number; issueTitle: string; pullRequestUrl?: string; detail?: NotificationDetail };
   const workUrl = `${input.baseUrl}/projects/${delivery.projectId}/work/${delivery.taskId}`;
   const text = buildTelegramNotice({ code, content, workUrl }).text;
-  return { to, subject: "", html: "", text, idempotencyKey: delivery.id, telegram: { code, userId: delivery.userId, detail: content.detail, questionProgress: createTelegramQuestionProgress(delivery, input.deliveries, to), work: { projectName: content.projectName, issueNumber: content.issueNumber, issueTitle: content.issueTitle, workUrl } } };
+  return { to, subject: "", html: text.html, text: text.plain, idempotencyKey: delivery.id, telegram: { code, userId: delivery.userId, detail: content.detail, questionProgress: createTelegramQuestionProgress(delivery, input.deliveries, to), work: { projectName: content.projectName, issueNumber: content.issueNumber, issueTitle: content.issueTitle, workUrl } } };
 }
 
 function senderFor(delivery: NotificationDelivery, input: DispatcherInput): ChannelSender {

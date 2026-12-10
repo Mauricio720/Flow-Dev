@@ -1,4 +1,5 @@
 import { createNotificationChannelPreferences } from "../application/services/notifications/notificationChannelPreferences";
+import { createNotificationAlertPreferences } from "../application/services/notifications/notificationAlertPreferences";
 import { createNotificationSettingsService } from "../application/services/notifications/notificationSettingsService";
 import { createTelegramAccountService } from "../application/services/notifications/telegramAccountService";
 import { createTelegramLinkService } from "../application/services/notifications/telegramLinkService";
@@ -6,6 +7,7 @@ import { NotificationSettingsController } from "../controllers/notificationSetti
 import { NotificationTelegramController } from "../controllers/notificationTelegramController";
 import { requireDatabase, type Database } from "./database/client";
 import { DrizzleNotificationChannelsDao } from "./database/dao/notifications/drizzleNotificationChannelsDao";
+import { DrizzleNotificationAlertsDao } from "./database/dao/notifications/drizzleNotificationAlertsDao";
 import { DrizzleNotificationDeliveryDao } from "./database/dao/notifications/drizzleNotificationDeliveryDao";
 import { DrizzleNotificationSettingsDao } from "./database/dao/notifications/drizzleNotificationSettingsDao";
 import { DrizzleTelegramLinkCodesDao } from "./database/dao/notifications/drizzleTelegramLinkCodesDao";
@@ -16,7 +18,7 @@ import { readTelegramConfig } from "./notifications/telegramConfig";
 function settingsServiceFor(database: Database) {
   const channels = createNotificationChannelPreferences({ channels: new DrizzleNotificationChannelsDao(database) });
   const telegram = { configured: Boolean(readTelegramConfig(process.env)), links: new DrizzleTelegramLinksDao(database) };
-  return createNotificationSettingsService({ settings: new DrizzleNotificationSettingsDao(database), deliveries: new DrizzleNotificationDeliveryDao(database), channels, telegram, configured: notificationEmailConfigured(), tokenSecret: process.env.BETTER_AUTH_SECRET ?? "" });
+  return createNotificationSettingsService({ settings: new DrizzleNotificationSettingsDao(database), deliveries: new DrizzleNotificationDeliveryDao(database), channels, alerts: createNotificationAlertPreferences({ alerts: new DrizzleNotificationAlertsDao(database) }), telegram, configured: notificationEmailConfigured(), tokenSecret: process.env.BETTER_AUTH_SECRET ?? "" });
 }
 
 export function createProductionNotificationSettingsController() {

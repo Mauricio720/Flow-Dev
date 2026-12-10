@@ -25,7 +25,7 @@ export class TelegramAnswerService {
     await this.deps.messages.updateDraft(row.id, draft);
     if (question.multiSelect && callback.text) {
       const built = buildTelegramQuestion({ messageRowId: row.id, question, draft, messageText: callback.text });
-      await telegramReply(() => this.deps.client.editMessageText({ chatId: row.chatId, messageId: row.messageId, text: built.text, buttons: built.buttons }), this.deps.log);
+      await telegramReply(() => this.deps.client.editMessageText({ chatId: row.chatId, messageId: row.messageId, text: built.text.plain, buttons: built.buttons }), this.deps.log);
     }
     if (!question.multiSelect) await this.submitIfComplete(row.requestId, row.userId);
     return question.multiSelect ? "Escolhas salvas. Toque em Confirmar quando terminar." : "Resposta recebida";

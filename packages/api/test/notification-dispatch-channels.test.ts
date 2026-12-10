@@ -49,7 +49,7 @@ describe("notification dispatch by channel", () => {
       await setup.database.insert(userTelegramLinks).values({ userId: setup.ownerId, chatId: 42, displayName: "@ana" });
       await insert(setup, "telegram", "telegram:notice");
       expect(await setup.dispatcher(fake.url).tick()).toBe(1);
-      expect(fake.sentMessages()).toEqual([{ chat_id: "42", text: expect.stringContaining("Abrir o trabalho: https://flow.example/projects/") }]);
+      expect(fake.sentMessages()).toEqual([{ chat_id: "42", parse_mode: "HTML", text: expect.stringContaining("Abrir o trabalho: https://flow.example/projects/") }]);
       expect(fake.sentMessages()[0]!.text).toContain("\nAlpha\n");
       expect(fake.sentMessages()[0]!.text).toContain("Pull request: https://github.com/acme/alpha/pull/41");
       expect((await setup.database.select().from(notificationDeliveries))[0]).toMatchObject({ channel: "telegram", state: "sent", providerId: "1" });

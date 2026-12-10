@@ -14,7 +14,7 @@ describe("notification inbox and work deletion", () => {
     f.world.issue = { ...ISSUE_41, nodeId: "I_fixture_41", number: 41 };
     await seedInbox(f.database, [{ userId: f.member.id, taskId: seeded.task, projectId: f.project.id }]);
     const caller = inboxCaller(f.database, f.member.id);
-    expect(await caller.unreadCount()).toEqual({ count: 1 });
+    expect(await caller.unreadCount()).toMatchObject({ count: 1, latest: { issueNumber: 41, issueTitle: "Exportar relatório" } });
     const target = { kind: "task" as const, projectId: f.project.id, taskId: seeded.task };
     const preview = await f.caller(f.member.id).preview(target);
     const started = await f.caller(f.member.id).start({ target, fingerprint: preview.fingerprint, requestKey: crypto.randomUUID() });

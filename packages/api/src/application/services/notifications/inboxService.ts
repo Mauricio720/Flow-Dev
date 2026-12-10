@@ -1,6 +1,8 @@
 import type { InboxPosition, NotificationInboxReaderDao } from "../../database/dao/notificationInboxDao";
+import type { NotificationAlertPreferences } from "./notificationAlertPreferences";
+import type { NotificationChannelPreferences } from "./notificationChannelPreferences";
 import { decodeCursor, encodeCursor } from "../../pagination/cursor";
-import { toInboxItem } from "./inboxListMapping";
+import { toInboxItem, toLatestInboxItem } from "./inboxListMapping";
 import { inboxCutoff } from "./inboxRetention";
 
 const INBOX_PAGE_SIZE = 20;
@@ -10,9 +12,13 @@ export class NotificationInboxError extends Error {
   constructor(readonly reason: "not_found" | "invalid_cursor") { super(reason); }
 }
 
-export function createNotificationInboxService({ inbox, clock = () => new Date() }: { inbox: NotificationInboxReaderDao; clock?: () => Date }) {
+export function createNotificationInboxService({ inbox, alerts, channels, clock = () => new Date() }: { inbox: NotificationInboxReaderDao; alerts: NotificationAlertPreferences; channels: NotificationChannelPreferences; clock?: () => Date }) {
   return {
-    unreadCount: async (userId: string) => ({ count: await inbox.countUnread(userId, inboxCutoff(clock())) }),
+    unreadCount: async (userId: string) => {
+      const since = inboxCutoff(clock());
+      const [count, latest, preferences, channelSettings] = await Promise.all([inbox.countUnread(userId, since), inbox.latestUnread(userId, since), alerts.get(userId), channels.readChannels(userId)]);
+      return { count, latest: latest ? toLatestInboxItem(latest) : null, alerts: { ...preferences, appEnabled: channelSettings.app.enabled } };
+    },
     list: async (userId: string, cursor?: string) => {
       const after = cursor === undefined ? undefined : readPosition(cursor);
       const rows = await inbox.list({ userId, since: inboxCutoff(clock()), after, limit: INBOX_PAGE_SIZE + 1 });

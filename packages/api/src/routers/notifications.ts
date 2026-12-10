@@ -3,7 +3,7 @@ import type { NotificationInboxController } from "../controllers/notificationInb
 import type { NotificationTelegramController } from "../controllers/notificationTelegramController";
 import { createProductionNotificationSettingsController, createProductionNotificationTelegramController } from "../infra/notificationSettingsComposition";
 import { createProductionNotificationInboxController } from "../infra/notificationInboxComposition";
-import { notificationEmailInputSchema, notificationInboxItemInputSchema, notificationInboxListInputSchema, notificationChannelUpdateInputSchema, notificationTokenInputSchema } from "../schemas/notifications";
+import { notificationEmailInputSchema, notificationInboxItemInputSchema, notificationInboxListInputSchema, notificationChannelUpdateInputSchema, notificationAlertUpdateInputSchema, notificationTokenInputSchema } from "../schemas/notifications";
 import { protectedProcedure, publicProcedure, router } from "../trpc";
 import { lazyController } from "./lazyController";
 
@@ -18,6 +18,7 @@ export function createNotificationsRouter(controller?: NotificationSettingsContr
       resendConfirmation: protectedProcedure.mutation(({ ctx }) => getController().resendConfirmation(ctx.principal).catch(mapNotificationSettingsError)),
       confirm: protectedProcedure.input(notificationTokenInputSchema).mutation(({ ctx, input }) => getController().confirm(ctx.principal, input).catch(mapNotificationSettingsError)),
       updateChannel: protectedProcedure.input(notificationChannelUpdateInputSchema).mutation(({ ctx, input }) => getController().updateChannel(ctx.principal, input).catch(mapNotificationSettingsError)),
+      updateAlerts: protectedProcedure.input(notificationAlertUpdateInputSchema).mutation(({ ctx, input }) => getController().updateAlerts(ctx.principal, input).catch(mapNotificationSettingsError)),
     }),
     telegram: router({
       createLink: protectedProcedure.mutation(({ ctx }) => getTelegram().createLink(ctx.principal).catch(mapNotificationSettingsError)),

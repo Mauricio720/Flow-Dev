@@ -434,3 +434,4 @@ Nenhuma. As respostas das quatro rodadas de 2026-12-08 estão em §4, §7, REQ-0
 
 - 2026-12-08 — Criação da spec, com as decisões de quatro rodadas de perguntas.
 - 2026-12-08 — Implementação: §13 e §14 atualizadas com os pontos de registro e a migration reais. A resolução do §16 passo 4 também preenche `resolved_at` nos itens de Falhas, sem marcá-los como lidos, como V-05d exige; só Esperando você vira lido (REQ-011).
+- 2026-12-10 — Revogação parcial do §4 pela spec `alertas-e-formatacao-das-notificacoes` (Issue #43): a notificação nativa do navegador, com alguma aba do Flow Dev aberta, substitui o item "Notificação push do navegador". O push com o navegador fechado (service worker) continua fora de escopo.

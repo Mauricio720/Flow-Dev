@@ -9,5 +9,5 @@ export type ChannelSendFailure = {
 };
 
 export interface ChannelSender {
-  send(message: ChannelMessage): Promise<{ providerId: string }>;
+  send(message: ChannelMessage): Promise<{ providerId: string; formatFallback?: boolean }>;
 }

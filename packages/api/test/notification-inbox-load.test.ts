@@ -28,7 +28,7 @@ describe("notification inbox load", () => {
     const durations: number[] = [];
     for (let index = 0; index < MEASUREMENTS; index += 1) {
       const startedAt = performance.now();
-      expect(await caller.unreadCount()).toEqual({ count: UNREAD_ITEMS });
+      expect(await caller.unreadCount()).toMatchObject({ count: UNREAD_ITEMS, latest: { issueNumber: 41, subject: "o agente fez uma pergunta" }, alerts: { sound: true, highlight: true, appEnabled: true } });
       durations.push(performance.now() - startedAt);
     }
     expect(durations.sort((first, second) => first - second)[Math.ceil(MEASUREMENTS * 0.95) - 1]).toBeLessThan(P95_BUDGET_MS);
