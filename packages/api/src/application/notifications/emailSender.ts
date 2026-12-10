@@ -11,5 +11,5 @@ export class EmailSendError extends Error {
 }
 
 export interface EmailSender extends ChannelSender {
-  send(email: OutgoingEmail): Promise<{ providerId: string }>;
+  send(email: OutgoingEmail): Promise<{ providerId: string; formatFallback?: boolean }>;
 }

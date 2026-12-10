@@ -19,3 +19,8 @@ export function toInboxItem(record: NotificationInboxRecord) {
     resolvedAt: record.resolvedAt,
   };
 }
+
+export function toLatestInboxItem(record: NotificationInboxRecord) {
+  const item = toInboxItem(record);
+  return { id: item.id, createdAt: item.createdAt, issueNumber: item.issueNumber, issueTitle: item.issueTitle, subject: item.subject, workPath: item.workPath };
+}

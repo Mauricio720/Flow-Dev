@@ -4,6 +4,7 @@ import { EmailSendError } from "../../notifications/emailSender";
 import type { NotificationChannelsDao } from "../../database/dao/notificationChannelsDao";
 import { TelegramClientError } from "../../notifications/telegramClientError";
 import type { ChannelSendFailure } from "../../notifications/channelSender";
+import { UnbuildableMessageError } from "../../notifications/unbuildableMessageError";
 import { recordLastFailure } from "./notificationLastFailure";
 
 type RetryInput = { delivery: NotificationDelivery; error: unknown; now: Date; deliveries: NotificationDeliveryDao; settings: NotificationSettingsDao; channels?: NotificationChannelsDao; log: (event: string, fields: Record<string, string | null>) => void };
@@ -25,9 +26,11 @@ export async function handleSendFailure(input: RetryInput) {
 }
 
 function sendFailure(error: unknown): ChannelSendFailure {
+  if (error instanceof UnbuildableMessageError) return error.failure;
   if (error instanceof EmailSendError) return error.failure;
-  if (error instanceof TelegramClientError && error.failure.code !== "conflict") return error.failure;
-  return { code: "network", transient: true } as const;
+  if (!(error instanceof TelegramClientError) || error.failure.code === "conflict") return { code: "network", transient: true };
+  if (error.failure.code === "bad_format") return { code: "rejected", transient: false };
+  return error.failure;
 }
 
 function retryDelay(attempts: number, retryAfterSeconds?: number) {
