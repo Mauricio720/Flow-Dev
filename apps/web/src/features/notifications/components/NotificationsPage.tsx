@@ -9,6 +9,7 @@ import { formatFailureDate } from "../formatFailureDate";
 import { useNotificationSettings } from "../hooks/useNotificationSettings";
 import { NOTIFICATIONS_HEADING, NOTIFICATIONS_INTRO, NOT_CONFIGURED_NOTICE, lastFailureNote } from "../notificationsCopy";
 import type { NotificationSettings } from "../types";
+import { NotificationAlertsSection } from "./NotificationAlertsSection";
 import { NotificationEmailForm } from "./NotificationEmailForm";
 import { NotificationChannelGrid } from "./NotificationChannelGrid";
 import { NotificationStatus } from "./NotificationStatus";
@@ -37,6 +38,7 @@ export function NotificationsPage({ initial }: { initial: NotificationSettings }
         <NotificationStatus state={state} statusRef={statusRef} />
         <NotificationTelegramSection state={state} />
         <NotificationChannelGrid state={state} />
+        <NotificationAlertsSection alerts={settings.alerts} appEnabled={settings.channels.app.enabled} busy={state.busy} message={state.messageFor("alerts")} onChange={(change) => void state.changeAlerts(change)} />
       </main>
     </div>
   );

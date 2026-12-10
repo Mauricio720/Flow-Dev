@@ -5,11 +5,13 @@ import { useState } from "react";
 import { trpc } from "@/lib/trpc/client";
 import type { InboxItem } from "../types";
 import { useInboxList } from "./useInboxList";
+import { useNotificationAlerts } from "./useNotificationAlerts";
 import { useUnreadCount } from "./useUnreadCount";
 
 export function useNotificationInbox() {
   const router = useRouter();
   const count = useUnreadCount();
+  useNotificationAlerts(count);
   const inbox = useInboxList();
   const [open, setOpen] = useState(false);
   function changeOpen(next: boolean) {

@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import type { NotificationFailure } from "../notificationsClient";
 import { useNotificationSessionExpiry } from "./useNotificationSessionExpiry";
 
-export type ActionScope = "email" | "channels" | "telegram";
+export type ActionScope = "email" | "channels" | "telegram" | "alerts";
 type Success = { kind: "saved" | "invited" };
 
 export function useNotificationActions() {
