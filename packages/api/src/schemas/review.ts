@@ -25,4 +25,5 @@ export const reviewRequestInputSchema = scope.extend({
   cycleId: z.string().uuid(),
   revision: z.number().int().min(1),
   action: z.enum(["stop", "retry", "accept", "fix"]),
+  choice: agentChoiceSchema.optional(),
 }).strict();

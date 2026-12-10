@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import "./qa-round-recorder-capture.test";
 import { eq } from "drizzle-orm";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -96,5 +97,4 @@ describe("QaImageCapture with Postgres and checkout filesystem", () => {
     const [retryRound] = await setup.database.insert(taskReviewRounds).values({ cycleId, number: 2 }).returning();
     await capture.capture({ ...input, roundId: retryRound!.id, markdown: "![image](image.png)" });
     expect(await setup.database.select().from(taskQaImages).where(eq(taskQaImages.roundId, retryRound!.id))).toHaveLength(1);
-  });
-});
+  }); });

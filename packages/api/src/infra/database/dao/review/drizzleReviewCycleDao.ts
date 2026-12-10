@@ -6,6 +6,7 @@ import type { Database } from "../../client";
 import { taskReviewCycles } from "../../schema";
 import { DrizzleReviewFixBatchDao } from "./drizzleReviewFixBatchDao";
 import { readReviewCycleView } from "./drizzleReviewCycleView";
+import { saveFixLabelChange } from "./saveFixLabelChange";
 import { WHOLE_REPORT_LABEL, type FixChoices } from "../../../../application/services/review/reviewFixChoices";
 
 const OPEN_STATES = ["reviewing", "executing", "caveats", "failed"];
@@ -52,8 +53,11 @@ export class DrizzleReviewCycleDao implements ReviewCycleDao {
 
   async requestAction(input: { cycleId: string; revision: number; action: ReviewAction; by: string; at: Date; agents?: CycleAgentChange }) {
     const filter = and(eq(taskReviewCycles.id, input.cycleId), eq(taskReviewCycles.revision, input.revision), isNull(taskReviewCycles.pendingAction));
-    const [row] = await this.database.update(taskReviewCycles).set({ pendingAction: input.action, pendingBy: input.by, pendingAt: input.at, revision: sql`${taskReviewCycles.revision} + 1`, updatedAt: input.at, ...agentColumns(input.agents) }).where(filter).returning();
-    return row ? record(row) : null;
+    return this.database.transaction(async (tx) => {
+      const [row] = await tx.update(taskReviewCycles).set({ pendingAction: input.action, pendingBy: input.by, pendingAt: input.at, revision: sql`${taskReviewCycles.revision} + 1`, updatedAt: input.at, ...agentColumns(input.agents) }).where(filter).returning();
+      if (row && input.agents?.fixLabel) await saveFixLabelChange(tx as unknown as Database, { cycleId: input.cycleId, change: input.agents.fixLabel });
+      return row ? record(row) : null;
+    });
   }
 
   view(cycleId: string) {

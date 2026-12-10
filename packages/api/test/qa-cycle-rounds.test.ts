@@ -36,7 +36,7 @@ describe("QA cycle rounds", () => {
     const { QaContentService } = await import("../src/application/services/review/qaContentService");
     const { DrizzleQaContentDao } = await import("../src/infra/database/dao/review/drizzleQaContentDao");
     const content = await new QaContentService(new DrizzleQaContentDao(world.setup.database)).content({ taskId: world.setup.taskId, projectId: world.setup.project.id, cycleId: world.qaCycle.id, round: 1 });
-    expect(content).toEqual({ report: { unavailable: "too_large", path: REPORT_ONE }, images: [] });
+    expect(content).toEqual({ report: { unavailable: "too_large", path: REPORT_ONE }, images: [], summary: { overview: null, operatorActions: null }, bugs: [] });
   });
 
   it("rejects reuse of a report from the first round in round three", async () => {

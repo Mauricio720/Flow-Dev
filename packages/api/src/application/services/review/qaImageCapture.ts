@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
 import type { QaImageDao, QaImageWriter, NewQaImage } from "../../database/dao/qaImageDao";
 import type { CheckoutBinaryRead, CheckoutFileReader } from "../../terminal/checkoutFileReader";
-import { qaImageRefs, type QaImageFailure } from "./qaImageRefs";
+import { imageRefsFromSources, type QaImageFailure, type QaImageRef } from "./qaImageRefs";
 import { qaImageType } from "./qaImageType";
 
-export type QaImageCaptureInput = { roundId: string; taskId: string; projectId: string; checkoutPath: string; reportPath: string; markdown: string };
+export type QaImageSource = { path: string; markdown: string };
+export type QaImageCaptureInput = { roundId: string; taskId: string; projectId: string; checkoutPath: string; reportPath: string; markdown: string; sources?: QaImageSource[] };
 export type QaImageCaptureResult = { images: { sourcePath: string; imageId: string | null; failure: QaImageFailure | null }[] };
 type CaptureDeps = { files: Pick<CheckoutFileReader, "readBinary">; images: QaImageDao };
 
@@ -22,7 +23,7 @@ function readFailure(result: CheckoutBinaryRead): QaImageFailure | null {
   return null;
 }
 
-async function imageOf(input: QaImageCaptureInput, ref: ReturnType<typeof qaImageRefs>[number], files: CaptureDeps["files"]): Promise<NewQaImage> {
+async function imageOf(input: QaImageCaptureInput, ref: QaImageRef, files: CaptureDeps["files"]): Promise<NewQaImage> {
   if (ref.failure) return failedImage(input, ref.sourcePath, ref.failure);
   const result = await files.readBinary({ checkoutPath: input.checkoutPath, path: ref.sourcePath });
   const failure = readFailure(result);
@@ -43,7 +44,7 @@ export class QaImageCapture {
   }
 
   async prepare(input: QaImageCaptureInput): Promise<NewQaImage[]> {
-    const refs = qaImageRefs({ reportPath: input.reportPath, markdown: input.markdown });
+    const refs = imageRefsFromSources(input.sources ?? [{ path: input.reportPath, markdown: input.markdown }]);
     return Promise.all(refs.map((ref) => imageOf(input, ref, this.deps.files)));
   }
 }

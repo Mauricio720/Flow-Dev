@@ -1,7 +1,7 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { createGitRepository } from "./fixtures/gitRepository";
-import { EXECUTION_MESSAGE, FIRST_BUG, PLAN_FLOWCHART_LABEL, QA_EXECUTE_SCRIPT, QA_SCRIPT, RETEST_RESULT, SCREENSHOT_ALT } from "./fixtures/qaCycleScripts";
+import { EXECUTION_MESSAGE, FIRST_BUG, FIRST_SUMMARY, PLAN_FLOWCHART_LABEL, QA_EXECUTE_SCRIPT, QA_SCRIPT, RETEST_RESULT, SCREENSHOT_ALT } from "./fixtures/qaCycleScripts";
 import { seedReviewedWork, seedVerifiedClone } from "./fixtures/qaCycleSeed";
 import { expectStageBarInViewport, stageBar, stageTab } from "./fixtures/stageBar";
 import { writeSessionScript } from "./fixtures/sessionScript";
@@ -22,10 +22,21 @@ async function startQa(page: Page, work: { projectId: string; taskId: string }) 
   await terminal.getByRole("button", { name: "Fechar" }).click();
 }
 
+const openFullReport = (report: Locator) => report.getByText("Ver relatório completo").click();
+
 async function expectLoadedImage(page: Page) {
   const image = page.getByRole("img", { name: SCREENSHOT_ALT });
   await image.scrollIntoViewIfNeeded();
   await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth), WITHIN_THIRTY_SECONDS).toBeGreaterThan(0);
+}
+
+async function expectRejectedRound(page: Page, report: Locator) {
+  await expect(page.getByRole("list", { name: "Rodadas" }).getByText("Reprovada")).toBeVisible(WITHIN_THIRTY_SECONDS);
+  await expect(report.getByText("1 bug nesta rodada · 1 aberto")).toBeVisible(WITHIN_THIRTY_SECONDS);
+  await expect(report.getByRole("region", { name: "Resumo", exact: true })).toContainText(FIRST_SUMMARY);
+  await openFullReport(report);
+  await expect(report.getByText(FIRST_BUG)).toBeVisible();
+  await expectLoadedImage(page);
 }
 
 async function tellExecutionToFix(page: Page) {
@@ -49,9 +60,8 @@ test("V-11b the operator starts QA, reads the plan and the rejected round with i
   await page.setViewportSize(TALL_VIEWPORT);
   await signInAs(page, operator);
   await startQa(page, { projectId: project.id, taskId: work.taskId });
-  await expect(page.getByRole("list", { name: "Rodadas" }).getByText("Reprovada")).toBeVisible(WITHIN_THIRTY_SECONDS);
-  await expect(page.getByText(FIRST_BUG)).toBeVisible();
-  await expectLoadedImage(page);
+  const report = page.getByRole("article", { name: "Relatório" });
+  await expectRejectedRound(page, report);
   await page.getByRole("tab", { name: "Plano de QA", exact: true }).click();
   const flowchart = page.getByRole("region", { name: "Plano" }).getByRole("img", { name: PLAN_FLOWCHART_LABEL });
   await expect(flowchart.locator("svg")).toBeVisible(WITHIN_THIRTY_SECONDS);
@@ -60,7 +70,9 @@ test("V-11b the operator starts QA, reads the plan and the rejected round with i
   await expect(page.getByText(`Rodada 1 · Executando com ${AGENT_CHOICE}`)).toBeVisible(WITHIN_THIRTY_SECONDS);
   await tellExecutionToFix(page);
   await expect(page.getByText("Aprovado na rodada 2")).toBeVisible(WITHIN_THIRTY_SECONDS);
-  await expect(page.getByText(RETEST_RESULT)).toBeVisible();
+  await expect(report.getByRole("heading", { name: "Aprovada", exact: true })).toBeVisible(WITHIN_THIRTY_SECONDS);
+  await openFullReport(report);
+  await expect(report.getByText(RETEST_RESULT)).toBeVisible();
   await expect(page.getByRole("list", { name: "Rodadas" }).getByText("Aprovada", { exact: true })).toBeVisible();
   await clone.cleanup();
 });

@@ -10,3 +10,4 @@ export const startQa = (scope: TerminalScope, body: QaStartBody) => trpc.tasks.q
 export const requestQaAction = (scope: TerminalScope, body: QaRequestBody) => trpc.tasks.qa.request.mutate({ ...scope, ...body });
 export const fetchQaContent = (scope: QaRoundScope) => trpc.tasks.qa.content.query(scope);
 export const fetchQaPlan = (scope: QaPlanScope) => trpc.tasks.qa.plan.query(scope);
+export const fetchQaBugs = (scope: QaPlanScope) => trpc.tasks.qa.bugs.query(scope);

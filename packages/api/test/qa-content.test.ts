@@ -3,6 +3,7 @@ import { access, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import "./qa-content-bugs.test";
 import { eq } from "drizzle-orm";
 import { taskArtifactVersions, taskArtifacts, taskPlanningDecisions, taskQaImages, taskReviewCycles, taskReviewRounds, taskTerminalSessions } from "../src/infra/database/schema";
 import { DrizzleReviewCycleDao } from "../src/infra/database/dao/review/drizzleReviewCycleDao";
@@ -19,9 +20,9 @@ describe("tasks.qa content", () => {
     const first = await seedReport(world, cycle.id, 1, "# rodada antiga");
     const second = await seedReport(world, cycle.id, 2, "# rodada atual");
     const result = await world.callerFor(world.setup.ownerId).qa.content({ projectId: world.setup.project.id, taskId: world.setup.taskId, cycleId: cycle.id, round: 1 });
-    expect(result).toEqual({ report: { markdown: "# rodada antiga" }, images: [{ sourcePath: "docs/qa/evidence/r1.png", imageId: first.imageId, failure: null }] });
+    expect(result).toEqual({ report: { markdown: "# rodada antiga" }, images: [{ sourcePath: "docs/qa/evidence/r1.png", imageId: first.imageId, failure: null }], summary: { overview: null, operatorActions: null }, bugs: [] });
     const latest = await world.callerFor(world.setup.ownerId).qa.content({ projectId: world.setup.project.id, taskId: world.setup.taskId, cycleId: cycle.id, round: 2 });
-    expect(latest).toEqual({ report: { markdown: "# rodada atual" }, images: [{ sourcePath: "docs/qa/evidence/r2.png", imageId: second.imageId, failure: null }] });
+    expect(latest).toEqual({ report: { markdown: "# rodada atual" }, images: [{ sourcePath: "docs/qa/evidence/r2.png", imageId: second.imageId, failure: null }], summary: { overview: null, operatorActions: null }, bugs: [] });
     await expect(world.callerFor(world.setup.ownerId).qa.content({ projectId: world.setup.project.id, taskId: world.setup.taskId, cycleId: crypto.randomUUID(), round: 1 })).rejects.toMatchObject({ cause: { reason: "task_unavailable" } });
   });
 
@@ -32,8 +33,8 @@ describe("tasks.qa content", () => {
     const missingPath = "docs/qa/reports/missing.md";
     await world.setup.database.insert(taskReviewRounds).values([{ cycleId: cycle.id, number: 1, verdict: "rejected", reportPath: REPORT_PATH }, { cycleId: cycle.id, number: 2, verdict: "rejected", reportPath: missingPath }]);
     const caller = world.callerFor(world.setup.ownerId).qa;
-    await expect(caller.content({ projectId: world.setup.project.id, taskId: world.setup.taskId, cycleId: cycle.id, round: 1 })).resolves.toEqual({ report: { unavailable: "too_large", path: REPORT_PATH }, images: [] });
-    await expect(caller.content({ projectId: world.setup.project.id, taskId: world.setup.taskId, cycleId: cycle.id, round: 2 })).resolves.toEqual({ report: { unavailable: "missing", path: missingPath }, images: [] });
+    await expect(caller.content({ projectId: world.setup.project.id, taskId: world.setup.taskId, cycleId: cycle.id, round: 1 })).resolves.toEqual({ report: { unavailable: "too_large", path: REPORT_PATH }, images: [], summary: { overview: null, operatorActions: null }, bugs: [] });
+    await expect(caller.content({ projectId: world.setup.project.id, taskId: world.setup.taskId, cycleId: cycle.id, round: 2 })).resolves.toEqual({ report: { unavailable: "missing", path: missingPath }, images: [], summary: { overview: null, operatorActions: null }, bugs: [] });
   });
 
   it("V-09d allows project readers to fetch content through the same read gate", async () => {
@@ -65,7 +66,7 @@ describe("tasks.qa content", () => {
     expect(view.cycle?.rounds[0]).toMatchObject({ number: 1, reportPath: REPORT_PATH, reportVersionId: expect.any(String) });
     expect(JSON.stringify(view)).not.toContain("QA_PRIVATE_REPORT");
     const content = await world.callerFor(world.setup.ownerId).qa.content({ ...scope, round: 1 });
-    expect(content).toEqual({ report: { markdown }, images: [{ sourcePath: "docs/qa/evidence/r1.png", imageId, failure: null }] });
+    expect(content).toEqual({ report: { markdown }, images: [{ sourcePath: "docs/qa/evidence/r1.png", imageId, failure: null }], summary: { overview: null, operatorActions: null }, bugs: [] });
     await expect(world.callerFor(world.setup.ownerId).qa.plan(scope)).resolves.toEqual({ documents: [] });
   });
 });

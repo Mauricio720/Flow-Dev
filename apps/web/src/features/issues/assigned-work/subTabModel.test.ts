@@ -49,6 +49,11 @@ describe("qaSubTab", () => {
     expect(qaSubTab(qaCycleOf({ rounds: [qaRoundOf(1, { verdict: null })] }))).toBe("qa-plan");
     expect(qaSubTab(qaCycleOf({ rounds: [qaRoundOf(1, { reportPath: null })] }))).toBe("qa-plan");
   });
+
+  it("V-10a never opens on Bugs by default", () => {
+    const defaults = [null, qaCycleOf(), qaCycleOf({ state: "approved", rounds: [qaRoundOf(1, { verdict: "approved" })] })].map(qaSubTab);
+    expect(defaults).toEqual(["qa-plan", "qa-plan", "rounds"]);
+  });
 });
 
 describe("planning sub-tab", () => {

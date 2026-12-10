@@ -74,7 +74,7 @@ describe("QA report", () => {
     expect(items[0]).toContain("Em andamento");
     expect(items[1]).toMatch(/Rodada 2.*Aprovada.*29\/11/);
     expect(items[2]).toMatch(/Rodada 1.*Reprovada.*29\/11/);
-    expect(await screen.findByRole("heading", { name: "docs/qa/reports/2026-11-29-login-rodada-2.md" })).toBeTruthy();
+    expect(await screen.findByText("docs/qa/reports/2026-11-29-login-rodada-2.md")).toBeTruthy();
     expect(within(list).getAllByRole("button").map((button) => button.getAttribute("aria-current"))).toEqual(["true", null]);
   });
 
@@ -105,7 +105,7 @@ describe("QA report", () => {
 
   it("V-09m shows the large-report notice with the path, keeping the round in the list", async () => {
     serveQa(qaCycleOf({ ...planning, rounds: [qaRoundOf(1, { reportVersionId: null })] }));
-    qaApi.content.query.mockResolvedValue({ report: { unavailable: "too_large", path: "docs/qa/reports/grande.md" }, images: [] });
+    qaApi.content.query.mockResolvedValue({ report: { unavailable: "too_large", path: "docs/qa/reports/grande.md" }, images: [], summary: { overview: null, operatorActions: null }, bugs: [] });
     mountQa();
     expect(await screen.findByText("O relatório passou de 1 MB e não pode ser exibido aqui. Ele está em docs/qa/reports/grande.md.")).toBeTruthy();
     expect(screen.getByRole("button", { name: /Rodada 1/ })).toBeTruthy();
@@ -113,7 +113,7 @@ describe("QA report", () => {
 
   it("V-09m shows the unavailable notice for a missing report without breaking the stage", async () => {
     serveQa(qaCycleOf({ ...planning, rounds: [rounds[0]!] }));
-    qaApi.content.query.mockResolvedValue({ report: { unavailable: "missing", path: "docs/qa/reports/sumiu.md" }, images: [] });
+    qaApi.content.query.mockResolvedValue({ report: { unavailable: "missing", path: "docs/qa/reports/sumiu.md" }, images: [], summary: { overview: null, operatorActions: null }, bugs: [] });
     mountQa();
     expect(await screen.findByText("O relatório não está disponível. Ele deveria estar em docs/qa/reports/sumiu.md.")).toBeTruthy();
     expect(screen.getByRole("region", { name: "QA da feature" })).toBeTruthy();

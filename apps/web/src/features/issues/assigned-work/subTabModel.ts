@@ -13,6 +13,7 @@ export const PLAN_SUB_TAB_ID = "plan";
 export const PROGRESS_SUB_TAB_ID = "progress";
 export const ROUNDS_SUB_TAB_ID = "rounds";
 export const QA_PLAN_SUB_TAB_ID = "qa-plan";
+export const BUGS_SUB_TAB_ID = "bugs";
 
 export const PLANNING_FLOW_SUB_TAB_ID = DECISION_SUB_TAB_ID;
 

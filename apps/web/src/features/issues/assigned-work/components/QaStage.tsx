@@ -5,7 +5,8 @@ import { QA_PLAN_LOADING, QA_STAGE_LABEL } from "../qaCopy";
 import { planReady } from "../qaModel";
 import type { StageSubTabsConfig } from "../stageBarContract";
 import { QA_BAR_COPY, SUB_TAB_LABELS } from "../stageBarCopy";
-import { QA_PLAN_SUB_TAB_ID, ROUNDS_SUB_TAB_ID, qaSubTab } from "../subTabModel";
+import { BUGS_SUB_TAB_ID, QA_PLAN_SUB_TAB_ID, ROUNDS_SUB_TAB_ID, qaSubTab } from "../subTabModel";
+import { QaBugList } from "./QaBugList";
 import { QaChoiceSummary } from "./QaChoiceSummary";
 import { QaPlan } from "./QaPlan";
 import { QaReport } from "./QaReport";
@@ -38,6 +39,10 @@ function RoundsPanel({ view, stage }: Input) {
   );
 }
 
+function bugsTab({ view, stage }: Input) {
+  return { id: BUGS_SUB_TAB_ID, label: SUB_TAB_LABELS.bugs, panel: <Panel view={view}><QaBugList bugs={stage.bugs} /></Panel> };
+}
+
 export function qaSubTabs({ view, stage }: Input): StageSubTabsConfig {
   return {
     label: QA_BAR_COPY.subTabsLabel,
@@ -45,6 +50,7 @@ export function qaSubTabs({ view, stage }: Input): StageSubTabsConfig {
     items: [
       { id: QA_PLAN_SUB_TAB_ID, label: SUB_TAB_LABELS.qaPlan, panel: <Panel view={view}><PlanPanel view={view} stage={stage} /></Panel> },
       { id: ROUNDS_SUB_TAB_ID, label: SUB_TAB_LABELS.rounds, panel: <Panel view={view}><RoundsPanel view={view} stage={stage} /></Panel> },
+      ...(view.cycle ? [bugsTab({ view, stage })] : []),
     ],
   };
 }
