@@ -1,4 +1,4 @@
-export const FLOW_DEV_SKILLS = ["spec-writer", "spec-to-tasks", "direct-executor", "spec-conformance", "flow-pull-request", "qa-report", "qa-execution"] as const;
+export const FLOW_DEV_SKILLS = ["spec-writer", "spec-to-tasks", "direct-executor", "spec-conformance", "flow-pull-request", "qa-report", "qa-execution", "manual-test-guide"] as const;
 
 export type FlowDevSkill = (typeof FLOW_DEV_SKILLS)[number];
 export type SessionContextPaths = { sessionDir: string; contextDir: string; attachmentsDir: string };
