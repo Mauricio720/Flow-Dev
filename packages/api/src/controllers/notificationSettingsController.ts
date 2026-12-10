@@ -14,6 +14,7 @@ export class NotificationSettingsController {
   resendConfirmation(actor: SessionPrincipal) { return this.handle(() => this.service.resendConfirmation(actor.userId)); }
   confirm(actor: SessionPrincipal, input: { token: string }) { return this.handle(() => this.service.confirm(actor.userId, input.token)); }
   updateChannel(actor: SessionPrincipal, input: { channel: NotificationChannel; enabled?: boolean; groups?: { waiting?: boolean; completed?: boolean; failures?: boolean } }) { return this.service.updateChannel(actor.userId, input); }
+  updateAlerts(actor: SessionPrincipal, input: { sound?: boolean; highlight?: boolean }) { return this.handle(() => this.service.updateAlerts(actor.userId, input)); }
   unsubscribe(input: { token: string }) { return this.handle(() => this.service.unsubscribe(input.token)); }
   private async handle<T>(operation: () => Promise<T>) { try { return await operation(); } catch (error) { throw mapNotificationSettingsError(error); } }
 }

@@ -10,6 +10,7 @@ export interface NotificationInboxDao {
 export interface NotificationInboxReaderDao {
   list(query: InboxPageQuery): Promise<NotificationInboxRecord[]>;
   countUnread(userId: string, since: Date): Promise<number>;
+  latestUnread(userId: string, since: Date): Promise<NotificationInboxRecord | null>;
   markRead(input: { userId: string; id: string; at: Date }): Promise<number | null>;
   markAllRead(userId: string, at: Date): Promise<number>;
 }

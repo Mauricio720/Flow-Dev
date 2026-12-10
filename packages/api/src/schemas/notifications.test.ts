@@ -1,4 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { notificationAlertUpdateInputSchema } from "./notifications";
+
+describe("notification alert update input", () => {
+  it("accepts partial boolean preferences and requires at least one field", () => {
+    expect(notificationAlertUpdateInputSchema.safeParse({ sound: false }).success).toBe(true);
+    expect(notificationAlertUpdateInputSchema.safeParse({ highlight: true }).success).toBe(true);
+    expect(notificationAlertUpdateInputSchema.safeParse({}).success).toBe(false);
+    expect(notificationAlertUpdateInputSchema.safeParse({ sound: "false" }).success).toBe(false);
+  });
+});
 import { notificationEmailInputSchema } from "./notifications";
 
 describe("notificationEmailInputSchema", () => {
