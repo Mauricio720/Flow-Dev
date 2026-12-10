@@ -55,3 +55,25 @@ export const QA_PLAN_GROUP_LABEL = { journeys: "Jornadas", charters: "Roteiros",
 export const qaRoundLabel = (round: number) => `Rodada ${round}`;
 export const qaReportTooLarge = (path: string) => `O relatório passou de 1 MB e não pode ser exibido aqui. Ele está em ${path}.`;
 export const qaReportMissing = (path: string) => `O relatório não está disponível. Ele deveria estar em ${path}.`;
+
+export const QA_SUMMARY_HEADING = "Resumo";
+export const QA_OPERATOR_ACTIONS_HEADING = "O que depende de você";
+export const QA_NO_ROUND_BUGS = "Nenhum bug nesta rodada.";
+export const QA_FULL_REPORT_LABEL = "Ver relatório completo";
+
+export const QA_BUGS_HEADING = "Bugs";
+export const QA_BUGS_LOADING = "Carregando os bugs…";
+export const QA_NO_BUGS_YET = "Nenhum bug ainda.";
+export const QA_NO_CYCLE_BUGS = "Nenhum bug encontrado neste ciclo.";
+export const QA_BUG_UNAVAILABLE = "Detalhes indisponíveis: o documento deste bug não foi capturado.";
+export const QA_BUG_PERSONA_LABEL = "Persona";
+export const QA_BUG_STEP_LABEL = "Passo da jornada";
+export const QA_BUG_PART_LABEL = { summary: "O que aconteceu", reproduction: "Como reproduzir", expected: "Esperado", actual: "Obtido", captures: "Capturas" } as const;
+export const QA_NO_CAPTURES = "Sem capturas.";
+export const QA_CAPTURE_CLOSE_LABEL = "Fechar";
+
+export const qaBugCaptureCaption = (position: number) => `Captura ${position}`;
+export const qaEnlargeCaptureLabel = (caption: string) => `Ampliar captura: ${caption}`;
+
+export const qaBugRounds = (found: number, last: number) => (found === last ? `Achado na rodada ${found}` : `Achado na rodada ${found} · atualizado na rodada ${last}`);
+export const qaRoundBugsTotal = (total: number, open: number) => `${total} ${total === 1 ? "bug" : "bugs"} nesta rodada · ${open} ${open === 1 ? "aberto" : "abertos"}`;

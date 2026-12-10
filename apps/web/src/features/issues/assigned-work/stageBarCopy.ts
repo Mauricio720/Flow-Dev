@@ -22,6 +22,7 @@ export const SUB_TAB_LABELS = {
   progress: "Andamento",
   rounds: "Rodadas",
   qaPlan: "Plano de QA",
+  bugs: "Bugs",
 } as const;
 
 export const PLANNING_BAR_COPY = {

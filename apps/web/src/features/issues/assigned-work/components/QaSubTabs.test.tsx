@@ -20,7 +20,7 @@ describe("QA sub-tabs", () => {
     serveQa(qaCycleOf({ state: "approved", round: 2, rounds: [qaRoundOf(1), qaRoundOf(2, { verdict: "approved" })] }));
     mountQa();
     expect((await screen.findByRole("tab", { name: "Rodadas" })).getAttribute("aria-selected")).toBe("true");
-    expect((await screen.findByRole("article", { name: "Relatório" })).textContent).toContain("docs/qa/reports/2026-11-29-login-rodada-2.md");
+    expect(await within(await screen.findByRole("article", { name: "Relatório" })).findByText("docs/qa/reports/2026-11-29-login-rodada-2.md")).toBeTruthy();
   });
 
   it("V-04e opens on Plano de QA when no round has a report yet", async () => {

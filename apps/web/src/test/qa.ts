@@ -1,4 +1,4 @@
-import type { QaContentView, QaCycleView, QaGetView, QaPlanView, QaRoundView } from "@/features/issues/assigned-work/qaContract";
+import type { QaBug, QaContentView, QaCycleView, QaGetView, QaPlanView, QaRoundView } from "@/features/issues/assigned-work/qaContract";
 import { OPUS_MAX } from "./terminal";
 
 export const QA_CYCLE_ID = "00000000-0000-4000-8000-0000000000c1";
@@ -19,7 +19,12 @@ export function qaOf(cycle: QaCycleView | null, patch: Partial<QaGetView> = {}):
 }
 
 export function qaContentOf(markdown: string, images: QaContentView["images"] = []): QaContentView {
-  return { report: { markdown }, images };
+  return { report: { markdown }, images, summary: { overview: null, operatorActions: null }, bugs: [] };
 }
 
 export const qaPlanOf = (documents: QaPlanView["documents"] = []): QaPlanView => ({ documents });
+
+export function qaBugOf(patch: Partial<QaBug> = {}): QaBug {
+  const id = "BUG-20261129-rodape";
+  return { id, title: "Rodapé cobre o botão", impact: "Friction", status: "open", available: true, path: `docs/qa/bugs/${id}.md`, persona: null, journeyStep: null, foundInRound: 1, lastRound: 1, details: { summary: null, reproduction: null, expected: null, actual: null }, images: [], ...patch };
+}
