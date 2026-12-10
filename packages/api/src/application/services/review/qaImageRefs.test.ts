@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { qaImageRefs } from "./qaImageRefs";
+import { imageRefsFromSources, qaImageRefs } from "./qaImageRefs";
 
 const REPORT = "docs/qa/reports/ciclo.md";
 
@@ -25,5 +25,20 @@ describe("qaImageRefs", () => {
     expect(refs.slice(0, 40).every((ref) => ref.failure === null)).toBe(true);
     expect(refs.slice(40).map((ref) => ref.failure)).toEqual(["limit", "limit", "limit", "limit", "limit"]);
     expect(refs[0]).toMatchObject({ sourcePath: "docs/qa/reports/evidence/0.png", alt: "0" });
+  });
+});
+
+describe("imageRefsFromSources", () => {
+  it("V-05d reads bugs before the report, resolves each path, and keeps a shared image once", () => {
+    expect(imageRefsFromSources([
+      { path: "docs/qa/bugs/BUG-20261130-a.md", markdown: "![bug](../evidence/shared.png) ![other](../evidence/bug.png)" },
+      { path: "docs/qa/bugs/BUG-20261130-b.md", markdown: "![second bug](../evidence/second.png)" },
+      { path: "docs/qa/reports/cycle.md", markdown: "![report](../evidence/shared.png) ![report second](../evidence/report.png)" },
+    ])).toEqual([
+      { sourcePath: "docs/qa/evidence/shared.png", alt: "bug", failure: null },
+      { sourcePath: "docs/qa/evidence/bug.png", alt: "other", failure: null },
+      { sourcePath: "docs/qa/evidence/second.png", alt: "second bug", failure: null },
+      { sourcePath: "docs/qa/evidence/report.png", alt: "report second", failure: null },
+    ]);
   });
 });

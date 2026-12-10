@@ -5,7 +5,7 @@ const FOLDER = "docs/specs/login";
 const DOCUMENT = `${FOLDER}/qa/etapa.md`;
 const REPORT = "docs/qa/reports/2026-11-28-login-rodada-1.md";
 const DATE = new Date("2026-11-29T12:00:00Z");
-const RULES = `Suba o app conforme docs/qa/README.md e derrube-o ao terminar. Não corrija nada: pule o Passo 7 e registre cada achado no registro de bugs, porque outra sessão corrige. Salve o relatório em docs/qa/reports/2026-11-29-login-rodada-1.md e insira cada captura citada com a sintaxe de imagem do Markdown, com o caminho relativo ao relatório. Ao terminar, grave em ${DOCUMENT} a linha "relatorio: " com o caminho do relatório e a linha "etapa: execute" se o Verdict for not ready, "etapa: aprovada" se for ready ou "etapa: ressalvas" se for ready with blocked items.`;
+const RULES = `Suba o app conforme docs/qa/README.md e derrube-o ao terminar. Não corrija nada: pule o Passo 7 e registre cada achado no registro de bugs, porque outra sessão corrige. Faça o relatório começar, logo depois do título, com "## Resumo" e 2 a 5 frases em português simples sobre o que foi testado, o que funcionou e o que falhou; em seguida, inclua "## O que depende de você" com as verificações e decisões exclusivas da pessoa operadora, ou "Nada.". Salve o relatório em docs/qa/reports/2026-11-29-login-rodada-1.md e insira cada captura citada com a sintaxe de imagem do Markdown, com o caminho relativo ao relatório. Preserve os rótulos do modelo em cada documento de bug e insira cada captura na seção de evidências com sintaxe de imagem do Markdown e caminho relativo ao documento do bug. Ao terminar, grave em ${DOCUMENT} a linha "relatorio: " com o caminho do relatório e a linha "etapa: execute" se o Verdict for not ready, "etapa: aprovada" se for ready ou "etapa: ressalvas" se for ready with blocked items.`;
 const BLOCKED = `Se não conseguir subir o app ou usar o browser, não continue: grave em ${DOCUMENT} a linha "etapa: bloqueada" e a linha "motivo: " com o que faltou, em uma frase.`;
 
 describe("QA cycle prompts", () => {
@@ -17,8 +17,25 @@ describe("QA cycle prompts", () => {
     expect(qaExecutionPrompt({ folder: FOLDER, round: 1, date: DATE })).toBe(`/flow-dev:qa-execution docs/qa Execute o ciclo de QA que você acabou de planejar. ${RULES} ${BLOCKED}`);
   });
 
+  it("V-04a requires the report sections and bug image paths relative to their documents", () => {
+    const prompt = qaExecutionPrompt({ folder: FOLDER, round: 1, date: DATE });
+    expect(prompt).toContain("## Resumo");
+    expect(prompt).toContain("2 a 5 frases em português simples");
+    expect(prompt).toContain("## O que depende de você");
+    expect(prompt).toContain("caminho relativo ao documento do bug");
+    expect(prompt).toContain("docs/qa/reports/2026-11-29-login-rodada-1.md");
+  });
+
   it("V-03c builds the exact retest with a controlled report path", () => {
     expect(qaRetestPrompt({ folder: FOLDER, reportPath: REPORT, round: 2, date: DATE })).toBe(`/flow-dev:qa-execution docs/qa A execução corrigiu os bugs do relatório ${REPORT}. Reteste esses bugs, as jornadas que as correções tocaram e uma jornada vizinha. ${RULES.replace("rodada-1", "rodada-2")} ${BLOCKED}`);
+  });
+
+  it("V-04b requires the report sections and bug image paths in a retest prompt", () => {
+    const prompt = qaRetestPrompt({ folder: FOLDER, reportPath: REPORT, round: 2, date: DATE });
+    expect(prompt).toContain("## Resumo");
+    expect(prompt).toContain("## O que depende de você");
+    expect(prompt).toContain("caminho relativo ao documento do bug");
+    expect(prompt).toContain("docs/qa/reports/2026-11-29-login-rodada-2.md");
   });
 
   it("V-03d and V-03e build exact initial and continuation execution prompts", () => {

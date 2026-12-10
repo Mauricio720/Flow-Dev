@@ -18,6 +18,7 @@ import { DrizzleQaImageDao } from "./database/dao/review/drizzleQaImageDao";
 import { DrizzleReviewFixBatchDao } from "./database/dao/review/drizzleReviewFixBatchDao";
 import { ReviewFixBatches } from "../application/services/review/reviewFixBatches";
 import { ReviewStepBatchTurn } from "../application/services/review/reviewStepBatchTurn";
+import { DrizzleQaContentDao } from "./database/dao/review/drizzleQaContentDao";
 
 export function buildReviewStep(parts: WorkerParts) {
   const { identity, log, now, recorder, notifications } = parts;
@@ -30,7 +31,7 @@ export function buildReviewStep(parts: WorkerParts) {
   const files = new FsCheckoutFileReader();
   const loader = new ReviewStageLoader({ cycles: parts.reviewCycles, files, captureStop: (sessionId, extra) => recorder.captureStop(sessionId, extra) });
   const images = new QaImageCapture({ files, images: new DrizzleQaImageDao(parts.database) });
-  const qaRoundRecorder = new QaRoundRecorder({ cycles: parts.reviewCycles, images, log });
+  const qaRoundRecorder = new QaRoundRecorder({ cycles: parts.reviewCycles, bugs: new DrizzleQaContentDao(parts.database), images, log });
   const qa = new QaStepTurn({ cycles: parts.reviewCycles, loader, recorder: qaRoundRecorder, open, messenger, finisher, now, log, notifications });
   const fixes = new ReviewFixBatches({ reports: parts.reviewCycles, batches, open, messenger, log, now });
   const batchTurn = new ReviewStepBatchTurn({ cycles: parts.reviewCycles, loader, fixes, now });

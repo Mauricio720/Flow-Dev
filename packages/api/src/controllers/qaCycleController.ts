@@ -13,7 +13,7 @@ import type { AgentChoice } from "../application/terminal/sessionAgentCatalog";
 export type QaScope = { projectId: string; taskId: string };
 export type QaStartRequest = Omit<QaStartInput, "actorId">;
 export type QaRequest = { projectId: string; taskId: string; cycleId: string; revision: number; action: "stop" | "retry" | "accept" | "fix"; qa?: AgentChoice; executor?: AgentChoice };
-type Deps = { service: Pick<QaCycleService, "get" | "start" | "request">; content: Pick<QaContentService, "content" | "plan">; repositories: Pick<RepositoryAccessService, "requireRead">; tasks: Pick<TaskSetReadDao, "taskInProject">; authorization: Pick<WorkAuthorization, "requireOperate">; now?: () => Date };
+type Deps = { service: Pick<QaCycleService, "get" | "start" | "request">; content: Pick<QaContentService, "content" | "plan" | "bugs">; repositories: Pick<RepositoryAccessService, "requireRead">; tasks: Pick<TaskSetReadDao, "taskInProject">; authorization: Pick<WorkAuthorization, "requireOperate">; now?: () => Date };
 
 export class QaCycleController {
   private readonly gate: ReadAccessGate;
@@ -45,6 +45,11 @@ export class QaCycleController {
   async plan(actor: SessionPrincipal, input: QaPlanInput) {
     await this.requireReadTask(actor, input);
     return this.deps.content.plan(input);
+  }
+
+  async bugs(actor: SessionPrincipal, input: QaPlanInput) {
+    await this.requireReadTask(actor, input);
+    return this.deps.content.bugs(input);
   }
 
   private async requireReadTask(actor: SessionPrincipal, input: QaScope) {

@@ -28,4 +28,15 @@ describe("QaImageCapture", () => {
     expect(records[0]).toMatchObject({ failure: "not_image", content: null, contentType: null, byteSize: null });
     expect(result.images[0]).toMatchObject({ failure: "not_image", imageId: "image-0" });
   });
+
+  it("V-05e marks a bug image path that escapes the checkout as outside", async () => {
+    const { service, files, records } = captureFor(PNG);
+    const result = await service.capture({
+      ...INPUT,
+      sources: [{ path: "docs/qa/bugs/BUG-20261130-example.md", markdown: "![outside](../../../../outside.png)" }],
+    });
+    expect(records[0]).toMatchObject({ sourcePath: "../outside.png", failure: "outside", content: null });
+    expect(files.readBinary).not.toHaveBeenCalled();
+    expect(result.images).toEqual([{ sourcePath: "../outside.png", imageId: "image-0", failure: "outside" }]);
+  });
 });
