@@ -120,6 +120,8 @@ export { taskReviewCycles, taskReviewRounds } from "./schema/tasks/reviewCycles"
 export { taskQaImages } from "./schema/tasks/qaImages";
 export { taskReviewFixBatches, taskReviewFixLabels } from "./schema/tasks/reviewFixBatches";
 export { taskPublications } from "./schema/tasks/publications";
+export { taskManualTestGuides } from "./schema/tasks/manualTestGuides";
+export { taskManualTestTriggerCutoff } from "./schema/tasks/manualTestTriggerCutoff";
 export { taskAcceptanceCriteria } from "./schema/tasks/acceptanceCriteria";
 export { localMachines, localPairings, localProjectLinks } from "./schema/localMachines";
 export { localCommandEvents, localCommands } from "./schema/localCommands";
