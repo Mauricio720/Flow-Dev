@@ -70,7 +70,7 @@ export const DIRECT_REVIEW_SCRIPT: SessionScriptStep[] = [
   { kind: "end_turn" },
 ];
 
-export type ScriptPurpose = "route" | "review" | "review_execute" | "qa" | "qa_execute";
+export type ScriptPurpose = "route" | "review" | "review_execute" | "qa" | "qa_execute" | "manual_test";
 
 export async function writeSessionScript(clonePath: string, steps: SessionScriptStep[], purpose?: ScriptPurpose) {
   await mkdir(sessionScriptDirectory, { recursive: true });
