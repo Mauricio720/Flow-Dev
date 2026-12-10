@@ -24,7 +24,7 @@ export const EVENT_LABEL: Record<TerminalEventKind, (summary: string) => string>
   command: (summary) => `Rodou: ${summary}`,
   waiting: () => SESSION_STATUS_LABEL.waiting,
   attention: (summary) => `Pediu atenção: ${summary}`,
-  ended: (summary) => (summary ? `Encerrada: ${summary}` : SESSION_STATUS_LABEL.ended),
+  ended: () => SESSION_STATUS_LABEL.ended,
 };
 
 export function hiddenEventsNote(count: number) {

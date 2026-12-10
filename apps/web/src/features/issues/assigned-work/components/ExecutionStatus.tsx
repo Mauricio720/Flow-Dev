@@ -1,7 +1,7 @@
 import { formatMoment, formatTimeOfDay } from "@/lib/tasks/formatMoment";
 import type { ExecutionSession } from "../executionContract";
 import { SILENT_SINCE_PREFIX } from "../executionCopy";
-import { sessionStatusLabel } from "../executionModel";
+import { presentedStatus, sessionStatusLabel } from "../executionModel";
 
 type Props = { session: ExecutionSession; reader: boolean };
 
@@ -10,7 +10,7 @@ const STATUS_INK: Record<ExecutionSession["status"], string> = { opening: "text-
 export function ExecutionStatus({ session, reader }: Props) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-      <p aria-live="polite" className={`text-[15px] font-semibold [overflow-wrap:anywhere] ${STATUS_INK[session.status]}`}>
+      <p aria-live="polite" className={`text-[15px] font-semibold [overflow-wrap:anywhere] ${STATUS_INK[presentedStatus(session)]}`}>
         {sessionStatusLabel(session, { reader })}
         {session.status === "ended" && session.endedAt && <> · <time dateTime={session.endedAt} className="font-mono text-sm font-normal tabular-nums" suppressHydrationWarning>{formatMoment(session.endedAt)}</time></>}
       </p>
