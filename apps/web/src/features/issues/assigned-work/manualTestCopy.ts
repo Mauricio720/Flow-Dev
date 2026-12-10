@@ -1,0 +1,31 @@
+export const MANUAL_TEST_STAGE_LABEL = "Teste manual da feature";
+export const MANUAL_TEST_SUB_TABS_LABEL = "Seções do Teste manual";
+export const MANUAL_TEST_LOCAL_LABEL = "Teste local";
+export const MANUAL_TEST_PRODUCTION_LABEL = "Produção";
+export const MANUAL_TEST_LOADING = "Carregando as instruções de teste…";
+export const MANUAL_TEST_GENERATING_HEADLINE = "Gerando as instruções de teste";
+export const MANUAL_TEST_NOT_READY = "As instruções ainda não estão prontas.";
+export const MANUAL_TEST_REGENERATING = "Gerando uma nova versão das instruções";
+export const MANUAL_TEST_REASON_FALLBACK = "motivo não informado";
+export const MANUAL_TEST_NOTHING = "Nada";
+export const MANUAL_TEST_PREPARE_HEADING = "Preparar";
+export const MANUAL_TEST_WHAT_HEADING = "O que testar";
+export const MANUAL_TEST_HOW_HEADING = "Como testar";
+export const MANUAL_TEST_PRODUCTION_SECTION = "Produção";
+export const MANUAL_TEST_PRODUCTION_PARTS = ["Variáveis de ambiente", "Migrations", "Pacotes", "Outros"] as const;
+export const MANUAL_TEST_STEPS_LABEL = "Passos de preparo";
+export const MANUAL_TEST_NO_PREPARE = "As instruções não trouxeram passos de preparo automáticos.";
+export const OPEN_FOR_TEST_LABEL = "Abrir para testar";
+export const MANUAL_TEST_FOLDER_MISSING = "A pasta do trabalho não existe mais nesta máquina.";
+export const MANUAL_TEST_OPEN_FAILED = "Não foi possível abrir o projeto para testar agora. Tente de novo.";
+export const MANUAL_TEST_LOAD_FAILED = "Não foi possível carregar as instruções de teste agora. Tentaremos de novo.";
+
+const TRAILING_PERIOD = /\.$/;
+const withoutPeriod = (reason: string) => reason.replace(TRAILING_PERIOD, "");
+
+export const manualTestReady = (when: string) => `Instruções prontas · geradas em ${when}`;
+export const manualTestFailedHeadline = (reason: string) => `A geração falhou: ${reason}`;
+export const manualTestFailedWithVersion = (reason: string, when: string) => `A última geração falhou: ${withoutPeriod(reason)}. Mostrando a versão de ${when}.`;
+export const manualTestFailedNoVersion = (reason: string) => `A geração falhou: ${withoutPeriod(reason)}. As instruções serão geradas de novo depois da próxima correção na Revisão ou no QA, ou quando a execução for concluída de novo.`;
+export const manualTestOpened = (url: string) => `Terminal aberto. O navegador abre quando ${url} responder.`;
+export const MANUAL_TEST_OPENED_NO_URL = "Terminal aberto.";

@@ -9,6 +9,7 @@ Esta árvore guarda jornadas e cenários de uso real do Flow Dev. Os relatórios
 - `WORK`: fila e acompanhamento de trabalho atribuído.
 - `AUTH`: entrada e retorno ao app depois de perder a sessão.
 - `NOTI`: notificações por e-mail (endereço, preferências, desativação e e-mails das etapas).
+- `TEST`: aba Teste manual do trabalho (instruções geradas, Produção e Abrir para testar).
 
 ## Pontos de entrada
 
@@ -35,3 +36,13 @@ Capturas ficam em `docs/qa/evidence/<data>-<escopo>/` e são ignoradas pelo Git.
 ## Mapeamento conservador de falhas
 
 O relatório da skill de execução não define `Fail` entre os seis estados da matriz, embora use esse nome nas regras de fechamento. Enquanto a skill mantiver esse enum, uma falha não corrigida na sessão fica como `Blocked (human decision)` na matriz, com o bug e a decisão necessária descritos na linha e no relatório. O cenário correspondente permanece `qa_status: fail`, ligado a um bug `open` e `fix_status: pending`. Nunca converta essa falha em `Pass` ou `Skipped`. Use `Fixed` só depois da correção governada e de reteste aprovado; registre então `qa_status: pass`, `fix_status: fixed` e `retest_status: pass`.
+
+## Ambiente das sessões da aba Teste manual (`TEST`)
+
+Também usam o ambiente E2E do próprio worktree (porta 3100), como as sessões `NOTI`:
+
+- `pnpm --dir apps/web e2e:prepare` escreve em `apps/web/.env.e2e` a variável `FLOW_DEV_E2E_DESKTOP_LAUNCHER_LOG`. Com ela, "Abrir para testar" não abre janela nenhuma: o lançador dublê grava uma linha JSON (`folder`, `steps`, `url`) nesse arquivo. É a evidência do clique.
+- A sessão de geração é o roteiro falso de sessão: `writeSessionScript(<pasta do clone>, <passos>, "manual_test")`. Os roteiros prontos ficam em `apps/web/e2e/fixtures/manualTestSeed.ts` (`COMPLETE_LAST_TASK`, `MANUAL_TEST_SESSION`). Para os estados de falha, troque o relatório do roteiro: sem arquivo, sem uma seção, maior que 100 KB, ou com bloco de preparo inválido.
+- O trabalho vem de `workSeed.approvedWork` + `workSeed.taskSet` e a pasta do clone de `createGitRepository`, ligada em Configurações → "Pasta do clone" (ver `apps/web/e2e/manual-test.spec.ts`).
+- O terminal real (gnome-terminal), o VS Code e o navegador padrão abrindo na URL só existem no desktop da operadora: `TEST-open-project-real-desktop` fica com uma pessoa (`blocked-verify`) se a sessão não tiver display.
+- Prova de viabilidade em 2026-12-10: `pnpm --dir apps/web test:e2e e2e/manual-test.spec.ts` passou (V-13, Chromium, 1 passed).

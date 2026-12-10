@@ -1,6 +1,6 @@
 import type { ExecutionSession } from "./executionContract";
 import { executionTabState, isFinalSession } from "./executionModel";
-import { PLANNING_TAB_ID, PUBLICATION_TAB_ID, QA_TAB_ID, REVIEW_TAB_ID, SPEC_TAB_ID, TASKS_TAB_ID, type StageTab } from "./stageTabs";
+import { MANUAL_TEST_TAB_ID, PLANNING_TAB_ID, PUBLICATION_TAB_ID, QA_TAB_ID, REVIEW_TAB_ID, SPEC_TAB_ID, TASKS_TAB_ID, type StageTab } from "./stageTabs";
 
 type SessionPurpose = ExecutionSession["purpose"];
 
@@ -17,6 +17,7 @@ const TAB_PURPOSES: Record<string, readonly SessionPurpose[]> = {
   [REVIEW_TAB_ID]: REVIEW_PURPOSES,
   [QA_TAB_ID]: QA_PURPOSES,
   [PUBLICATION_TAB_ID]: ["publish"],
+  [MANUAL_TEST_TAB_ID]: ["manual_test"],
 };
 
 const PURPOSE_TABS: Partial<Record<SessionPurpose, readonly string[]>> = {

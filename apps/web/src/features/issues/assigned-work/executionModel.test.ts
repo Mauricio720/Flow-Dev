@@ -43,6 +43,18 @@ describe("execution model", () => {
     expect(sessionStatusLabel(sessionOf({ status: "unconfirmed" }), { reader: false })).toBe("Não confirmada: o Flow Dev não recebeu sinal do Claude. Confira a janela do terminal.");
   });
 
+  it("never treats a manual test session waiting to be closed as waiting for the operator", () => {
+    const session = sessionOf({ status: "waiting", purpose: "manual_test" });
+    expect(executionTabState(session)).toBe("current");
+    expect(sessionStatusLabel(session, { reader: false })).toBe("Em andamento");
+    expect(sessionStatusLabel(session, { reader: true })).toBe("Em andamento");
+    expect(executionTabState(sessionOf({ status: "asking", purpose: "manual_test" }))).toBe("yours");
+  });
+
+  it.each(["other", "completed", "logout", "prompt_input_exit", ""])("keeps the agent end reason code %j out of the ended event", (summary) => {
+    expect(eventLabel(eventOf({ kind: "ended", summary }))).toBe("Encerrada");
+  });
+
   it("builds the verb of each event from its kind", () => {
     expect(eventLabel(eventOf({ kind: "file_edit", summary: "src/a.ts" }))).toBe("Editou src/a.ts");
     expect(eventLabel(eventOf({ kind: "command", summary: "pnpm test" }))).toBe("Rodou: pnpm test");

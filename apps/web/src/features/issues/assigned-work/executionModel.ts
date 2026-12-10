@@ -11,6 +11,10 @@ const FINAL_STATUSES: readonly TerminalSessionStatus[] = ["ended", "launch_faile
 const TAB_STATE: Record<TerminalSessionStatus, StageTabState> = { opening: "current", running: "current", waiting: "yours", asking: "yours", interrupted: "yours", unconfirmed: "failed", ended: "done", launch_failed: "failed" };
 const TIMELINE_STATE: Record<TerminalSessionStatus, TimelineState> = { opening: "current", running: "current", waiting: "current", asking: "current", interrupted: "current", unconfirmed: "failed", ended: "done", launch_failed: "failed" };
 
+export function presentedStatus({ purpose, status }: ExecutionSession): TerminalSessionStatus {
+  return purpose === "manual_test" && status === "waiting" ? "running" : status;
+}
+
 export function latestSession(detail: TaskDetail): ExecutionSession | null {
   return detail.execution.sessions[0] ?? null;
 }
@@ -24,17 +28,17 @@ export function hasActiveSession(detail: TaskDetail): boolean {
 }
 
 export function executionTabState(session: ExecutionSession): StageTabState {
-  return TAB_STATE[session.status];
+  return TAB_STATE[presentedStatus(session)];
 }
 
 export function executionTimelineState(session: ExecutionSession): TimelineState {
-  return TIMELINE_STATE[session.status];
+  return TIMELINE_STATE[presentedStatus(session)];
 }
 
 const READER_WAITING_STATUSES: readonly TerminalSessionStatus[] = ["waiting", "asking"];
 
 export function awaitsOperatorAnswer(session: ExecutionSession): boolean {
-  return READER_WAITING_STATUSES.includes(session.status);
+  return READER_WAITING_STATUSES.includes(presentedStatus(session));
 }
 
 export function sessionStatusLabel(session: ExecutionSession, options: { reader: boolean }): string {
@@ -44,7 +48,7 @@ export function sessionStatusLabel(session: ExecutionSession, options: { reader:
 
 export function sessionShortLabel(session: ExecutionSession, options: { reader: boolean }): string {
   if (awaitsOperatorAnswer(session) && options.reader) return READER_WAITING_LABEL;
-  return SESSION_STATUS_LABEL[session.status];
+  return SESSION_STATUS_LABEL[presentedStatus(session)];
 }
 
 export function eventLabel(event: ExecutionEvent, options: { reader: boolean } = { reader: false }): string {
