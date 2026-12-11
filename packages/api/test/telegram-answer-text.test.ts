@@ -21,6 +21,7 @@ describe("Telegram answer text", () => {
     const flow = await answerFixture({ questions: [question] });
     await flow.runText("CSV", undefined, 1);
     expect(flow.fake.sentMessages()).toContainEqual(expect.objectContaining({ text: "Para responder, toque num botão ou responda à mensagem da pergunta." }));
+    expect(flow.fake.sentMessages().find((message) => message.text === "Para responder, toque num botão ou responda à mensagem da pergunta.")).not.toHaveProperty("parse_mode");
     expect((await new DrizzleSessionRequestDao(flow.world.setup.database).findById(flow.request.id))?.status).toBe("pending");
     await flow.fake.stop();
   });
@@ -29,6 +30,7 @@ describe("Telegram answer text", () => {
     const flow = await answerFixture({ questions: [question] });
     await flow.runText("x".repeat(2_001), 77, 1);
     expect(flow.fake.sentMessages()).toContainEqual(expect.objectContaining({ text: "A resposta excede o limite de caracteres permitido" }));
+    expect(flow.fake.sentMessages().find((message) => message.text === "A resposta excede o limite de caracteres permitido")).not.toHaveProperty("parse_mode");
     expect(await flow.messages.findById(flow.rows[0]!.id)).toMatchObject({ state: "open", draft: { labels: [] } });
     expect((await new DrizzleSessionRequestDao(flow.world.setup.database).findById(flow.request.id))?.status).toBe("pending");
     await flow.fake.stop();

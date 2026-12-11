@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
@@ -15,7 +15,7 @@ describe("V-12e the channel grid", () => {
     render(<NotificationsPage initial={connectedTelegram()} />);
     expect(screen.getAllByRole("columnheader").map((header) => header.textContent)).toEqual(["Aviso", "E-mail", "App", "Telegram"]);
     expect(screen.getAllByRole("rowheader").map((header) => header.textContent)).toEqual(["Receber avisos", ...GROUPS]);
-    expect(screen.getAllByRole("switch")).toHaveLength(12);
+    expect(within(screen.getByRole("region", { name: "Quais avisos receber" })).getAllByRole("switch")).toHaveLength(12);
     expect(cell("Telegram, Etapa concluída").disabled).toBe(false);
   });
 

@@ -21,6 +21,19 @@ describe("TelegramBotClient", () => {
     expect(server.calls()).toMatchObject([{ method: "POST", path: `/bot${TOKEN}/sendMessage`, body: { chat_id: 42, text: "Escolha", reply_markup: { inline_keyboard: [[{ text: "CSV", callback_data: "a:request:0" }]] } } }]);
   });
 
+  it("V-03a sends HTML parse mode only when requested", async () => {
+    const { server, client } = await fake();
+    await client.sendMessage({ chatId: 42, text: "<b>aviso</b>", format: "html" });
+    await client.sendMessage({ chatId: 42, text: "aviso" });
+    expect(server.calls().map((call) => call.body.parse_mode)).toEqual(["HTML", undefined]);
+  });
+
+  it("V-03a sends HTML parse mode when editing a message", async () => {
+    const { server, client } = await fake();
+    await client.editMessageText({ chatId: 42, messageId: 77, text: "<b>feito</b>", format: "html" });
+    expect(server.editedMessages()).toEqual([{ chat_id: 42, message_id: 77, text: "<b>feito</b>", parse_mode: "HTML" }]);
+  });
+
   it("edits a message with a serialized inline keyboard", async () => {
     const { server, client } = await fake();
     await client.editMessageText({ chatId: 42, messageId: 77, text: "Escolha", buttons });
@@ -41,6 +54,14 @@ describe("TelegramBotClient", () => {
     const { server, client } = await fake();
     server.failNext("sendMessage", status);
     await expect(client.sendMessage({ chatId: 42, text: "x" })).rejects.toMatchObject({ failure: { code, transient: false } });
+  });
+
+  it("V-03e maps Telegram entity parsing errors to non-transient bad_format", async () => {
+    const { server, client } = await fake();
+    server.failNext("sendMessage", 400, { ok: false, description: "Bad Request: can't parse entities: Unsupported start tag" });
+    await expect(client.sendMessage({ chatId: 42, text: "<b>quebrado</b>", format: "html" })).rejects.toMatchObject({ failure: { code: "bad_format", transient: false } });
+    server.failNext("sendMessage", 400, { ok: false, description: "Bad Request: chat not found" });
+    await expect(client.sendMessage({ chatId: 42, text: "x" })).rejects.toMatchObject({ failure: { code: "rejected", transient: false } });
   });
 
   it("V-11d maps getUpdates conflict and V-11g never includes the token in errors", async () => {

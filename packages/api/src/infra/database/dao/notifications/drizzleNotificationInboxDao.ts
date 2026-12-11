@@ -19,6 +19,10 @@ export class DrizzleNotificationInboxDao implements NotificationInboxDao, Notifi
     const [result] = await this.database.select({ count: sql<number>`count(*)::int` }).from(notificationInbox).where(and(unreadOf(userId), gte(notificationInbox.createdAt, since)));
     return result?.count ?? 0;
   }
+  async latestUnread(userId: string, since: Date) {
+    const [row] = await this.database.select().from(notificationInbox).where(and(unreadOf(userId), gte(notificationInbox.createdAt, since))).orderBy(desc(notificationInbox.createdAt), desc(notificationInbox.id)).limit(1);
+    return row ? row as NotificationInboxRecord : null;
+  }
   async markRead({ userId, id, at }: { userId: string; id: string; at: Date }) {
     const owned = and(eq(notificationInbox.userId, userId), eq(notificationInbox.id, id));
     const updated = await this.database.update(notificationInbox).set({ readAt: at }).where(and(owned, isNull(notificationInbox.readAt))).returning({ id: notificationInbox.id });

@@ -2,7 +2,7 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useRouter } from "next/navigation";
 import { describe, expect, it, vi } from "vitest";
-import { inboxItemOf } from "@/test/notifications";
+import { inboxItemOf, unreadSummaryOf } from "@/test/notifications";
 import { inboxBellLabel } from "../notificationsCopy";
 import { trpc } from "@/lib/trpc/client";
 import { NotificationBell } from "./NotificationBell";
@@ -13,7 +13,7 @@ const markRead = vi.mocked(trpc.notifications.inbox.markRead.mutate);
 const markAllRead = vi.mocked(trpc.notifications.inbox.markAllRead.mutate);
 
 async function renderBell(count: number) {
-  unreadCount.mockResolvedValue({ count });
+  unreadCount.mockResolvedValue(unreadSummaryOf(count));
   render(<NotificationBell />);
   return screen.findByRole("button", { name: inboxBellLabel(count) });
 }
@@ -31,7 +31,7 @@ describe("V-05i the bell counter", () => {
 
   it("asks again every 15 seconds", async () => {
     vi.useFakeTimers();
-    unreadCount.mockResolvedValueOnce({ count: 0 }).mockResolvedValue({ count: 2 });
+    unreadCount.mockResolvedValueOnce(unreadSummaryOf(0)).mockResolvedValue(unreadSummaryOf(2));
     render(<NotificationBell />);
     await act(async () => { await vi.advanceTimersByTimeAsync(14_999); });
     expect(unreadCount).toHaveBeenCalledTimes(1);
@@ -66,7 +66,7 @@ describe("V-05k the items", () => {
     expect(item.textContent).toContain("Alpha");
     expect(item.textContent).toContain("agora");
     expect(item.textContent).not.toContain("Resolvido");
-    unreadCount.mockResolvedValue({ count: 0 });
+    unreadCount.mockResolvedValue(unreadSummaryOf(0));
     await user.click(item);
     expect(markRead).toHaveBeenCalledWith({ id: "item-1" });
     expect(useRouter().push).toHaveBeenCalledWith("/projects/p1/work/t1");

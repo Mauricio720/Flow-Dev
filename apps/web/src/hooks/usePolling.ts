@@ -4,9 +4,11 @@ import { useEffect, useEffectEvent } from "react";
 
 const VISIBLE_STATE = "visible";
 
-export function usePolling(poll: () => void, intervalMs: number | null) {
+type PollingOptions = { whenHidden?: boolean };
+
+export function usePolling(poll: () => void, intervalMs: number | null, { whenHidden = false }: PollingOptions = {}) {
   const recheck = useEffectEvent(() => {
-    if (document.visibilityState === VISIBLE_STATE) poll();
+    if (whenHidden || document.visibilityState === VISIBLE_STATE) poll();
   });
   useEffect(() => {
     if (intervalMs === null) return;
