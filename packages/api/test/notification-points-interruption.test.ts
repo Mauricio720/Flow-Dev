@@ -57,6 +57,8 @@ describe("session interruption notification points", () => {
     const rows = await recordedDeliveries(world.setup.database);
     expect(rows.map((row) => row.kind)).toEqual(["EV-20"]);
     expect(rows[0]!.content.detail).toEqual({ kind: "text", text: "Limite de uso da conta Pessoal atingido. Libera às 20:30; tente de novo depois disso ou use outra conta." });
+    const notes = await world.setup.database.select({ content: taskTerminalMessages.content }).from(taskTerminalMessages).where(eq(taskTerminalMessages.sessionId, id));
+    expect(notes.map((note) => note.content)).toContain("Limite de uso da conta Pessoal atingido. Libera às 20:30; tente de novo depois disso ou use outra conta.");
   });
 
   it("V-02c records EV-21 without detail when a session crashes for another reason", async () => {

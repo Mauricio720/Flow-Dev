@@ -5,6 +5,7 @@ import { taskReviewCycles } from "../../schema/tasks/reviewCycles";
 import { taskPublications } from "../../schema/tasks/publications";
 import { taskTerminalRequests } from "../../schema/tasks/sessionInteraction";
 import { taskTerminalSessions } from "../../schema/tasks/terminal";
+import { taskManualTestGuides } from "../../schema/tasks/manualTestGuides";
 
 export class NotificationChannelRelevanceReads {
   constructor(private readonly database: Database) {}
@@ -30,6 +31,13 @@ export class NotificationChannelRelevanceReads {
     if (!row) return false;
     const [newSession] = await this.database.select({ id: taskTerminalSessions.id }).from(taskTerminalSessions).where(and(eq(taskTerminalSessions.taskId, taskId), ne(taskTerminalSessions.id, id), gt(taskTerminalSessions.openedAt, row.openedAt))).limit(1);
     return !newSession;
+  }
+  async manualTestGuideCurrent(id: unknown, taskId: string) {
+    if (typeof id !== "string") return false;
+    const [row] = await this.database.select({ createdAt: taskManualTestGuides.createdAt }).from(taskManualTestGuides).where(and(eq(taskManualTestGuides.id, id), eq(taskManualTestGuides.state, "ready"))).limit(1);
+    if (!row) return false;
+    const [newGuide] = await this.database.select({ id: taskManualTestGuides.id }).from(taskManualTestGuides).where(and(eq(taskManualTestGuides.taskId, taskId), ne(taskManualTestGuides.id, id), gt(taskManualTestGuides.createdAt, row.createdAt))).limit(1);
+    return !newGuide;
   }
   private async sessionAsking(id: unknown) {
     if (typeof id !== "string") return false;

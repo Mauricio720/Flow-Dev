@@ -16,7 +16,7 @@ export function buildManualTestGuideStep(parts: WorkerParts) {
   const guides = new DrizzleManualTestGuideDao(parts.database);
   const sessions = new DrizzleTerminalSessionDao(parts.database);
   const service = buildManualTestGuideService(parts, guides, sessions);
-  return new ManualTestGuideStep({ guides, sessions: parts.reviewCycles, controls: parts.control, files: new FsManualTestReportFiles(), log: new ManualTestLog(parts.log), hostId: parts.identity.hostId, now: parts.now, launchNext: (taskId) => service.launchNext(taskId) });
+  return new ManualTestGuideStep({ guides, sessions: parts.reviewCycles, controls: parts.control, files: new FsManualTestReportFiles(), log: new ManualTestLog(parts.log), hostId: parts.identity.hostId, now: parts.now, launchNext: (taskId) => service.launchNext(taskId), notifications: parts.notifications });
 }
 
 export function buildManualTestGuideService(parts: WorkerParts, guides = new DrizzleManualTestGuideDao(parts.database), sessions = new DrizzleTerminalSessionDao(parts.database)) {

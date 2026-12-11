@@ -45,6 +45,7 @@ export class DrizzleNotificationRelevanceDao implements NotificationRelevanceDao
       case "EV-19": return this.channelReads.qaState(reference(delivery, "cycleId"), "failed");
       case "EV-20": return this.channelReads.sessionEventCurrent(reference(delivery, "sessionId"), delivery.taskId, LIMIT_STOPPED_STATUSES);
       case "EV-21": return this.channelReads.sessionEventCurrent(reference(delivery, "sessionId"), delivery.taskId, ["interrupted"]);
+      case "EV-22": return this.channelReads.manualTestGuideCurrent(reference(delivery, "guideId"), delivery.taskId);
       default: return false;
     }
   }

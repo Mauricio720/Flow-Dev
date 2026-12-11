@@ -6,15 +6,16 @@ describe("notification catalog", () => {
     expect(NOTIFICATION_CATALOG["EV-02"]).toEqual({ group: "waiting", subject: "o agente fez uma pergunta", action: "Responda à pergunta no trabalho." });
   });
   it("maps every event code exactly once", () => {
-    expect(Object.keys(NOTIFICATION_CATALOG)).toEqual(Array.from({ length: 21 }, (_, index) => `EV-${String(index + 1).padStart(2, "0")}`));
+    expect(Object.keys(NOTIFICATION_CATALOG)).toEqual(Array.from({ length: 22 }, (_, index) => `EV-${String(index + 1).padStart(2, "0")}`));
   });
-  it("maps the new QA and session events to their specified groups and subjects", () => {
+  it("maps the new QA, session and manual test events to their specified groups and subjects", () => {
     expect(Object.fromEntries(Object.entries(NOTIFICATION_CATALOG).slice(16).map(([code, event]) => [code, { group: event.group, subject: event.subject }]))).toEqual({
       "EV-17": { group: "completed", subject: "o QA aprovou o trabalho" },
       "EV-18": { group: "waiting", subject: "o QA terminou com ressalvas" },
       "EV-19": { group: "failures", subject: "o QA falhou" },
       "EV-20": { group: "failures", subject: "a conta de IA atingiu o limite de uso" },
       "EV-21": { group: "failures", subject: "a sessão foi interrompida" },
+      "EV-22": { group: "completed", subject: "as instruções de teste manual estão prontas" },
     });
   });
 });

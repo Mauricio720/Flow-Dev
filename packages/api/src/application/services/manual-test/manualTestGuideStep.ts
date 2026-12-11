@@ -4,10 +4,12 @@ import type { SessionControlDao } from "../../terminal/sessionInteractionPorts";
 import type { TickStep } from "../terminal/sessionTickStep";
 import type { ManualTestReportFiles } from "../../manual-test/manualTestReportFiles";
 import type { ManualTestLog } from "./manualTestLog";
+import type { WorkNotificationRecorder } from "../notifications/workNotificationRecorder";
 import { manualTestSessionOutcome } from "./manualTestSessionOutcome";
 
 const SESSION_ATTACH_TIMEOUT_MS = 5 * 60 * 1000;
 const SESSION_ATTACH_TIMEOUT_MESSAGE = "Não foi possível abrir a sessão de teste manual.";
+const GUIDE_READY_EVENT = "EV-22";
 
 type ManualTestGuideStepDeps = {
   guides: Pick<ManualTestGuideDao, "listGeneratingByHost" | "finishReady" | "finishFailed">;
@@ -16,6 +18,7 @@ type ManualTestGuideStepDeps = {
   files: ManualTestReportFiles;
   log: ManualTestLog;
   launchNext(taskId: string): Promise<unknown>;
+  notifications?: WorkNotificationRecorder;
   hostId: string;
   now: () => Date;
 };
@@ -60,6 +63,11 @@ export class ManualTestGuideStep implements TickStep {
     await this.deps.files.remove({ folder, guideId: guide.id });
     if (guide.sessionId) await this.deps.controls.requestEnd(guide.sessionId, at);
     this.deps.log.finished({ guide, state: outcome.state, reason: outcome.reason, at });
+    if (outcome.state === "ready") await this.notifyReady(guide);
     await this.deps.launchNext(guide.taskId);
+  }
+
+  private async notifyReady(guide: ManualTestGuideRecord) {
+    await this.deps.notifications?.record({ code: GUIDE_READY_EVENT, projectId: guide.projectId, taskId: guide.taskId, occurrence: guide.id, refs: { guideId: guide.id } });
   }
 }

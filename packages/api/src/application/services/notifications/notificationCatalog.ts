@@ -1,4 +1,4 @@
-export type NotificationEventCode = "EV-01" | "EV-02" | "EV-03" | "EV-04" | "EV-05" | "EV-06" | "EV-07" | "EV-08" | "EV-09" | "EV-10" | "EV-11" | "EV-12" | "EV-13" | "EV-14" | "EV-15" | "EV-16" | "EV-17" | "EV-18" | "EV-19" | "EV-20" | "EV-21";
+export type NotificationEventCode = "EV-01" | "EV-02" | "EV-03" | "EV-04" | "EV-05" | "EV-06" | "EV-07" | "EV-08" | "EV-09" | "EV-10" | "EV-11" | "EV-12" | "EV-13" | "EV-14" | "EV-15" | "EV-16" | "EV-17" | "EV-18" | "EV-19" | "EV-20" | "EV-21" | "EV-22";
 export type NotificationGroup = "waiting" | "completed" | "failures";
 export const NOTIFICATION_GROUPS: NotificationGroup[] = ["waiting", "completed", "failures"];
 export const NOTIFICATION_CATALOG: Record<NotificationEventCode, { group: NotificationGroup; subject: string; action: string }> = {
@@ -23,4 +23,5 @@ export const NOTIFICATION_CATALOG: Record<NotificationEventCode, { group: Notifi
   "EV-19": { group: "failures", subject: "o QA falhou", action: "Revise o QA e retome o trabalho." },
   "EV-20": { group: "failures", subject: "a conta de IA atingiu o limite de uso", action: "Consulte o limite de uso no trabalho." },
   "EV-21": { group: "failures", subject: "a sessão foi interrompida", action: "Verifique a sessão no trabalho." },
+  "EV-22": { group: "completed", subject: "as instruções de teste manual estão prontas", action: "Siga as instruções na aba Teste manual." },
 };
