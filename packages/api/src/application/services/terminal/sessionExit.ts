@@ -32,8 +32,13 @@ export class SessionExitHandling {
   async handle(session: TerminalSessionRecord, outcome: RuntimeExit) {
     this.deps.registry.delete(session.id);
     this.deps.log.info("exited", { sessionId: session.id, kind: outcome.kind, ...accountLogField(session) });
-    if (outcome.kind === "failed") await this.deps.sessions.markLaunchFailed(session.id, outcome.limit ? await this.limitReason(session, outcome.detail) : outcome.detail || LAUNCH_FAILURE_FALLBACK);
+    if (outcome.kind === "failed") await this.failLaunch(session, outcome.limit ? await this.limitReason(session, outcome.detail) : outcome.detail || LAUNCH_FAILURE_FALLBACK);
     if (outcome.kind === "crashed") await this.interrupt(session, outcome.limit ? await this.limitReason(session, outcome.detail) : undefined);
+  }
+
+  private async failLaunch(session: TerminalSessionRecord, reason: string) {
+    await this.deps.sessions.markLaunchFailed(session.id, reason);
+    await this.deps.messages.insertSystemMessage({ sessionId: session.id, content: reason, occurredAt: this.deps.now() });
   }
 
   private async interrupt(session: TerminalSessionRecord, note?: string) {
