@@ -8,8 +8,9 @@ import { failReviewTurn } from "./reviewStepTurnFailure";
 import { logStageRead } from "./reviewLog";
 import { recordReviewFailure, recordReviewOutcome } from "./reviewNotification";
 import type { WorkNotificationRecorder } from "../notifications/workNotificationRecorder";
+import type { CaveatsAutoFix } from "./caveatsAutoFix";
 
-export type QaStepTurnDeps = CycleTurnDeps & { notifications?: WorkNotificationRecorder };
+export type QaStepTurnDeps = CycleTurnDeps & { notifications?: WorkNotificationRecorder; autoFix?: Pick<CaveatsAutoFix, "request"> };
 
 export class QaStepTurn {
   constructor(private readonly deps: QaStepTurnDeps) {}
@@ -36,7 +37,8 @@ export class QaStepTurn {
     const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: next.state, stepRole: next.role, round: next.round, stepStartedAt: waits ? null : at, endedBy: next.ends ? null : undefined, endedAt: next.ends ? at : undefined, failure: null } });
     if (!updated) return;
     const report = loaded.reportVersionId ? await this.deps.cycles.reportContentVersion(loaded.reportVersionId) : null;
-    await recordReviewOutcome({ notifications: this.deps.notifications, cycle, state: next.state, round: next.round, detail: report ?? undefined });
+    const autoFixed = (await this.deps.autoFix?.request({ cycle: updated, report, at })) ?? false;
+    if (!autoFixed) await recordReviewOutcome({ notifications: this.deps.notifications, cycle, state: next.state, round: next.round, detail: report ?? undefined });
     logStageRead(this.deps.log, { cycle, role: cycle.stepRole, sessionId: cycle.reviewSessionId!, stage: loaded.stage, reportPath: loaded.reportPath, at });
     if (next.state === "executing") await handoverExecution(this.deps, { cycle: updated, reportPath: loaded.reportPath, at });
     if (next.ends) await this.deps.finisher.finish(updated, at);

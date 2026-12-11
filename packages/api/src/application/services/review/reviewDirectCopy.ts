@@ -15,5 +15,5 @@ export function directReviewInitial(basis: Exclude<ReviewBasis, "tasks">): strin
 }
 
 export function directReviewContinuation(basis: Exclude<ReviewBasis, "tasks">): string {
-  return `A execução terminou as correções. Revise de novo ${CHANGES} com a mesma skill, conferindo as correções e tudo o que elas tocaram, contra ${CONTRACT[basis]} Salve um relatório novo em {reportFolder}/ e atualize {documento} como na primeira vez.`;
+  return `A execução terminou as correções. Revise de novo ${CHANGES} com a mesma skill, conferindo as correções, o registro de correções ao lado do relatório anterior e tudo o que as correções tocaram, contra ${CONTRACT[basis]} Salve um relatório novo em {reportFolder}/ e atualize {documento} como na primeira vez.`;
 }

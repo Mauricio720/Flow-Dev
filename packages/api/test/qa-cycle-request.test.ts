@@ -46,7 +46,7 @@ describe("tasks.qa request", () => {
     const replacement = sessions.find((session) => session.id === retried!.executeSessionId)!;
     expect(replacement).toMatchObject({ purpose: "qa_execute", requestKey: reviewOpenRequestKey({ cycleId: world.qaCycle.id, role: "execute", attempt: 2 }) });
     expect(replacement.id).not.toBe(before!.executeSessionId);
-    expect(await world.harness.context.readPrompt(replacement.id)).toBe(`Corrija os bugs abertos do relatório de QA ${REPORT_PATH}, do maior impacto para o menor, com um teste de regressão por correção (falha antes, passa depois), e rode a suíte automatizada do projeto antes de terminar. Não altere docs/qa/. Não faça commit, push nem PR sem eu pedir. Ao terminar, grave a linha "etapa: qa" em docs/specs/login/qa/etapa.md.`);
+    expect(await world.harness.context.readPrompt(replacement.id)).toBe(`Corrija os bugs abertos do relatório de QA ${REPORT_PATH}, do maior impacto para o menor, com um teste de regressão por correção (falha antes, passa depois). Corrija cada bug em todas as telas e caminhos que o documento dele cita e confira pelos passos de reprodução dele que o resultado esperado aparece; não termine com um bug aberto sem dizer na sua resposta final por que ele não foi corrigido. Rode a suíte automatizada do projeto antes de terminar. Não altere docs/qa/. Não faça commit, push nem PR sem eu pedir. Ao terminar, grave a linha "etapa: qa" em docs/specs/login/qa/etapa.md.`);
   });
 
   it("retries execution in the live session and advances to the next QA round", async () => {
@@ -61,7 +61,7 @@ describe("tasks.qa request", () => {
     expect(failed).toMatchObject({ stepRole: "execute", round: 1 });
     await new DrizzleReviewCycleDao(world.setup.database).requestAction({ cycleId: world.qaCycle.id, revision: failed.revision, action: "retry", by: world.setup.ownerId, at: world.clock.now() });
     await cycle(world);
-    expect(world.runtime.runnerOf(failed.executeSessionId!).received).toContain(`Corrija os bugs abertos do relatório de QA ${REPORT_PATH}, do maior impacto para o menor, com um teste de regressão por correção (falha antes, passa depois), e rode a suíte automatizada do projeto antes de terminar. Não altere docs/qa/. Não faça commit, push nem PR sem eu pedir. Ao terminar, grave a linha "etapa: qa" em docs/specs/login/qa/etapa.md.`);
+    expect(world.runtime.runnerOf(failed.executeSessionId!).received).toContain(`Corrija os bugs abertos do relatório de QA ${REPORT_PATH}, do maior impacto para o menor, com um teste de regressão por correção (falha antes, passa depois). Corrija cada bug em todas as telas e caminhos que o documento dele cita e confira pelos passos de reprodução dele que o resultado esperado aparece; não termine com um bug aberto sem dizer na sua resposta final por que ele não foi corrigido. Rode a suíte automatizada do projeto antes de terminar. Não altere docs/qa/. Não faça commit, push nem PR sem eu pedir. Ao terminar, grave a linha "etapa: qa" em docs/specs/login/qa/etapa.md.`);
     const next = await reachState(world, "reviewing");
     expect(next).toMatchObject({ round: 2, executeSessionId: failed.executeSessionId });
   });
@@ -78,7 +78,7 @@ describe("tasks.qa request", () => {
     const failed = await reachState(world, "failed");
     await new DrizzleReviewCycleDao(world.setup.database).requestAction({ cycleId: world.qaCycle.id, revision: failed.revision, action: "retry", by: world.setup.ownerId, at: world.clock.now() });
     await cycle(world);
-    expect(world.runtime.runnerOf(failed.executeSessionId!).received).toContain(`Corrija o que depende de código nas ressalvas do relatório de QA ${REPORT_PATH} (bugs abertos e "Decisions for a Human" com recomendação), com um teste de regressão por correção, e rode a suíte automatizada do projeto. Não altere docs/qa/. Não faça commit, push nem PR sem eu pedir. Ao terminar, grave "etapa: qa" em docs/specs/login/qa/etapa.md.`);
+    expect(world.runtime.runnerOf(failed.executeSessionId!).received).toContain(`Corrija o que depende de código nas ressalvas do relatório de QA ${REPORT_PATH} (os bugs abertos, conferidos pelos passos de reprodução de cada um), com um teste de regressão por correção, e rode a suíte automatizada do projeto. Não altere docs/qa/. Não faça commit, push nem PR sem eu pedir. Ao terminar, grave "etapa: qa" em docs/specs/login/qa/etapa.md.`);
   });
 });
 

@@ -20,18 +20,21 @@ describe("review cycle prompts", () => {
   });
 
   it("V-03b builds the exact continuation and appends the partial note only to review prompts", () => {
-    expect(reviewContinuation({ folder: FOLDER, partial: false })).toBe(`A execução terminou as correções. Revise de novo a feature com a mesma skill, conferindo as correções e tudo o que elas tocaram. Salve um relatório novo em ${FOLDER}/reviews/ e atualize ${DOCUMENT} como na primeira vez.`);
+    expect(reviewContinuation({ folder: FOLDER, partial: false })).toBe(`A execução terminou as correções. Revise de novo a feature com a mesma skill, conferindo as correções, o registro de correções ao lado do relatório anterior e tudo o que as correções tocaram. Salve um relatório novo em ${FOLDER}/reviews/ e atualize ${DOCUMENT} como na primeira vez.`);
     expect(reviewInitialPrompt({ folder: FOLDER, partial: true })).toBe(`${REVIEW_INITIAL} ${PARTIAL_NOTE}`);
-    expect(reviewContinuation({ folder: FOLDER, partial: true })).toBe(`A execução terminou as correções. Revise de novo a feature com a mesma skill, conferindo as correções e tudo o que elas tocaram. Salve um relatório novo em ${FOLDER}/reviews/ e atualize ${DOCUMENT} como na primeira vez. ${PARTIAL_NOTE}`);
+    expect(reviewContinuation({ folder: FOLDER, partial: true })).toBe(`A execução terminou as correções. Revise de novo a feature com a mesma skill, conferindo as correções, o registro de correções ao lado do relatório anterior e tudo o que as correções tocaram. Salve um relatório novo em ${FOLDER}/reviews/ e atualize ${DOCUMENT} como na primeira vez. ${PARTIAL_NOTE}`);
     expect(executeInitialPrompt({ folder: FOLDER, reportPath: REPORT })).not.toContain(PARTIAL_NOTE);
     expect(executeContinuation({ folder: FOLDER, reportPath: REPORT })).not.toContain(PARTIAL_NOTE);
   });
 
-  it("V-03c builds exact execution and caveats prompts with protected files", () => {
-    const protections = "Não altere a spec nem os relatórios de revisão. Não faça commit, push nem PR sem eu pedir.";
+  it("V-03c builds exact execution and caveats prompts with the fix ledger and protected files", () => {
+    const ledger = `${FOLDER}/reviews/correcoes-004.md`;
+    const rules = `Para cada achado, corrija todos os locais listados em "Onde", crie o teste de regressão que ele pede e rode a "Conferência" dele até ela passar. Registre cada achado em ${ledger} (crie o arquivo se não existir e acrescente ao que já houver) numa linha da tabela | Achado | Status | Teste de regressão | Conferência |, com o status "corrigido" ou "bloqueado: <motivo>" e o comando da conferência com o resultado. Não termine com um achado sem linha nesse registro. Não altere os relatórios de revisão; altere a spec só para registrar o que um achado pedir.`;
+    const protections = `${rules} Não faça commit, push nem PR sem eu pedir.`;
     expect(executeInitialPrompt({ folder: FOLDER, reportPath: REPORT })).toBe(`Corrija os achados do relatório ${REPORT}, na ordem do "Prompt de correção" dele, e rode as verificações que ele pede antes de terminar. ${protections} Ao terminar, grave a linha "etapa: review" em ${DOCUMENT}.`);
-    expect(executeContinuation({ folder: FOLDER, reportPath: REPORT })).toBe(`A revisão reprovou de novo em ${REPORT}. Corrija os achados dele como antes e, ao terminar, grave "etapa: review" em ${DOCUMENT}.`);
-    expect(caveatsPrompt({ folder: FOLDER, reportPath: REPORT })).toBe(`Corrija as ressalvas do relatório ${REPORT} que dependem de código, na ordem do "Prompt de correção" dele, e rode as verificações que ele pede antes de terminar. ${protections} Ao terminar, grave "etapa: review" em ${DOCUMENT}.`);
+    expect(executeContinuation({ folder: FOLDER, reportPath: REPORT })).toBe(`A revisão reprovou de novo em ${REPORT}. Corrija os achados dele como antes, registrando cada um em ${ledger}, e, ao terminar, grave "etapa: review" em ${DOCUMENT}.`);
+    expect(caveatsPrompt({ folder: FOLDER, reportPath: REPORT })).toBe(`Corrija os achados do relatório ${REPORT} que estão no "Prompt de correção" dele, na ordem dele, e rode as verificações que ele pede antes de terminar. ${protections} Ao terminar, grave "etapa: review" em ${DOCUMENT}.`);
+    expect(batchStartPrompt({ reportPath: REPORT, batchNumber: 2 })).toContain(`Registre cada achado em ${ledger}`);
   });
 
   it("V-03a/b/c builds batch prompts with only the report path and batch number", () => {

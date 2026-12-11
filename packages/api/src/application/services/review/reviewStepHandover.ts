@@ -2,7 +2,7 @@ import type { ReviewCycleRecord } from "../../database/dao/reviewCycleDao";
 import type { ReviewFixBatches } from "./reviewFixBatches";
 import type { ReviewMessenger } from "./reviewMessenger";
 import type { ReviewStepOpen } from "./reviewStepOpen";
-import { batchStartPrompt, executeContinuation, executeInitialPrompt } from "./reviewPrompts";
+import { batchStartPrompt, executeContinuation, executeInitialPrompt, reviewContinuation } from "./reviewPrompts";
 import { WHOLE_REPORT_LABEL } from "./reviewFixChoices";
 
 export async function continueExecution(input: { previous: ReviewCycleRecord; updated: ReviewCycleRecord; reportPath: string; reportVersionId: string; at: Date; fixes: Pick<ReviewFixBatches, "plan" | "start">; open: Pick<ReviewStepOpen, "open">; messenger: Pick<ReviewMessenger, "send"> }) {
@@ -17,4 +17,11 @@ export async function continueExecution(input: { previous: ReviewCycleRecord; up
 
 function batchPrompt(label: string, number: number | null, cycle: ReviewCycleRecord, reportPath: string) {
   return label === WHOLE_REPORT_LABEL ? executeInitialPrompt({ folder: cycle.tasksFolder, reportPath, basis: cycle.basis }) : batchStartPrompt({ reportPath, batchNumber: number! });
+}
+
+export async function continueReview(input: { cycle: ReviewCycleRecord; at: Date; open: Pick<ReviewStepOpen, "open">; messenger: Pick<ReviewMessenger, "send"> }) {
+  const { cycle, at, open, messenger } = input;
+  if (!cycle.reviewSessionId) return void await open.open({ cycle, role: "review", reportPath: "" });
+  const content = reviewContinuation({ folder: cycle.tasksFolder, partial: cycle.partial, basis: cycle.basis });
+  await messenger.send({ cycle, role: "review", sessionId: cycle.reviewSessionId, content, round: cycle.round, startedAt: at });
 }

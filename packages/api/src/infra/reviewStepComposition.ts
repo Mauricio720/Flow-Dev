@@ -19,6 +19,8 @@ import { DrizzleReviewFixBatchDao } from "./database/dao/review/drizzleReviewFix
 import { ReviewFixBatches } from "../application/services/review/reviewFixBatches";
 import { ReviewStepBatchTurn } from "../application/services/review/reviewStepBatchTurn";
 import { DrizzleQaContentDao } from "./database/dao/review/drizzleQaContentDao";
+import { DrizzleReviewAutoFixDao } from "./database/dao/review/drizzleReviewAutoFixDao";
+import { CaveatsAutoFix } from "../application/services/review/caveatsAutoFix";
 
 export function buildReviewStep(parts: WorkerParts) {
   const { identity, log, now, recorder, notifications } = parts;
@@ -32,10 +34,11 @@ export function buildReviewStep(parts: WorkerParts) {
   const loader = new ReviewStageLoader({ cycles: parts.reviewCycles, files, captureStop: (sessionId, extra) => recorder.captureStop(sessionId, extra) });
   const images = new QaImageCapture({ files, images: new DrizzleQaImageDao(parts.database) });
   const qaRoundRecorder = new QaRoundRecorder({ cycles: parts.reviewCycles, bugs: new DrizzleQaContentDao(parts.database), images, log });
-  const qa = new QaStepTurn({ cycles: parts.reviewCycles, loader, recorder: qaRoundRecorder, open, messenger, finisher, now, log, notifications });
+  const autoFix = new CaveatsAutoFix(new DrizzleReviewAutoFixDao(parts.database));
+  const qa = new QaStepTurn({ cycles: parts.reviewCycles, loader, recorder: qaRoundRecorder, open, messenger, finisher, now, log, notifications, autoFix });
   const fixes = new ReviewFixBatches({ reports: parts.reviewCycles, batches, open, messenger, log, now });
   const batchTurn = new ReviewStepBatchTurn({ cycles: parts.reviewCycles, loader, fixes, now });
-  const turn = new ReviewStepTurn({ cycles: parts.reviewCycles, loader, batchTurn, qa, open, messenger, finisher, fixes, now, log, notifications });
+  const turn = new ReviewStepTurn({ cycles: parts.reviewCycles, loader, batchTurn, qa, open, messenger, finisher, fixes, now, log, notifications, autoFix });
   const guards = new ReviewStepGuards({ cycles: parts.reviewCycles, claims: parts.reviewClaims, planning: parts.sessions, taskSets: parts.reviewTaskSets, finish: (cycle, at, reason) => finisher.finish(cycle, at, reason), now });
   const actions = new ReviewStepActions({ cycles: parts.reviewCycles, batches, fixes, open, messenger, finish: (cycle, at) => finisher.finish(cycle, at), now });
   return new ReviewCycleStep({ cycles: parts.reviewCycles, open, actions, guards, failure, turn, hostId: identity.hostId, log });
