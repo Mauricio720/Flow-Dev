@@ -14,6 +14,7 @@ import { useQaStageTab } from "../hooks/useQaStageTab";
 import { useReviewTab } from "../hooks/useReviewTab";
 import { directReviewAvailable } from "../reviewModel";
 import { useTasksTab } from "../hooks/useTasksTab";
+import { withoutIdleSessions } from "../idleTaskSessions";
 import { activeSessionTabIds, settledStageTabIds, withSessionAttention } from "../sessionStageModel";
 import { PLANNING_TAB_ID, QA_TAB_ID, REVIEW_TAB_ID, SPEC_TAB_ID, TASKS_TAB_ID, type StageTab } from "../stageTabs";
 import { workStarted } from "../workStarted";
@@ -53,7 +54,8 @@ export function OperatorStages({ project, snapshot, refresh, onFailure }: Props)
   useReadOnAcceptance(review.accepted, publication.read);
   if (planningTab === null) return <StageTabs tabs={[details]} current={details.id} canAct={claimed} />;
   const { sessions } = manualTest;
-  const tabs = withSessionAttention([planningTab, ...optional(tasks.specTab), ...optional(tasks.tab), ...optional(review.tab), ...optional(qa.tab), ...optional(manualTest.tab), ...optional(publication.tab), details], sessions, settledStageTabIds({ hasSpec: tasks.specTab !== null, hasSet: tasks.hasSet, tasksDone: tasks.tab?.state === "done", sessions }));
+  const attention = withoutIdleSessions(sessions, tasks.idleSessionIds);
+  const tabs = withSessionAttention([planningTab, ...optional(tasks.specTab), ...optional(tasks.tab), ...optional(review.tab), ...optional(qa.tab), ...optional(manualTest.tab), ...optional(publication.tab), details], attention, settledStageTabIds({ hasSpec: tasks.specTab !== null, hasSet: tasks.hasSet, tasksDone: tasks.tab?.state === "done", sessions }));
   const current = initialTabId({ tabs, qaOpen: qa.open, reviewOpen: review.open, hasSet: tasks.hasSet, activeTabIds: activeSessionTabIds(sessions) });
   return (
     <SessionDialogScope scope={{ projectId: detail.task.projectId, taskId: detail.task.id }} sessions={sessions} reader={!operate}>

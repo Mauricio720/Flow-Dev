@@ -1,3 +1,4 @@
+import type { TerminalSessionStatus } from "./executionContract";
 import type { PlanView } from "./planContract";
 import { UNSAVED_NOTE } from "./planCopy";
 import { canRunPlan, runStatusText } from "./planRunModel";
@@ -8,7 +9,7 @@ import { isSetReadable, taskSetSummary } from "./taskSetModel";
 
 export type TasksBarAction = "generate" | "regenerate" | "view_terminal" | "run" | "pause" | "resume" | "save" | "reload";
 export type TasksBarModel = { headline: string; primary: TasksBarAction | null; secondary: TasksBarAction[] };
-export type TasksBarInput = { view: TaskSetView; plan: PlanView | null; dirty: boolean; canEdit: boolean; reader: boolean; awaitingAnswer: boolean };
+export type TasksBarInput = { view: TaskSetView; plan: PlanView | null; dirty: boolean; canEdit: boolean; reader: boolean; sessionStatus: TerminalSessionStatus | null };
 export type SpecBarModel = TasksBarModel & { capturedAt: string | null };
 export type SpecBarInput = { view: TaskSetView; reader: boolean };
 
@@ -41,8 +42,14 @@ function readerBar(input: TasksBarInput): TasksBarModel {
   return toolbar(bar.headline, null, ["view_terminal"]);
 }
 
+function awaitsAnswer({ sessionStatus, view }: TasksBarInput) {
+  if (sessionStatus === "asking") return true;
+  if (sessionStatus !== "waiting") return false;
+  return view.set === null || !isSetReadable(view.set);
+}
+
 export function tasksBar(input: TasksBarInput): TasksBarModel {
-  if (input.awaitingAnswer) return toolbar(awaitingSessionBar(input.reader).headline, "view_terminal", []);
+  if (awaitsAnswer(input)) return toolbar(awaitingSessionBar(input.reader).headline, "view_terminal", []);
   if (input.reader) return readerBar(input);
   if (input.dirty) return toolbar(UNSAVED_NOTE, "save", ["reload"]);
   return setBar(input);

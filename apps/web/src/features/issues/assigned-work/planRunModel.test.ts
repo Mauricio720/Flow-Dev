@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PlanView } from "./planContract";
-import { sessionPauseNotice } from "./planRunModel";
+import { runSessionId, sessionPauseNotice } from "./planRunModel";
 
 const REASON = "A Sessão 1 terminou com tarefas não concluídas: 03.";
 
@@ -19,5 +19,14 @@ describe("sessionPauseNotice", () => {
     expect(sessionPauseNotice(viewWith({ state: "running" }), "session-1")).toBeNull();
     expect(sessionPauseNotice(viewWith({ reason: null }), "session-1")).toBeNull();
     expect(sessionPauseNotice(null, "session-1")).toBeNull();
+  });
+});
+
+describe("runSessionId", () => {
+  it("points to the session of the current item while the plan has not completed", () => {
+    expect(runSessionId(viewWith({ state: "running" }))).toBe("session-1");
+    expect(runSessionId(viewWith({ state: "completed" }))).toBeNull();
+    expect(runSessionId(viewWith({ currentItemId: null }))).toBeNull();
+    expect(runSessionId(null)).toBeNull();
   });
 });

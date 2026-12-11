@@ -3,6 +3,7 @@
 import type { TaskDetail } from "../contract";
 import { SPEC_TAB_ID, SPEC_TAB_LABEL, TASKS_TAB_ID, TASKS_TAB_LABEL, tasksTabState, type StageTab } from "../stageTabs";
 import { hasTasksTab, isSetReadable } from "../taskSetModel";
+import { idleTaskSessionIds } from "../idleTaskSessions";
 import type { TerminalScope } from "../terminalContract";
 import { specBarContent, tasksBarContent, type TasksBarContext } from "../components/TasksBarActions";
 import { SpecStage } from "../components/SpecStage";
@@ -12,14 +13,14 @@ import { usePlanRun } from "./usePlanRun";
 import { useTaskSet } from "./useTaskSet";
 
 type Input = { detail: TaskDetail; approved: boolean; reader: boolean; refresh: () => Promise<void> };
-type TasksTab = { tab: StageTab | null; specTab: StageTab | null; hasSet: boolean; readable: boolean };
+type TasksTab = { tab: StageTab | null; specTab: StageTab | null; hasSet: boolean; readable: boolean; idleSessionIds: readonly string[] };
 
 function specTabOf(scope: TerminalScope, context: TasksBarContext): StageTab {
   const panel = <SpecStage scope={scope} specs={context.view.specs} />;
   return { id: SPEC_TAB_ID, label: SPEC_TAB_LABEL, state: "done", panel, bar: specBarContent(context) };
 }
 
-const NONE: TasksTab = { tab: null, specTab: null, hasSet: false, readable: false };
+const NONE: TasksTab = { tab: null, specTab: null, hasSet: false, readable: false, idleSessionIds: [] };
 
 export function useTasksTab({ detail, approved, reader, refresh }: Input): TasksTab {
   const scope = { projectId: detail.task.projectId, taskId: detail.task.id };
@@ -37,6 +38,7 @@ export function useTasksTab({ detail, approved, reader, refresh }: Input): Tasks
   const state = tasksTabState(view);
   const tab: StageTab = { id: TASKS_TAB_ID, label: TASKS_TAB_LABEL, state, panel: null, bar: tasksBarContent(context), subTabs: tasksSubTabs({ ...context, scope, source: set }) };
   const specTab = view.specs.length === 0 ? null : specTabOf(scope, context);
-  return { tab, specTab, hasSet: view.set !== null, readable };
+  const idleSessionIds = idleTaskSessionIds({ sessions: detail.execution.sessions, readable, run: plan.view?.run });
+  return { tab, specTab, hasSet: view.set !== null, readable, idleSessionIds };
 }
 

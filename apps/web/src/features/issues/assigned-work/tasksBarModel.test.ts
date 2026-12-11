@@ -6,7 +6,7 @@ import { specBar, tasksBar, type TasksBarInput } from "./tasksBarModel";
 const ITEM = "00000000-0000-4000-8000-0000000000e1";
 const READABLE = viewOf(setOf([taskOf("01", { status: "completed", miniDone: 3 }), taskOf("02")]));
 const run = (patch = {}) => ({ state: "running" as const, reason: null, pausedBy: null, currentItemId: ITEM, revision: 2, ...patch });
-const input = (patch: Partial<TasksBarInput> = {}): TasksBarInput => ({ view: READABLE, plan: planOf([planItemOf(ITEM, ["task_01", "task_02"])]), dirty: false, canEdit: true, reader: false, awaitingAnswer: false, ...patch });
+const input = (patch: Partial<TasksBarInput> = {}): TasksBarInput => ({ view: READABLE, plan: planOf([planItemOf(ITEM, ["task_01", "task_02"])]), dirty: false, canEdit: true, reader: false, sessionStatus: null, ...patch });
 
 describe("tasksBar", () => {
   it("V-02a offers to generate when there is no set", () => {
@@ -33,9 +33,16 @@ describe("tasksBar", () => {
     expect(tasksBar(input({ dirty: true }))).toEqual({ headline: "Alterações não salvas", primary: "save", secondary: ["reload"] });
   });
 
-  it("puts the terminal first when the generation session waits for an answer", () => {
-    expect(tasksBar(input({ awaitingAnswer: true }))).toEqual({ headline: "Sessão aguardando sua resposta", primary: "view_terminal", secondary: [] });
-    expect(tasksBar(input({ awaitingAnswer: true, reader: true })).headline).toBe("Aguardando a pessoa operadora");
+  it("puts the terminal first when the generation session asks or stops without a set", () => {
+    const asked = { headline: "Sessão aguardando sua resposta", primary: "view_terminal", secondary: [] };
+    expect(tasksBar(input({ sessionStatus: "asking" }))).toEqual(asked);
+    expect(tasksBar(input({ sessionStatus: "waiting", view: viewOf(null) }))).toEqual(asked);
+    expect(tasksBar(input({ sessionStatus: "asking", reader: true })).headline).toBe("Aguardando a pessoa operadora");
+  });
+
+  it("offers to run once the generation turn ended with a readable set", () => {
+    const plan = planOf([planItemOf(ITEM, ["task_01"])]);
+    expect(tasksBar(input({ plan, sessionStatus: "waiting" })).primary).toBe("run");
   });
 
   it("gives a reader the state phrase and only the terminal", () => {

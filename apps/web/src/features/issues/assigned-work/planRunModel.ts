@@ -26,3 +26,9 @@ export function sessionPauseNotice(view: PlanView | null, sessionId: string): st
   const current = view.items.find((item) => item.id === run.currentItemId);
   return current?.latestSessionId === sessionId ? sessionPausedText(run.reason) : null;
 }
+
+export function runSessionId(view: PlanView | null): string | null {
+  const run = view?.run;
+  if (!run || run.state === COMPLETED) return null;
+  return view.items.find((item) => item.id === run.currentItemId)?.latestSessionId ?? null;
+}
