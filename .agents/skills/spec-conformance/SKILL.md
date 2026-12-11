@@ -32,7 +32,7 @@ These matter more than any checklist, because they are what make the review trus
      - the spec is ambiguous, or marked `[PRECISA ESCLARECER]`;
      - the implementation found a real problem the spec did not foresee.
 
-     Report these as **spec updates to discuss**, not as code defects.
+     Handle these as described in step 7: a **Menor** finding that records the change in the spec when the answer is already decided, or an item in **"O que depende de você"** when only the user can decide. Never as code defects.
 3. **Every finding has evidence:**
    - the code location (`path:line`, plus a short quote);
    - the source of the rule or requirement (spec ID, or `AGENTS.md:line`);
@@ -41,7 +41,7 @@ These matter more than any checklist, because they are what make the review trus
    No evidence, no finding.
 4. **Verify before flagging.** Before calling something a violation, check whether it is justified: an adjacent comment explaining the exception, a DEC in the spec, an ADR, an explicit carve-out in the rules. Unconventional is not the same as wrong.
 5. **Signal over volume.**
-   - One finding per distinct problem; list the other places it occurs inside that finding.
+   - One finding per distinct problem, but list **every** place it occurs inside that finding, one by one. Never write "the files in the table above" or "and others": the fixer works from that list.
    - Skip what the project's linters and formatters already enforce; run them instead.
    - Eight precise findings beat thirty marginal ones.
 6. **Review only.** Do not edit code, specs, task files or instruction files. You may write only:
@@ -163,16 +163,25 @@ A green run does not prove conformance; it proves the existing tests pass. Confo
 ### 7. Report
 
 Read `references/report-template.md` and write the report in the user's language. Save it next to the spec as `reviews/review-NNN.md`, using the next free number, unless the user only wants it in chat. It starts with a **frontmatter labeled like a spec-to-tasks task** (`title`, `type`, `complexity`, plus `verdict` and `lotes`; the template has the rules), so tools and people can sort and route reviews the same way they route tasks. It contains:
-- **Verdict:**
-  - **APROVADO:** no blocking or important findings.
-  - **APROVADO COM RESSALVAS:** only minor findings, or spec updates to discuss.
-  - **REPROVADO:** any blocking finding, any ❌ item in scope, or a failing verification command.
+- **Verdict,** counted only over findings, never over the items in "O que depende de você" or over preexisting failures:
+  - **APROVADO:** no finding left to fix.
+  - **APROVADO COM RESSALVAS:** only **Menor** findings.
+  - **REPROVADO:** any blocking or important finding, any ❌ item in scope, or a verification command that fails because of this work.
+- **A finding is something a fixer can resolve alone,** by changing code, tests or docs, without asking the user. What only the user can resolve is not a finding:
+  - **"O que depende de você":** decisions only the user can take (product copy chosen without consultation, an ambiguous requirement, a trade-off), each with the options and your recommendation; and checks only a person can do (a real external account, a real device). These never change the verdict. Carry the still-open ones from the previous report forward instead of re-raising them.
+  - **Spec drift already decided:** when the code follows a decision the user already took (in the conversation, the tasks or an earlier report), a DEC, or the only sensible reading, the fix is to record it in the spec. Raise it as a **Menor** finding of type `docs`, with the exact section to change and the new text. The fixer may edit the spec for it.
+  - **Preexisting failures:** a verification failure that also happens on the base branch (rerun the failing test there, or show it in an earlier report) goes to "Falhas preexistentes" with that evidence. It is not a finding and does not change the verdict.
+  - **Bookkeeping is not a finding.** The fixer records each correction in `reviews/correcoes-NNN.md` next to the report; do not raise "the corrections were not logged in the tasks".
 - **The spec conformance table and the project-rules table,** each item with its evidence.
 - **Findings,** each with a severity:
   - **Bloqueante:** missing requirement, broken "não muda", security or data risk, failing tests, disabled or hollow tests covering spec behavior.
   - **Importante:** partial requirement, divergence from a DEC, rule violation with real impact, unrequested dependency or scope.
   - **Menor:** conventions, clarity.
-- **Spec updates to discuss:** places where the code is arguably right and the spec should change.
+- **"O que depende de você":** the decisions and human checks described above, or "Nada.".
+- **Each finding is fixable as written.** Besides location and expected result, it carries:
+  - **Onde:** every location, one per line (`path:line`), never a reference to another section;
+  - **Teste de regressão:** the test that must exist and fail without the fix, or "não se aplica" for pure docs and refactors;
+  - **Conferência:** an objective command whose output proves the fix, with the expected result. For example, `pnpm --dir apps/web exec vitest run src/x.test.ts` passing, `pnpm --dir packages/api exec eslint src/a.ts src/b.ts` with no warnings, or `grep -rn "TODO" src/x` with no output. A finding without a Conferência is not ready to send.
 - **Correction prompt, split into labeled batches (lotes):** the fixes grouped so that each batch can go to a different model. The user sends the hard batches to a stronger model and the mechanical ones to a cheaper or faster one.
   - **Each batch carries the task labels:** `type` (same values as the tasks) and `complexity` (`low` | `medium` | `high` | `critical`), which rates the risk of the fix, not its size, exactly as in spec-to-tasks. Add the findings it covers, the tasks they belong to, and what it depends on.
   - **Group by risk and by files.** A batch holds findings of similar complexity that touch the same area. Keep batches with overlapping files in one batch or chain them with "Depende de", so two models never edit the same file at once. Never put a `critical` fix in a batch with trivial ones just to save a session.
@@ -187,7 +196,9 @@ Read `references/report-template.md` and write the report in the user's language
   - a ticked mini-task whose "Pronto quando" does not pass now is a finding;
   - a task marked `completed` with unproven success criteria is a finding.
 - **Group the findings by task** (task_02 · 02.3) so the correction prompt can be applied task by task.
-- **After a REPROVADO,** the next review covers the fixes and re-checks everything the fixes touched. Do not re-check only the findings you already listed.
+- **After a round of fixes,** the next review covers the fixes and re-checks everything the fixes touched. Do not re-check only the findings you already listed.
+  - Read the fixer's ledger, `reviews/correcoes-NNN.md` with the number of the previous report. For each earlier finding, run its Conferência yourself. A finding claimed as fixed whose Conferência fails stays open, and the claim goes to "Divergências".
+  - Keep the scope: raise new Menor findings only in code that this work or the fixes changed. Do not hunt for new conventions to flag in code the previous review already accepted.
 
 In chat, give the verdict, the counts per severity, the top three findings, the batches with their `type` and `complexity`, and the report's path.
 

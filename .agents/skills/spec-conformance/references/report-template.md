@@ -38,7 +38,7 @@ lotes: 3
 
 <2–3 lines: the decisive reason. E.g. "2 requisitos ausentes (REQ-004, REQ-007), testes de autorização ocos e 3 arquivos acima do limite de 100 linhas.">
 
-| Bloqueante | Importante | Menor | Spec a discutir |
+| Bloqueante | Importante | Menor | Depende de você |
 |---|---|---|---|
 | 2 | 3 | 1 | 1 |
 
@@ -74,17 +74,26 @@ lotes: 3
 ## Achados
 
 ### B-1 (Bloqueante) — <título curto>
-- **Onde:** `path:line` — "<trecho curto>"
+- **Onde:** <todos os locais, um por linha; nunca "os da tabela acima">
+  - `path:line` — "<trecho curto>"
+  - `path2:line`
 - **Contra:** REQ-004 / `AGENTS.md:14`
 - **Problema:** <o que está errado e por que importa>
 - **Correção esperada:** <o resultado certo, não o código>
+- **Teste de regressão:** <o teste que deve existir e falhar sem a correção, ou "não se aplica">
+- **Conferência:** `<comando objetivo>` → <resultado esperado, ex.: "passa", "sem avisos", "nenhuma saída">
 
 ### I-1 (Importante) — …
 
 ### M-1 (Menor) — …
 
-## Atualizações de spec a discutir
-- <onde o código parece certo e a spec deveria mudar, ou onde a spec era ambígua>
+## O que depende de você
+- **Decisão:** <o que precisa ser decidido> — opções: <A>, <B>. Recomendação: <A, porque…>
+- **Verificação manual:** <o que só uma pessoa consegue conferir e como>
+<!-- ou "Nada." Itens daqui não mudam o veredito. Mudanças de spec já decididas viram achado Menor do tipo docs. -->
+
+## Falhas preexistentes
+- `<comando>` falha também em `<base>`: <evidência>   <!-- ou "Nenhuma." Não mudam o veredito. -->
 
 ## Divergências entre o relatório do implementador e a evidência
 - <claim> → <what the evidence shows>   <!-- or "nenhuma" -->
@@ -104,7 +113,7 @@ Lotes em ordem de execução. Cada lote pode ir para uma sessão e um modelo dif
 ### Lote 1 — <título curto> · backend · critical
 
 > Corrija, nesta ordem, sem alterar nada fora do listado. Leia antes o relatório `reviews/review-NNN.md` (achados B-1 e B-2) e as regras do projeto.
-> 1. **B-1** (task_02 · 02.3) — `path`: <resultado esperado> (REQ-004). Teste: <caso que deve existir/passar>.
+> 1. **B-1** (task_02 · 02.3) — `path`, `path2`: <resultado esperado> (REQ-004). Teste: <caso que deve existir/passar>. Conferência: `<comando>` → <resultado esperado>.
 > 2. **B-2** — …
 >
 > Restrições: <regras relevantes, ex.: arquivos ≤ 100 linhas, sem comentários, sem novas dependências>.
@@ -136,4 +145,4 @@ With a single batch, keep the table and the one batch. With nothing to fix, writ
   - An unrequested dependency or feature.
   - A rule violation with real maintenance impact (layering, file limits, placement).
 - **Menor:** convention or clarity problems that do not affect behavior.
-- **Spec a discutir:** not a defect. The code may be right and the spec outdated, or the spec was ambiguous.
+- **Depende de você:** not a finding and never part of the verdict. A decision only the user can take, or a check only a person can do. When the spec is outdated but the answer is already decided, it is a Menor `docs` finding instead.
