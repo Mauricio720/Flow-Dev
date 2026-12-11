@@ -24,10 +24,11 @@ describe("publication eligibility", () => {
     expect(isSessionBusy(status)).toBe(false);
   });
 
-  it("uses work closure, publication, session, and review priority after issue presence", () => {
+  it("uses work closure, publication, review, and session priority after issue presence", () => {
     expect(publicationBlockReason({ ...ready, workClosed: true, publishing: true, sessionBusy: true, latestCycle: { state: "stopped", partial: false } })).toBe("work_closed");
     expect(publicationBlockReason({ ...ready, publishing: true, sessionBusy: true, latestCycle: { state: "stopped", partial: false } })).toBe("publishing");
-    expect(publicationBlockReason({ ...ready, sessionBusy: true, latestCycle: { state: "stopped", partial: false } })).toBe("session_busy");
+    expect(publicationBlockReason({ ...ready, sessionBusy: true, latestCycle: { state: "stopped", partial: false } })).toBe("review_not_approved");
+    expect(publicationBlockReason({ ...ready, sessionBusy: true })).toBe("session_busy");
     expect(publicationBlockReason({ ...ready, latestCycle: { state: "stopped", partial: false } })).toBe("review_not_approved");
   });
 

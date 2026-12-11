@@ -10,8 +10,8 @@ export function publicationBlockReason(input: EligibilityInput): PublicationBloc
   if (!input.hasIssue) return "no_issue";
   if (input.workClosed) return "work_closed";
   if (input.publishing) return "publishing";
-  if (input.sessionBusy) return "session_busy";
   if (!input.latestCycle || !PUBLISHABLE_STATES.includes(input.latestCycle.state)) return "review_not_approved";
+  if (input.sessionBusy) return "session_busy";
   return null;
 }
 
