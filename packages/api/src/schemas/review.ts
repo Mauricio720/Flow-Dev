@@ -5,6 +5,7 @@ import { FIX_TYPES } from "../application/services/review/reviewFixChoices";
 const scope = z.object({ projectId: z.string().uuid(), taskId: z.string().uuid() }).strict();
 
 export const reviewGetInputSchema = scope;
+export const reviewContentInputSchema = scope.extend({ cycleId: z.string().uuid(), round: z.number().int().min(1) }).strict();
 export const fixChoicesSchema = z.object({
   default: agentChoiceSchema,
   byType: z.array(z.object({ type: z.enum(FIX_TYPES), choice: agentChoiceSchema }).strict()).max(FIX_TYPES.length),

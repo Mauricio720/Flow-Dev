@@ -1,8 +1,7 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mount, openSubTab, POLL_MS, serve } from "@/test/reviewStage";
-import { EXECUTE_SESSION_ID, cycleOf, reviewOf, roundOf } from "@/test/review";
+import { EXECUTE_SESSION_ID, cycleOf, reviewContentOf, reviewOf, roundOf } from "@/test/review";
 import { CRITERIA_PATH, timelineOf } from "@/test/session";
 import { taskApi } from "@/test/taskApi";
 import { OPUS_MAX } from "@/test/terminal";
@@ -50,16 +49,14 @@ describe("Review sub-tabs", () => {
     expect(screen.queryByRole("list", { name: "Rodadas" })).toBeNull();
   });
 
-  it("V-08d keeps the round list and the report viewer in Rodadas, away from the reviewer and fixes", async () => {
-    const rounds = [roundOf(1, { verdict: "approved" })];
-    serve(cycleOf({ state: "reviewing", round: 2, rounds }));
-    taskApi.artifacts.get.query.mockReset().mockResolvedValue({ path: rounds[0]!.reportPath!, version: 1, skill: "review", sessionId: null, capturedAt: "2026-11-25T10:00:00.000Z", content: "# Relatório da rodada" });
-    taskApi.artifacts.list.query.mockReset().mockResolvedValue([]);
+  it("V-08d keeps the round list and the open round in Rodadas, away from the reviewer and fixes", async () => {
+    serve(cycleOf({ state: "reviewing", round: 2, rounds: [roundOf(1, { verdict: "approved" })] }));
+    reviewApi.content.query.mockReset().mockResolvedValue(reviewContentOf({ reason: "Os critérios foram atendidos." }));
     mount([]);
     await openSubTab("Rodadas");
     expect(screen.queryByText("Revisão:")).toBeNull();
-    await userEvent.click(within(screen.getByRole("list", { name: "Rodadas" })).getByRole("button", { name: "review-001.md" }));
-    await waitFor(() => expect(screen.getByRole("heading", { name: rounds[0]!.reportPath! })).toBeTruthy());
-    expect(screen.getByRole("heading", { name: "Relatório da rodada" })).toBeTruthy();
+    const round = await screen.findByRole("article", { name: "Rodada da revisão" });
+    expect(within(round).getByRole("heading", { name: "Aprovada" })).toBeTruthy();
+    await waitFor(() => expect(within(round).getByText("Os critérios foram atendidos.")).toBeTruthy());
   });
 });

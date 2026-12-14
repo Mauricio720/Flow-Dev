@@ -11,11 +11,13 @@ import type { SessionAgent } from "../application/terminal/sessionAgentCatalog";
 import type { ToolLocator } from "../application/terminal/toolLocator";
 import { ReviewCycleController } from "../controllers/reviewCycleController";
 import { ReviewCycleService } from "../application/services/review/reviewCycleService";
+import { ReviewContentService } from "../application/services/review/reviewContentService";
 import { createWorkAuthorization } from "./assignedIssuesComposition";
 import { requireDatabase } from "./database/client";
 import { DrizzleAccessDao } from "./database/dao/drizzleAccessDao";
 import { DrizzleTaskSetReadDao } from "./database/dao/artifacts/drizzleTaskSetReadDao";
 import { DrizzleReviewCycleDao } from "./database/dao/review/drizzleReviewCycleDao";
+import { DrizzleReviewContentDao } from "./database/dao/review/drizzleReviewContentDao";
 import { DrizzleReviewFixBatchDao } from "./database/dao/review/drizzleReviewFixBatchDao";
 import { DrizzleReviewPlanningSource } from "./database/dao/review/drizzleReviewPlanningSource";
 import { DrizzleTerminalExecutionDao } from "./database/dao/terminal/drizzleTerminalExecutionDao";
@@ -46,7 +48,8 @@ export function createReviewController(database: Database, overrides: ReviewOver
   const catalog = overrides.catalog ?? new HeartbeatSessionServiceStatus({ hosts: new DrizzleSessionHostDao(database), hostId, now, choices: new DrizzleTaskAgentAccountDao(database), accounts: new DrizzleAgentAccountDao(database), home: new FileAgentAccountHome(env) });
   const guard = overrides.guard ?? createGuard({ database, env, context: overrides.context ?? new FileSessionContextBuilder(env), checkouts, projects, catalog, tools: overrides.tools ?? terminalPorts(env).tools, now });
   const service = new ReviewCycleService({ cycles: new DrizzleReviewCycleDao(database), taskSets: new TaskSetLoader(taskSets), sessions: new DrizzleTerminalExecutionDao(database), choices: new DrizzleWorktreeChoiceDao(database), projects, guard, agents: overrides.agents ?? REGISTERED_SESSION_AGENTS, catalog, hostId, planning: new DrizzleReviewPlanningSource(database), batches: new DrizzleReviewFixBatchDao(database) });
-  return new ReviewCycleController({ service, repositories: overrides.repositories ?? createRepositoryAccessService(database), tasks: taskSets, authorization: overrides.authorization ?? createWorkAuthorization(database), now });
+  const content = new ReviewContentService(new DrizzleReviewContentDao(database));
+  return new ReviewCycleController({ service, content, repositories: overrides.repositories ?? createRepositoryAccessService(database), tasks: taskSets, authorization: overrides.authorization ?? createWorkAuthorization(database), now });
 }
 
 export function createGuard(input: { database: Database; env: NodeJS.ProcessEnv; context: SessionContextBuilder; checkouts: DrizzleLocalCheckoutDao; projects: DrizzleProjectDao; catalog: SessionCatalogStatus; tools: ToolLocator; now: () => Date }) {

@@ -26,6 +26,8 @@ import { ExecGitCheckoutInspector } from "../src/infra/terminal/execGitCheckoutI
 import { readySetup } from "./terminal-open-support";
 import { HARNESS_NOW, workAuthorizationFor } from "./terminal-harness";
 import { seedTaskSet } from "./plan-support";
+import { ReviewContentService } from "../src/application/services/review/reviewContentService";
+import { DrizzleReviewContentDao } from "../src/infra/database/dao/review/drizzleReviewContentDao";
 
 export const REVIEWER: AgentChoice = { agent: "claude", model: "opus", effort: "max" };
 export const EXECUTOR: AgentChoice = { agent: "claude", model: "sonnet", effort: "high" };
@@ -66,7 +68,8 @@ export async function reviewCycleContext(world: Awaited<ReturnType<typeof readyS
   const log = new ConsoleTerminalLog();
   const guard = new TerminalOpenGuard({ env: world.harness.env, checkouts, verifier, tools, context: world.harness.context, service: catalog, log, codexProbe: options.codexProbe ?? new PublishedCodexCatalog(catalog, now) });
   const service = new ReviewCycleService({ cycles: new DrizzleReviewCycleDao(database), taskSets: new TaskSetLoader(taskSets), sessions: new DrizzleTerminalExecutionDao(database), choices: new DrizzleWorktreeChoiceDao(database), projects, guard, agents: REGISTERED_SESSION_AGENTS, catalog, hostId, planning: new DrizzleReviewPlanningSource(database), batches: new DrizzleReviewFixBatchDao(database) });
-  const controller = new ReviewCycleController({ service, repositories: world.setup.repositoryAccess, tasks: taskSets, authorization: workAuthorizationFor(world.setup).workAuthorization, now });
+  const content = new ReviewContentService(new DrizzleReviewContentDao(database));
+  const controller = new ReviewCycleController({ service, content, repositories: world.setup.repositoryAccess, tasks: taskSets, authorization: workAuthorizationFor(world.setup).workAuthorization, now });
   const router = createTasksRouter(undefined, undefined, { review: controller });
   const reviewCallerFor = (userId: string) => router.createCaller({ principal: { userId, sessionId: world.setup.sessionId }, requestId: "review-test" });
   const [decision] = await database.select().from(taskPlanningDecisions);

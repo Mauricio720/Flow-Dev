@@ -57,6 +57,7 @@ describe("Review bar failures and rounds", () => {
     expect(within(bar).getByRole("button", { name: "Pedir correção" })).toBeTruthy();
     await openSubTab("Rodadas");
     const items = within(screen.getByRole("list", { name: "Rodadas" })).getAllByRole("listitem").map((item) => item.textContent);
-    expect(items).toEqual(["Rodada 2Aprovada com ressalvasreview-002.md", "Rodada 1Reprovadareview-001.md"]);
+    expect(items).toEqual(["Rodada 2Aprovada com ressalvas", "Rodada 1Reprovada"]);
+    expect(within(screen.getByRole("article", { name: "Rodada da revisão" })).getByRole("heading", { name: "Aprovada com ressalvas" })).toBeTruthy();
   });
 });

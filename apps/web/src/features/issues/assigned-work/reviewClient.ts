@@ -1,5 +1,5 @@
 import { trpc } from "@/lib/trpc/client";
-import type { ReviewRequestBody, ReviewStartBody } from "./reviewContract";
+import type { ReviewContentInput, ReviewRequestBody, ReviewStartBody } from "./reviewContract";
 import type { TerminalScope } from "./terminalContract";
 
 export function fetchReview(scope: TerminalScope) {
@@ -12,4 +12,8 @@ export function startReview(scope: TerminalScope, body: ReviewStartBody) {
 
 export function requestReviewAction(scope: TerminalScope, body: ReviewRequestBody) {
   return trpc.tasks.review.request.mutate({ ...scope, ...body });
+}
+
+export function fetchReviewContent(input: ReviewContentInput) {
+  return trpc.tasks.review.content.query(input);
 }

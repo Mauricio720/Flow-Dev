@@ -1,20 +1,33 @@
-"use client";
-
-import type { TaskDetail } from "../contract";
-import { useArtifactViewer } from "../hooks/useArtifactViewer";
-import type { ReviewCycleView } from "../reviewContract";
+import type { ReviewRoundsState } from "../hooks/useReviewRounds";
+import type { ReviewCycleView, ReviewRoundView } from "../reviewContract";
 import { REVIEW_STAGE_LABEL } from "../reviewCopy";
-import { ArtifactViewer } from "./ArtifactViewer";
+import { REVIEW_ROUND_LABEL } from "../reviewRoundCopy";
+import { hasReport } from "../reviewRoundModel";
+import { ReviewBatchList } from "./ReviewBatchList";
+import { ReviewFullReport } from "./ReviewFullReport";
 import { ReviewRoundList } from "./ReviewRoundList";
+import { ReviewRoundSummary } from "./ReviewRoundSummary";
 
-type Props = { detail: TaskDetail; cycle: ReviewCycleView | null };
+type Props = { cycle: ReviewCycleView | null; rounds: ReviewRoundsState };
 
-export function ReviewRounds({ detail, cycle }: Props) {
-  const viewer = useArtifactViewer({ projectId: detail.task.projectId, taskId: detail.task.id });
+function RoundDetail({ round, report }: { round: ReviewRoundView; report: ReviewRoundsState["report"] }) {
+  if (!hasReport(round)) return null;
+  return (
+    <article aria-label={REVIEW_ROUND_LABEL} className="space-y-4 rounded-xl border border-line bg-raised px-5 py-5">
+      <ReviewRoundSummary verdict={round.verdict!} content={report.content} />
+      <ReviewBatchList round={round.number} batches={round.batches} />
+      <ReviewFullReport path={round.reportPath!} report={report} />
+    </article>
+  );
+}
+
+export function ReviewRounds({ cycle, rounds }: Props) {
+  const all = cycle?.rounds ?? [];
+  const round = all.find((candidate) => candidate.number === rounds.selectedRound);
   return (
     <section aria-label={REVIEW_STAGE_LABEL} className="space-y-6">
-      <ReviewRoundList rounds={cycle?.rounds ?? []} viewer={viewer} />
-      <ArtifactViewer viewer={viewer} />
+      <ReviewRoundList rounds={all} selected={rounds.selectedRound} onSelect={rounds.select} />
+      {round ? <RoundDetail round={round} report={rounds.report} /> : null}
     </section>
   );
 }

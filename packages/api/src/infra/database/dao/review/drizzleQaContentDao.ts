@@ -1,8 +1,8 @@
 import { and, asc, desc, eq, inArray, isNotNull, like, lte, or } from "drizzle-orm";
 import type { QaContentDao, QaImageSummary } from "../../../../application/database/dao/qaContentDao";
 import type { Database } from "../../client";
-import { ARTIFACT_FAILURE_MESSAGES } from "../../../../application/services/terminal/artifactFailureCopy";
 import { taskArtifactVersions, taskArtifacts, taskQaImages, taskReviewCycles, taskReviewRounds } from "../../schema";
+import { roundReportMarkdown, roundReportTooLarge } from "./roundReportVersion";
 
 export class DrizzleQaContentDao implements QaContentDao {
   constructor(private readonly database: Database) {}
@@ -12,10 +12,10 @@ export class DrizzleQaContentDao implements QaContentDao {
     if (!cycle) return null;
     const [round] = await this.database.select({ id: taskReviewRounds.id, reportPath: taskReviewRounds.reportPath, reportVersionId: taskReviewRounds.reportVersionId, reviewedAt: taskReviewRounds.reviewedAt }).from(taskReviewRounds).where(and(eq(taskReviewRounds.cycleId, cycle.id), eq(taskReviewRounds.number, input.round))).limit(1);
     if (!round) return null;
-    const markdown = await this.reportMarkdown(input.taskId, round.reportPath, round.reportVersionId);
-    const [artifact] = round.reportPath && !round.reportVersionId ? await this.database.select({ failure: taskArtifacts.lastFailure }).from(taskArtifacts).where(and(eq(taskArtifacts.taskId, input.taskId), eq(taskArtifacts.relativePath, round.reportPath))).limit(1) : [];
+    const report = { taskId: input.taskId, path: round.reportPath, versionId: round.reportVersionId };
+    const markdown = await roundReportMarkdown(this.database, report);
     const images = await this.database.select({ sourcePath: taskQaImages.sourcePath, imageId: taskQaImages.id, failure: taskQaImages.failure }).from(taskQaImages).where(and(eq(taskQaImages.roundId, round.id), eq(taskQaImages.taskId, input.taskId), eq(taskQaImages.projectId, input.projectId))).orderBy(asc(taskQaImages.createdAt), asc(taskQaImages.sourcePath));
-    return { reportPath: round.reportPath, markdown, reviewedAt: round.reviewedAt, tooLarge: artifact?.failure === ARTIFACT_FAILURE_MESSAGES.too_large, images: images.map((image) => ({ ...image, failure: image.failure as QaImageSummary["failure"] })) };
+    return { reportPath: round.reportPath, markdown, reviewedAt: round.reviewedAt, tooLarge: await roundReportTooLarge(this.database, report), images: images.map((image) => ({ ...image, failure: image.failure as QaImageSummary["failure"] })) };
   }
 
   async planDocuments(input: Parameters<QaContentDao["planDocuments"]>[0]) {
@@ -44,12 +44,6 @@ export class DrizzleQaContentDao implements QaContentDao {
     const rows = await this.database.select({ number: taskReviewRounds.number, reviewedAt: taskReviewRounds.reviewedAt, markdown: taskArtifactVersions.content, imageId: taskQaImages.id, sourcePath: taskQaImages.sourcePath, failure: taskQaImages.failure }).from(taskReviewCycles).leftJoin(taskReviewRounds, and(eq(taskReviewRounds.cycleId, taskReviewCycles.id), isNotNull(taskReviewRounds.verdict))).leftJoin(taskArtifactVersions, eq(taskArtifactVersions.id, taskReviewRounds.reportVersionId)).leftJoin(taskQaImages, and(eq(taskQaImages.roundId, taskReviewRounds.id), eq(taskQaImages.taskId, input.taskId), eq(taskQaImages.projectId, input.projectId))).where(and(eq(taskReviewCycles.id, input.cycleId), eq(taskReviewCycles.taskId, input.taskId), eq(taskReviewCycles.projectId, input.projectId), eq(taskReviewCycles.kind, "qa"))).orderBy(asc(taskReviewRounds.number), asc(taskQaImages.sourcePath));
     if (rows.length === 0) return null;
     return groupVerdictRounds(rows);
-  }
-
-  private async reportMarkdown(taskId: string, path: string | null, versionId: string | null) {
-    if (!path || !versionId) return null;
-    const [version] = await this.database.select({ content: taskArtifactVersions.content }).from(taskArtifactVersions).innerJoin(taskArtifacts, eq(taskArtifacts.id, taskArtifactVersions.artifactId)).where(and(eq(taskArtifactVersions.id, versionId), eq(taskArtifacts.taskId, taskId), eq(taskArtifacts.relativePath, path))).limit(1);
-    return version?.content ?? null;
   }
 }
 
