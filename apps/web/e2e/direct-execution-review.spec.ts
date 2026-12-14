@@ -58,7 +58,15 @@ test("V-14a the operator approves captured direct criteria, implements and compl
   await expect(page.getByText("Publique depois de uma revisão aprovada")).toHaveCount(0);
   await stageTab(page, /^Revisão/).click();
   await page.getByRole("tab", { name: "Rodadas", exact: true }).click();
-  await page.getByRole("button", { name: "review-001.md" }).click();
-  await expect(page.getByRole("heading", { name: "Relatório aprovado" })).toBeVisible();
+  const round = page.getByRole("article", { name: "Rodada da revisão" });
+  await expect(round.getByRole("heading", { name: "Aprovada" })).toBeVisible();
+  await expect(round.getByText("Os critérios aprovados foram atendidos.").first()).toBeVisible();
+  await expect(round.getByText("Menor 1")).toBeVisible();
+  const findings = round.getByRole("list", { name: "Achados" });
+  await findings.getByText("Nome pouco claro no cartão").click();
+  await expect(findings.getByText("o nome não diz o que o cartão mostra.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "review-001.md" })).toHaveCount(0);
+  await round.getByText("Ver relatório completo").click();
+  await expect(round.getByRole("heading", { name: "Relatório aprovado" })).toBeVisible();
   await clone.cleanup();
 });

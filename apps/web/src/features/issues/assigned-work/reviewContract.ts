@@ -16,3 +16,8 @@ export type ReviewBatchView = ReviewRoundView["batches"][number];
 export type ReviewStepBatch = NonNullable<ReviewStep["batch"]>;
 
 export const FIX_TYPES = ["frontend", "backend", "docs", "test", "infra", "refactor", "chore", "bugfix"] as const satisfies readonly FixType[];
+export type ReviewContentInput = RouterInputs["tasks"]["review"]["content"];
+export type ReviewContentView = RouterOutputs["tasks"]["review"]["content"];
+export type ReviewFindingView = ReviewContentView["summary"]["findings"][number];
+export type ReviewFindingSeverity = ReviewFindingView["severity"];
+export type ReviewPendingKind = NonNullable<ReviewContentView["summary"]["pending"]>["kind"];

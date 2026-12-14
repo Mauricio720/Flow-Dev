@@ -15,6 +15,7 @@ import { REVIEW_TAB_ID, REVIEW_TAB_LABEL, type StageTab } from "../stageTabs";
 import type { AgentOption } from "../terminalContract";
 import { useReviewRequest } from "./useReviewRequest";
 import { useReviewRetryChoice } from "./useReviewRetryChoice";
+import { useReviewRounds } from "./useReviewRounds";
 import { useReviewStage, type ReviewStage } from "./useReviewStage";
 
 const ACCEPTED_STATE = "accepted";
@@ -41,15 +42,17 @@ function reviewBarContent({ detail, reader, refresh, stage, message, controls, r
 
 export function useReviewTab(input: Input): ReviewTabResult {
   const { detail, enabled } = input;
-  const stage = useReviewStage({ projectId: detail.task.projectId, taskId: detail.task.id }, enabled);
+  const scope = { projectId: detail.task.projectId, taskId: detail.task.id };
+  const stage = useReviewStage(scope, enabled);
   const [message, setMessage] = useState<string | null>(null);
   const cycle = stage.view?.cycle ?? null;
+  const rounds = useReviewRounds(scope, cycle);
   const controls = useReviewRequest({ cycle, request: stage.request, onMessage: setMessage });
   const retry = useReviewRetryChoice(cycle);
   const gate = { approved: cycle !== null && QA_GATE_STATES.includes(cycle.state), agents: stage.view?.agents ?? [], stateKey: `${cycle?.id ?? "none"}:${cycle?.state ?? "none"}` };
   if (!enabled) return { tab: null, open: false, accepted: false, ...gate };
   const bar = reviewBarContent({ ...input, stage, message, controls, retry });
-  const subTabs = stage.view ? reviewSubTabs({ detail, view: stage.view }) : undefined;
+  const subTabs = stage.view ? reviewSubTabs({ detail, view: stage.view, rounds }) : undefined;
   const panel = subTabs || stage.failure ? null : <p role="status" className="text-sm text-ink-2">{REVIEW_LOADING}</p>;
   const tab = { id: REVIEW_TAB_ID, label: REVIEW_TAB_LABEL, state: reviewTabState(cycle), bar, panel, subTabs };
   return { tab, open: cycle !== null && !reviewIsFinal(cycle.state), accepted: cycle?.state === ACCEPTED_STATE, ...gate };

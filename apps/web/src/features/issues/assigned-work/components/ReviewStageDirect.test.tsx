@@ -1,8 +1,8 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
-import { SONNET_HIGH, cycleOf, reviewOf } from "@/test/review";
-import { mount } from "@/test/reviewStage";
+import { SONNET_HIGH, cycleOf, findingOf, reviewContentOf, reviewOf, roundOf } from "@/test/review";
+import { mount, openSubTab } from "@/test/reviewStage";
 import { CRITERIA_PATH, timelineOf } from "@/test/session";
 import { taskApi } from "@/test/taskApi";
 import { planningOf } from "@/test/tasks";
@@ -53,6 +53,18 @@ describe("ReviewStage on a direct work with approved criteria", () => {
     reviewApi.get.query.mockResolvedValue(reviewOf(cycle, { basis: "criteria", criteria: CRITERIA, tasks: NO_TASKS }));
     mount([], false, { publication: null, planning: planningOf({ source: { issueNumber: 42 } as never }) });
     expect(await screen.findByText("Revisa contra: Issue #42 e critérios em docs/specs/ciclo-antigo/criterios.md")).toBeTruthy();
+  });
+});
+
+describe("ReviewStage rounds on a direct work", () => {
+  it("CA-10 shows the round list and the summary of the open round", async () => {
+    reviewApi.get.query.mockResolvedValue(reviewOf(cycleOf({ state: "approved", basis: "criteria", criteriaPath: CRITERIA_PATH, rounds: [roundOf(1, { verdict: "approved" })] }), { basis: "criteria", criteria: CRITERIA, tasks: NO_TASKS }));
+    reviewApi.content.query.mockReset().mockResolvedValue(reviewContentOf({ findings: [findingOf("M-1", "minor")] }));
+    mount([]);
+    await openSubTab("Rodadas");
+    const round = await screen.findByRole("article", { name: "Rodada da revisão" });
+    expect(await within(round).findByText("Menor 1")).toBeTruthy();
+    expect(within(round).getByText("Ver relatório completo")).toBeTruthy();
   });
 });
 

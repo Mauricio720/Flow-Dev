@@ -1,4 +1,4 @@
-import type { ReviewCycleView, ReviewGetView, ReviewRoundView } from "@/features/issues/assigned-work/reviewContract";
+import type { ReviewContentView, ReviewCycleView, ReviewFindingView, ReviewGetView, ReviewRoundView } from "@/features/issues/assigned-work/reviewContract";
 import { AGENTS, OPUS_MAX } from "./terminal";
 
 export const CYCLE_ID = "00000000-0000-4000-8000-0000000000d1";
@@ -16,4 +16,14 @@ export function cycleOf(patch: Partial<ReviewCycleView> = {}): ReviewCycleView {
 
 export function reviewOf(cycle: ReviewCycleView | null, patch: Partial<ReviewGetView> = {}): ReviewGetView {
   return { cycle, defaults: { reviewer: OPUS_MAX, fixes: { default: OPUS_MAX, byType: [] } }, tasks: { total: 7, completed: 7 }, activeSessions: 0, agents: AGENTS, basis: "tasks", criteria: null, ...patch };
+}
+
+export const REVIEW_REPORT = "---\nverdict: REPROVADO\n---\n\n# Revisão de conformidade 001\n\n## Veredito: REPROVADO\n\nFalta validar o login.\n";
+
+export function findingOf(id: string, severity: ReviewFindingView["severity"], patch: Partial<ReviewFindingView> = {}): ReviewFindingView {
+  return { id, severity, title: `Achado ${id}`, where: null, problem: null, fix: null, ...patch };
+}
+
+export function reviewContentOf(summary: Partial<ReviewContentView["summary"]> = {}, markdown = REVIEW_REPORT): ReviewContentView {
+  return { report: { markdown }, summary: { reason: null, findings: [], pending: null, ...summary } };
 }

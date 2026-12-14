@@ -53,6 +53,7 @@ const DIRECT_REVIEW_CRITERIA = "# Critérios de aceite\n\n- CA-01: O cartão mos
 const DIRECT_REVIEW_BLOCK = `Proposta de critérios.\n\n\`\`\`flow-dev-criterios\narquivo: ${DIRECT_REVIEW_CRITERIA_PATH}\n\`\`\``;
 const REVIEW_REPORT_PATH = "docs/specs/revisao-na-execucao-direta/reviews/review-001.md";
 const REVIEW_STAGE_PATH = "docs/specs/revisao-na-execucao-direta/reviews/etapa.md";
+const DIRECT_REVIEW_REPORT = "# Relatório aprovado\n\n## Veredito: APROVADO\n\nOs critérios aprovados foram atendidos.\n\n## Achados\n\n### M-1 (Menor) — Nome pouco claro no cartão\n- **Onde:** `CriteriaCard.tsx:12`\n- **Problema:** o nome não diz o que o cartão mostra.\n";
 
 export const DIRECT_REVIEW_ROUTE_SCRIPT: SessionScriptStep[] = [
   { kind: "write_file", path: DIRECT_REVIEW_CRITERIA_PATH, content: DIRECT_REVIEW_CRITERIA },
@@ -64,7 +65,7 @@ export const DIRECT_REVIEW_ROUTE_SCRIPT: SessionScriptStep[] = [
 ];
 
 export const DIRECT_REVIEW_SCRIPT: SessionScriptStep[] = [
-  { kind: "write_file", path: REVIEW_REPORT_PATH, content: "# Relatório aprovado\n\nOs critérios aprovados foram atendidos.\n" },
+  { kind: "write_file", path: REVIEW_REPORT_PATH, content: DIRECT_REVIEW_REPORT },
   { kind: "write_file", path: REVIEW_STAGE_PATH, content: `etapa: aprovada\nrelatorio: ${REVIEW_REPORT_PATH}\n` },
   { kind: "text", text: "Revisão aprovada." },
   { kind: "end_turn" },

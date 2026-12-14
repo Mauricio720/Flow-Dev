@@ -47,7 +47,7 @@ vi.mock("@/lib/trpc/client", () => ({
       artifacts: { list: { query: vi.fn() }, get: { query: vi.fn() } },
       taskSet: { get: { query: vi.fn() } },
       plan: { get: { query: vi.fn() }, save: { mutate: vi.fn() }, run: { start: { mutate: vi.fn() }, pause: { mutate: vi.fn() }, resume: { mutate: vi.fn() } } },
-      review: { get: { query: vi.fn() }, start: { mutate: vi.fn() }, request: { mutate: vi.fn() } },
+      review: { get: { query: vi.fn() }, start: { mutate: vi.fn() }, request: { mutate: vi.fn() }, content: { query: vi.fn(async () => ({ report: { markdown: "" }, summary: { reason: null, findings: [], pending: null } })) } },
       qa: { get: { query: vi.fn() }, start: { mutate: vi.fn() }, request: { mutate: vi.fn() }, content: { query: vi.fn() }, plan: { query: vi.fn() }, bugs: { query: vi.fn() } },
       publication: { get: { query: vi.fn() }, start: { mutate: vi.fn() } },
       worktree: { choose: { mutate: vi.fn() }, remove: { mutate: vi.fn() } },
