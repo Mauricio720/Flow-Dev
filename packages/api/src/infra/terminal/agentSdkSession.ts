@@ -6,7 +6,7 @@ import { UserMessageQueue } from "./agentSdkMessageStream";
 import { buildHooks } from "./agentSdkHooks";
 import { agentSdkExit } from "./agentSdkExit";
 import { AgentSdkChoice } from "./agentSdkChoice";
-import { AgentInfoReporter } from "./agentSdkInfoReporter";
+import { AgentSdkObserver } from "./agentSdkObserver";
 import { assistantErrorExit, assistantTextOf, initSessionId } from "./agentSdkMessages";
 import { buildQueryOptions } from "./agentSdkQueryOptions";
 import { StderrTail } from "./agentSdkStderrTail";
@@ -22,7 +22,7 @@ export class AgentSdkSession implements RuntimeHandle {
   private closing = false;
   private exited = false;
   private spoke = false;
-  private readonly agentInfo = new AgentInfoReporter((info) => this.setup.handlers.onAgentInfo?.(info));
+  private readonly observer = new AgentSdkObserver(() => this.setup.handlers);
   private readonly stderrTail = new StderrTail();
   private readonly finished: Promise<void>;
   private readonly choice: AgentSdkChoice;
@@ -70,7 +70,7 @@ export class AgentSdkSession implements RuntimeHandle {
 
   private handle(message: Parameters<typeof initSessionId>[0]) {
     const id = initSessionId(message);
-    this.agentInfo.observe(message);
+    this.observer.observe(message);
     if (id && this.claudeSessionId === null) this.announceStart(id);
     const exit = assistantErrorExit(message, this.spoke);
     const text = exit?.kind === "failed" ? null : assistantTextOf(message);

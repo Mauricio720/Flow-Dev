@@ -69,3 +69,17 @@ describe("scriptFromEnvironment", () => {
     expect(stepsOf(source, { sessionId: "route-session", cwd, purpose: "route" })).toEqual([{ kind: "text", text: "fallback" }]);
   });
 });
+
+describe("scripted tokens step", () => {
+  it("V-09d reports the totals of the step through onTokenUsage, between the texts", async () => {
+    const directory = await scriptDirectory();
+    const cwd = "/clone/tokens";
+    await writeScript(directory, cwd, [{ kind: "text", text: "primeira" }, { kind: "tokens", input: 1200, cacheRead: 250_000, cacheWrite: 8000, output: 3400 }, { kind: "end_turn" }]);
+    const events: unknown[] = [];
+    const handlers = { onAssistantText: (text: string) => events.push(text), onTokenUsage: (totals: unknown) => events.push(totals), onHook: () => {}, onPermission: async () => ({ behavior: "allow" as const }), onExit: () => {} };
+    const runtime = new ScriptedSessionRuntime({ script: scriptFromEnvironment({ FLOW_DEV_SESSION_FAKE_SCRIPT: directory, NODE_ENV: "test" })! });
+    runtime.start({ sessionId: "tokens-session", cwd, purpose: "route", prompt: "initial", contextDir: "/context", permissionMode: "bypass", handlers });
+    await runtime.runnerOf("tokens-session").settled();
+    expect(events).toEqual(["primeira", { input: 1200, cacheRead: 250_000, cacheWrite: 8000, output: 3400 }]);
+  });
+});

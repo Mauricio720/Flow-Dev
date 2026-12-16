@@ -11,7 +11,7 @@ import { SessionRecorder } from "../application/services/terminal/sessionRecorde
 import { SessionRequestBroker } from "../application/services/terminal/sessionRequestBroker";
 import { SessionRequestGate } from "../application/services/terminal/sessionRequestGate";
 import { SecretAnswerReceiver } from "../application/services/terminal/secretAnswerReceiver";
-import type { AgentSessionRuntime, SessionRuntimes } from "../application/terminal/agentSessionRuntime";
+import type { SessionRuntimes } from "../application/terminal/agentSessionRuntime";
 import type { CodexCatalogProbe } from "../application/terminal/codexCatalogProbe";
 import type { ToolLocator } from "../application/terminal/toolLocator";
 import type { SessionMessageDao } from "../application/terminal/sessionInteractionPorts";
@@ -33,12 +33,9 @@ import { createWorkNotificationRecorderFor } from "./workNotificationComposition
 import { DrizzleSessionStatusDao } from "./database/dao/terminal/drizzleSessionStatusDao";
 import { DrizzleTerminalSessionDao } from "./database/dao/terminal/drizzleTerminalSessionDao";
 import { buildSessionDetectors, type DetectorOverrides } from "./sessionDetectorParts";
-import { AgentSdkSessionRuntime } from "./terminal/agentSdkSessionRuntime";
 import { FileSessionContextBuilder } from "./terminal/fileSessionContextBuilder";
 import { machineIdentity } from "./terminal/machineIdentity";
 import { PathToolLocator } from "./terminal/pathToolLocator";
-import { ScriptedSessionRuntime } from "./terminal/scriptedSessionRuntime";
-import { scriptFromEnvironment } from "./terminal/scriptedSessionSteps";
 import { createTerminalEventController } from "./terminalEventComposition";
 import { CodexAppServerRuntime } from "./terminal/codex/codexAppServerRuntime";
 import { AppServerCodexCatalogTransport } from "./terminal/codex/codexCatalogTransport";
@@ -48,14 +45,11 @@ import { lazyReviewLauncher } from "./lazyReviewLauncher";
 import { createTerminalLauncher } from "./terminalComposition";
 import type { SessionAccountGate } from "../application/services/terminal/sessionAccountGate";
 import { buildAccountWorkerParts } from "./accountWorkerParts";
+import { buildUsageWorkerParts, type UsageWorkerInput } from "./usageWorkerParts";
+import { selectRuntime } from "./sessionRuntimeSelection";
 
 type Database = ReturnType<typeof requireDatabase>;
-export type WorkerOverrides = DetectorOverrides & { runtimes?: SessionRuntimes; messages?: SessionMessageDao; permissions?: SessionPermissions; env?: NodeJS.ProcessEnv; now?: () => Date; hostId?: string; workerId?: string; log?: SessionLog; secretAnswerSql?: postgres.Sql; codexProbe?: CodexCatalogProbe; tools?: ToolLocator; reviewCycles?: ReviewCycleWorkerDao; accountGate?: SessionAccountGate };
-
-function selectRuntime(env: NodeJS.ProcessEnv, log: SessionLog): AgentSessionRuntime {
-  const script = scriptFromEnvironment(env);
-  return script ? new ScriptedSessionRuntime({ script }) : new AgentSdkSessionRuntime({ locator: new PathToolLocator(env), env, log });
-}
+export type WorkerOverrides = DetectorOverrides & { runtimes?: SessionRuntimes; messages?: SessionMessageDao; permissions?: SessionPermissions; env?: NodeJS.ProcessEnv; now?: () => Date; hostId?: string; workerId?: string; log?: SessionLog; secretAnswerSql?: postgres.Sql; codexProbe?: CodexCatalogProbe; tools?: ToolLocator; reviewCycles?: ReviewCycleWorkerDao; accountGate?: SessionAccountGate; usageProbes?: UsageWorkerInput["probes"] };
 
 export function buildWorkerParts(database: Database, overrides: WorkerOverrides) {
   const env = overrides.env ?? process.env;
@@ -65,6 +59,7 @@ export function buildWorkerParts(database: Database, overrides: WorkerOverrides)
   const notifications = createWorkNotificationRecorderFor(database);
   const sessions = new DrizzleTerminalSessionDao(database, notifications);
   const account = buildAccountWorkerParts({ database, env, hostId: identity.hostId, gate: overrides.accountGate });
+  const usage = buildUsageWorkerParts({ database, env, hostId: identity.hostId, home: account.home, now, log, probes: overrides.usageProbes });
   const tools = overrides.tools ?? new PathToolLocator(env);
   const codexTools = new PathToolLocator(env);
   const codexProbe = overrides.codexProbe ?? new LocalCodexCatalogProbe({ tools: codexTools, transport: (binary, input) => new AppServerCodexCatalogTransport({ binary, env, codexHome: input?.codexHome }), now });
@@ -84,7 +79,7 @@ export function buildWorkerParts(database: Database, overrides: WorkerOverrides)
   const secretAnswerListener = overrides.secretAnswerSql ? new PostgresSecretAnswerListener(overrides.secretAnswerSql, (delivery) => secretAnswerReceiver.receive(delivery)) : null;
   const events = createTerminalEventController(database, { env });
   const recorder = new SessionRecorder({ messages, events, ...buildSessionDetectors({ database, messages, events, log, now, overrides }), log });
-  const handlers = new SessionHandlerFactory({ recorder, permissions: overrides.permissions ?? broker, onExit: (session, outcome) => exit.handle(session, outcome), onAgentVersion: (sessionId, version) => sessions.markAgentVersion?.(sessionId, version) ?? Promise.resolve(), log });
+  const handlers = new SessionHandlerFactory({ recorder, permissions: overrides.permissions ?? broker, onExit: (session, outcome) => exit.handle(session, outcome), onAgentVersion: (sessionId, version) => sessions.markAgentVersion?.(sessionId, version) ?? Promise.resolve(), tokens: usage.tokens, log });
   const hosts = new DrizzleSessionHostDao(database);
   const reviewCycles = overrides.reviewCycles ?? new DrizzleReviewCycleWorkerDao(database);
   const reviewClaims = new DrizzleIssueClaimDao(database);
@@ -93,7 +88,7 @@ export function buildWorkerParts(database: Database, overrides: WorkerOverrides)
   const control = new DrizzleSessionControlDao(database);
   const context = new FileSessionContextBuilder(env);
   const reviewLauncher = lazyReviewLauncher(() => createTerminalLauncher(database, { env, now, hostId: identity.hostId, tools, context, codexProbe }));
-  return { database, env, log, now, identity, notifications, sessions, requests, messages, status, registry, pending, cancellation, exit, handlers, recorder, hosts, control, tracker, secretAnswerListener, catalog, context, runtimes, reviewCycles, reviewClaims, reviewTaskSets, reviewLauncher, accountGate: account.gate };
+  return { database, env, log, now, identity, notifications, sessions, requests, messages, status, registry, pending, cancellation, exit, handlers, recorder, hosts, control, tracker, secretAnswerListener, catalog, usageLimits: usage.usageLimits, context, runtimes, reviewCycles, reviewClaims, reviewTaskSets, reviewLauncher, accountGate: account.gate };
 }
 
 export type WorkerParts = ReturnType<typeof buildWorkerParts>;
