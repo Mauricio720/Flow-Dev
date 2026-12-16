@@ -1,6 +1,7 @@
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { RuntimeExit } from "../../application/terminal/agentSessionRuntime";
+import type { RuntimeExit, RuntimeTokenTotals } from "../../application/terminal/agentSessionRuntime";
 import { mainAssistantText } from "../../application/services/terminal/assistantTextFilter";
+import { claudeTokenTotals } from "./tokenTotals";
 
 export function initSessionId(message: SDKMessage): string | null {
   return message.type === "system" && message.subtype === "init" ? message.session_id : null;
@@ -31,4 +32,8 @@ export function assistantErrorExit(message: SDKMessage, spoke: boolean): Runtime
   if (message.error === USAGE_LIMIT_ERROR) return { kind, detail: assistantTextOf(message) ?? message.error, limit: true };
   const blocked = launchBlockingText(message);
   return blocked !== null && !spoke ? { kind, detail: blocked } : null;
+}
+
+export function resultTokenTotals(message: SDKMessage): RuntimeTokenTotals | null {
+  return message.type === "result" ? claudeTokenTotals(message) : null;
 }

@@ -57,18 +57,20 @@ export function createSessionWorker(database: Database, overrides: WorkerOverrid
   };
   const startSecretAnswers = () => parts.secretAnswerListener?.start() ?? Promise.resolve();
   const stopSecretAnswers = () => parts.secretAnswerListener?.stop() ?? Promise.resolve();
-  return { ...identity, supervisor, registry, runtimes, flush: () => parts.handlers.flush(), idle, startSecretAnswers, stopSecretAnswers, run: (signal: AbortSignal) => runWorker({ supervisor, registry, signal, log, settle: idle, startSecretAnswers, stopSecretAnswers, catalog: parts.catalog }) };
+  return { ...identity, supervisor, registry, runtimes, flush: () => parts.handlers.flush(), idle, startSecretAnswers, stopSecretAnswers, run: (signal: AbortSignal) => runWorker({ supervisor, registry, signal, log, settle: idle, startSecretAnswers, stopSecretAnswers, catalog: parts.catalog, usageLimits: parts.usageLimits }) };
 }
 
-async function runWorker(input: { supervisor: SessionSupervisor; registry: SessionHandleRegistry; signal: AbortSignal; log: SessionLog; settle: () => Promise<void>; startSecretAnswers: () => Promise<void>; stopSecretAnswers: () => Promise<void>; catalog: WorkerParts["catalog"] }) {
+async function runWorker(input: { supervisor: SessionSupervisor; registry: SessionHandleRegistry; signal: AbortSignal; log: SessionLog; settle: () => Promise<void>; startSecretAnswers: () => Promise<void>; stopSecretAnswers: () => Promise<void>; catalog: WorkerParts["catalog"]; usageLimits: WorkerParts["usageLimits"] }) {
   const wait = (ms: number, signal: AbortSignal) => sleep(ms, undefined, { signal }).catch(() => undefined);
   await input.supervisor.beat();
   const stopCatalog = await input.catalog.start();
+  const stopUsageLimits = await input.usageLimits.start();
   try {
     await input.startSecretAnswers();
     await runSessionLoop({ tick: () => input.supervisor.tick(), signal: input.signal, wait });
   } finally {
     stopCatalog();
+    stopUsageLimits();
     await input.stopSecretAnswers();
     const closed = await Promise.race([input.registry.abandonAll().then(() => true), sleep(SHUTDOWN_GRACE_MS).then(() => false)]);
     if (!closed) {

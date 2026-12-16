@@ -1,6 +1,6 @@
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import { describe, expect, it } from "vitest";
-import { assistantErrorExit, initAgentInfo } from "./agentSdkMessages";
+import { assistantErrorExit, initAgentInfo, resultTokenTotals } from "./agentSdkMessages";
 
 const LIMIT_TEXT = "You've hit your 5-hour limit · resets 11pm (America/Sao_Paulo)";
 
@@ -31,5 +31,13 @@ describe("Claude assistant errors", () => {
     expect(assistantErrorExit(assistantError("billing_error", "sem crédito"), false)).toEqual({ kind: "failed", detail: "sem crédito" });
     expect(assistantErrorExit(assistantError("billing_error", "sem crédito"), true)).toBeNull();
     expect(assistantErrorExit(assistantError("server_error", "erro"), true)).toBeNull();
+  });
+});
+
+describe("Claude result token totals", () => {
+  it("sums the model usage of a result and ignores every other message", () => {
+    const result = { type: "result", subtype: "success", modelUsage: { a: { inputTokens: 5, cacheReadInputTokens: 6, cacheCreationInputTokens: 7, outputTokens: 8 } } } as unknown as SDKMessage;
+    expect(resultTokenTotals(result)).toEqual({ input: 5, cacheRead: 6, cacheWrite: 7, output: 8 });
+    expect(resultTokenTotals(assistantError("server_error", "erro"))).toBeNull();
   });
 });

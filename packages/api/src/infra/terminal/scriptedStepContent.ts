@@ -26,8 +26,13 @@ export function requestStep(step: RequestStep, handlers: RuntimeHandlers, toolUs
 
 export type StepContext = FileStepContext & { handlers: RuntimeHandlers };
 
+export function tokensStep(step: Extract<ScriptStep, { kind: "tokens" }>, handlers: RuntimeHandlers) {
+  handlers.onTokenUsage?.({ input: step.input, cacheRead: step.cacheRead, cacheWrite: step.cacheWrite, output: step.output });
+}
+
 export async function contentStep(step: ScriptStep, context: StepContext, toolUseId: string): Promise<RuntimePermissionResult | null> {
   if (isSayStep(step)) sayStep(step, context.handlers);
+  if (step.kind === "tokens") tokensStep(step, context.handlers);
   if (step.kind === "write_file") await writeFileStep(step, context);
   return isRequestStep(step) ? requestStep(step, context.handlers, toolUseId) : null;
 }

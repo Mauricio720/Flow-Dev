@@ -1,0 +1,32 @@
+{
+  "ordinaryUsageAllowed": true,
+  "rateLimits": {
+    "limitId": "codex",
+    "limitName": null,
+    "normalModelSlug": null,
+    "primary": { "usedPercent": 100, "windowDurationMins": 43200, "resetsAt": 1798761600 },
+    "secondary": null,
+    "credits": { "hasCredits": false, "unlimited": false, "balance": null },
+    "individualLimit": null,
+    "spendControlReached": null,
+    "planType": "free",
+    "rateLimitReachedType": null
+  },
+  "rateLimitsByLimitId": {
+    "codex": {
+      "limitId": "codex",
+      "limitName": null,
+      "normalModelSlug": null,
+      "primary": { "usedPercent": 100, "windowDurationMins": 43200, "resetsAt": 1798761600 },
+      "secondary": null,
+      "credits": { "hasCredits": false, "unlimited": false, "balance": null },
+      "individualLimit": null,
+      "spendControlReached": null,
+      "planType": "free",
+      "rateLimitReachedType": null
+    }
+  },
+  "rateLimitResetCredits": null,
+  "accountId": "acct-ficticia-0001",
+  "rateLimitUpsell": { "message": "Fale com ana.exemplo@example.com para ampliar o plano" }
+}

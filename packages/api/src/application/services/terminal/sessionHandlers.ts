@@ -4,9 +4,10 @@ import { errorFields, type SessionLog } from "./sessionLog";
 import type { SessionPermissions } from "./sessionPermissions";
 import type { SessionRecorder } from "./sessionRecorder";
 import { SerialQueue } from "./sessionSerialQueue";
+import type { SessionTokenUsage } from "./sessionTokenUsage";
 
 export type SessionExitHandler = (session: TerminalSessionRecord, outcome: RuntimeExit) => Promise<void>;
-export type HandlerFactoryDeps = { recorder: SessionRecorder; permissions: SessionPermissions; onExit: SessionExitHandler; onAgentVersion?: (sessionId: string, version: string) => Promise<void>; log: SessionLog };
+export type HandlerFactoryDeps = { recorder: SessionRecorder; permissions: SessionPermissions; onExit: SessionExitHandler; onAgentVersion?: (sessionId: string, version: string) => Promise<void>; tokens?: Pick<SessionTokenUsage, "recorderFor">; log: SessionLog };
 
 export class SessionHandlerFactory {
   private readonly queues = new Map<string, SerialQueue>();
@@ -15,8 +16,10 @@ export class SessionHandlerFactory {
 
   handlersFor(session: TerminalSessionRecord, onExit: SessionExitHandler = this.deps.onExit): RuntimeHandlers {
     const queue = this.queueOf(session.id);
+    const recordTokens = this.deps.tokens?.recorderFor(session.id);
     return {
       onAgentInfo: ({ version }) => { if (version) queue.enqueue(() => this.deps.onAgentVersion?.(session.id, version) ?? Promise.resolve()); },
+      onTokenUsage: recordTokens ? (totals) => queue.enqueue(() => recordTokens(totals)) : undefined,
       onAssistantText: (text) => queue.enqueue(() => this.deps.recorder.text(session.id, text)),
       onHook: (payload) => queue.enqueue(() => this.deps.recorder.hook(session.id, payload)),
       onPermission: async (request) => {

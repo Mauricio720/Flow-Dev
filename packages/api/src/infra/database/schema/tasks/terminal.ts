@@ -1,4 +1,4 @@
-import { boolean, check, index, integer, pgTable, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { projects, users } from "../../schema";
 import { taskImages } from "./images";
@@ -7,6 +7,8 @@ import { tasks } from "./records";
 import { taskReviewCycles } from "./reviewCycles";
 import { taskSessionPlanItems } from "./sessionPlans";
 import { agentAccounts } from "../agentAccounts";
+
+type TokenBase = { input: number; cacheRead: number; cacheWrite: number; output: number };
 
 export const taskTerminalSessions = pgTable("task_terminal_sessions", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -48,6 +50,12 @@ export const taskTerminalSessions = pgTable("task_terminal_sessions", {
   agentVersion: text("agent_version"),
   reviewCycleId: uuid("review_cycle_id").references((): AnyPgColumn => taskReviewCycles.id, { onDelete: "set null" }),
   agentAccountId: uuid("agent_account_id").references(() => agentAccounts.id, { onDelete: "restrict" }),
+  tokensInput: bigint("tokens_input", { mode: "number" }),
+  tokensCacheRead: bigint("tokens_cache_read", { mode: "number" }),
+  tokensCacheWrite: bigint("tokens_cache_write", { mode: "number" }),
+  tokensOutput: bigint("tokens_output", { mode: "number" }),
+  tokensBase: jsonb("tokens_base").$type<TokenBase>(),
+  tokensAt: timestamp("tokens_at", { withTimezone: true }),
 }, (table) => [
   check("task_terminal_sessions_route_check", sql`${table.route} in ('direct_execution','tech_spec','prd')`),
   check("task_terminal_sessions_status_check", sql`${table.status} in ('opening','running','waiting','unconfirmed','ended','launch_failed','asking','interrupted')`),

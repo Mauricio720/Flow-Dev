@@ -136,4 +136,5 @@ export * from "./schema/tasks/terminalTables";
 export { notificationDeliveries, userNotificationSettings } from "./schema/notifications";
 export { notificationInbox, userNotificationChannels } from "./schema/notificationChannels";
 export { userNotificationAlerts } from "./schema/notificationAlerts";
+export { agentUsageLimits } from "./schema/usageLimits";
 export { telegramLinkCodes, telegramPollState, telegramQuestionMessages, userTelegramLinks } from "./schema/telegram";

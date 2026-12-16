@@ -1,3 +1,4 @@
+import type { RuntimeTokenTotals } from "../../terminal/agentSessionRuntime";
 import type { PlanningRoute } from "../../services/tasks/planningContracts";
 import type { SessionAgent } from "../../terminal/sessionAgentCatalog";
 import type { SessionRuntimeKind } from "../../terminal/sessionInteraction";
@@ -30,6 +31,7 @@ export type ExecutionSessionRow = {
   accountRemovedAt: Date | null;
   model: string | null;
   effort: string | null;
+  tokens: (RuntimeTokenTotals & { at: Date }) | null;
 };
 
 export type ExecutionEventRow = { sessionId: string; kind: TerminalEventKind; summary: string; occurredAt: Date };

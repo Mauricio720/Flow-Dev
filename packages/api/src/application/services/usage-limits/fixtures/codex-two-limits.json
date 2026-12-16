@@ -1,0 +1,44 @@
+{
+  "ordinaryUsageAllowed": true,
+  "rateLimits": {
+    "limitId": "codex",
+    "limitName": null,
+    "normalModelSlug": null,
+    "primary": { "usedPercent": 12.7, "windowDurationMins": 300, "resetsAt": 1797447000 },
+    "secondary": { "usedPercent": 30, "windowDurationMins": 10080, "resetsAt": 1797980000 },
+    "credits": { "hasCredits": true, "unlimited": false, "balance": "120" },
+    "individualLimit": { "limit": "40", "used": "10", "remainingPercent": 75, "resetsAt": 1798761600 },
+    "spendControlReached": false,
+    "planType": "plus",
+    "rateLimitReachedType": null
+  },
+  "rateLimitsByLimitId": {
+    "codex": {
+      "limitId": "codex",
+      "limitName": null,
+      "normalModelSlug": null,
+      "primary": { "usedPercent": 12.7, "windowDurationMins": 300, "resetsAt": 1797447000 },
+      "secondary": { "usedPercent": 30, "windowDurationMins": 10080, "resetsAt": 1797980000 },
+      "credits": { "hasCredits": true, "unlimited": false, "balance": "120" },
+      "individualLimit": { "limit": "40", "used": "10", "remainingPercent": 75, "resetsAt": 1798761600 },
+      "spendControlReached": false,
+      "planType": "plus",
+      "rateLimitReachedType": null
+    },
+    "gpt-5-codex": {
+      "limitId": "gpt-5-codex",
+      "limitName": "gpt-5-codex",
+      "normalModelSlug": "gpt-5-codex",
+      "primary": { "usedPercent": 55, "windowDurationMins": 300, "resetsAt": 1797447000 },
+      "secondary": null,
+      "credits": null,
+      "individualLimit": null,
+      "spendControlReached": null,
+      "planType": "plus",
+      "rateLimitReachedType": null
+    }
+  },
+  "rateLimitResetCredits": null,
+  "accountId": "acct-ficticia-0002",
+  "rateLimitUpsell": null
+}

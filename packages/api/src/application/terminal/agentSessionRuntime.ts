@@ -11,8 +11,11 @@ export type RuntimePermissionResult =
   | { behavior: "deny"; message: string };
 export type RuntimeExit = { kind: "ended" | "crashed" | "failed"; detail?: string; limit?: true };
 
+export type RuntimeTokenTotals = { input: number; cacheRead: number; cacheWrite: number; output: number };
+
 export type RuntimeHandlers = {
   onAgentInfo?(info: { version: string | null }): void;
+  onTokenUsage?(totals: RuntimeTokenTotals): void;
   onAssistantText(text: string): void;
   onHook(payload: HookPayload): void;
   onPermission(request: RuntimePermissionRequest): Promise<RuntimePermissionResult>;

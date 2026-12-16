@@ -1,40 +1,14 @@
-import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import { answerQuestions, linkClone, startSession } from "./fixtures/conversationSteps";
 import { createGitRepository } from "./fixtures/gitRepository";
-import { CHECKS_QUESTION, JOURNEY_SCRIPT, VISIBILITY_QUESTION, writeSessionScript } from "./fixtures/sessionScript";
+import { FIRST_TOKENS_ANSWER, SECOND_TOKENS_ANSWER, TOKENS_SCRIPT } from "./fixtures/tokenScripts";
+import { JOURNEY_SCRIPT, writeSessionScript } from "./fixtures/sessionScript";
 
-const CONTROLLED_PROVIDERS_REASON = "Requer GitHub e quadro de projeto controlados, com acesso pessoal ao repositório: a tela do trabalho só libera a operadora com a verificação do GitHub.";
-const START = { name: "Iniciar sessão" };
 const WITHIN_TEN_SECONDS = { timeout: 10_000 };
+const WITHIN_FIVE_SECONDS = { timeout: 5_000 };
 
-async function linkClone(page: Page, projectId: string, path: string) {
-  await page.goto(`/projects/${projectId}/settings`);
-  await page.getByLabel("Pasta do clone").fill(path);
-  await page.getByRole("button", { name: "Salvar pasta" }).click();
-  await expect(page.getByText(/^Verificada em /)).toBeVisible();
-}
-
-async function startSession(page: Page, work: { projectId: string; taskId: string }) {
-  await page.goto(`/projects/${work.projectId}/work/${work.taskId}`);
-  await page.getByRole("button", START).click();
-  const dialog = page.getByRole("dialog", { name: "Iniciar a sessão do Claude" });
-  await dialog.getByRole("radio", { name: /Aceitar edições, perguntar comandos/ }).check();
-  await dialog.getByRole("button", START).click();
-  await expect(page.getByText("Vou começar pela análise.")).toBeVisible(WITHIN_TEN_SECONDS);
-}
-
-async function answerQuestions(page: Page) {
-  const visibility = page.getByRole("group", { name: VISIBILITY_QUESTION });
-  await visibility.getByRole("radio", { name: /Só membros/ }).check();
-  const checks = page.getByRole("group", { name: CHECKS_QUESTION });
-  await checks.getByRole("checkbox", { name: /lint/ }).check();
-  await checks.getByRole("checkbox", { name: /test/ }).check();
-  await page.getByRole("button", { name: "Enviar respostas" }).click();
-}
-
-test.fixme("V-30a the operator starts, answers the questions, approves a command, sends a message and ends the session", async ({ page, seed, workSeed, signInAs }) => {
-  test.info().annotations.push({ type: "feature-gate", description: CONTROLLED_PROVIDERS_REASON });
-  const operator = await seed.user();
+test("V-30a the operator starts, answers the questions, approves a command, sends a message and ends the session", async ({ page, seed, workSeed, signInAs }) => {
+  const operator = await seed.operator();
   const project = await seed.project({ label: "Sessão", assignedTo: [operator] });
   const clone = await createGitRepository(project.repository);
   const work = await workSeed.approvedWork(project, operator);
@@ -44,7 +18,7 @@ test.fixme("V-30a the operator starts, answers the questions, approves a command
   await startSession(page, { projectId: project.id, taskId: work.taskId });
   await answerQuestions(page);
   await expect(page.getByText("Rodar comando:")).toBeVisible(WITHIN_TEN_SECONDS);
-  await expect(page.getByText("pnpm test", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^pnpm test\s/)).toBeVisible();
   await page.getByRole("button", { name: "Permitir", exact: true }).click();
   await expect(page.getByText("Aguardando você").first()).toBeVisible(WITHIN_TEN_SECONDS);
   await page.getByRole("textbox", { name: "Mensagem para o Claude" }).fill("Rode também o lint");
@@ -57,10 +31,9 @@ test.fixme("V-30a the operator starts, answers the questions, approves a command
   await clone.cleanup();
 });
 
-test.fixme("V-30b another person with access to the project sees the conversation and the answered questions without field or buttons", async ({ page, browser, seed, workSeed, signInAs }) => {
-  test.info().annotations.push({ type: "feature-gate", description: CONTROLLED_PROVIDERS_REASON });
-  const operator = await seed.user();
-  const colleague = await seed.user();
+test("V-30b another person with access to the project sees the conversation and the answered questions without field or buttons", async ({ page, browser, seed, workSeed, signInAs }) => {
+  const operator = await seed.operator();
+  const colleague = await seed.user({ repositoryAccess: true });
   const project = await seed.project({ label: "Leitura", assignedTo: [operator, colleague] });
   const clone = await createGitRepository(project.repository);
   const work = await workSeed.approvedWork(project, operator);
@@ -73,11 +46,31 @@ test.fixme("V-30b another person with access to the project sees the conversatio
   const other = await (await browser.newContext()).newPage();
   await signInAs(other, colleague);
   await other.goto(`/projects/${project.id}/work/${work.taskId}`);
+  await other.getByRole("button", { name: /^Ver terminal/ }).click();
   await expect(other.getByText("Vou começar pela análise.")).toBeVisible(WITHIN_TEN_SECONDS);
   await expect(other.getByText("Só quem abriu a sessão, enquanto for a operadora, pode responder.")).toBeVisible();
   await expect(other.getByRole("textbox")).toHaveCount(0);
   await expect(other.getByRole("button", { name: "Permitir", exact: true })).toHaveCount(0);
   await expect(other.getByRole("button", { name: "Interromper" })).toHaveCount(0);
   await other.context().close();
+  await clone.cleanup();
+});
+
+test("V-14a V-14b the session dialog shows the tokens and grows them after another response", async ({ page, seed, workSeed, signInAs }) => {
+  const operator = await seed.operator();
+  const project = await seed.project({ label: "Tokens", assignedTo: [operator] });
+  const clone = await createGitRepository(project.repository);
+  const work = await workSeed.approvedWork(project, operator, { route: "prd" });
+  await writeSessionScript(clone.path, TOKENS_SCRIPT);
+  await signInAs(page, operator);
+  await linkClone(page, project.id, clone.path);
+  await startSession(page, { projectId: project.id, taskId: work.taskId }, FIRST_TOKENS_ANSWER);
+  await expect(page.getByText("Tokens · 262.600 no total")).toBeVisible(WITHIN_FIVE_SECONDS);
+  await expect(page.getByText("Entrada 1.200 · Cache 258.000 · Saída 3.400")).toBeVisible();
+  await page.getByRole("textbox", { name: "Mensagem para o Claude" }).fill("Continue");
+  await page.keyboard.press("Control+Enter");
+  await expect(page.getByText(SECOND_TOKENS_ANSWER)).toBeVisible(WITHIN_TEN_SECONDS);
+  await expect(page.getByText("Tokens · 517.200 no total")).toBeVisible(WITHIN_FIVE_SECONDS);
+  await expect(page.getByText("Entrada 2.400 · Cache 508.000 · Saída 6.800")).toBeVisible();
   await clone.cleanup();
 });

@@ -25,4 +25,4 @@ export type TurnStartResult = TurnStartResponse;
 export type PermissionsRequestApprovalResponse = GeneratedPermissionsResponse;
 export type FileChangeApprovalRequest = FileChangeRequestApprovalParams;
 export type ItemStartedParams = ItemStartedNotification;
-export type ThreadNotification = { threadId?: string; thread?: { id: string }; turnId?: string; item?: CodexCompletedItem & CodexHookItem; turn?: { id?: string; status?: TurnStatus; error?: TurnError | null }; error?: TurnError; willRetry?: boolean };
+export type ThreadNotification = { threadId?: string; thread?: { id: string }; turnId?: string; item?: CodexCompletedItem & CodexHookItem; turn?: { id?: string; status?: TurnStatus; error?: TurnError | null }; error?: TurnError; willRetry?: boolean; tokenUsage?: unknown };
