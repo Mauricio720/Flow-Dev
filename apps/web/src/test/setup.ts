@@ -4,7 +4,7 @@ import { afterEach, vi } from "vitest";
 vi.mock("@/lib/trpc/client", () => ({
   trpc: {
     manualTest: { get: { query: vi.fn() }, open: { mutate: vi.fn() } },
-    agentAccounts: { list: { query: vi.fn() }, create: { mutate: vi.fn() }, rename: { mutate: vi.fn() }, verify: { mutate: vi.fn() }, remove: { mutate: vi.fn() } },
+    agentAccounts: { list: { query: vi.fn() }, limits: { query: vi.fn() }, create: { mutate: vi.fn() }, rename: { mutate: vi.fn() }, verify: { mutate: vi.fn() }, remove: { mutate: vi.fn() } },
     issueDeletion: { preview: { query: vi.fn(async () => ({ canDelete: false })) }, start: { mutate: vi.fn() }, status: { query: vi.fn() }, retry: { mutate: vi.fn() } },
     notifications: { settings: { get: { query: vi.fn() }, saveEmail: { mutate: vi.fn() }, resendConfirmation: { mutate: vi.fn() }, confirm: { mutate: vi.fn() }, updateChannel: { mutate: vi.fn() }, updateAlerts: { mutate: vi.fn() } }, telegram: { createLink: { mutate: vi.fn() }, unlink: { mutate: vi.fn() } }, inbox: { unreadCount: { query: vi.fn() }, list: { query: vi.fn() }, markRead: { mutate: vi.fn() }, markAllRead: { mutate: vi.fn() } }, unsubscribe: { mutate: vi.fn() } },
     assignedIssues: {
@@ -51,7 +51,7 @@ vi.mock("@/lib/trpc/client", () => ({
       qa: { get: { query: vi.fn() }, start: { mutate: vi.fn() }, request: { mutate: vi.fn() }, content: { query: vi.fn() }, plan: { query: vi.fn() }, bugs: { query: vi.fn() } },
       publication: { get: { query: vi.fn() }, start: { mutate: vi.fn() } },
       worktree: { choose: { mutate: vi.fn() }, remove: { mutate: vi.fn() } },
-      workAccounts: { get: { query: vi.fn() }, set: { mutate: vi.fn() } },
+      workAccounts: { get: { query: vi.fn() }, set: { mutate: vi.fn() }, limits: { query: vi.fn() } },
       planning: {
         start: { mutate: vi.fn() },
         retry: { mutate: vi.fn() },

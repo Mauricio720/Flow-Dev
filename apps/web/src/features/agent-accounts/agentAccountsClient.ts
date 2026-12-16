@@ -1,3 +1,4 @@
+import type { AccountUsageLimits } from "@/lib/agentAccounts/usageLimitsContract";
 import { TRPC_BAD_REQUEST, TRPC_CONFLICT, TRPC_NOT_FOUND, TRPC_UNAUTHORIZED } from "@/lib/projects/contract";
 import { trpc } from "@/lib/trpc/client";
 import { trpcCode } from "@/lib/trpc/error";
@@ -43,5 +44,13 @@ export async function requestRemove(id: string): Promise<RemovalOutcome> {
     return { kind: "removed" };
   } catch (error) {
     return failure(error);
+  }
+}
+
+export async function requestLimits(): Promise<AccountUsageLimits | undefined> {
+  try {
+    return await trpc.agentAccounts.limits.query();
+  } catch {
+    return undefined;
   }
 }

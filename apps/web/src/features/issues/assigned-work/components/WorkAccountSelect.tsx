@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { STATUS_LABEL } from "@/lib/agentAccounts/accountLabels";
 import { AI_ACCOUNTS_PATH } from "@/lib/navigation/accountRoutes";
 import type { WorkAccountChoice, WorkAccountOption, WorkAccountProvider } from "../workAccountsContract";
 import { ACCOUNT_SELECT_LABEL, DEFAULT_ACCOUNT_OPTION, REGISTER_ACCOUNTS_LABEL, accountSelectId } from "../workAccountsCopy";
 
 const DEFAULT_VALUE = "";
-type Props = { provider: WorkAccountProvider; choice: WorkAccountChoice | null; options: WorkAccountOption[]; disabled: boolean; onChoose: (accountId: string | null) => void };
+type Props = { provider: WorkAccountProvider; choice: WorkAccountChoice | null; options: WorkAccountOption[]; disabled: boolean; onChoose: (accountId: string | null) => void; children?: ReactNode };
 
 function optionText(option: WorkAccountOption) {
   return `${option.label} · ${STATUS_LABEL[option.status]}`;
@@ -18,7 +19,7 @@ function MissingChoice({ choice, options }: { choice: WorkAccountChoice | null; 
   return <option value={choice.accountId} disabled>{choice.label}</option>;
 }
 
-export function WorkAccountSelect({ provider, choice, options, disabled, onChoose }: Props) {
+export function WorkAccountSelect({ provider, choice, options, disabled, onChoose, children }: Props) {
   const id = accountSelectId(provider);
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -29,6 +30,7 @@ export function WorkAccountSelect({ provider, choice, options, disabled, onChoos
         <MissingChoice choice={choice} options={options} />
       </select>
       {options.length === 0 && <Link href={AI_ACCOUNTS_PATH} className="w-fit text-sm text-ink-2 underline underline-offset-2 hover:text-ink">{REGISTER_ACCOUNTS_LABEL}</Link>}
+      {children}
     </div>
   );
 }

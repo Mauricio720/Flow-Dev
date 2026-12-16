@@ -38,7 +38,7 @@ export function useWorkAccounts(taskId: string, enabled: boolean) {
     setSaving(null);
   }
   const choiceOf = (provider: WorkAccountProvider) => data?.choices.find((choice) => choice.provider === provider) ?? null;
-  return { data, saving, message, choose, choiceOf, jumpTo };
+  return { taskId, data, saving, message, choose, choiceOf, jumpTo };
 }
 
 export type WorkAccountsState = ReturnType<typeof useWorkAccounts>;
