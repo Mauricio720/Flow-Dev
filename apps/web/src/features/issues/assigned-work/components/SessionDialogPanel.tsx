@@ -12,6 +12,7 @@ import { ExecutionStatus } from "./ExecutionStatus";
 import { PlanRunPauseNotice } from "./PlanRunPauseNotice";
 import { SessionAttachmentList } from "./SessionAttachmentList";
 import { SessionConversation } from "./SessionConversation";
+import { SessionTokenUsage } from "./SessionTokenUsage";
 
 type Props = { scope: TaskScope; session: ExecutionSession; reader: boolean };
 
@@ -35,6 +36,7 @@ export function SessionDialogPanel({ scope, session, reader }: Props) {
     <div className="space-y-4">
       <p className="text-sm text-ink-2 [overflow-wrap:anywhere]">{history}</p>
       <p className="text-xs text-ink-3">{sessionAccountText(historyAccountText(session.account))}</p>
+      <SessionTokenUsage session={session} />
       {session.purpose === PLAN_ITEM_PURPOSE ? <PlanRunPauseNotice scope={scope} sessionId={session.id} /> : null}
       {session.runtime === "flow_dev" ? <SessionConversation scope={{ ...scope, sessionId: session.id }} session={session} reader={reader} /> : <TerminalRuntimeBody session={session} reader={reader} />}
       <SessionAttachmentList attachments={session.attachments} />
