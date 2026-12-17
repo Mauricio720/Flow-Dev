@@ -9,6 +9,7 @@ const PHASE_TAB_STATE: Record<PublicationPhase, StageTabState> = { none: "yours"
 const PHASE_HEADLINE: Record<PublicationPhase, string> = { none: NOT_PUBLISHED_YET, publishing: PUBLISHING_HEADLINE, opened: PUBLISHED_HEADLINE, blocked: BLOCKED_HEADLINE, removed: REMOVED_HEADLINE };
 const PHASE_ACTIONS: Record<PublicationPhase, PublicationAction[]> = { none: ["publish"], publishing: [], opened: ["republish", "remove"], blocked: ["retry"], removed: [] };
 const STAGE_NOT_REACHED_REASONS: readonly PublicationBlockReason[] = ["review_not_approved", "no_issue"];
+const EXECUTION_REVIEW_PENDING_REASON = "execution_review_pending";
 const ISSUE_NUMBER_PATTERN = /(\d+)$/;
 const PULL_NUMBER_PATTERN = /\/pull\/(\d+)$/;
 
@@ -20,6 +21,7 @@ export function publicationPhase(stage: PublicationStageView): PublicationPhase 
 export function publicationTabState(stage: PublicationStageView): StageTabState | null {
   const phase = publicationPhase(stage);
   if (phase === "none" && stage.blockReason && STAGE_NOT_REACHED_REASONS.includes(stage.blockReason)) return null;
+  if (phase === "none" && stage.blockReason === EXECUTION_REVIEW_PENDING_REASON) return "pending";
   return PHASE_TAB_STATE[phase];
 }
 

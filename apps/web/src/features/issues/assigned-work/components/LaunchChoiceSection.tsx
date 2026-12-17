@@ -1,15 +1,28 @@
 import { plannedChoiceLabel } from "../agentChoiceCopy";
 import type { TerminalLaunch } from "../hooks/useTerminalLaunch";
 import { AgentChoiceField } from "./AgentChoiceField";
+import { ReviewerChoiceField } from "./ReviewerChoiceField";
 import { SessionAccountLabel } from "./SessionAccountLabel";
 import { SpecChoiceField } from "./SpecChoiceField";
 
 type Props = { launch: TerminalLaunch; onLeave: () => void };
 
+function RouteChoice({ launch }: { launch: TerminalLaunch }) {
+  const { preflight, choice } = launch;
+  if (!preflight || !choice) return null;
+  const disabled = launch.phase === "sending";
+  return (
+    <div className="space-y-4">
+      <AgentChoiceField agents={preflight.agents} value={choice} onChange={launch.setChoice} disabled={disabled} />
+      {launch.reviewable && <ReviewerChoiceField agents={preflight.agents} value={launch.reviewer} fallback={choice} disabled={disabled} onChange={launch.setReviewer} />}
+    </div>
+  );
+}
+
 function PurposeChoice({ launch }: { launch: TerminalLaunch }) {
   const { preflight, purpose, choice } = launch;
   if (!preflight || !choice) return null;
-  if (purpose.kind === "route") return <AgentChoiceField agents={preflight.agents} value={choice} onChange={launch.setChoice} disabled={launch.phase === "sending"} />;
+  if (purpose.kind === "route") return <RouteChoice launch={launch} />;
   if (purpose.kind === "plan_item" && purpose.continuing) return <AgentChoiceField agents={preflight.agents} value={choice} onChange={launch.setChoice} disabled={launch.phase === "sending"} />;
   if (purpose.kind === "plan_item") {
     return (

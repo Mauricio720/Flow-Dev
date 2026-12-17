@@ -3,6 +3,13 @@ import { blockedOf, openedOf, publicationOf, stageOf, worktreeOf } from "@/test/
 import { blockReasonText, referenceText } from "./publicationCopy";
 import { publicationTabState, removeBlockText, visibleActions } from "./publicationModel";
 
+describe("publicationTabState with an execution review", () => {
+  it("stays pending, not waiting for you, while the execution review has not finished", () => {
+    expect(publicationTabState(stageOf({ available: false, blockReason: "execution_review_pending" }))).toBe("pending");
+    expect(blockReasonText("execution_review_pending")).toBe("Publique depois da revisão da execução aprovada ou das pendências aceitas.");
+  });
+});
+
 describe("publicationTabState", () => {
   it("follows the tab states of §7.2", () => {
     expect(publicationTabState(stageOf())).toBe("yours");

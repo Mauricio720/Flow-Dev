@@ -2,8 +2,8 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
-import { approvedDetail } from "@/test/tasks";
-import { CHECKOUT_PATH, DEFAULT_PROMPT, preflightOf } from "@/test/terminal";
+import { approvedDetail, decisionOf } from "@/test/tasks";
+import { AGENTS, CHECKOUT_PATH, DEFAULT_PROMPT, OPUS_MAX, preflightOf } from "@/test/terminal";
 import { TerminalLaunchAction } from "./TerminalLaunchAction";
 
 const preflight = vi.mocked(trpc.tasks.terminal.preflight.query);
@@ -89,5 +89,48 @@ describe("TerminalLaunchDialog", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("Não foi possível preparar a abertura");
     await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+describe("TerminalLaunchDialog execution reviewer", () => {
+  const open = vi.mocked(trpc.tasks.terminal.open.mutate);
+
+  async function openRoute(detail = approvedDetail()) {
+    preflight.mockResolvedValue(preflightOf({ choice: OPUS_MAX, agents: AGENTS }));
+    open.mockResolvedValue({ sessionId: "session-1", unavailableIssueImages: 0 });
+    render(<TerminalLaunchAction detail={detail} onOpened={vi.fn()} />);
+    await userEvent.click(screen.getByRole("button", ACTION));
+    const dialog = await screen.findByRole("dialog", { name: "Iniciar sessão" });
+    await within(dialog).findByLabelText("Prompt");
+    return dialog;
+  }
+
+  it("V-13a shows the field with the same model checked and sends the default reviewer", async () => {
+    const dialog = await openRoute();
+    const group = within(dialog).getByRole("group", { name: "Revisão da execução" });
+    expect((within(group).getByRole("radio", { name: "Mesmo modelo da execução" }) as HTMLInputElement).checked).toBe(true);
+    await userEvent.click(within(dialog).getByRole("button", ACTION));
+    await waitFor(() => expect(open).toHaveBeenCalledOnce());
+    expect(open.mock.calls[0]![0]).toMatchObject({ purpose: { kind: "route", reviewer: { mode: "same" } } });
+  });
+
+  it("V-13a sends the other model chosen for the reviewer", async () => {
+    const dialog = await openRoute();
+    const group = within(dialog).getByRole("group", { name: "Revisão da execução" });
+    await userEvent.click(within(group).getByRole("radio", { name: "Outro modelo" }));
+    expect(within(group).getByLabelText("Agente")).toBeTruthy();
+    await userEvent.selectOptions(within(group).getByLabelText("Modelo"), "sonnet");
+    await userEvent.selectOptions(within(group).getByLabelText("Esforço"), "high");
+    await userEvent.click(within(dialog).getByRole("button", ACTION));
+    await waitFor(() => expect(open).toHaveBeenCalledOnce());
+    expect(open.mock.calls[0]![0]).toMatchObject({ purpose: { kind: "route", choice: OPUS_MAX, reviewer: { mode: "other", choice: { agent: "claude", model: "sonnet", effort: "high" } } } });
+  });
+
+  it("V-13a hides the field and sends no reviewer on the PRD route", async () => {
+    const dialog = await openRoute(approvedDetail({ decision: decisionOf({ status: "approved", selectedRoute: "prd" }) }));
+    expect(within(dialog).queryByRole("group", { name: "Revisão da execução" })).toBeNull();
+    await userEvent.click(within(dialog).getByRole("button", ACTION));
+    await waitFor(() => expect(open).toHaveBeenCalledOnce());
+    expect(open.mock.calls[0]![0].purpose).not.toHaveProperty("reviewer");
   });
 });

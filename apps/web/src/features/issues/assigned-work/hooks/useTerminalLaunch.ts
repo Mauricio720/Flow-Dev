@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { DEFAULT_CHOICE, ROUTE_PURPOSE, agentProblemOf, defaultSpecId, openPurposeOf, purposeKeyOf } from "../launchPurposeModel";
-import type { AgentChoice, LaunchPurpose, PermissionMode, PromptProblem, TerminalExtra, TerminalScope } from "../terminalContract";
+import { DEFAULT_CHOICE, ROUTE_PURPOSE, SAME_REVIEWER, agentProblemOf, defaultSpecId, openPurposeOf, purposeKeyOf } from "../launchPurposeModel";
+import type { AgentChoice, LaunchPurpose, PermissionMode, PromptProblem, ReviewerChoice, TerminalExtra, TerminalScope } from "../terminalContract";
 import { useLaunchPreflight } from "./useLaunchPreflight";
 import { NO_EXTRA, useTerminalSender } from "./useTerminalSender";
 import { folderBlocked } from "../worktreeModel";
@@ -18,10 +18,12 @@ export function useTerminalLaunch(scope: TerminalScope, purpose: LaunchPurpose =
   const [specId, setSpecId] = useState(() => defaultSpecId(purpose));
   const [chosen, setChosen] = useState<AgentChoice | null>(null);
   const [permissionMode, setPermissionMode] = useState<PermissionMode>(DEFAULT_PERMISSION_MODE);
+  const [reviewer, setReviewer] = useState<ReviewerChoice>(SAME_REVIEWER);
+  const reviewable = purpose.kind === "route" && purpose.reviewable === true;
   const key = purposeKeyOf(purpose, specId, purpose.kind === "route" ? chosen : null);
   const load = useLaunchPreflight(scope, key);
   const choice = chosen ?? load.preflight?.choice ?? DEFAULT_CHOICE;
-  const sender = useTerminalSender(scope, load, { permissionMode, purpose: openPurposeOf(key, choice) });
+  const sender = useTerminalSender(scope, load, { permissionMode, purpose: openPurposeOf(key, choice, reviewable ? reviewer : null) });
   const confirm = (extra: TerminalExtra = NO_EXTRA) => sender.send(extra, false);
   const confirmAdditional = () => sender.send(sender.lastExtra.current, true);
   const declineAdditional = () => sender.setNeedsConfirmation(false);
@@ -29,7 +31,7 @@ export function useTerminalLaunch(scope: TerminalScope, purpose: LaunchPurpose =
   const agentProblem = agentProblemOf(choice, load.preflight?.agents ?? []);
   const serviceRunning = load.preflight?.sessionService.running ?? true;
   const folderProblem = folderBlocked(load.preflight?.worktree);
-  return { preflight: load.preflight, serviceRunning, permissionMode, setPermissionMode, prompt: load.prompt, setPrompt: load.setPrompt, promptProblem, confirm, confirmAdditional, declineAdditional, needsConfirmation: sender.needsConfirmation, phase: load.phase, failure: sender.failure, opened: sender.opened, purpose, choice, setChoice: setChosen, specId, setSpecId, agentProblem, folderProblem };
+  return { preflight: load.preflight, serviceRunning, permissionMode, setPermissionMode, prompt: load.prompt, setPrompt: load.setPrompt, promptProblem, confirm, confirmAdditional, declineAdditional, needsConfirmation: sender.needsConfirmation, phase: load.phase, failure: sender.failure, opened: sender.opened, purpose, choice, setChoice: setChosen, reviewable, reviewer, setReviewer, specId, setSpecId, agentProblem, folderProblem };
 }
 
 export type TerminalLaunch = ReturnType<typeof useTerminalLaunch>;
