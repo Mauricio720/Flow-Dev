@@ -46,6 +46,7 @@ describe("0060 acceptance criteria migration", () => {
 
   it("V-11b keeps rows created before 0060 as tasks basis with no switch choices and enforces the basis pairing", async () => {
     const { setup, insert, cycle, routeSwitch } = await criteriaWorld();
+    await applyMigration(setup.client, "0070_execution_reviews_rollback");
     await applyMigration(setup.client, "0060_acceptance_criteria_rollback");
     const [legacyCycle] = await setup.client`insert into task_review_cycles (task_id, project_id, host_id, started_by, request_key, reviewer_agent, reviewer_model, reviewer_effort, executor_agent, executor_model, executor_effort, tasks_folder, partial, state) values (${setup.taskId}, ${setup.project.id}, 'host-test', ${setup.ownerId}, ${crypto.randomUUID()}, 'claude', 'opus', 'max', 'codex', 'gpt-5-codex', 'high', 'docs/specs/legado', false, 'approved') returning id`;
     const [legacySwitch] = await setup.client`insert into task_route_switches (task_id, planning_decision_id, session_id, from_route, to_route, summary, reasons) select task_id, planning_decision_id, id, 'prd', 'direct_execution', 'Resumo', '["Motivo"]'::jsonb from task_terminal_sessions where task_id = ${setup.taskId} limit 1 returning id`;
@@ -72,6 +73,7 @@ describe("0060 acceptance criteria migration", () => {
     const [issueCycle] = await cycle({ basis: "issue", tasksFolder: "docs/specs/issue-42" });
     const [switchRow] = await routeSwitch({ status: "confirmed", decidedByUserId: setup.ownerId, decidedAt: DECIDED_AT, decisionRequestKey: crypto.randomUUID(), previousModel: "opus", previousEffort: "max", chosenModel: "sonnet", chosenEffort: "high" });
     await setup.client`update task_review_cycles set state = 'stopped', ended_at = now() where basis in ('criteria','issue') and state not in ('approved','accepted','stopped')`;
+    await applyMigration(setup.client, "0070_execution_reviews_rollback");
     await applyMigration(setup.client, "0060_acceptance_criteria_rollback");
     const [tables] = await setup.client`select to_regclass('task_acceptance_criteria') as criteria`;
     const newColumns = await setup.client`select column_name from information_schema.columns where (table_name = 'task_review_cycles' and column_name in ('basis','criteria_id')) or (table_name = 'task_route_switches' and column_name in ('previous_model','previous_effort','chosen_model','chosen_effort'))`;
@@ -81,5 +83,6 @@ describe("0060 acceptance criteria migration", () => {
     expect(cycles).toEqual([{ id: issueCycle!.id, state: "approved", tasks_folder: "docs/specs/issue-42" }, { id: legacy!.id, state: "approved", tasks_folder: "docs/specs/legado" }, { id: criteriaCycle!.id, state: "stopped", tasks_folder: "docs/specs/login-sem-senha" }]);
     expect(switches).toEqual([{ id: switchRow!.id, status: "confirmed" }]);
     await applyMigration(setup.client, "0060_acceptance_criteria");
+    await applyMigration(setup.client, "0070_execution_reviews");
   });
 });
