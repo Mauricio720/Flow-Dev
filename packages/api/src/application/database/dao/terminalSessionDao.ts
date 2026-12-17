@@ -5,6 +5,7 @@ import type { SessionPurposeKind } from "../../terminal/sessionPurposeKind";
 import type { TerminalSessionStatus } from "../../terminal/terminalSessionStatus";
 import type { SessionAttachmentLinks } from "./terminalAttachmentLinks";
 import type { RouteSwitchFromRoute } from "../../terminal/routeSwitch";
+import type { ReviewerChoiceRecord } from "./executionReviewDao";
 
 export type TerminalSessionRecord = {
   id: string;
@@ -76,11 +77,10 @@ export type CreateTerminalSessionInput = {
   purpose?: SessionPurposeKind;
   planItemId?: string | null;
   agent?: SessionAgent;
-  model?: string | null;
-  effort?: string | null;
+  model?: string | null; effort?: string | null;
   reviewCycleId?: string | null;
-  agentVersion?: string | null;
-  agentAccountId?: string | null;
+  agentVersion?: string | null; agentAccountId?: string | null;
+  executionReviewer?: ReviewerChoiceRecord;
 };
 
 export type CreatedTerminalSession = { session: TerminalSessionRecord; created: boolean };

@@ -10,6 +10,7 @@ import { readLastOpened } from "./terminalLastOpened";
 import { readApprovedPlanning } from "./terminalPromptSource";
 import type { WorkNotificationRecorder } from "../../../../application/services/notifications/workNotificationRecorder";
 import { findSessionByRequestKey, insertOrRelaunch, toSessionRecord } from "./terminalSessionWrites";
+import { createReview } from "../execution-review/executionReviewWrites";
 
 const LAUNCH_FAILED_STATUS = "launch_failed";
 
@@ -36,8 +37,10 @@ export class DrizzleTerminalSessionDao implements TerminalSessionDao {
   create(input: CreateTerminalSessionInput, links: SessionAttachmentLinks = NO_ATTACHMENT_LINKS): Promise<CreatedTerminalSession> {
     return this.database.transaction(async (tx) => {
       const database = tx as unknown as Database;
-      const result = await insertOrRelaunch(database, input);
+      const { executionReviewer, ...sessionInput } = input;
+      const result = await insertOrRelaunch(database, sessionInput);
       if (result.created) await linkAttachments(database, result.session, links);
+      if (result.created && executionReviewer) await createReview(database, { taskId: result.session.taskId, executionSessionId: result.session.id, reviewer: executionReviewer });
       return result;
     });
   }

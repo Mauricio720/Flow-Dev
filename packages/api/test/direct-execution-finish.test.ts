@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { taskAcceptanceCriteria, taskArtifacts, taskTerminalEvents, taskTerminalMessages, taskTerminalSessions } from "../src/infra/database/schema";
+import { taskAcceptanceCriteria, taskArtifacts, taskExecutionReviews, taskTerminalEvents, taskTerminalMessages, taskTerminalSessions } from "../src/infra/database/schema";
 import { DrizzleDirectExecutionFinishDao } from "../src/infra/database/dao/terminal/drizzleDirectExecutionFinishDao";
 import { DrizzleSessionControlDao } from "../src/infra/database/dao/terminal/drizzleSessionControlDao";
 import { DirectExecutionFinishStep } from "../src/application/services/terminal/directExecutionFinishStep";
@@ -54,6 +54,18 @@ describe("direct execution finish", () => {
     const elsewhere = await insertFlowDevSession(world.setup, world.decisionId, { status: "waiting", hostId: OTHER_HOST_ID });
     await world.endTurn(elsewhere.id, AFTER_APPROVAL);
     expect(await world.finished()).toEqual([]);
+  });
+
+  it("V-10a leaves a session with an execution review to the review step and still ends an old one", async () => {
+    const world = await directWorld();
+    await world.approve();
+    await world.endTurn(world.session.id, AFTER_APPROVAL);
+    expect(await world.finished()).toEqual([world.session.id]);
+    await world.setup.database.insert(taskExecutionReviews).values({ taskId: world.setup.taskId, executionSessionId: world.session.id, reviewerMode: "same" });
+    expect(await world.finished()).toEqual([]);
+    const old = await insertFlowDevSession(world.setup, world.decisionId, { status: "waiting", route: "prd" });
+    await world.endTurn(old.id, AFTER_APPROVAL);
+    expect(await world.finished()).toEqual([old.id]);
   });
 
   it("requests the end of the finished session once", async () => {

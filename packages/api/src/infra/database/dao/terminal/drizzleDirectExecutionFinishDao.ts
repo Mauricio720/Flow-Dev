@@ -1,25 +1,16 @@
-import { and, eq, isNull, sql } from "drizzle-orm";
 import type { DirectExecutionFinishDao } from "../../../../application/database/dao/directExecutionFinishDao";
 import type { Database } from "../../client";
-import { taskTerminalMessages, taskTerminalRequests, taskTerminalSessions } from "../../schema";
-import { directExecutionApprovalCondition } from "./directExecutionApprovalCondition";
+import { taskTerminalSessions } from "../../schema";
+import { and } from "drizzle-orm";
+import { finishedTurnCondition, withoutExecutionReview } from "./directExecutionFinishConditions";
 
-const FLOW_DEV_RUNTIME = "flow_dev";
-const WAITING_STATUS = "waiting";
-const ROUTE_PURPOSE = "route";
-const PENDING_REQUEST = "pending";
-const USER_ROLE = "user";
 const sessions = taskTerminalSessions;
-
-const noPendingRequest = sql`not exists (select 1 from ${taskTerminalRequests} where ${taskTerminalRequests.sessionId} = ${sessions.id} and ${taskTerminalRequests.status} = ${PENDING_REQUEST})`;
-const noQueuedMessage = sql`not exists (select 1 from ${taskTerminalMessages} where ${taskTerminalMessages.sessionId} = ${sessions.id} and ${taskTerminalMessages.role} = ${USER_ROLE} and ${taskTerminalMessages.deliveredAt} is null and ${taskTerminalMessages.undelivered} = false)`;
 
 export class DrizzleDirectExecutionFinishDao implements DirectExecutionFinishDao {
   constructor(private readonly database: Database) {}
 
   async finishedSessionIds(hostId: string) {
-    const ownWaitingRouteSession = and(eq(sessions.runtime, FLOW_DEV_RUNTIME), eq(sessions.hostId, hostId), eq(sessions.status, WAITING_STATUS), eq(sessions.purpose, ROUTE_PURPOSE), isNull(sessions.endRequestedAt));
-    const rows = await this.database.select({ id: sessions.id }).from(sessions).where(and(ownWaitingRouteSession, directExecutionApprovalCondition, noPendingRequest, noQueuedMessage));
+    const rows = await this.database.select({ id: sessions.id }).from(sessions).where(and(finishedTurnCondition(hostId), withoutExecutionReview));
     return rows.map((row) => row.id);
   }
 }

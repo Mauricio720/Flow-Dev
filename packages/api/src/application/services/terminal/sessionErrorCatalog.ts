@@ -1,6 +1,6 @@
 import type { TaskErrorReason } from "../tasks/taskErrors";
 
-export const SESSION_REASONS = ["session_control_denied", "session_not_active", "request_closed", "request_answered", "message_invalid", "answer_incomplete", "answer_invalid", "decision_not_offered", "secret_delivery_failed", "route_switch_decided", "route_switch_not_found", "criteria_decided", "criteria_changed", "criteria_adjustment_required", "criteria_not_found"] as const satisfies readonly TaskErrorReason[];
+export const SESSION_REASONS = ["session_control_denied", "session_not_active", "request_closed", "request_answered", "message_invalid", "answer_incomplete", "answer_invalid", "decision_not_offered", "secret_delivery_failed", "route_switch_decided", "route_switch_not_found", "criteria_decided", "criteria_changed", "criteria_adjustment_required", "criteria_not_found", "execution_review_decided", "execution_review_not_found"] as const satisfies readonly TaskErrorReason[];
 
 export type SessionReason = (typeof SESSION_REASONS)[number];
 type ErrorCode = "FORBIDDEN" | "PRECONDITION_FAILED" | "CONFLICT" | "BAD_REQUEST" | "NOT_FOUND";
@@ -21,6 +21,8 @@ const CODES: Record<SessionReason, ErrorCode> = {
   criteria_changed: "CONFLICT",
   criteria_adjustment_required: "BAD_REQUEST",
   criteria_not_found: "NOT_FOUND",
+  execution_review_decided: "CONFLICT",
+  execution_review_not_found: "NOT_FOUND",
 };
 
 const MESSAGES: Record<SessionReason, string> = {
@@ -39,6 +41,8 @@ const MESSAGES: Record<SessionReason, string> = {
   criteria_changed: "Os critérios mudaram. Confira a versão nova.",
   criteria_adjustment_required: "Escreva o que ajustar.",
   criteria_not_found: "Estes critérios não existem para esta sessão.",
+  execution_review_decided: "Essa revisão já foi decidida.",
+  execution_review_not_found: "Esta sessão não tem revisão da execução.",
 };
 
 export function isSessionReason(reason: string): reason is SessionReason {

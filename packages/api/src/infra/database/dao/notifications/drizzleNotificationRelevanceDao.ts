@@ -13,6 +13,7 @@ import { taskPublications } from "../../schema/tasks/publications";
 import { taskSessionPlanRuns } from "../../schema/tasks/sessionPlanRuns";
 import { NotificationCaptureRelevanceReads } from "./notificationCaptureRelevanceReads";
 import { NotificationChannelRelevanceReads } from "./notificationChannelRelevanceReads";
+import { ExecutionReviewRelevanceReads } from "./executionReviewRelevanceReads";
 
 const LIMIT_STOPPED_STATUSES = ["interrupted", "launch_failed", "ended"];
 const reference = (delivery: NotificationDelivery, key: string) => delivery.refs[key];
@@ -20,7 +21,8 @@ const reference = (delivery: NotificationDelivery, key: string) => delivery.refs
 export class DrizzleNotificationRelevanceDao implements NotificationRelevanceDao {
   private readonly captureReads: NotificationCaptureRelevanceReads;
   private readonly channelReads: NotificationChannelRelevanceReads;
-  constructor(private readonly database: Database) { this.captureReads = new NotificationCaptureRelevanceReads(database); this.channelReads = new NotificationChannelRelevanceReads(database); }
+  private readonly executionReviewReads: ExecutionReviewRelevanceReads;
+  constructor(private readonly database: Database) { this.captureReads = new NotificationCaptureRelevanceReads(database); this.channelReads = new NotificationChannelRelevanceReads(database); this.executionReviewReads = new ExecutionReviewRelevanceReads(database); }
   async isStillRelevant(delivery: NotificationDelivery) {
     if (delivery.kind === "EV-11") return true;
     if (!delivery.taskId) return false;
@@ -46,6 +48,8 @@ export class DrizzleNotificationRelevanceDao implements NotificationRelevanceDao
       case "EV-20": return this.channelReads.sessionEventCurrent(reference(delivery, "sessionId"), delivery.taskId, LIMIT_STOPPED_STATUSES);
       case "EV-21": return this.channelReads.sessionEventCurrent(reference(delivery, "sessionId"), delivery.taskId, ["interrupted"]);
       case "EV-22": return this.channelReads.manualTestGuideCurrent(reference(delivery, "guideId"), delivery.taskId);
+      case "EV-23": return this.executionReviewReads.approved(reference(delivery, "reviewId"));
+      case "EV-24": return this.executionReviewReads.blocked(reference(delivery, "reviewId"), reference(delivery, "round"));
       default: return false;
     }
   }

@@ -9,12 +9,14 @@ import type { SessionLog } from "./sessionLog";
 import type { WorkNotificationRecorder } from "../notifications/workNotificationRecorder";
 import { toDecidedRouteSwitchView } from "./routeSwitchView";
 import { routeSwitchChoiceChange, type ChoiceValidation, type SwitchingSession } from "./routeSwitchChoice";
+import type { ReviewerChoice } from "../../terminal/reviewerChoice";
+import { resolveReviewerChoice } from "./reviewerChoiceCheck";
 
 export type ProposeOutcome = { kind: "proposed"; proposalId: string } | { kind: "ignored" } | { kind: "discarded"; reason: RouteSwitchDiscardReason };
 export type ProposeInput = { sessionId: string; assistantMessageId: string; block: { valid: true; summary: string; reasons: string[] } | { valid: false } };
 export type DecideResult = { proposal: RouteSwitchView; outcome: "decided" | "replayed" };
 export type RouteSwitchProposalDeps = { routeSwitches: RouteSwitchDao; messages: Pick<SessionMessageDao, "insertUserMessage">; log: SessionLog; now: () => Date; choices?: ChoiceValidation; notifications?: WorkNotificationRecorder };
-export type DecideRouteSwitchServiceInput = { record: RouteSwitchRecord; session: SwitchingSession; decision: RouteSwitchDecision; choice?: RouteSwitchChoice; actorId: string; requestKey: string };
+export type DecideRouteSwitchServiceInput = { record: RouteSwitchRecord; session: SwitchingSession; decision: RouteSwitchDecision; choice?: RouteSwitchChoice; reviewer?: ReviewerChoice; actorId: string; requestKey: string };
 
 export class RouteSwitchService {
   constructor(private readonly deps: RouteSwitchProposalDeps) {}
@@ -32,7 +34,8 @@ export class RouteSwitchService {
   async decide(input: DecideRouteSwitchServiceInput): Promise<DecideResult> {
     const confirm = input.decision === "confirm";
     const choice = confirm ? await routeSwitchChoiceChange({ session: input.session, choice: input.choice, validation: this.deps.choices }) : null;
-    const result = await this.deps.routeSwitches.decide({ proposalId: input.record.id, sessionId: input.record.sessionId, decision: input.decision, actorId: input.actorId, requestKey: input.requestKey, decidedAt: this.deps.now(), message: confirm ? ROUTE_SWITCH_CONFIRMED_MESSAGE : ROUTE_SWITCH_DECLINED_MESSAGE, choice });
+    const reviewer = confirm ? await resolveReviewerChoice({ reviewer: input.reviewer, taskId: input.session.taskId, validation: this.deps.choices }) : null;
+    const result = await this.deps.routeSwitches.decide({ proposalId: input.record.id, sessionId: input.record.sessionId, decision: input.decision, actorId: input.actorId, requestKey: input.requestKey, decidedAt: this.deps.now(), message: confirm ? ROUTE_SWITCH_CONFIRMED_MESSAGE : ROUTE_SWITCH_DECLINED_MESSAGE, choice, reviewer });
     if (result.outcome === "already_decided") throw new TaskError("route_switch_decided");
     if (result.outcome === "not_found" || !result.record) throw new TaskError("route_switch_not_found");
     return { proposal: toDecidedRouteSwitchView(result.record), outcome: result.outcome };

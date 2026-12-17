@@ -1,3 +1,4 @@
+import type { ReviewerChoiceRecord } from "./executionReviewDao";
 import type { PlanningRoute } from "../../services/tasks/planningContracts";
 import type { RouteSwitchChoiceChange, RouteSwitchDecision, RouteSwitchFromRoute, RouteSwitchStatus } from "../../terminal/routeSwitch";
 import type { SessionPurposeKind } from "../../terminal/sessionPurposeKind";
@@ -30,7 +31,7 @@ export type ProposalContext = {
   lastAnsweredAt: Date | null;
 };
 export type InsertPendingInput = { taskId: string; planningDecisionId: string; sessionId: string; fromRoute: RouteSwitchFromRoute; summary: string; reasons: string[]; proposedAt: Date };
-export type DecideInput = { proposalId: string; sessionId: string; decision: RouteSwitchDecision; actorId: string; requestKey: string; decidedAt: Date; message: string; choice: RouteSwitchChoiceChange | null };
+export type DecideInput = { proposalId: string; sessionId: string; decision: RouteSwitchDecision; actorId: string; requestKey: string; decidedAt: Date; message: string; choice: RouteSwitchChoiceChange | null; reviewer?: ReviewerChoiceRecord | null };
 export type DecideOutcome = { outcome: "decided" | "replayed" | "already_decided" | "not_found"; record: RouteSwitchRecord | null };
 
 export interface RouteSwitchDao {

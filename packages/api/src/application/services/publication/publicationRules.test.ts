@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isSessionBusy, publicationBlockReason, type EligibilityInput } from "./publicationRules";
 
-const ready: EligibilityInput = { hasIssue: true, workClosed: false, publishing: false, sessionBusy: false, latestCycle: { state: "accepted", partial: false } };
+const ready: EligibilityInput = { hasIssue: true, workClosed: false, publishing: false, sessionBusy: false, latestCycle: { state: "accepted", partial: false }, executionReview: null };
 
 describe("publication eligibility", () => {
   it.each(["accepted"] as const)("allows a review the operator accepted (state %s) on every route", (state) => {
@@ -39,5 +39,21 @@ describe("publication eligibility", () => {
   it("requires the newest cycle instead of reusing an older approval", () => {
     const newestCycle = { state: "reviewing", partial: false } as const;
     expect(publicationBlockReason({ ...ready, latestCycle: newestCycle })).toBe("review_not_approved");
+  });
+
+  it.each(["implementing", "reviewing", "fixing", "blocked"] as const)("blocks the new flow while the execution review is %s", (state) => {
+    expect(publicationBlockReason({ ...ready, latestCycle: null, executionReview: { state } })).toBe("execution_review_pending");
+  });
+
+  it.each(["approved", "accepted"] as const)("releases the new flow without a review cycle when the execution review is %s", (state) => {
+    expect(publicationBlockReason({ ...ready, latestCycle: null, executionReview: { state } })).toBeNull();
+  });
+
+  it("lets the execution review decide over an older accepted review cycle", () => {
+    expect(publicationBlockReason({ ...ready, executionReview: { state: "fixing" } })).toBe("execution_review_pending");
+  });
+
+  it("keeps busy sessions blocking an approved execution review", () => {
+    expect(publicationBlockReason({ ...ready, sessionBusy: true, latestCycle: null, executionReview: { state: "approved" } })).toBe("session_busy");
   });
 });

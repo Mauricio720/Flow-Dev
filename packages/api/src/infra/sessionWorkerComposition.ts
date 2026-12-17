@@ -16,6 +16,7 @@ import { runSessionLoop } from "../application/services/terminal/sessionWorkerLo
 import { requireDatabase, requireSql } from "./database/client";
 import { killChildProcesses } from "./terminal/killChildProcesses";
 import { buildReviewStep } from "./reviewStepComposition";
+import { buildExecutionReviewStep } from "./executionReviewStepComposition";
 import { buildPublicationStep } from "./publicationStepComposition";
 import { buildManualTestGuideStep } from "./manualTestGuideStepComposition";
 import { buildManualTestTriggerStep } from "./manualTestTriggerStepComposition";
@@ -40,6 +41,7 @@ function buildSteps(parts: WorkerParts) {
     buildManualTestGuideStep(parts),
     buildManualTestTriggerStep(parts),
     ...buildPlanRunSteps(parts),
+    buildExecutionReviewStep(parts),
     new DirectExecutionFinishStep({ finished: new DrizzleDirectExecutionFinishDao(parts.database), controls: control, hostId: identity.hostId, now, log }),
     new SessionControlsStep({ registry, hostId: identity.hostId, status, controls: control, messages, cancellation, flush: () => handlers.flush(), captureEnd: (sessionId) => recorder.captureEnd(sessionId), now, log }),
     new AnswerDispatchStep({ requests: parts.requests, status, registry: parts.pending, log }),

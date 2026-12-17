@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
 import type { ManualTestTriggerDao } from "../../../application/database/dao/manualTestTriggerDao";
 import type { Database } from "../client";
-import { taskReviewCycles, taskTerminalEvents, taskTerminalSessions, taskManualTestTriggerCutoff } from "../schema";
+import { taskExecutionReviews, taskReviewCycles, taskRouteSwitches, taskTerminalEvents, taskTerminalSessions, taskManualTestTriggerCutoff } from "../schema";
 import { directExecutionApprovalCondition } from "./terminal/directExecutionApprovalCondition";
 
 const SESSIONS = taskTerminalSessions;
@@ -19,7 +19,15 @@ const planItemSettled = and(eq(SESSIONS.purpose, PLAN_ITEM_PURPOSE), sessionSett
 const DIRECT_EXECUTION_ROUTE = "direct_execution";
 const ROUTE_PURPOSE = "route";
 const ENDED_STATUS = "ended";
-const directExecutionFinished = and(eq(SESSIONS.purpose, ROUTE_PURPOSE), eq(SESSIONS.route, DIRECT_EXECUTION_ROUTE), eq(SESSIONS.status, ENDED_STATUS), directExecutionApprovalCondition);
+const FINISHED_EXECUTION_REVIEW_STATES = ["approved", "accepted"];
+const hasExecutionReview = sql`exists (select 1 from ${taskExecutionReviews} where ${taskExecutionReviews.executionSessionId} = ${SESSIONS.id})`;
+const executionReviewFinished = sql`exists (select 1 from ${taskExecutionReviews} where ${taskExecutionReviews.executionSessionId} = ${SESSIONS.id} and ${inArray(taskExecutionReviews.state, FINISHED_EXECUTION_REVIEW_STATES)})`;
+const endedWithoutReview = and(eq(SESSIONS.status, ENDED_STATUS), sql`not ${hasExecutionReview}`);
+const CONFIRMED_SWITCH_STATUS = "confirmed";
+const confirmedSwitchToDirect = sql`exists (select 1 from ${taskRouteSwitches} where ${taskRouteSwitches.sessionId} = ${SESSIONS.id} and ${taskRouteSwitches.status} = ${CONFIRMED_SWITCH_STATUS} and ${taskRouteSwitches.toRoute} = ${DIRECT_EXECUTION_ROUTE})`;
+const runsDirectExecution = or(eq(SESSIONS.route, DIRECT_EXECUTION_ROUTE), confirmedSwitchToDirect);
+const effectiveRoute = sql<string>`case when ${confirmedSwitchToDirect} then ${DIRECT_EXECUTION_ROUTE} else ${SESSIONS.route} end`;
+const directExecutionFinished = and(eq(SESSIONS.purpose, ROUTE_PURPOSE), runsDirectExecution, or(endedWithoutReview, executionReviewFinished), directExecutionApprovalCondition);
 
 export class DrizzleManualTestTriggerDao implements ManualTestTriggerDao {
   constructor(private readonly database: Database) {}
@@ -27,7 +35,7 @@ export class DrizzleManualTestTriggerDao implements ManualTestTriggerDao {
   async settledSessions(hostId: string) {
     const [cutoff] = await this.database.select({ at: taskManualTestTriggerCutoff.cutoffAt }).from(taskManualTestTriggerCutoff).where(eq(taskManualTestTriggerCutoff.id, 1));
     if (!cutoff) return [];
-    const rows = await this.database.select({ taskId: SESSIONS.taskId, projectId: SESSIONS.projectId, sessionId: SESSIONS.id, purpose: SESSIONS.purpose, route: SESSIONS.route, agent: SESSIONS.agent, model: SESSIONS.model, effort: SESSIONS.effort, settledAt }).from(SESSIONS).where(and(eq(SESSIONS.hostId, hostId), eq(SESSIONS.runtime, FLOW_DEV_RUNTIME), sql`${settledAt} > ${cutoff.at.toISOString()}::timestamptz`, or(planItemSettled, directExecutionFinished))).orderBy(desc(settledAt));
+    const rows = await this.database.select({ taskId: SESSIONS.taskId, projectId: SESSIONS.projectId, sessionId: SESSIONS.id, purpose: SESSIONS.purpose, route: effectiveRoute, agent: SESSIONS.agent, model: SESSIONS.model, effort: SESSIONS.effort, settledAt }).from(SESSIONS).where(and(eq(SESSIONS.hostId, hostId), eq(SESSIONS.runtime, FLOW_DEV_RUNTIME), sql`${settledAt} > ${cutoff.at.toISOString()}::timestamptz`, or(planItemSettled, directExecutionFinished))).orderBy(desc(settledAt));
     return rows.map((row) => ({ ...row, settledAt: new Date(String(row.settledAt)) }));
   }
 

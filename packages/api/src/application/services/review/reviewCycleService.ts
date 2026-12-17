@@ -1,4 +1,5 @@
 import type { NewReviewCycle, ReviewCycleDao } from "../../database/dao/reviewCycleDao";
+import type { ExecutionReviewDao } from "../../database/dao/executionReviewDao";
 import type { ProjectRecord } from "../../database/dao/projectDao";
 import type { TerminalExecutionDao } from "../../database/dao/terminalExecutionDao";
 import type { WorktreeChoiceDao } from "../../database/dao/worktreeChoiceDao";
@@ -12,7 +13,7 @@ import { reviewDefaults } from "./reviewDefaults";
 import { repositoryOf } from "../projects/localCheckoutService";
 import type { TerminalOpenGuard } from "../terminal/terminalOpenGuard";
 import { TaskError } from "../tasks/taskErrors";
-import { requireNoActiveCycle, requireNoOpenSessions, requireReviewChoices } from "./reviewStartChecks";
+import { requireNoActiveCycle, requireNoExecutionReview, requireNoOpenSessions, requireReviewChoices } from "./reviewStartChecks";
 import { resolveReviewTarget, type ReviewPlanningSource } from "./reviewStartTarget";
 import { upcomingBasis, type ReviewTarget } from "./reviewBasis";
 import { requestReviewCycleAction, type ReviewRequestInput } from "./reviewCycleRequest";
@@ -20,7 +21,7 @@ import type { ReviewRetryBatches } from "./reviewRetryAgents";
 import type { FixChoices } from "./reviewFixChoices";
 
 export type ReviewStartInput = { taskId: string; projectId: string; actorId: string; requestKey: string; reviewer: AgentChoice; fixes: FixChoices; partial: boolean; allowOpenSessions: boolean; withoutCriteria?: boolean };
-export type ReviewCycleServiceDeps = { cycles: Pick<ReviewCycleDao, "findOpen" | "findLatest" | "findByRequestKey" | "create" | "requestAction" | "view">; taskSets: Pick<TaskSetLoader, "load">; sessions: Pick<TerminalExecutionDao, "sessionsOf">; choices: Pick<WorktreeChoiceDao, "state">; projects: { findById(projectId: string): Promise<ProjectRecord | null> }; guard: Pick<TerminalOpenGuard, "assertServiceRunning" | "requireCheckout" | "assertSkills" | "assertTools">; agents: ReadonlySet<SessionAgent>; catalog: SessionCatalogStatus; hostId: string; planning: ReviewPlanningSource; batches: ReviewRetryBatches };
+export type ReviewCycleServiceDeps = { cycles: Pick<ReviewCycleDao, "findOpen" | "findLatest" | "findByRequestKey" | "create" | "requestAction" | "view">; executionReviews: Pick<ExecutionReviewDao, "findLatestForTask">; taskSets: Pick<TaskSetLoader, "load">; sessions: Pick<TerminalExecutionDao, "sessionsOf">; choices: Pick<WorktreeChoiceDao, "state">; projects: { findById(projectId: string): Promise<ProjectRecord | null> }; guard: Pick<TerminalOpenGuard, "assertServiceRunning" | "requireCheckout" | "assertSkills" | "assertTools">; agents: ReadonlySet<SessionAgent>; catalog: SessionCatalogStatus; hostId: string; planning: ReviewPlanningSource; batches: ReviewRetryBatches };
 
 export class ReviewCycleService {
   constructor(private readonly deps: ReviewCycleServiceDeps) {}
@@ -40,6 +41,7 @@ export class ReviewCycleService {
   async start(input: ReviewStartInput): Promise<ReviewCycleView> {
     const existing = await this.deps.cycles.findByRequestKey(input.actorId, input.requestKey);
     if (existing) return this.viewOf(existing.id);
+    requireNoExecutionReview(await this.deps.executionReviews.findLatestForTask(input.taskId));
     requireOpenWork(await this.deps.choices.state(input.taskId));
     const target = await resolveReviewTarget({ planning: this.deps.planning, taskSets: this.deps.taskSets }, { taskId: input.taskId, partial: input.partial, withoutCriteria: input.withoutCriteria ?? false });
     const [open, sessions] = await Promise.all([this.deps.cycles.findOpen(input.taskId), this.deps.sessions.sessionsOf(input.taskId)]);

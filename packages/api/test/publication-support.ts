@@ -2,6 +2,7 @@ import type { PublicationRecord } from "../src/application/database/dao/publicat
 import type { PublicationStageLoaderDeps } from "../src/application/services/publication/publicationStageLoader";
 import { PublicationService } from "../src/application/services/publication/publicationService";
 import { DrizzlePublicationDao } from "../src/infra/database/dao/publication/drizzlePublicationDao";
+import { DrizzleExecutionReviewDao } from "../src/infra/database/dao/execution-review/drizzleExecutionReviewDao";
 import { DrizzleReviewCycleDao } from "../src/infra/database/dao/review/drizzleReviewCycleDao";
 import { DrizzleTerminalExecutionDao } from "../src/infra/database/dao/terminal/drizzleTerminalExecutionDao";
 import { DrizzleTerminalSessionDao } from "../src/infra/database/dao/terminal/drizzleTerminalSessionDao";
@@ -17,13 +18,14 @@ import { cleanupTerminalFolders } from "./terminal-support";
 import { HARNESS_NOW, terminalHarness } from "./terminal-harness";
 import { worktreeWorld } from "./worktree-support";
 
-export function stageFixture(overrides: Partial<{ cycleState: string | null; sessionStatus: string; latest: PublicationRecord | null; lastOpened: PublicationRecord | null }> = {}) {
+export function stageFixture(overrides: Partial<{ cycleState: string | null; executionReviewState: string | null; sessionStatus: string; latest: PublicationRecord | null; lastOpened: PublicationRecord | null }> = {}) {
   const latest = overrides.latest ?? null;
   const lastOpened = overrides.lastOpened ?? null;
   const deps: PublicationStageLoaderDeps = {
     task: async () => ({ issueNumber: 42, issue: { title: "Add publishing", body: "Issue body" }, repository: { owner: "acme", name: "app" }, checkoutRoot: "/repo", checkoutPath: "/repo/worktree", mode: "worktree" }),
     publications: { latestForTask: async () => latest, lastOpenedForTask: async () => lastOpened },
     reviews: { findLatest: async () => overrides.cycleState === null ? null : ({ state: overrides.cycleState ?? "accepted", partial: false } as never) },
+    executionReviews: { findLatestForTask: async () => overrides.executionReviewState ? ({ state: overrides.executionReviewState } as never) : null },
     sessions: { sessionsOf: async () => [{ status: overrides.sessionStatus ?? "ended" }] as never },
     choices: { state: async () => ({ choice: { mode: "worktree", chosenByUserId: "operator", chosenAt: new Date(), removedAt: null, removedBy: null }, opened: true, removedAt: null, removedBy: null, removedByName: null }) },
     origins: { defaultBase: async () => "development", isValidBranchName: async () => true },
@@ -74,7 +76,7 @@ export async function realPublicationFixture() {
   const origins = new GitBranchOrigin();
   const branches = new GitCheckoutBranchPreparer();
   const sessions = new DrizzleTerminalSessionDao(work.setup.database);
-  const loader = new PublicationStageLoader({ task: async () => ({ issueNumber: planning!.issue.number, issue: { title: planning!.issue.title, body: planning!.issue.body }, repository: { owner: project.repository!.owner, name: project.repository!.name }, checkoutRoot: work.clone, checkoutPath: work.clone, mode: "worktree" }), publications, reviews: new DrizzleReviewCycleDao(work.setup.database), sessions: new DrizzleTerminalExecutionDao(work.setup.database), choices: new DrizzleWorktreeChoiceDao(work.setup.database), origins, branches, removal: createWorktreeRemovalService(work.setup.database) });
+  const loader = new PublicationStageLoader({ task: async () => ({ issueNumber: planning!.issue.number, issue: { title: planning!.issue.title, body: planning!.issue.body }, repository: { owner: project.repository!.owner, name: project.repository!.name }, checkoutRoot: work.clone, checkoutPath: work.clone, mode: "worktree" }), publications, reviews: new DrizzleReviewCycleDao(work.setup.database), executionReviews: new DrizzleExecutionReviewDao(work.setup.database), sessions: new DrizzleTerminalExecutionDao(work.setup.database), choices: new DrizzleWorktreeChoiceDao(work.setup.database), origins, branches, removal: createWorktreeRemovalService(work.setup.database) });
   const service = new PublicationService({ stageLoader: loader, publications, origins, branches, launcher: createTerminalLauncher(work.setup.database, { env: harness.env, context: harness.context, hostId, now: () => HARNESS_NOW, tools: { has: async () => true } }), hasActiveSessionAtPath: (path) => sessions.hasActiveSessionAtPath(path), logStarted: () => undefined, logFinished: () => undefined, hostId, now: () => HARNESS_NOW });
   return { service, work, harness };
 }

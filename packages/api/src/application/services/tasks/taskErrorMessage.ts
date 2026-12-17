@@ -4,6 +4,9 @@ import { sessionMessage } from "../terminal/sessionErrorCatalog";
 import { planMessage } from "../tasks-set/planErrorCatalog";
 import { WORK_CLOSED_MESSAGE, worktreeMessage } from "../worktrees/worktreeErrorCatalog";
 
+const DIRECT_REVIEWS_IN_EXECUTION_MESSAGE = "A rota direta revisa na própria execução.";
+const EXECUTION_REVIEW_PENDING_MESSAGE = "Publique depois da revisão da execução aprovada ou das pendências aceitas.";
+
 export function taskErrorMessage(reason: TaskError["reason"], fieldErrors?: Record<string, string>) {
   const terminal = terminalMessage(reason, fieldErrors) ?? sessionMessage(reason) ?? planMessage(reason, fieldErrors) ?? worktreeMessage(reason, fieldErrors);
   if (terminal) return terminal;
@@ -12,6 +15,7 @@ export function taskErrorMessage(reason: TaskError["reason"], fieldErrors?: Reco
   if (reason === "review_tasks_incomplete") return `Faltam ${fieldErrors?.count ?? "0"} de ${fieldErrors?.total ?? "0"} tarefas`;
   if (reason === "review_sessions_open") return `Há ${fieldErrors?.count ?? "0"} sessões abertas neste trabalho. A revisão pode ver mudanças que elas ainda estão fazendo. Iniciar mesmo assim?`;
   if (reason === "review_criteria_missing") return "Sem critérios aprovados neste trabalho.";
+  if (reason === "review_direct_in_execution") return DIRECT_REVIEWS_IN_EXECUTION_MESSAGE;
   if (reason === "review_action_invalid") return "Esta ação não está disponível para o estado atual da revisão.";
   if (reason === "qa_gate_closed") return "A revisão deste trabalho não está aprovada.";
   if (reason === "qa_cycle_active") return "Há um QA em andamento neste trabalho.";
@@ -34,6 +38,7 @@ function publicationBlockMessage(reason?: string) {
   if (reason === "work_closed") return WORK_CLOSED_MESSAGE;
   if (reason === "publishing") return "Já existe uma publicação em andamento neste trabalho.";
   if (reason === "session_busy") return "Encerre as sessões do trabalho antes de publicar.";
+  if (reason === "execution_review_pending") return EXECUTION_REVIEW_PENDING_MESSAGE;
   if (reason === "no_issue") return "A publicação exige uma Issue associada ao trabalho.";
   return "A publicação exige uma revisão aprovada ou ressalvas aceitas.";
 }

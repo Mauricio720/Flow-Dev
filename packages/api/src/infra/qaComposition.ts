@@ -1,3 +1,5 @@
+import { DrizzleExecutionReviewDao } from "./database/dao/execution-review/drizzleExecutionReviewDao";
+import { DrizzleReviewPlanningSource } from "./database/dao/review/drizzleReviewPlanningSource";
 import { QaCycleService } from "../application/services/review/qaCycleService";
 import { HeartbeatSessionServiceStatus } from "../application/services/terminal/sessionServiceStatus";
 import { DrizzleReviewCycleDao } from "./database/dao/review/drizzleReviewCycleDao";
@@ -29,7 +31,7 @@ export function createQaController(database = requireDatabase()) {
   const checkouts = new DrizzleLocalCheckoutDao(database);
   const catalog = new HeartbeatSessionServiceStatus({ hosts: new DrizzleSessionHostDao(database), hostId, now });
   const guard = createGuard({ database, env, context: new FileSessionContextBuilder(env), checkouts, projects, catalog, tools: terminalPorts(env).tools, now });
-  const service = new QaCycleService({ cycles: new DrizzleReviewCycleDao(database), sessions: new DrizzleTerminalExecutionDao(database), worker: new DrizzleReviewCycleWorkerDao(database), choices: new DrizzleWorktreeChoiceDao(database), projects, guard, agents: REGISTERED_SESSION_AGENTS, catalog, hostId });
+  const service = new QaCycleService({ cycles: new DrizzleReviewCycleDao(database), executionReviews: new DrizzleExecutionReviewDao(database), planning: new DrizzleReviewPlanningSource(database), sessions: new DrizzleTerminalExecutionDao(database), worker: new DrizzleReviewCycleWorkerDao(database), choices: new DrizzleWorktreeChoiceDao(database), projects, guard, agents: REGISTERED_SESSION_AGENTS, catalog, hostId });
   const content = new QaContentService(new DrizzleQaContentDao(database));
   return new QaCycleController({ service, content, repositories: createRepositoryAccessService(database), tasks: taskSets, authorization: createWorkAuthorization(database) });
 }

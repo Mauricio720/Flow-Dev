@@ -1,0 +1,32 @@
+import { and, desc, eq, type SQL } from "drizzle-orm";
+import type { ExecutionReviewRecord, ExecutionReviewRoundRecord, ExecutionReviewState, ExecutionReviewVerdict } from "../../../../application/database/dao/executionReviewDao";
+import type { Database } from "../../client";
+import { taskExecutionReviewRounds, taskExecutionReviews, taskTerminalSessions, users } from "../../schema";
+
+const ROUTE_PURPOSE = "route";
+type ReviewRow = { review: typeof taskExecutionReviews.$inferSelect; name: string | null; displayName: string | null };
+
+export function toReviewRecord({ review, name, displayName }: ReviewRow): ExecutionReviewRecord {
+  const reviewer = review.reviewerMode === "other" ? { mode: "other" as const, agent: review.reviewerAgent as string, model: review.reviewerModel as string, effort: review.reviewerEffort } : { mode: "same" as const };
+  return { id: review.id, taskId: review.taskId, executionSessionId: review.executionSessionId, reviewer, reviewerSessionId: review.reviewerSessionId, state: review.state as ExecutionReviewState, round: review.round, decidedByUserId: review.decidedByUserId, decidedByName: displayName ?? name, decidedAt: review.decidedAt, decisionRequestKey: review.decisionRequestKey, guidance: review.guidance, createdAt: review.createdAt, updatedAt: review.updatedAt };
+}
+
+export function reviewSelect(database: Database) {
+  return database.select({ review: taskExecutionReviews, name: users.name, displayName: users.displayName }).from(taskExecutionReviews).leftJoin(users, eq(users.id, taskExecutionReviews.decidedByUserId));
+}
+
+export async function findReview(database: Database, filter: SQL | undefined) {
+  const [row] = await reviewSelect(database).where(filter).limit(1);
+  return row ? toReviewRecord(row) : null;
+}
+
+export async function findLatestReviewForTask(database: Database, taskId: string) {
+  const [latest] = await database.select({ id: taskTerminalSessions.id }).from(taskTerminalSessions).where(and(eq(taskTerminalSessions.taskId, taskId), eq(taskTerminalSessions.purpose, ROUTE_PURPOSE))).orderBy(desc(taskTerminalSessions.openedAt), desc(taskTerminalSessions.id)).limit(1);
+  if (!latest) return null;
+  return findReview(database, eq(taskExecutionReviews.executionSessionId, latest.id));
+}
+
+export async function listReviewRounds(database: Database, reviewId: string): Promise<ExecutionReviewRoundRecord[]> {
+  const rows = await database.select().from(taskExecutionReviewRounds).where(eq(taskExecutionReviewRounds.reviewId, reviewId)).orderBy(taskExecutionReviewRounds.round);
+  return rows.map((row) => ({ ...row, verdict: row.verdict as ExecutionReviewVerdict }));
+}

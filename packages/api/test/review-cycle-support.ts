@@ -1,3 +1,4 @@
+import { DrizzleExecutionReviewDao } from "../src/infra/database/dao/execution-review/drizzleExecutionReviewDao";
 import { DrizzleReviewCycleDao } from "../src/infra/database/dao/review/drizzleReviewCycleDao";
 import { DrizzleReviewFixBatchDao } from "../src/infra/database/dao/review/drizzleReviewFixBatchDao";
 import { DrizzleReviewPlanningSource } from "../src/infra/database/dao/review/drizzleReviewPlanningSource";
@@ -67,7 +68,7 @@ export async function reviewCycleContext(world: Awaited<ReturnType<typeof readyS
   const tools = { has: async (binary: string) => !missingTools.has(binary) };
   const log = new ConsoleTerminalLog();
   const guard = new TerminalOpenGuard({ env: world.harness.env, checkouts, verifier, tools, context: world.harness.context, service: catalog, log, codexProbe: options.codexProbe ?? new PublishedCodexCatalog(catalog, now) });
-  const service = new ReviewCycleService({ cycles: new DrizzleReviewCycleDao(database), taskSets: new TaskSetLoader(taskSets), sessions: new DrizzleTerminalExecutionDao(database), choices: new DrizzleWorktreeChoiceDao(database), projects, guard, agents: REGISTERED_SESSION_AGENTS, catalog, hostId, planning: new DrizzleReviewPlanningSource(database), batches: new DrizzleReviewFixBatchDao(database) });
+  const service = new ReviewCycleService({ cycles: new DrizzleReviewCycleDao(database), executionReviews: new DrizzleExecutionReviewDao(database), taskSets: new TaskSetLoader(taskSets), sessions: new DrizzleTerminalExecutionDao(database), choices: new DrizzleWorktreeChoiceDao(database), projects, guard, agents: REGISTERED_SESSION_AGENTS, catalog, hostId, planning: new DrizzleReviewPlanningSource(database), batches: new DrizzleReviewFixBatchDao(database) });
   const content = new ReviewContentService(new DrizzleReviewContentDao(database));
   const controller = new ReviewCycleController({ service, content, repositories: world.setup.repositoryAccess, tasks: taskSets, authorization: workAuthorizationFor(world.setup).workAuthorization, now });
   const router = createTasksRouter(undefined, undefined, { review: controller });
