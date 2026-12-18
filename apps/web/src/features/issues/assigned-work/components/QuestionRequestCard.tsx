@@ -2,33 +2,53 @@
 
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { isComplete, questionKey, toAnswers, type AnswerState } from "../questionAnswerModel";
+import { isComplete, questionKey, toAnswers, type AnswerState, type QuestionState } from "../questionAnswerModel";
+import { advancesOnPick, isQuestionAnswered, nextUnansweredIndex } from "../questionTabsModel";
 import type { ActionResult, QuestionAnswers, QuestionEntry } from "../sessionContract";
 import { questionLabelFor, SUBMIT_ANSWERS_LABEL } from "../sessionCopy";
 import { QuestionField } from "./QuestionField";
 import { QuestionSummary } from "./QuestionSummary";
+import { QuestionTabbedView } from "./QuestionTabs";
 
 type Props = { entry: QuestionEntry; agent?: string; canAnswer: boolean; busy: boolean; onAnswer: (requestId: string, answers: QuestionAnswers) => Promise<ActionResult> };
 
 const FRAME = "space-y-3 rounded-xl border-2 border-clarify/40 bg-raised p-4";
+const FIRST_QUESTION = 0;
+
+function useQuestionForm(entry: QuestionEntry) {
+  const [answers, setAnswers] = useState<AnswerState>({});
+  const [selected, setSelected] = useState(FIRST_QUESTION);
+  const change = (index: number, next: QuestionState) => {
+    const question = entry.questions[index]!;
+    const updated = { ...answers, [questionKey(question)]: next };
+    setAnswers(updated);
+    if (advancesOnPick(question, next)) setSelected(nextUnansweredIndex(entry.questions, updated, index) ?? index);
+  };
+  const reset = () => {
+    setAnswers({});
+    setSelected(FIRST_QUESTION);
+  };
+  return { answers, selected, setSelected, change, reset };
+}
 
 function QuestionResponseForm({ entry, busy, onAnswer }: Pick<Props, "entry" | "busy" | "onAnswer">) {
   const id = useId();
-  const [answers, setAnswers] = useState<AnswerState>({});
+  const form = useQuestionForm(entry);
   const [failure, setFailure] = useState<string | null>(null);
   async function submit() {
     setFailure(null);
-    const result = await onAnswer(entry.id, toAnswers(entry.questions, answers));
+    const result = await onAnswer(entry.id, toAnswers(entry.questions, form.answers));
     setFailure(result);
-    if (!result) setAnswers({});
+    if (!result) form.reset();
   }
+  const question = entry.questions[form.selected];
   return (
     <>
-      {entry.questions.map((question, index) => (
-        <QuestionField key={`${questionKey(question)}-${index}`} id={`${id}-${index}`} question={question} value={answers[questionKey(question)]} disabled={busy} onChange={(next) => setAnswers((current) => ({ ...current, [questionKey(question)]: next }))} />
-      ))}
+      {question && <QuestionTabbedView idPrefix={id} questions={entry.questions} selected={form.selected} onSelect={form.setSelected} answeredAt={(index) => isQuestionAnswered(entry.questions[index]!, form.answers)}>
+        <QuestionField key={`${questionKey(question)}-${form.selected}`} id={`${id}-${form.selected}`} question={question} value={form.answers[questionKey(question)]} disabled={busy} onChange={(next) => form.change(form.selected, next)} />
+      </QuestionTabbedView>}
       {failure && <p role="alert" className="text-sm text-destructive">{failure}</p>}
-      <Button type="button" disabled={busy || !isComplete(entry.questions, answers)} onClick={() => void submit()}>{SUBMIT_ANSWERS_LABEL}</Button>
+      <Button type="button" disabled={busy || !isComplete(entry.questions, form.answers)} onClick={() => void submit()}>{SUBMIT_ANSWERS_LABEL}</Button>
     </>
   );
 }

@@ -2,7 +2,8 @@ import { expect, test } from "./fixtures";
 import { answerQuestions, linkClone, startSession } from "./fixtures/conversationSteps";
 import { createGitRepository } from "./fixtures/gitRepository";
 import { FIRST_TOKENS_ANSWER, SECOND_TOKENS_ANSWER, TOKENS_SCRIPT } from "./fixtures/tokenScripts";
-import { JOURNEY_SCRIPT, writeSessionScript } from "./fixtures/sessionScript";
+import { LONG_CLOSING, LONG_CONVERSATION_SCRIPT, LONG_OPENING } from "./fixtures/longConversationScript";
+import { CHECKS_QUESTION, JOURNEY_SCRIPT, VISIBILITY_QUESTION, writeSessionScript } from "./fixtures/sessionScript";
 
 const WITHIN_TEN_SECONDS = { timeout: 10_000 };
 const WITHIN_FIVE_SECONDS = { timeout: 5_000 };
@@ -72,5 +73,26 @@ test("V-14a V-14b the session dialog shows the tokens and grows them after anoth
   await expect(page.getByText(SECOND_TOKENS_ANSWER)).toBeVisible(WITHIN_TEN_SECONDS);
   await expect(page.getByText("Tokens · 517.200 no total")).toBeVisible(WITHIN_FIVE_SECONDS);
   await expect(page.getByText("Entrada 2.400 · Cache 508.000 · Saída 6.800")).toBeVisible();
+  await clone.cleanup();
+});
+
+test("CA-01 CA-04 CA-06 a long conversation opens at the latest message and the questions are answered through tabs", async ({ page, seed, workSeed, signInAs }) => {
+  const operator = await seed.operator();
+  const project = await seed.project({ label: "Conversa longa", assignedTo: [operator] });
+  const clone = await createGitRepository(project.repository);
+  const work = await workSeed.approvedWork(project, operator);
+  await writeSessionScript(clone.path, LONG_CONVERSATION_SCRIPT);
+  await signInAs(page, operator);
+  await linkClone(page, project.id, clone.path);
+  await startSession(page, { projectId: project.id, taskId: work.taskId }, LONG_OPENING);
+  await expect(page.getByRole("button", { name: "Enviar respostas" })).toBeInViewport(WITHIN_TEN_SECONDS);
+  await expect(page.getByRole("tab", { name: /Visibilidade, sem resposta/ })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("textbox", { name: "Mensagem para o Claude" })).toBeInViewport();
+  await expect(page.getByText(LONG_OPENING)).not.toBeInViewport();
+  await page.getByRole("group", { name: VISIBILITY_QUESTION }).getByRole("radio", { name: /Só membros/ }).click();
+  await expect(page.getByRole("tab", { name: /Verificações, sem resposta/ })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("group", { name: CHECKS_QUESTION }).getByRole("checkbox", { name: /lint/ }).check();
+  await page.getByRole("button", { name: "Enviar respostas" }).click();
+  await expect(page.getByText(LONG_CLOSING)).toBeInViewport(WITHIN_TEN_SECONDS);
   await clone.cleanup();
 });
