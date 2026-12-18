@@ -1,7 +1,7 @@
 import { act, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
-import { artifactOf, detailWith } from "@/test/execution";
+import { artifactOf, detailWith, sessionOf } from "@/test/execution";
 import { P, T } from "@/test/tasks";
 import { FOLDER, setOf, taskOf, viewOf } from "@/test/taskSet";
 import { TasksStage } from "./TasksStage";
@@ -26,6 +26,15 @@ describe("TasksStage", () => {
     await mount();
     expect(screen.queryByRole("list", { name: "Tarefas" })).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("shows the guidance for the empty list, and the generating variant while the agent runs", async () => {
+    get.mockResolvedValue(viewOf(null));
+    const idle = await mount();
+    expect(screen.getByText("As tarefas aparecem aqui")).toBeTruthy();
+    idle.unmount();
+    await mount({}, { ...detailWith([]), execution: { sessions: [sessionOf({ purpose: "generate_tasks", status: "running" })], artifacts: [] } });
+    expect(screen.getByText("Gerando as tarefas…")).toBeTruthy();
   });
 
   it("V-40b lists the tasks in manifest order with their text and the dependencies as numbers", async () => {

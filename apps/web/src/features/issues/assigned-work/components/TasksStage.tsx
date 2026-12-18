@@ -6,6 +6,7 @@ import { useTaskSet, type TaskSetState } from "../hooks/useTaskSet";
 import { TASKS_STAGE_LABEL, TASK_SET_LOADING } from "../taskSetCopy";
 import type { TerminalScope } from "../terminalContract";
 import { TaskSetBody } from "./TaskSetBody";
+import { TasksEmptyState } from "./TasksEmptyState";
 
 type Props = { scope: TerminalScope; detail: TaskDetail; source?: TaskSetState };
 
@@ -19,7 +20,7 @@ export function TasksStage({ scope, detail, source }: Props) {
   return (
     <section aria-label={TASKS_STAGE_LABEL} className="space-y-10">
       {failure ? <Failure message={failure} /> : null}
-      {data.set === null ? null : <TaskSetBody set={data.set} detail={detail} viewer={viewer} />}
+      {data.set === null ? <TasksEmptyState detail={detail} /> : <TaskSetBody set={data.set} detail={detail} viewer={viewer} />}
     </section>
   );
 }
