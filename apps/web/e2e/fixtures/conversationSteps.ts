@@ -23,7 +23,7 @@ export async function startSession(page: Page, work: { projectId: string; taskId
 
 export async function answerQuestions(page: Page) {
   const visibility = page.getByRole("group", { name: VISIBILITY_QUESTION });
-  await visibility.getByRole("radio", { name: /Só membros/ }).check();
+  await visibility.getByRole("radio", { name: /Só membros/ }).click();
   const checks = page.getByRole("group", { name: CHECKS_QUESTION });
   await checks.getByRole("checkbox", { name: /lint/ }).check();
   await checks.getByRole("checkbox", { name: /test/ }).check();
