@@ -21,6 +21,7 @@ import { withoutIdleSessions } from "../idleTaskSessions";
 import { activeSessionTabIds, settledStageTabIds, withSessionAttention } from "../sessionStageModel";
 import { PLANNING_TAB_ID, QA_TAB_ID, REVIEW_TAB_ID, SPEC_TAB_ID, TASKS_TAB_ID, type StageTab } from "../stageTabs";
 import { workStarted } from "../workStarted";
+import { sessionActivityKeyOf } from "../sessionActivityKey";
 import { SessionDialogScope } from "./SessionDialogScope";
 import { StageTabs } from "./StageTabs";
 
@@ -57,7 +58,7 @@ export function OperatorStages({ project, snapshot, refresh, onFailure }: Props)
   const qa = useQaStageTab({ detail, enabled: qaEnabled, reviewApproved: flow.newFlow ? flow.finished : review.approved, reviewKey: flow.newFlow ? flow.stateKey : review.stateKey, agents: flow.newFlow ? newFlowAgents : review.agents, reader: !operate, refresh });
   const manualTest = useManualTestTab({ detail, enabled: lifecycle === "approved", reader: !operate, refresh });
   const details = useDetailsTab({ snapshot, projectId: project.id });
-  useReadOnAcceptance(review.accepted || flow.finished, publication.read);
+  useReadOnAcceptance(review.accepted || flow.finished, publication.read, sessionActivityKeyOf(detail));
   if (planningTab === null) return <StageTabs tabs={[details]} current={details.id} canAct={claimed} />;
   const { sessions } = manualTest;
   const attention = withoutIdleSessions(sessions, tasks.idleSessionIds);
