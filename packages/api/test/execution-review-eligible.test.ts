@@ -72,4 +72,12 @@ describe("execution review eligibility", () => {
     await world.setup.database.update(taskExecutionReviews).set({ state: "fixing" }).where(eq(taskExecutionReviews.id, review.id));
     expect((await world.dao.findLatestForTask(world.setup.taskId))?.state).toBe("fixing");
   });
+
+  it("V-05g ignores a newer execution session that failed to launch", async () => {
+    const world = await reviewWorld({ openedAt: new Date("2026-12-15T10:00:00Z") });
+    const review = await world.createReview({ mode: "same" }, world.session.id);
+    const failed = await insertFlowDevSession(world.setup, world.decisionId, { status: "launch_failed", route: "direct_execution", openedAt: new Date("2026-12-16T10:00:00Z") });
+    await world.createReview({ mode: "same" }, failed.id);
+    expect((await world.dao.findLatestForTask(world.setup.taskId))?.id).toBe(review.id);
+  });
 });

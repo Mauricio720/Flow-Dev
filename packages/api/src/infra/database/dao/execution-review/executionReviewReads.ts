@@ -1,9 +1,10 @@
-import { and, desc, eq, type SQL } from "drizzle-orm";
+import { and, desc, eq, ne, type SQL } from "drizzle-orm";
 import type { ExecutionReviewRecord, ExecutionReviewRoundRecord, ExecutionReviewState, ExecutionReviewVerdict } from "../../../../application/database/dao/executionReviewDao";
 import type { Database } from "../../client";
 import { taskExecutionReviewRounds, taskExecutionReviews, taskTerminalSessions, users } from "../../schema";
 
 const ROUTE_PURPOSE = "route";
+const LAUNCH_FAILED_STATUS = "launch_failed";
 type ReviewRow = { review: typeof taskExecutionReviews.$inferSelect; name: string | null; displayName: string | null };
 
 export function toReviewRecord({ review, name, displayName }: ReviewRow): ExecutionReviewRecord {
@@ -21,7 +22,7 @@ export async function findReview(database: Database, filter: SQL | undefined) {
 }
 
 export async function findLatestReviewForTask(database: Database, taskId: string) {
-  const [latest] = await database.select({ id: taskTerminalSessions.id }).from(taskTerminalSessions).where(and(eq(taskTerminalSessions.taskId, taskId), eq(taskTerminalSessions.purpose, ROUTE_PURPOSE))).orderBy(desc(taskTerminalSessions.openedAt), desc(taskTerminalSessions.id)).limit(1);
+  const [latest] = await database.select({ id: taskTerminalSessions.id }).from(taskTerminalSessions).where(and(eq(taskTerminalSessions.taskId, taskId), eq(taskTerminalSessions.purpose, ROUTE_PURPOSE), ne(taskTerminalSessions.status, LAUNCH_FAILED_STATUS))).orderBy(desc(taskTerminalSessions.openedAt), desc(taskTerminalSessions.id)).limit(1);
   if (!latest) return null;
   return findReview(database, eq(taskExecutionReviews.executionSessionId, latest.id));
 }
