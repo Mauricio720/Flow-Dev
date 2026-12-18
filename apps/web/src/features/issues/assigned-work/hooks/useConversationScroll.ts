@@ -7,6 +7,8 @@ const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 export type ScrollEdges = { atStart: boolean; atEnd: boolean };
 
+type Follow = { following: boolean; lastTop: number };
+
 function distanceToEnd(region: HTMLElement) {
   return region.scrollHeight - region.scrollTop - region.clientHeight;
 }
@@ -22,10 +24,17 @@ function scrollRegionToEnd(region: HTMLElement | null, smooth: boolean) {
   else region.scrollTop = region.scrollHeight;
 }
 
+function updateFollow(follow: Follow, region: HTMLElement, atEnd: boolean) {
+  const movedUp = region.scrollTop < follow.lastTop;
+  follow.lastTop = region.scrollTop;
+  if (atEnd) follow.following = true;
+  else if (movedUp) follow.following = false;
+}
+
 export function useConversationScroll(entryCount: number) {
   const regionRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLOListElement>(null);
-  const following = useRef(true);
+  const follow = useRef<Follow>({ following: true, lastTop: 0 });
   const seenCount = useRef(entryCount);
   const [edges, setEdges] = useState<ScrollEdges>({ atStart: true, atEnd: true });
   const [hasUnseen, setHasUnseen] = useState(false);
@@ -33,30 +42,34 @@ export function useConversationScroll(entryCount: number) {
     const region = regionRef.current;
     if (!region) return;
     const atEnd = distanceToEnd(region) <= NEAR_END_PX;
-    following.current = atEnd;
-    if (atEnd) setHasUnseen(false);
+    updateFollow(follow.current, region, atEnd);
+    if (follow.current.following) setHasUnseen(false);
     setEdges({ atStart: region.scrollTop <= 0, atEnd });
   }, []);
   useLayoutEffect(() => {
     const arrived = entryCount > seenCount.current;
     seenCount.current = entryCount;
-    if (following.current) scrollRegionToEnd(regionRef.current, false);
+    if (follow.current.following) scrollRegionToEnd(regionRef.current, false);
     else if (arrived) setHasUnseen(true);
     measure();
   }, [entryCount, measure]);
-  useEffect(() => followContentGrowth({ content: contentRef.current, region: regionRef.current, following, measure }), [measure]);
-  const jumpToEnd = useCallback(() => scrollRegionToEnd(regionRef.current, true), []);
+  useEffect(() => followSizeChanges({ content: contentRef.current, region: regionRef.current, follow, measure }), [measure]);
+  const jumpToEnd = useCallback(() => {
+    follow.current.following = true;
+    scrollRegionToEnd(regionRef.current, true);
+  }, []);
   return { regionRef, contentRef, edges, hasUnseen, onScroll: measure, jumpToEnd };
 }
 
-type GrowthInput = { content: HTMLElement | null; region: HTMLElement | null; following: { current: boolean }; measure: () => void };
+type SizeInput = { content: HTMLElement | null; region: HTMLElement | null; follow: { current: Follow }; measure: () => void };
 
-function followContentGrowth({ content, region, following, measure }: GrowthInput) {
-  if (!content || typeof ResizeObserver === "undefined") return undefined;
+function followSizeChanges({ content, region, follow, measure }: SizeInput) {
+  if (!content || !region || typeof ResizeObserver === "undefined") return undefined;
   const observer = new ResizeObserver(() => {
-    if (following.current) scrollRegionToEnd(region, false);
+    if (follow.current.following) scrollRegionToEnd(region, false);
     measure();
   });
   observer.observe(content);
+  observer.observe(region);
   return () => observer.disconnect();
 }
