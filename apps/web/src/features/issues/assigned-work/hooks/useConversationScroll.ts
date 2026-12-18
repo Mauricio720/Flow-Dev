@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { followSizeChanges, scrollRegionToEnd } from "./conversationScrollDom";
 
 const NEAR_END_PX = 48;
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 export type ScrollEdges = { atStart: boolean; atEnd: boolean };
 
@@ -11,52 +11,43 @@ function distanceToEnd(region: HTMLElement) {
   return region.scrollHeight - region.scrollTop - region.clientHeight;
 }
 
-function prefersReducedMotion() {
-  return typeof window.matchMedia === "function" && window.matchMedia(REDUCED_MOTION_QUERY).matches;
-}
-
-function scrollRegionToEnd(region: HTMLElement | null, smooth: boolean) {
-  if (!region) return;
-  const behavior = smooth && !prefersReducedMotion() ? "smooth" : "auto";
-  if (typeof region.scrollTo === "function") region.scrollTo({ top: region.scrollHeight, behavior });
-  else region.scrollTop = region.scrollHeight;
-}
-
-export function useConversationScroll(entryCount: number) {
-  const regionRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLOListElement>(null);
-  const following = useRef(true);
-  const seenCount = useRef(entryCount);
+function useEndTracking(regionRef: RefObject<HTMLDivElement | null>) {
+  const followingRef = useRef(true);
+  const lastTop = useRef(0);
   const [edges, setEdges] = useState<ScrollEdges>({ atStart: true, atEnd: true });
   const [hasUnseen, setHasUnseen] = useState(false);
   const measure = useCallback(() => {
     const region = regionRef.current;
     if (!region) return;
     const atEnd = distanceToEnd(region) <= NEAR_END_PX;
-    following.current = atEnd;
+    if (atEnd) followingRef.current = true;
+    else if (region.scrollTop < lastTop.current) followingRef.current = false;
+    lastTop.current = region.scrollTop;
     if (atEnd) setHasUnseen(false);
     setEdges({ atStart: region.scrollTop <= 0, atEnd });
-  }, []);
+  }, [regionRef]);
+  return { followingRef, edges, hasUnseen, setHasUnseen, measure };
+}
+
+export function useConversationScroll(entryCount: number, followRequest = 0) {
+  const regionRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLOListElement>(null);
+  const seenCount = useRef(entryCount);
+  const seenRequest = useRef(followRequest);
+  const { followingRef, edges, hasUnseen, setHasUnseen, measure } = useEndTracking(regionRef);
   useLayoutEffect(() => {
     const arrived = entryCount > seenCount.current;
     seenCount.current = entryCount;
-    if (following.current) scrollRegionToEnd(regionRef.current, false);
+    if (followRequest !== seenRequest.current) followingRef.current = true;
+    seenRequest.current = followRequest;
+    if (followingRef.current) scrollRegionToEnd(regionRef.current, false);
     else if (arrived) setHasUnseen(true);
     measure();
-  }, [entryCount, measure]);
-  useEffect(() => followContentGrowth({ content: contentRef.current, region: regionRef.current, following, measure }), [measure]);
-  const jumpToEnd = useCallback(() => scrollRegionToEnd(regionRef.current, true), []);
+  }, [entryCount, followRequest, followingRef, measure, setHasUnseen]);
+  useEffect(() => followSizeChanges({ elements: [contentRef.current, regionRef.current], region: regionRef.current, following: followingRef, measure }), [followingRef, measure]);
+  const jumpToEnd = useCallback(() => {
+    followingRef.current = true;
+    scrollRegionToEnd(regionRef.current, true);
+  }, [followingRef]);
   return { regionRef, contentRef, edges, hasUnseen, onScroll: measure, jumpToEnd };
-}
-
-type GrowthInput = { content: HTMLElement | null; region: HTMLElement | null; following: { current: boolean }; measure: () => void };
-
-function followContentGrowth({ content, region, following, measure }: GrowthInput) {
-  if (!content || typeof ResizeObserver === "undefined") return undefined;
-  const observer = new ResizeObserver(() => {
-    if (following.current) scrollRegionToEnd(region, false);
-    measure();
-  });
-  observer.observe(content);
-  return () => observer.disconnect();
 }
