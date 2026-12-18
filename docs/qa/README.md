@@ -10,6 +10,7 @@ Esta árvore guarda jornadas e cenários de uso real do Flow Dev. Os relatórios
 - `AUTH`: entrada e retorno ao app depois de perder a sessão.
 - `NOTI`: notificações por e-mail (endereço, preferências, desativação e e-mails das etapas).
 - `TEST`: aba Teste manual do trabalho (instruções geradas, Produção e Abrir para testar).
+- `EXEC`: rota Execução direta com a revisão da execução (escolha do revisor, cartão, bloqueios, Publicação e QA opcional).
 
 ## Pontos de entrada
 
@@ -46,3 +47,15 @@ Também usam o ambiente E2E do próprio worktree (porta 3100), como as sessões 
 - O trabalho vem de `workSeed.approvedWork` + `workSeed.taskSet` e a pasta do clone de `createGitRepository`, ligada em Configurações → "Pasta do clone" (ver `apps/web/e2e/manual-test.spec.ts`).
 - O terminal real (gnome-terminal), o VS Code e o navegador padrão abrindo na URL só existem no desktop da operadora: `TEST-open-project-real-desktop` fica com uma pessoa (`blocked-verify`) se a sessão não tiver display.
 - Prova de viabilidade em 2026-12-10: `pnpm --dir apps/web test:e2e e2e/manual-test.spec.ts` passou (V-13, Chromium, 1 passed).
+
+## Ambiente das sessões da revisão da execução (`EXEC`)
+
+Também usam o ambiente E2E do próprio worktree (porta 3100):
+
+- O trabalho vem de `workSeed.approvedWork` e a pasta do clone de `createGitRepository`, ligada em Configurações → "Pasta do clone" (ver `apps/web/e2e/direct-execution-review.spec.ts`).
+- Os agentes são o roteiro falso de sessão. A sessão da rota usa `writeSessionScript(<clone>, <passos>, "route")`; o revisor de "Outro modelo" usa o propósito `"execution_review"`. Roteiros prontos em `apps/web/e2e/fixtures/directExecutionReviewScripts.ts` (rodada 1 pendente, rodada 2 aprovada). Para os outros estados, troque o relatório do roteiro: `veredito: bloqueada` com uma linha `bloqueado`, tudo `cumprido` na rodada 1, turno sem o bloco `flow-dev-revisao-da-execucao`.
+- No modo "Mesmo modelo da execução", o pedido de revisão chega à própria sessão da rota: o roteiro `route` precisa escrever o `revisao.md` e o bloco depois do turno de implementação.
+- O laço anda um passo por ciclo do worker de sessões; a tela relê a cada 3 s. Estados intermediários ("rodada 1 · Pendente · Corrigindo") duram 1–2 s com o roteiro falso: confira-os pela conversa e pelo relatório, não pelo cabeçalho.
+- Um trabalho do fluxo antigo é uma sessão de execução direta sem linha em `task_execution_reviews` (seed direto no banco E2E, nunca no banco dev).
+- Revisor de outro agente de verdade (Codex, Claude real) e o e-mail/Telegram dos avisos EV-23/EV-24 só existem com contas reais: ficam com uma pessoa (`blocked-verify`).
+- Prova de viabilidade em 2026-12-17: `pnpm --dir apps/web test:e2e e2e/direct-execution-review.spec.ts` passou (V-12, Chromium, 1 passed).

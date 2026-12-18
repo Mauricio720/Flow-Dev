@@ -3,12 +3,12 @@ import type { TaskDetail } from "./contract";
 import type { ReviewAction, ReviewBatchView, ReviewCycleView, ReviewGetView, ReviewState } from "./reviewContract";
 import type { AgentChoice } from "./terminalContract";
 import { REVIEW_AWAITING_ANSWER, REVIEW_NOT_STARTED, caveatsHeadline, executingWith, failedRoundHeadline, fixingBatchWith, fixingWholeReportWith, reviewingWith, reviewsAgainstCriteria, reviewsAgainstIssue, roundPrefix } from "./reviewCopy";
+import { isDirectRoute } from "./executionReviewModel";
 import type { StageTabState } from "./stageTabs";
 
 const FINAL_STATES: readonly ReviewState[] = ["approved", "accepted", "stopped"];
 const ASKING_STATUS = "asking";
 const OPERATOR_STOP_REASON = null;
-const DIRECT_ROUTE = "direct_execution";
 const ROUTE_PURPOSE = "route";
 const TASKS_BASIS = "tasks";
 const APPROVED_VERDICT = "approved";
@@ -74,8 +74,7 @@ export function reviewHeadline(cycle: ReviewCycleView | null, reader: boolean): 
 }
 
 export function directReviewAvailable(detail: TaskDetail): boolean {
-  const route = detail.planning.routeSwitch?.toRoute ?? detail.planning.decision?.selectedRoute;
-  return route === DIRECT_ROUTE && detail.execution.sessions.some((session) => session.purpose === ROUTE_PURPOSE);
+  return isDirectRoute(detail) && detail.execution.sessions.some((session) => session.purpose === ROUTE_PURPOSE);
 }
 
 export const reviewIsDirect = (view: ReviewGetView) => view.basis !== TASKS_BASIS;

@@ -48,30 +48,7 @@ export const ROUTE_SWITCH_SCRIPT: SessionScriptStep[] = [
 export const WORKTREE_SESSION_TEXT = "Trabalhando no worktree da Issue.";
 export const WORKTREE_SCRIPT: SessionScriptStep[] = [{ kind: "text", text: WORKTREE_SESSION_TEXT }, { kind: "end_turn" }];
 
-export const DIRECT_REVIEW_CRITERIA_PATH = "docs/specs/revisao-na-execucao-direta/criterios.md";
-const DIRECT_REVIEW_CRITERIA = "# Critérios de aceite\n\n- CA-01: O cartão mostra os critérios capturados.\n- CA-02: A revisão aprovada apresenta seu relatório.\n\n# Testes previstos\n\n- CA-01: Aprovar critérios pelo cartão.\n- CA-02: Abrir relatório da revisão.\n\n# Fora do escopo\n\n- Publicar no GitHub.\n";
-const DIRECT_REVIEW_BLOCK = `Proposta de critérios.\n\n\`\`\`flow-dev-criterios\narquivo: ${DIRECT_REVIEW_CRITERIA_PATH}\n\`\`\``;
-const REVIEW_REPORT_PATH = "docs/specs/revisao-na-execucao-direta/reviews/review-001.md";
-const REVIEW_STAGE_PATH = "docs/specs/revisao-na-execucao-direta/reviews/etapa.md";
-const DIRECT_REVIEW_REPORT = "# Relatório aprovado\n\n## Veredito: APROVADO\n\nOs critérios aprovados foram atendidos.\n\n## Achados\n\n### M-1 (Menor) — Nome pouco claro no cartão\n- **Onde:** `CriteriaCard.tsx:12`\n- **Problema:** o nome não diz o que o cartão mostra.\n";
-
-export const DIRECT_REVIEW_ROUTE_SCRIPT: SessionScriptStep[] = [
-  { kind: "write_file", path: DIRECT_REVIEW_CRITERIA_PATH, content: DIRECT_REVIEW_CRITERIA },
-  { kind: "text", text: DIRECT_REVIEW_BLOCK },
-  { kind: "end_turn" },
-  { kind: "wait_message" },
-  { kind: "text", text: "Implementei os critérios aprovados." },
-  { kind: "end_turn" },
-];
-
-export const DIRECT_REVIEW_SCRIPT: SessionScriptStep[] = [
-  { kind: "write_file", path: REVIEW_REPORT_PATH, content: DIRECT_REVIEW_REPORT },
-  { kind: "write_file", path: REVIEW_STAGE_PATH, content: `etapa: aprovada\nrelatorio: ${REVIEW_REPORT_PATH}\n` },
-  { kind: "text", text: "Revisão aprovada." },
-  { kind: "end_turn" },
-];
-
-export type ScriptPurpose = "route" | "review" | "review_execute" | "qa" | "qa_execute" | "manual_test";
+export type ScriptPurpose = "route" | "review" | "execution_review" | "review_execute" | "qa" | "qa_execute" | "manual_test";
 
 export async function writeSessionScript(clonePath: string, steps: SessionScriptStep[], purpose?: ScriptPurpose) {
   await mkdir(sessionScriptDirectory, { recursive: true });

@@ -1,3 +1,4 @@
+import { DrizzleExecutionReviewDao } from "./database/dao/execution-review/drizzleExecutionReviewDao";
 import type { WorkAuthorization } from "../application/services/assigned-issues/workAuthorization";
 import { LocalCheckoutService } from "../application/services/projects/localCheckoutService";
 import type { RepositoryAccessService } from "../application/services/projects/repositoryAccessService";
@@ -47,7 +48,7 @@ export function createReviewController(database: Database, overrides: ReviewOver
   const checkouts = new DrizzleLocalCheckoutDao(database);
   const catalog = overrides.catalog ?? new HeartbeatSessionServiceStatus({ hosts: new DrizzleSessionHostDao(database), hostId, now, choices: new DrizzleTaskAgentAccountDao(database), accounts: new DrizzleAgentAccountDao(database), home: new FileAgentAccountHome(env) });
   const guard = overrides.guard ?? createGuard({ database, env, context: overrides.context ?? new FileSessionContextBuilder(env), checkouts, projects, catalog, tools: overrides.tools ?? terminalPorts(env).tools, now });
-  const service = new ReviewCycleService({ cycles: new DrizzleReviewCycleDao(database), taskSets: new TaskSetLoader(taskSets), sessions: new DrizzleTerminalExecutionDao(database), choices: new DrizzleWorktreeChoiceDao(database), projects, guard, agents: overrides.agents ?? REGISTERED_SESSION_AGENTS, catalog, hostId, planning: new DrizzleReviewPlanningSource(database), batches: new DrizzleReviewFixBatchDao(database) });
+  const service = new ReviewCycleService({ cycles: new DrizzleReviewCycleDao(database), executionReviews: new DrizzleExecutionReviewDao(database), taskSets: new TaskSetLoader(taskSets), sessions: new DrizzleTerminalExecutionDao(database), choices: new DrizzleWorktreeChoiceDao(database), projects, guard, agents: overrides.agents ?? REGISTERED_SESSION_AGENTS, catalog, hostId, planning: new DrizzleReviewPlanningSource(database), batches: new DrizzleReviewFixBatchDao(database) });
   const content = new ReviewContentService(new DrizzleReviewContentDao(database));
   return new ReviewCycleController({ service, content, repositories: overrides.repositories ?? createRepositoryAccessService(database), tasks: taskSets, authorization: overrides.authorization ?? createWorkAuthorization(database), now });
 }

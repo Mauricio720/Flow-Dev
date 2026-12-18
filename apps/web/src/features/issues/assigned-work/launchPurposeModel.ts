@@ -1,7 +1,8 @@
-import type { AgentChoice, AgentOption, LaunchPurpose, OpenPurpose, PreviewPurpose } from "./terminalContract";
+import type { AgentChoice, AgentOption, LaunchPurpose, OpenPurpose, PreviewPurpose, ReviewerChoice } from "./terminalContract";
 
 export const DEFAULT_CHOICE: AgentChoice = { agent: "claude", model: "opus", effort: "medium" };
 export const ROUTE_PURPOSE: LaunchPurpose = { kind: "route" };
+export const SAME_REVIEWER: ReviewerChoice = { mode: "same" };
 
 export type PurposeKey = { kind: LaunchPurpose["kind"]; planItemId: string | null; specId: string | null; force: boolean; continuing: boolean; choice: AgentChoice | null };
 
@@ -21,8 +22,8 @@ export function previewPurposeOf(key: Omit<PurposeKey, "continuing">): PreviewPu
   return key.kind === "plan_item" && key.planItemId ? { kind: "plan_item", planItemId: key.planItemId } : undefined;
 }
 
-export function openPurposeOf(key: PurposeKey, choice: AgentChoice): OpenPurpose | undefined {
-  if (key.kind === "route") return { kind: "route", choice };
+export function openPurposeOf(key: PurposeKey, choice: AgentChoice, reviewer: ReviewerChoice | null = null): OpenPurpose | undefined {
+  if (key.kind === "route") return { kind: "route", choice, ...(reviewer ? { reviewer } : {}) };
   if (key.kind === "generate_tasks" && key.specId) return { kind: "generate_tasks", specArtifactId: key.specId, choice };
   if (key.kind === "plan_item" && key.planItemId) return { kind: "plan_item", planItemId: key.planItemId, ...(key.force ? { force: true } : {}), ...(key.continuing ? { choice } : {}) };
   return undefined;

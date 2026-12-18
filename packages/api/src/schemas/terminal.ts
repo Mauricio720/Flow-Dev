@@ -6,7 +6,11 @@ const PROMPT_INPUT_MAX_LENGTH = 200_000;
 const ID_LIST_MAX_LENGTH = 50;
 const scope = z.object({ projectId: z.string().uuid(), taskId: z.string().uuid() }).strict();
 const idList = z.array(z.string().uuid()).max(ID_LIST_MAX_LENGTH);
-const route = z.object({ kind: z.literal("route"), choice: agentChoiceSchema.optional() }).strict();
+export const reviewerChoiceSchema = z.discriminatedUnion("mode", [
+  z.object({ mode: z.literal("same") }).strict(),
+  z.object({ mode: z.literal("other"), choice: agentChoiceSchema }).strict(),
+]);
+const route = z.object({ kind: z.literal("route"), choice: agentChoiceSchema.optional(), reviewer: reviewerChoiceSchema.optional() }).strict();
 const planItem = z.object({ kind: z.literal("plan_item"), planItemId: z.string().uuid() }).strict();
 const forcedPlanItem = z.object({ kind: z.literal("plan_item"), planItemId: z.string().uuid(), force: z.boolean().optional(), choice: agentChoiceSchema.optional() }).strict();
 const previewGeneration = z.object({ kind: z.literal("generate_tasks"), specArtifactId: z.string().uuid().optional() }).strict();

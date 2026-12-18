@@ -11,14 +11,15 @@ export type ReviewLaunchInput = LaunchBase & { purpose: ReviewPurpose; reviewCyc
 export type PlanItemLaunchInput = LaunchBase & { purpose: "plan_item"; planItemId: string };
 export type PublishLaunchInput = LaunchBase & { purpose: "publish" };
 export type ManualTestLaunchInput = LaunchBase & { purpose: "manual_test" };
-export type LaunchInput = ReviewLaunchInput | PlanItemLaunchInput | PublishLaunchInput | ManualTestLaunchInput;
+export type ExecutionReviewLaunchInput = LaunchBase & { purpose: "execution_review" };
+export type LaunchInput = ReviewLaunchInput | PlanItemLaunchInput | PublishLaunchInput | ManualTestLaunchInput | ExecutionReviewLaunchInput;
 export type LaunchContext = { planning: ApprovedPlanning; checkout: VerifiedCheckout; hostId: string; agentAccountId: string | null };
 
 const PLAN_ITEM_PURPOSE = "plan_item";
 
 function purposeColumns(input: LaunchInput) {
   if (input.purpose === PLAN_ITEM_PURPOSE) return { purpose: input.purpose, planItemId: input.planItemId };
-  if (input.purpose === "publish" || input.purpose === "manual_test") return { purpose: input.purpose };
+  if (input.purpose === "publish" || input.purpose === "manual_test" || input.purpose === "execution_review") return { purpose: input.purpose };
   return { purpose: input.purpose, reviewCycleId: input.reviewCycleId };
 }
 

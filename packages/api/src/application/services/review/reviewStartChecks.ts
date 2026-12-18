@@ -25,6 +25,10 @@ export function requireNoActiveCycle(cycle: unknown) {
   throw new TaskError(kind === "qa" ? "qa_cycle_active" : "review_cycle_active");
 }
 
+export function requireNoExecutionReview(review: unknown) {
+  if (review) throw new TaskError("review_direct_in_execution");
+}
+
 export function requireNoOpenSessions(count: number, allowOpenSessions: boolean) {
   if (count > 0 && !allowOpenSessions) throw new TaskError("review_sessions_open", { count: String(count) });
 }

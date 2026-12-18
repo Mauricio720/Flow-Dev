@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { routeSwitchOf } from "@/test/session";
 import type { RouteSwitchView } from "../sessionContract";
+import { AGENTS, OPUS_MAX } from "@/test/terminal";
 import { RouteSwitchCard } from "./RouteSwitchCard";
 
 const CONFIRM = { name: "Trocar para execução direta" };
@@ -70,5 +71,41 @@ describe("RouteSwitchCard", () => {
   it("shows the decision error as an alert", () => {
     render(<RouteSwitchCard proposal={routeSwitchOf().proposal} canDecide pending={false} error="Essa proposta já foi decidida." onDecide={vi.fn()} />);
     expect(screen.getByRole("alert").textContent).toBe("Essa proposta já foi decidida.");
+  });
+});
+
+describe("RouteSwitchCard execution reviewer", () => {
+  function showWithCatalog(canDecide = true) {
+    const onDecide = vi.fn();
+    render(<RouteSwitchCard proposal={routeSwitchOf().proposal} canDecide={canDecide} pending={false} error={null} agents={AGENTS} sessionChoice={OPUS_MAX} onDecide={onDecide} />);
+    return onDecide;
+  }
+
+  it("V-13b shows the reviewer field with the same model checked and confirms with it", async () => {
+    const onDecide = showWithCatalog();
+    const group = screen.getByRole("group", { name: "Revisão da execução" });
+    expect((within(group).getByRole("radio", { name: "Mesmo modelo da execução" }) as HTMLInputElement).checked).toBe(true);
+    await userEvent.click(screen.getByRole("button", CONFIRM));
+    expect(onDecide).toHaveBeenCalledWith("confirm", { model: "opus", effort: "max" }, { mode: "same" });
+  });
+
+  it("V-13b confirms with the other reviewer model the person picked", async () => {
+    const onDecide = showWithCatalog();
+    const group = screen.getByRole("group", { name: "Revisão da execução" });
+    await userEvent.click(within(group).getByRole("radio", { name: "Outro modelo" }));
+    await userEvent.selectOptions(within(group).getByLabelText("Modelo"), "haiku");
+    await userEvent.click(screen.getByRole("button", CONFIRM));
+    expect(onDecide).toHaveBeenCalledWith("confirm", { model: "opus", effort: "max" }, { mode: "other", choice: { agent: "claude", model: "haiku", effort: "max" } });
+  });
+
+  it("V-13b shows no reviewer field to a reader and none once the proposal is decided", () => {
+    showWithCatalog(false);
+    expect(screen.queryByRole("group", { name: "Revisão da execução" })).toBeNull();
+  });
+
+  it("V-13b declines without sending a reviewer", async () => {
+    const onDecide = showWithCatalog();
+    await userEvent.click(screen.getByRole("button", DECLINE));
+    expect(onDecide).toHaveBeenCalledWith("decline");
   });
 });

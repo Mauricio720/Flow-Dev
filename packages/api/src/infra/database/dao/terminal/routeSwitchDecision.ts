@@ -4,6 +4,7 @@ import type { Database } from "../../client";
 import { taskRouteSwitches, taskTerminalSessions } from "../../schema";
 import { DrizzleSessionMessageDao } from "./drizzleSessionMessageDao";
 import { findById } from "./routeSwitchReads";
+import { createReview } from "../execution-review/executionReviewWrites";
 
 const PENDING = "pending";
 const UNIQUE_VIOLATION_CODE = "23505";
@@ -48,6 +49,7 @@ async function decideInTransaction(database: Database, input: DecideInput): Prom
   await applySessionChoice(database, input);
   await insertDecisionMessage(database, input);
   const record = await findById(database, input.proposalId) as RouteSwitchRecord;
+  if (input.reviewer) await createReview(database, { taskId: record.taskId, executionSessionId: input.sessionId, reviewer: input.reviewer });
   return { outcome: "decided", record };
 }
 

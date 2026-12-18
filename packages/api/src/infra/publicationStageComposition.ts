@@ -2,6 +2,7 @@ import { PublicationStageLoader, type StageTask } from "../application/services/
 import { WorktreeRemovalService } from "../application/services/worktrees/worktreeRemovalService";
 import type { Database } from "./database/client";
 import { DrizzlePublicationDao } from "./database/dao/publication/drizzlePublicationDao";
+import { DrizzleExecutionReviewDao } from "./database/dao/execution-review/drizzleExecutionReviewDao";
 import { DrizzleReviewCycleDao } from "./database/dao/review/drizzleReviewCycleDao";
 import { DrizzleTerminalExecutionDao } from "./database/dao/terminal/drizzleTerminalExecutionDao";
 import { DrizzleWorktreeChoiceDao } from "./database/dao/worktrees/drizzleWorktreeChoiceDao";
@@ -34,5 +35,5 @@ export function createWorktreeRemovalService(database: Database) {
 }
 
 export function createPublicationStageLoader(database: Database) {
-  return new PublicationStageLoader({ task: stageTaskReader(database), publications: new DrizzlePublicationDao(database), reviews: new DrizzleReviewCycleDao(database), sessions: new DrizzleTerminalExecutionDao(database), choices: new DrizzleWorktreeChoiceDao(database), origins: new GitBranchOrigin(), branches: new GitCheckoutBranchPreparer(), removal: createWorktreeRemovalService(database) });
+  return new PublicationStageLoader({ task: stageTaskReader(database), publications: new DrizzlePublicationDao(database), reviews: new DrizzleReviewCycleDao(database), executionReviews: new DrizzleExecutionReviewDao(database), sessions: new DrizzleTerminalExecutionDao(database), choices: new DrizzleWorktreeChoiceDao(database), origins: new GitBranchOrigin(), branches: new GitCheckoutBranchPreparer(), removal: createWorktreeRemovalService(database) });
 }

@@ -1,3 +1,4 @@
+import { DrizzleExecutionReviewDao } from "../src/infra/database/dao/execution-review/drizzleExecutionReviewDao";
 import { DrizzleReviewCycleDao } from "../src/infra/database/dao/review/drizzleReviewCycleDao";
 import { DrizzleReviewCycleWorkerDao } from "../src/infra/database/dao/review/drizzleReviewCycleWorkerDao";
 import { DrizzleTerminalExecutionDao } from "../src/infra/database/dao/terminal/drizzleTerminalExecutionDao";
@@ -39,8 +40,8 @@ export async function qaCycleWorld(options: Parameters<typeof readySetup>[0] = {
   const checkouts = new DrizzleLocalCheckoutDao(database);
   const verifier = new LocalCheckoutService({ checkouts, inspector: new ExecGitCheckoutInspector(), projects, permissions: new DrizzleAccessDao(database) });
   const guard = new TerminalOpenGuard({ env: harness.env, checkouts, verifier, tools: { has: async () => true }, context: harness.context, service: catalog, log: new ConsoleTerminalLog(), codexProbe: new PublishedCodexCatalog(catalog, () => HARNESS_NOW) });
-  const service = new QaCycleService({ cycles: new DrizzleReviewCycleDao(database), sessions: new DrizzleTerminalExecutionDao(database), worker: new DrizzleReviewCycleWorkerDao(database), choices: new DrizzleWorktreeChoiceDao(database), projects, guard, agents: REGISTERED_SESSION_AGENTS, catalog, hostId });
-  const reviewService = new ReviewCycleService({ cycles: new DrizzleReviewCycleDao(database), taskSets: new TaskSetLoader(new DrizzleTaskSetReadDao(database)), sessions: new DrizzleTerminalExecutionDao(database), choices: new DrizzleWorktreeChoiceDao(database), projects, guard, agents: REGISTERED_SESSION_AGENTS, catalog, hostId, planning: new DrizzleReviewPlanningSource(database) });
+  const service = new QaCycleService({ cycles: new DrizzleReviewCycleDao(database), executionReviews: new DrizzleExecutionReviewDao(database), planning: new DrizzleReviewPlanningSource(database), sessions: new DrizzleTerminalExecutionDao(database), worker: new DrizzleReviewCycleWorkerDao(database), choices: new DrizzleWorktreeChoiceDao(database), projects, guard, agents: REGISTERED_SESSION_AGENTS, catalog, hostId });
+  const reviewService = new ReviewCycleService({ cycles: new DrizzleReviewCycleDao(database), executionReviews: new DrizzleExecutionReviewDao(database), taskSets: new TaskSetLoader(new DrizzleTaskSetReadDao(database)), sessions: new DrizzleTerminalExecutionDao(database), choices: new DrizzleWorktreeChoiceDao(database), projects, guard, agents: REGISTERED_SESSION_AGENTS, catalog, hostId, planning: new DrizzleReviewPlanningSource(database) });
   const content = new QaContentService(new DrizzleQaContentDao(database));
   const controller = new QaCycleController({ service, content, repositories: setup.repositoryAccess, tasks: new DrizzleTaskSetReadDao(database), authorization: workAuthorizationFor(setup).workAuthorization });
   const router = createTasksRouter(undefined, undefined, { qa: controller });

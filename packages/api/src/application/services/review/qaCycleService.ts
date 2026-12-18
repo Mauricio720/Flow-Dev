@@ -1,4 +1,5 @@
-import type { NewReviewCycle, ReviewCycleDao, ReviewCycleRecord } from "../../database/dao/reviewCycleDao";
+import type { NewReviewCycle, ReviewCycleDao } from "../../database/dao/reviewCycleDao";
+import type { ExecutionReviewDao } from "../../database/dao/executionReviewDao";
 import type { ProjectRecord } from "../../database/dao/projectDao";
 import type { TerminalExecutionDao } from "../../database/dao/terminalExecutionDao";
 import type { ReviewCycleWorkerDao } from "../../database/dao/reviewCycleWorkerDao";
@@ -11,12 +12,14 @@ import type { TerminalOpenGuard } from "../terminal/terminalOpenGuard";
 import { repositoryOf } from "../projects/localCheckoutService";
 import { TaskError } from "../tasks/taskErrors";
 import { requireReviewChoices } from "./reviewStartChecks";
-import { requireApprovedReview, requireNoCycle, requireSessionConfirmation } from "./qaStartChecks";
+import { qaGateReason, requireNoCycle, requireSessionConfirmation } from "./qaStartChecks";
+import { resolveQaBase, type QaBase } from "./qaStartBase";
+import type { ReviewPlanningSource } from "./reviewStartTarget";
 import { allowedQaActions } from "./reviewCycleRules";
 import { qaRetryAgentChange, type QaRetryChoices } from "./qaRetryAgents";
 
 export type QaStartInput = { taskId: string; projectId: string; actorId: string; requestKey: string; qa: AgentChoice; executor: AgentChoice; confirmOpenSessions: boolean };
-export type QaCycleServiceDeps = { cycles: Pick<ReviewCycleDao, "findOpen" | "findLatestByKind" | "findByRequestKey" | "create" | "viewQa" | "requestAction">; sessions: Pick<TerminalExecutionDao, "sessionsOf">; worker?: Pick<ReviewCycleWorkerDao, "sessionTurn">; choices: Pick<WorktreeChoiceDao, "state">; projects: { findById(projectId: string): Promise<ProjectRecord | null> }; guard: Pick<TerminalOpenGuard, "assertServiceRunning" | "requireCheckout" | "assertSkills" | "assertTools">; agents: ReadonlySet<SessionAgent>; catalog: SessionCatalogStatus; hostId: string };
+export type QaCycleServiceDeps = { cycles: Pick<ReviewCycleDao, "findOpen" | "findLatestByKind" | "findByRequestKey" | "create" | "viewQa" | "requestAction">; executionReviews: Pick<ExecutionReviewDao, "findLatestForTask">; planning: ReviewPlanningSource; sessions: Pick<TerminalExecutionDao, "sessionsOf">; worker?: Pick<ReviewCycleWorkerDao, "sessionTurn">; choices: Pick<WorktreeChoiceDao, "state">; projects: { findById(projectId: string): Promise<ProjectRecord | null> }; guard: Pick<TerminalOpenGuard, "assertServiceRunning" | "requireCheckout" | "assertSkills" | "assertTools">; agents: ReadonlySet<SessionAgent>; catalog: SessionCatalogStatus; hostId: string };
 
 export class QaCycleService {
   constructor(private readonly deps: QaCycleServiceDeps) {}
@@ -27,8 +30,8 @@ export class QaCycleService {
   }
 
   async get(taskId: string) {
-    const [active, review, latestQa, defaults] = await Promise.all([this.deps.cycles.findOpen(taskId), this.deps.cycles.findLatestByKind(taskId, "review"), this.deps.cycles.findLatestByKind(taskId, "qa"), this.defaults(taskId)]);
-    const reason = active ? active.kind === "qa" ? "qa_active" : "review_active" : review && ["approved", "accepted"].includes(review.state) ? null : "review_not_approved";
+    const [active, review, executionReview, latestQa, defaults] = await Promise.all([this.deps.cycles.findOpen(taskId), this.deps.cycles.findLatestByKind(taskId, "review"), this.deps.executionReviews.findLatestForTask(taskId), this.deps.cycles.findLatestByKind(taskId, "qa"), this.defaults(taskId)]);
+    const reason = qaGateReason({ active, review, executionReview });
     const view = latestQa ? await this.deps.cycles.viewQa(latestQa.id) : null;
     const cycle = view ? { id: view.id, state: view.state, round: view.round, revision: view.revision, stepRole: view.step.role, qa: view.reviewer, executor: latestQa!.executor, failure: view.failure, stopReason: view.stopReason, sessions: { qa: view.sessions.review, execute: view.sessions.execute }, pending: view.pendingAction !== null, needsAnswer: await this.needsAnswer(view.step.sessionId), rounds: view.rounds.map((round) => ({ number: round.number, verdict: round.verdict, reportPath: round.reportPath, reportVersionId: round.reportVersionId, at: round.at })) } : null;
     return { gate: { open: reason === null, reason }, defaults, cycle };
@@ -38,17 +41,13 @@ export class QaCycleService {
     const existing = await this.deps.cycles.findByRequestKey(input.actorId, input.requestKey, "qa");
     if (existing) return { cycleId: existing.id };
     requireOpenWork(await this.deps.choices.state(input.taskId));
-    const [active, review, sessions] = await Promise.all([
-      this.deps.cycles.findOpen(input.taskId),
-      this.deps.cycles.findLatestByKind(input.taskId, "review"),
-      this.deps.sessions.sessionsOf(input.taskId),
-    ]);
+    const [active, sessions] = await Promise.all([this.deps.cycles.findOpen(input.taskId), this.deps.sessions.sessionsOf(input.taskId)]);
     requireNoCycle(active);
-    const approved = requireApprovedReview(review);
+    const base = await resolveQaBase(this.deps, input.taskId);
     requireSessionConfirmation(sessions.filter((session) => isActiveSession(session.status)).length, input.confirmOpenSessions);
     await this.validateChoices(input);
     await this.requireCheckout(input);
-    return this.create(input, approved);
+    return this.create(input, base);
   }
 
   async request(input: QaRetryChoices & { taskId: string; cycleId: string; revision: number; by: string; at: Date }) {
@@ -79,8 +78,8 @@ export class QaCycleService {
     await this.deps.guard.assertSkills();
   }
 
-  private async create(input: QaStartInput, review: ReviewCycleRecord) {
-    const cycle: NewReviewCycle = { taskId: input.taskId, projectId: input.projectId, hostId: this.deps.hostId, startedBy: input.actorId, requestKey: input.requestKey, reviewer: input.qa, executor: input.executor, tasksFolder: review.tasksFolder, partial: false, basis: review.basis, criteriaId: review.criteriaId, kind: "qa", stepRole: "qa_plan" };
+  private async create(input: QaStartInput, base: QaBase) {
+    const cycle: NewReviewCycle = { taskId: input.taskId, projectId: input.projectId, hostId: this.deps.hostId, startedBy: input.actorId, requestKey: input.requestKey, reviewer: input.qa, executor: input.executor, tasksFolder: base.tasksFolder, partial: false, basis: base.basis, criteriaId: base.criteriaId, kind: "qa", stepRole: "qa_plan" };
     try {
       return { cycleId: (await this.deps.cycles.create(cycle)).id };
     } catch (error) {

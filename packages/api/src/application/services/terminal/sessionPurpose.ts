@@ -11,6 +11,7 @@ import { executionPromptOf, loadItem, requireStartable } from "./purposePlanItem
 import { planItemStart, requireChoiceAllowed } from "./purposePlanItemStart";
 import type { SessionControlDao } from "../../terminal/sessionInteractionPorts";
 import { findSpec } from "./purposeSpecs";
+import { resolveReviewerChoice } from "./reviewerChoiceCheck";
 import { buildGenerationPrompt } from "./taskPlanPrompts";
 import type { SessionCatalogStatus } from "./sessionServiceStatus";
 import { rememberedChoice, type SessionViewer } from "./rememberedChoice";
@@ -47,7 +48,9 @@ export class SessionPurposeResolver {
     if (purpose.kind === "route") {
       const choice = purpose.choice ?? DEFAULT_SESSION_CHOICE;
       if (purpose.choice) await this.validateChoice(taskId, choice);
-      return { columns: { purpose: "route", ...choice }, itemStart: null };
+      const validation = this.deps.catalog ? { agents: this.deps.agents, catalog: this.deps.catalog } : undefined;
+      const reviewer = await resolveReviewerChoice({ reviewer: purpose.reviewer, taskId, validation });
+      return { columns: { purpose: "route", ...choice }, itemStart: null, reviewer };
     }
     if (purpose.kind === "publish") return { columns: { purpose: "publish", ...purpose.choice }, itemStart: null };
     if (purpose.kind === "generate_tasks") return this.generation(taskId, purpose);

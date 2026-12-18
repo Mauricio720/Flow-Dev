@@ -36,12 +36,12 @@ describe("SessionConversation route switch choice", () => {
     expect(selectNamed("Modelo").value).toBe("opus");
     expect(selectNamed("Esforço").value).toBe("max");
     expect(within(card).getByText("Claude Code")).toBeTruthy();
-    expect(within(card).queryByRole("radio")).toBeNull();
+    expect(within(card).queryByRole("radio", { name: "Claude Code" })).toBeNull();
     expect(within(card).queryByRole("combobox", { name: "Agente" })).toBeNull();
     await userEvent.selectOptions(selectNamed("Modelo"), "sonnet");
     await userEvent.selectOptions(selectNamed("Esforço"), "high");
     await userEvent.click(within(card).getByRole("button", CONFIRM));
-    expect(decideRouteSwitch).toHaveBeenCalledWith({ ...SESSION_SCOPE, proposalId: SWITCH_ID, decision: "confirm", choice: { model: "sonnet", effort: "high" }, requestKey: REQUEST_KEY });
+    expect(decideRouteSwitch).toHaveBeenCalledWith({ ...SESSION_SCOPE, proposalId: SWITCH_ID, decision: "confirm", choice: { model: "sonnet", effort: "high" }, reviewer: { mode: "same" }, requestKey: REQUEST_KEY });
   });
 
   it("V-12g warns about a Codex model that left the catalog and lets the owner pick a valid one before confirming", async () => {

@@ -123,6 +123,7 @@ export { taskPublications } from "./schema/tasks/publications";
 export { taskManualTestGuides } from "./schema/tasks/manualTestGuides";
 export { taskManualTestTriggerCutoff } from "./schema/tasks/manualTestTriggerCutoff";
 export { taskAcceptanceCriteria } from "./schema/tasks/acceptanceCriteria";
+export { taskExecutionReviewRounds, taskExecutionReviews } from "./schema/tasks/executionReviews";
 export { localMachines, localPairings, localProjectLinks } from "./schema/localMachines";
 export { localCommandEvents, localCommands } from "./schema/localCommands";
 export { localCheckoutLocks } from "./schema/localCheckoutLocks";

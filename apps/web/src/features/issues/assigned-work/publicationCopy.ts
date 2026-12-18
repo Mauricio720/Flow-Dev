@@ -33,6 +33,7 @@ const BLOCK_REASON_TEXT: Record<PublicationBlockReason, string> = {
   publishing: "Há uma publicação em andamento",
   session_busy: "Há uma sessão trabalhando agora",
   review_not_approved: "Publique depois de uma revisão aprovada",
+  execution_review_pending: "Publique depois da revisão da execução aprovada ou das pendências aceitas.",
   no_issue: "A publicação exige uma Issue associada ao trabalho",
 };
 

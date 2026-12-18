@@ -1,26 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { fetchPublication, fetchPublicationAgents } from "../publicationClient";
+import { fetchPublication } from "../publicationClient";
 import type { PublicationStageView } from "../publicationContract";
 import { PUBLICATION_LOAD_FAILED } from "../publicationCopy";
 import { isPublishing } from "../publicationModel";
-import type { AgentOption, TerminalScope } from "../terminalContract";
+import type { TerminalScope } from "../terminalContract";
+import { useAgentCatalog } from "./useAgentCatalog";
 import { usePublicationActions } from "./usePublicationActions";
 import { usePublicationPolling } from "./usePublicationPolling";
 
 type Options = { enabled: boolean; reader: boolean; refresh: () => Promise<void> };
-
-function useAgents(scope: TerminalScope, wanted: boolean) {
-  const [agents, setAgents] = useState<AgentOption[]>([]);
-  useEffect(() => {
-    if (!wanted) return;
-    let active = true;
-    fetchPublicationAgents(scope).then((loaded) => { if (active) setAgents(loaded); }, () => undefined);
-    return () => { active = false; };
-  }, [scope, wanted]);
-  return agents;
-}
 
 export function usePublicationStage({ projectId, taskId }: TerminalScope, { enabled, reader, refresh }: Options) {
   const scope = useMemo(() => ({ projectId, taskId }), [projectId, taskId]);
@@ -44,7 +34,7 @@ export function usePublicationStage({ projectId, taskId }: TerminalScope, { enab
   usePublicationPolling(enabled && isPublishing(view), read);
   const removed = useCallback((stage: PublicationStageView, warning: string | null) => { setView(stage); setBranchWarning(warning); }, []);
   const actions = usePublicationActions(scope, { read, refresh, removed });
-  const agents = useAgents(scope, enabled && !reader);
+  const agents = useAgentCatalog(scope, enabled && !reader);
   return { view, failure, branchWarning, agents, read, ...actions };
 }
 

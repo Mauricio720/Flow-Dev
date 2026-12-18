@@ -33,7 +33,7 @@ function MessageLine({ entry, agent }: { entry: MessageEntry; agent: string }) {
 
 function RouteSwitchEntryCard({ entry, canAnswer, routeSwitch }: Pick<Props, "canAnswer" | "routeSwitch"> & { entry: RouteSwitchEntry }) {
   const { id } = entry.proposal;
-  return <RouteSwitchCard proposal={entry.proposal} canDecide={canAnswer} pending={routeSwitch.pendingId === id} error={routeSwitch.errorFor(id)} agents={routeSwitch.agents} sessionChoice={routeSwitch.sessionChoice} onDecide={(decision, choice) => void routeSwitch.decide(id, decision, choice)} />;
+  return <RouteSwitchCard proposal={entry.proposal} canDecide={canAnswer} pending={routeSwitch.pendingId === id} error={routeSwitch.errorFor(id)} agents={routeSwitch.agents} sessionChoice={routeSwitch.sessionChoice} onDecide={(decision, choice, reviewer) => void routeSwitch.decide(id, decision, { choice, reviewer })} />;
 }
 
 function CriteriaEntryCard({ entry, canAnswer, criteria }: Pick<Props, "canAnswer" | "criteria"> & { entry: CriteriaEntry }) {

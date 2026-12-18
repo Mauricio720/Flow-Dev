@@ -5,7 +5,8 @@ flowchart TD
   A[Operadora abre o trabalho em /projects/:id/work/:taskId] --> B{Execução concluída?}
   B -->|tarefas incompletas ou última sessão falhou| B1[Mesmas abas de antes, sem Teste manual; aba inicial igual]
   B -->|PRD: sessão conclui a última tarefa| C[Efeito: sessão de geração abre com agente, modelo e esforço dessa sessão]
-  B -->|Direta: Flow Dev encerra a sessão da rota após a aprovação dos critérios| C
+  B -->|Direta antiga: Flow Dev encerra a sessão da rota após a aprovação dos critérios| C
+  B -->|Direta nova: revisão da execução aprovada ou pendências aceitas| C
   C --> D[Aba Teste manual surge entre QA e Publicação: barra Gerando as instruções de teste + Ver terminal]
   D --> D1{A sessão pergunta algo?}
   D1 -->|sim| D2[Aba fica Aguardando você; operadora responde no terminal]
@@ -33,7 +34,7 @@ journey:
       origin: in-app-nav
   actions:
     - step: 1
-      verb: conclui a última tarefa pelo plano (ou a execução direta encerra)
+      verb: conclui a última tarefa pelo plano (ou a execução direta encerra; no fluxo novo, a revisão da execução aprova)
       expected_observable: a aba Teste manual aparece entre QA e Publicação com "Gerando as instruções de teste" e "Ver terminal"
     - step: 2
       verb: abre "Ver terminal"

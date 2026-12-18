@@ -14,14 +14,17 @@ import { TaskError } from "../tasks/taskErrors";
 import type { ResolvedPurpose } from "../../terminal/sessionPurposeInput";
 import type { PermissionMode } from "../../terminal/sessionInteraction";
 import type { SessionFolderService } from "../worktrees/sessionFolderService";
+import type { ReviewerChoiceRecord } from "../../database/dao/executionReviewDao";
 
 import { launchSessionInput, launchedPurpose } from "./launchSessionInput";
 import type { LaunchInput } from "./launchSessionInput";
 
-export type { LaunchInput, PublishLaunchInput, ReviewPurpose } from "./launchSessionInput";
+export type { ExecutionReviewLaunchInput, LaunchInput, PublishLaunchInput, ReviewPurpose } from "./launchSessionInput";
 type LaunchDeps = { sessions: TerminalSessionDao; projects: { findById(projectId: string): Promise<ProjectRecord | null> }; guard: Pick<TerminalOpenGuard, "assertServiceRunning" | "assertPrompt" | "requireCheckout" | "assertTools" | "assertSkills">; delivery: SessionAttachmentDelivery; context: SessionContextBuilder; log: TerminalLog; hostId: string; purposes: { confirm(input: { resolved: ResolvedPurpose; actorId: string; sessionId: string }): Promise<void> }; folders: Pick<SessionFolderService, "resolve">; resolveAccount?: (input: { taskId: string; agent: "claude" | "codex"; actorId: string }) => Promise<string | null> };
 type ManualLaunch = { actor: SessionPrincipal; input: { taskId: string; projectId: string; requestKey: string; prompt: string; permissionMode: PermissionMode }; planning: ApprovedPlanning; checkout: VerifiedCheckout; plan: AttachmentPlan; resolved: ResolvedPurpose };
-type ManualSessionInput = Pick<ManualLaunch, "actor" | "input" | "planning" | "checkout"> & { choice: ResolvedPurpose["columns"] };
+type ManualSessionInput = Pick<ManualLaunch, "actor" | "input" | "planning" | "checkout"> & { choice: ResolvedPurpose["columns"]; reviewer?: ReviewerChoiceRecord };
+const DIRECT_ROUTE = "direct_execution";
+const ROUTE_PURPOSE = "route";
 
 export class SessionLauncher {
   private readonly prepareStep: SessionPrepareStep;
@@ -44,7 +47,7 @@ export class SessionLauncher {
 
   async startManual({ actor, input, planning, checkout, plan, resolved }: ManualLaunch) {
     const agentAccountId = await this.resolveAccount(input.taskId, resolved.columns.agent ?? "claude", actor.userId);
-    const created = await this.create(this.manualSessionInput({ actor, input, planning, checkout, choice: resolved.columns }, agentAccountId), plan);
+    const created = await this.create(this.manualSessionInput({ actor, input, planning, checkout, choice: resolved.columns, reviewer: resolved.reviewer }, agentAccountId), plan);
     if (!created.created) return openedResult(created.session);
     await this.deps.purposes.confirm({ resolved, actorId: actor.userId, sessionId: created.session.id });
     await this.prepareStep.run(created.session, input.prompt, plan);
@@ -69,8 +72,9 @@ export class SessionLauncher {
     return this.deps.sessions.create(input, this.deps.delivery.links(plan));
   }
 
-  private manualSessionInput({ actor, input, planning, checkout, choice }: ManualSessionInput, agentAccountId: string | null): CreateTerminalSessionInput {
-    return { taskId: input.taskId, projectId: input.projectId, userId: actor.userId, planningDecisionId: planning.decisionId, route: planning.route, requestKey: input.requestKey, checkoutPath: checkout.path, branch: checkout.branch, dirty: checkout.dirty, runtime: "flow_dev", permissionMode: input.permissionMode, hostId: this.deps.hostId, ...choice, agentAccountId };
+  private manualSessionInput({ actor, input, planning, checkout, choice, reviewer }: ManualSessionInput, agentAccountId: string | null): CreateTerminalSessionInput {
+    const executionReviewer = choice.purpose === ROUTE_PURPOSE && planning.route === DIRECT_ROUTE && reviewer ? { executionReviewer: reviewer } : {};
+    return { taskId: input.taskId, projectId: input.projectId, userId: actor.userId, planningDecisionId: planning.decisionId, route: planning.route, requestKey: input.requestKey, checkoutPath: checkout.path, branch: checkout.branch, dirty: checkout.dirty, runtime: "flow_dev", permissionMode: input.permissionMode, hostId: this.deps.hostId, ...choice, agentAccountId, ...executionReviewer };
   }
 
   private resolveAccount(taskId: string, agent: "claude" | "codex", actorId: string) {

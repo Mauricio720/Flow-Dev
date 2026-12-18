@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { decideRouteSwitch } from "../sessionClient";
 import type { RouteSwitchChoice, RouteSwitchDecision, SessionScope } from "../sessionContract";
 import { fetchTerminalPreflight } from "../terminalClient";
-import type { AgentChoice, AgentOption } from "../terminalContract";
+import type { AgentChoice, AgentOption, ReviewerChoice } from "../terminalContract";
 import { failureMessage } from "./useSessionActions";
 
 type DecisionFailure = { proposalId: string; message: string };
+type DecisionExtra = { choice?: RouteSwitchChoice; reviewer?: ReviewerChoice };
 type Options = { scope: SessionScope; onSettled: () => void; sessionChoice: AgentChoice | null; needsCatalog: boolean };
 
 function useDecisionKeys() {
@@ -33,16 +34,20 @@ function useSwitchCatalog({ projectId, taskId }: SessionScope, needed: boolean) 
   return agents;
 }
 
+function definedOnly({ choice, reviewer }: DecisionExtra): DecisionExtra {
+  return { ...(choice ? { choice } : {}), ...(reviewer ? { reviewer } : {}) };
+}
+
 export function useRouteSwitchDecision({ scope, onSettled, sessionChoice, needsCatalog }: Options) {
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [failure, setFailure] = useState<DecisionFailure | null>(null);
   const keyFor = useDecisionKeys();
   const agents = useSwitchCatalog(scope, needsCatalog);
-  async function decide(proposalId: string, decision: RouteSwitchDecision, choice?: RouteSwitchChoice) {
+  async function decide(proposalId: string, decision: RouteSwitchDecision, extra: DecisionExtra = {}) {
     setPendingId(proposalId);
     setFailure(null);
     try {
-      await decideRouteSwitch(scope, { proposalId, decision, ...(decision === "confirm" && choice ? { choice } : {}), requestKey: keyFor(proposalId, decision) });
+      await decideRouteSwitch(scope, { proposalId, decision, ...(decision === "confirm" ? definedOnly(extra) : {}), requestKey: keyFor(proposalId, decision) });
     } catch (error) {
       setFailure({ proposalId, message: failureMessage(error) });
     } finally {

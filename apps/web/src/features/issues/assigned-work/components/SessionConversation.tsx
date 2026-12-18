@@ -13,6 +13,7 @@ import { ConversationScroll } from "./ConversationScroll";
 import { SessionConnectionStatus } from "./SessionConnectionStatus";
 import { SessionComposer } from "./SessionComposer";
 import { SessionControls } from "./SessionControls";
+import { ExecutionReviewSection } from "./ExecutionReviewSection";
 import { SessionEntry } from "./SessionEntry";
 
 type Props = { scope: SessionScope; session: ExecutionSession; reader: boolean };
@@ -30,7 +31,12 @@ function hasPendingSwitch(entries: TimelineEntry[]) {
   return entries.some((entry) => entry.type === "route_switch" && entry.proposal.state === "pending");
 }
 
+function confirmedSwitchKey(entries: TimelineEntry[]) {
+  return entries.flatMap((entry) => (entry.type === "route_switch" && entry.proposal.state === "confirmed" ? [entry.proposal.id] : [])).join(",");
+}
+
 const RUNNING_STATUS = "running";
+const ROUTE_PURPOSE = "route";
 
 function SessionConversationContent({ scope, session, reader }: Props) {
   const timeline = useSessionTimeline(scope);
@@ -49,6 +55,7 @@ function SessionConversationContent({ scope, session, reader }: Props) {
       <ConversationScroll entryCount={timeline.entries.length} label={conversationLabelFor(session.agent)}>
         {timeline.entries.map((entry) => <li key={entry.id}><SessionEntry entry={entry} agent={session.agent} canAnswer={canControl} actions={actions} routeSwitch={routeSwitch} criteria={criteria} /></li>)}
       </ConversationScroll>
+      <ExecutionReviewSection scope={{ projectId: scope.projectId, taskId: scope.taskId }} sessionId={scope.sessionId} enabled={session.purpose === ROUTE_PURPOSE} refreshKey={confirmedSwitchKey(timeline.entries)} />
       {timeline.loaded && !timeline.failed && status === RUNNING_STATUS && <AgentWorkingNotice agent={session.agent} />}
       {timeline.loaded && !timeline.failed && timeline.entries.length === 0 && <p className="text-sm text-ink-3">{NO_ENTRIES_NOTE}</p>}
       {timeline.loaded && !final && !timeline.canControl && <p role="note" className="text-sm text-ink-2">{READ_ONLY_NOTE}</p>}

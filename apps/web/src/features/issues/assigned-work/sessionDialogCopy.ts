@@ -16,6 +16,7 @@ const PURPOSE_LABEL: Record<Exclude<ExecutionSession["purpose"], "route">, strin
   qa: "QA",
   qa_execute: "Correção do QA",
   manual_test: "Instruções de teste manual",
+  execution_review: "Revisão da execução",
 };
 
 const WHOLE_REPORT_FIX_LABEL = "(padrão)";
