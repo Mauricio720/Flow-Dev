@@ -30,6 +30,18 @@ describe("message images with PostgreSQL", () => {
     await expect(new DrizzleTaskImageDao(scenario.state.database).attachments(scenario.taskId)).resolves.toEqual([{ id: image, taskId: scenario.taskId, contentType: "image/png" }]);
   });
 
+  it("lists a PDF apart from the images and keeps it out of the publication", async () => {
+    scenario = await publicationCase();
+    const dao = new DrizzleTaskImageDao(scenario.state.database);
+    const stored = await dao.stage({ projectId: scenario.project.id, uploadedByUserId: scenario.state.member.id, contentType: "application/pdf", sha256: "d".repeat(64), content: new Uint8Array(Buffer.from("%PDF-1.4")) }, 30);
+    if (stored.status !== "stored") throw new Error("PDF was not staged");
+    const image = await staged(scenario);
+    const receipt = await sendWith(scenario, [image, stored.image.id]);
+    const page = await scenario.taskDao.messages(scenario.taskId, undefined, 30);
+    expect(page.items.find((message) => message.id === receipt.acceptedMessageId)).toMatchObject({ imageIds: [image], documentIds: [stored.image.id] });
+    expect((await dao.attachments(scenario.taskId)).map(({ id }) => id)).toEqual([image]);
+  });
+
   it("refuses images that someone else staged and keeps the message unsent", async () => {
     scenario = await publicationCase();
     const image = await staged(scenario, scenario.state.admin.id);

@@ -18,7 +18,11 @@ const FAILURE_STATUS: Record<string, number> = {
   image_limit: 409,
   repository_authorization_needed: 412,
   image_too_large: 413,
+  pdf_too_large: 413,
   unsupported_image_type: 415,
+  pdf_too_long: 422,
+  pdf_unreadable: 422,
+  pdf_reader_unavailable: 503,
   service_unavailable: 503,
 };
 

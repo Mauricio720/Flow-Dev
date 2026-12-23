@@ -17,7 +17,7 @@ export const taskImages = pgTable("task_images", {
   content: bytea("content").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, (table) => [
-  check("task_images_content_type_check", sql`${table.contentType} in ('image/png','image/jpeg','image/gif','image/webp')`),
+  check("task_images_content_type_check", sql`${table.contentType} in ('image/png','image/jpeg','image/gif','image/webp','application/pdf')`),
   check("task_images_byte_size_check", sql`${table.byteSize} > 0 and ${table.byteSize} = octet_length(${table.content})`),
   check("task_images_message_task_check", sql`${table.messageId} is null or ${table.taskId} is not null`),
   uniqueIndex("task_images_task_sha_unique").on(table.taskId, table.sha256).where(sql`${table.messageId} is null`),

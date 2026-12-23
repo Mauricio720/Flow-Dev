@@ -1,4 +1,5 @@
-import { and, asc, count, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, count, eq, inArray, isNotNull, isNull, ne, sql } from "drizzle-orm";
+import { PDF_CONTENT_TYPE } from "../../../../application/agents/agentDocuments";
 import type { AttachedImage, StagedImageInput, TaskImageDao, TaskImageInput, TaskImageRecord, TaskImageStored } from "../../../../application/database/dao/taskImageDao";
 import { taskImages, taskMessages } from "../../schema";
 import type { Database } from "../../client";
@@ -46,6 +47,6 @@ export class DrizzleTaskImageDao implements TaskImageDao {
   }
 
   async attachments(taskId: string): Promise<AttachedImage[]> {
-    return this.database.select(attachedColumns).from(taskImages).innerJoin(taskMessages, eq(taskMessages.id, taskImages.messageId)).where(and(eq(taskImages.taskId, taskId), isNotNull(taskImages.messageId))).orderBy(asc(taskMessages.sequence), asc(taskImages.createdAt), asc(taskImages.id));
+    return this.database.select(attachedColumns).from(taskImages).innerJoin(taskMessages, eq(taskMessages.id, taskImages.messageId)).where(and(eq(taskImages.taskId, taskId), isNotNull(taskImages.messageId), ne(taskImages.contentType, PDF_CONTENT_TYPE))).orderBy(asc(taskMessages.sequence), asc(taskImages.createdAt), asc(taskImages.id));
   }
 }

@@ -1,3 +1,5 @@
+import { MAX_AGENT_DOCUMENTS, isDocument } from "./agentDocuments";
+
 export type ImageOrigin =
   | { kind: "message"; messageNumber: number }
   | { kind: "draft"; caption: string }
@@ -42,8 +44,11 @@ export function selectAgentImages(candidates: ImageCandidate[]): ImageSelection 
 function selectWithinLimits(candidates: ImageCandidate[]) {
   const selectedIds = new Set<string>();
   let bytes = 0;
+  let documents = 0;
   for (const candidate of [...candidates].sort(comparePriority)) {
     if (selectedIds.size >= MAX_AGENT_IMAGES || bytes + candidate.byteSize > MAX_AGENT_IMAGE_BYTES) continue;
+    if (isDocument(candidate) && documents >= MAX_AGENT_DOCUMENTS) continue;
+    if (isDocument(candidate)) documents += 1;
     selectedIds.add(candidate.id);
     bytes += candidate.byteSize;
   }

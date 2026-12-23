@@ -1,16 +1,15 @@
 import type { DragEvent } from "react";
-import { imageFiles } from "../issueImageModel";
 
 const FILE_DRAG_TYPE = "Files";
 
 export function takeFiles(event: { preventDefault: () => void }, source: FileList) {
-  const files = imageFiles(source);
+  const files = [...source];
   if (files.length) event.preventDefault();
   return files;
 }
 
 export function chosenFiles(input: HTMLInputElement) {
-  const files = imageFiles(input.files);
+  const files = [...(input.files ?? [])];
   input.value = "";
   return files;
 }

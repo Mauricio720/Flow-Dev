@@ -1,4 +1,4 @@
-import { ACCEPTED_IMAGE_TYPES, MAX_IMAGE_BYTES, type ImageScope } from "../issueImageModel";
+import { ACCEPTED_ATTACHMENT_TYPES, ACCEPTED_IMAGE_TYPES, MAX_IMAGE_BYTES, MAX_PDF_BYTES, PDF_TYPE, type ImageScope } from "../issueImageModel";
 
 const UPLOAD_PATH = "/api/task-images";
 const UNKNOWN_REASON = "upload_failed";
@@ -16,13 +16,19 @@ async function failureOf(response: Response) {
   return new ImageUploadFailure(typeof reason === "string" ? reason : UNKNOWN_REASON);
 }
 
-function assertUploadable(file: File) {
-  if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) throw new ImageUploadFailure("unsupported_image_type");
+function assertUploadable(scope: ImageScope, file: File) {
+  if (scope.taskId && !ACCEPTED_IMAGE_TYPES.includes(file.type)) throw new ImageUploadFailure("unsupported_image_type");
+  if (!ACCEPTED_ATTACHMENT_TYPES.includes(file.type)) throw new ImageUploadFailure("unsupported_attachment_type");
+  if (file.type === PDF_TYPE) return assertPdfSize(file);
   if (file.size > MAX_IMAGE_BYTES) throw new ImageUploadFailure("image_too_large");
 }
 
+function assertPdfSize(file: File) {
+  if (file.size > MAX_PDF_BYTES) throw new ImageUploadFailure("pdf_too_large");
+}
+
 export async function uploadIssueImage(scope: ImageScope, file: File) {
-  assertUploadable(file);
+  assertUploadable(scope, file);
   const form = new FormData();
   form.set("projectId", scope.projectId);
   if (scope.taskId) form.set("taskId", scope.taskId);

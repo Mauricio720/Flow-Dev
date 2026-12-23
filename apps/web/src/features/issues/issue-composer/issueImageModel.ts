@@ -3,6 +3,9 @@ export type ImageSegment = { kind: "text"; text: string } | { kind: "image"; alt
 export type TextSelection = { start: number; end: number };
 
 export const ACCEPTED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
+export const PDF_TYPE = "application/pdf";
+export const ACCEPTED_ATTACHMENT_TYPES = [...ACCEPTED_IMAGE_TYPES, PDF_TYPE];
+export const MAX_PDF_BYTES = 10 * 1024 * 1024;
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const IMAGE_ROUTE = "/api/task-images/";
 const DEFAULT_ALT = "imagem";
@@ -49,8 +52,4 @@ export function imageSegments(text: string): ImageSegment[] {
   }
   if (cursor < text.length) segments.push({ kind: "text", text: text.slice(cursor) });
   return segments;
-}
-
-export function imageFiles(files: FileList | File[] | null | undefined) {
-  return [...(files ?? [])].filter((file) => file.type.startsWith("image/"));
 }

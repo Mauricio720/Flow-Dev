@@ -1,4 +1,5 @@
 import { and, asc, count, eq, inArray, isNull, lt, sql } from "drizzle-orm";
+import { splitDocuments } from "../../../../application/agents/agentDocuments";
 import type { StagedImageInput, TaskImageStored } from "../../../../application/database/dao/taskImageDao";
 import { TaskError } from "../../../../application/services/tasks/taskErrors";
 import { MAX_TASK_IMAGES } from "../../../../application/services/tasks/taskImageRules";
@@ -34,12 +35,20 @@ export async function attachMessageImages(database: Database, target: MessageIma
   if ((stored?.total ?? 0) > MAX_TASK_IMAGES) throw new TaskError("image_limit");
 }
 
-export async function messageImageIds(database: Database, messageIds: string[]) {
-  const byMessage = new Map<string, string[]>();
+export type MessageAttachmentIds = { imageIds: string[]; documentIds: string[] };
+type MessageAttachment = { id: string; messageId: string; contentType: string };
+
+export async function messageAttachmentIds(database: Database, messageIds: string[]) {
+  const byMessage = new Map<string, MessageAttachmentIds>();
   if (!messageIds.length) return byMessage;
-  const rows = await database.select({ id: taskImages.id, messageId: sql<string>`${taskImages.messageId}` }).from(taskImages).where(inArray(taskImages.messageId, messageIds)).orderBy(asc(taskImages.createdAt), asc(taskImages.id));
-  for (const row of rows) byMessage.set(row.messageId, [...(byMessage.get(row.messageId) ?? []), row.id]);
+  const rows = await database.select({ id: taskImages.id, messageId: sql<string>`${taskImages.messageId}`, contentType: taskImages.contentType }).from(taskImages).where(inArray(taskImages.messageId, messageIds)).orderBy(asc(taskImages.createdAt), asc(taskImages.id));
+  for (const messageId of messageIds) byMessage.set(messageId, attachmentIds(rows.filter((row) => row.messageId === messageId)));
   return byMessage;
+}
+
+function attachmentIds(attachments: MessageAttachment[]): MessageAttachmentIds {
+  const { images, documents } = splitDocuments(attachments);
+  return { imageIds: images.map(({ id }) => id), documentIds: documents.map(({ id }) => id) };
 }
 
 export function withImageIds(parts: unknown[], imageIds: string[]) {

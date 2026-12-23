@@ -41,7 +41,7 @@ describe("ImageTextarea", () => {
     serveUpload(Response.json({ error: { reason: "image_limit" } }, { status: 409 }));
     const { draft, field } = await editContext();
     fireEvent.paste(field, { clipboardData: { files: [screenshot()] } });
-    expect((await draft.findByRole("alert")).textContent).toBe("Esta tarefa já tem o máximo de 30 imagens.");
+    expect((await draft.findByRole("alert")).textContent).toBe("Esta tarefa já tem o máximo de 30 anexos.");
     expect(field.value).toBe("Total antigo");
   });
 

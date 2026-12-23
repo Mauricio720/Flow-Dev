@@ -216,3 +216,9 @@ export const LockIcon = (p: IconProps) => (
     <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
   </Stroke>
 );
+
+export const DocumentIcon = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6" />
+  </Stroke>
+);

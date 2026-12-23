@@ -22,7 +22,7 @@ async function attachToNewIntent() {
   serveTask(detailOf({ task: summaryOf({ status: "generating", version: 1 }), currentRevision: null }), [{ ...messageOf(1, "user", INTENT), imageIds: [IMAGE] }]);
   renderWorkspace(loadOf(null));
   fireEvent.paste(messageBox(), { clipboardData: { files: [screenshot()] } });
-  const attached = await screen.findByRole("list", { name: "Imagens anexadas" });
+  const attached = await screen.findByRole("list", { name: "Arquivos anexados" });
   return { fetcher, attached };
 }
 
@@ -47,10 +47,32 @@ describe("message attachments", () => {
     taskApi.start.mutate.mockResolvedValue({ taskId: T, operationId: O, acceptedMessageId: "00000000-0000-4000-8000-000000000101", version: 1 });
     await attachToNewIntent();
     await userEvent.click(screen.getByRole("button", { name: "Remover imagem tela de falha.png" }));
-    expect(screen.queryByRole("list", { name: "Imagens anexadas" })).toBeNull();
+    expect(screen.queryByRole("list", { name: "Arquivos anexados" })).toBeNull();
     await userEvent.type(messageBox(), INTENT);
     await userEvent.click(sendButton());
     await waitFor(() => expect(taskApi.start.mutate).toHaveBeenCalledExactlyOnceWith({ projectId: P, requestKey: K, message: INTENT, imageIds: [] }));
+  });
+
+  it("sends a PDF as agent context and links it in the conversation", async () => {
+    taskApi.start.mutate.mockResolvedValue({ taskId: T, operationId: O, acceptedMessageId: "00000000-0000-4000-8000-000000000101", version: 1 });
+    serveUpload(Response.json({ imageId: IMAGE }, { status: 201 }));
+    serveTask(detailOf({ task: summaryOf({ status: "generating", version: 1 }), currentRevision: null }), [{ ...messageOf(1, "user", INTENT), documentIds: [IMAGE] }]);
+    renderWorkspace(loadOf(null));
+    fireEvent.drop(messageBox(), { dataTransfer: { files: [new File(["%PDF-1.4"], "regras.pdf", { type: "application/pdf" })] } });
+    expect(await screen.findByRole("button", { name: "Remover PDF regras.pdf" })).toBeTruthy();
+    expect(screen.getByText("O PDF serve de contexto para o agente e não vai para a Issue publicada.")).toBeTruthy();
+    await userEvent.type(messageBox(), INTENT);
+    await userEvent.click(sendButton());
+    expect(taskApi.start.mutate).toHaveBeenCalledWith(expect.objectContaining({ imageIds: [IMAGE] }));
+    expect((await screen.findByRole("link", { name: "PDF anexado 1" })).getAttribute("href")).toBe(`/api/task-images/${IMAGE}`);
+  });
+
+  it("explains an unsupported file instead of dropping it silently", async () => {
+    const fetcher = serveUpload(Response.json({}));
+    renderWorkspace(loadOf(null));
+    fireEvent.drop(messageBox(), { dataTransfer: { files: [new File(["x"], "dados.zip", { type: "application/zip" })] } });
+    expect((await screen.findByRole("alert")).textContent).toBe("Formato não aceito. Use PNG, JPEG, GIF, WebP ou PDF.");
+    expect(fetcher).not.toHaveBeenCalled();
   });
 
   it("explains a refused upload and keeps the message sendable", async () => {

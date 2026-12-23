@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, type ChangeEvent, type ClipboardEvent, type DragEvent } from "react";
+import { PDF_TYPE } from "../issueImageModel";
 import { ImageUploadFailure, uploadIssueImage } from "./imageUploadApi";
 import { acceptFileDrag, chosenFiles, takeFiles } from "./imageEvents";
 
-export type MessageAttachment = { imageId: string; name: string };
+export type MessageAttachment = { imageId: string; name: string; isPdf: boolean };
 export type AttachmentStatus = { kind: "idle" | "uploading" } | { kind: "failed"; reason: string };
 
 export const MAX_MESSAGE_ATTACHMENTS = 10;
@@ -30,7 +31,7 @@ export function useMessageAttachments(projectId: string) {
     try {
       for (const file of files) {
         const imageId = await uploadIssueImage({ projectId }, file);
-        setAttachments((current) => appended(current, { imageId, name: file.name }));
+        setAttachments((current) => appended(current, { imageId, name: file.name, isPdf: file.type === PDF_TYPE }));
       }
       setStatus(IDLE);
     } catch (error) {

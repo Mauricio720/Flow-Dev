@@ -1,6 +1,7 @@
 import { access, mkdir, symlink, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { splitDocuments } from "../../application/agents/agentDocuments";
 import { AgentRunError, type AgentRun, type AgentRunResult, type LocalAgentRunner } from "../../application/agents/localAgentRunner";
 import { isCatalogChoice } from "../../application/agents/agentCatalog";
 import { withAgentDirectory } from "./agentDirectory";
@@ -10,6 +11,7 @@ import { runAgentProcess } from "./agentProcess";
 import { PROVIDER_INFO, unavailableDetail } from "./agentProviderInfo";
 import { CODEX_TOKEN_VARIABLE, codexArguments } from "./codexArguments";
 import { interpretCodex, isCodexComplete } from "./codexOutput";
+import { documentPageNotes, writeCodexDocumentPages } from "./codexDocumentPages";
 import { writeCodexImageFiles } from "./codexImageFiles";
 import { withoutSchemaMeta } from "./claudeArguments";
 
@@ -40,9 +42,13 @@ export class CodexRunner implements LocalAgentRunner {
     await Promise.all([mkdir(codexHome), mkdir(workDirectory)]);
     await symlink(authPath, join(codexHome, AUTH_FILE));
     await writeFile(schemaPath, JSON.stringify(withoutSchemaMeta(input.outputSchema)));
-    const imagePaths = await writeCodexImageFiles(directory, input.images);
+    const { images, documents } = splitDocuments(input.images);
+    const imageFiles = await writeCodexImageFiles(directory, images);
+    const pages = await writeCodexDocumentPages(directory, documents, input.signal);
+    const imagePaths = [...imageFiles, ...pages.flat()];
+    const prompt = [input.prompt, ...documentPageNotes(images.length, pages)].join("\n");
     const args = codexArguments({ choice: input.choice, workDirectory, schemaPath, contextUrl: input.context.url, imagePaths });
     const env = buildAgentEnvironment(this.options.env ?? process.env, { CODEX_HOME: codexHome, [CODEX_TOKEN_VARIABLE]: input.context.capability });
-    return runAgentProcess({ label: PROVIDER_INFO.codex.label, command: this.options.bin ?? PROVIDER_INFO.codex.command, args, env, cwd: workDirectory, stdin: `${input.instructions}\n\n${input.prompt}`, timeoutMs: input.timeoutMs, signal: input.signal, isComplete: isCodexComplete });
+    return runAgentProcess({ label: PROVIDER_INFO.codex.label, command: this.options.bin ?? PROVIDER_INFO.codex.command, args, env, cwd: workDirectory, stdin: `${input.instructions}\n\n${prompt}`, timeoutMs: input.timeoutMs, signal: input.signal, isComplete: isCodexComplete });
   }
 }
