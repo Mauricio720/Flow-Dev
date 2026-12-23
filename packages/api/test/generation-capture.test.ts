@@ -49,8 +49,9 @@ describe("capture in a task generation session", () => {
     expect(await captured(world, world.sessionId)).toMatchObject({ files: 0, created: 0 });
   });
 
-  it("leaves the spec folder alone in a route session", async () => {
+  it("leaves the spec folder alone in a direct execution route session", async () => {
     const world = await sessionWithSpec("route");
+    await world.setup.database.update(taskTerminalSessions).set({ route: "direct_execution" }).where(eq(taskTerminalSessions.id, world.sessionId));
     await writeTaskSet(world.clone);
     expect(await captured(world, world.sessionId)).toMatchObject({ files: 0, created: 0 });
   });

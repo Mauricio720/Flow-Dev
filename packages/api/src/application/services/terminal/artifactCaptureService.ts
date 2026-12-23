@@ -1,13 +1,15 @@
 import type { ArtifactCaptureDao, ArtifactCaptureStore, CaptureSession } from "../../database/dao/artifactCaptureDao";
 import type { ArtifactCaptureTrigger } from "../../terminal/artifactCaptureTrigger";
+import type { CheckoutChangedFiles } from "../../terminal/checkoutChangedFiles";
 import type { CheckoutFileReader } from "../../terminal/checkoutFileReader";
 import { folderCandidates, latestOccurrence, markdownFilesOf, needsNewVersion, sha256Of, untouchedExtras, type CaptureCandidate } from "./artifactCapturePlan";
 import { ARTIFACT_FAILURE_MESSAGES } from "./artifactFailureCopy";
+import { specArtifactCandidates } from "./specArtifactRule";
 import type { TerminalLog } from "./terminalLaunchLog";
 import type { CaptureNotificationPoints, CapturedVersion } from "../notifications/captureNotificationPoints";
 
 export type CaptureSummary = { files: number; created: number; failures: number };
-export type ArtifactCaptureDeps = { dao: ArtifactCaptureDao; reader: CheckoutFileReader; log: TerminalLog; now?: () => Date; notifications?: CaptureNotificationPoints };
+export type ArtifactCaptureDeps = { dao: ArtifactCaptureDao; reader: CheckoutFileReader; changes?: CheckoutChangedFiles; log: TerminalLog; now?: () => Date; notifications?: CaptureNotificationPoints };
 type FileOutcome = { created: boolean; failure: string | null };
 type CaptureRun = { session: CaptureSession; store: ArtifactCaptureStore; trigger: ArtifactCaptureTrigger; capturedAt: Date; extra: CaptureCandidate[]; created: CapturedVersion[] };
 export type CaptureInput = { sessionId: string; trigger: ArtifactCaptureTrigger; extra?: CaptureCandidate[] };
@@ -28,7 +30,7 @@ export class ArtifactCaptureService {
   private async captureLocked(run: CaptureRun): Promise<CaptureSummary> {
     const touched = markdownFilesOf(await run.store.touchedSince(run.session.id, run.session.lastCaptureAt));
     const touchedOutcomes = await this.captureAll(run, [...touched, ...untouchedExtras(touched, run.extra)]);
-    const folderOutcomes = await this.captureAll(run, folderCandidates(touched, await this.folderFiles(run.session)));
+    const folderOutcomes = await this.captureAll(run, folderCandidates(touched, [...(await this.folderFiles(run.session)), ...(await this.specFiles(run.session))]));
     const outcomes = [...touchedOutcomes, ...folderOutcomes];
     const watermark = latestOccurrence(touched);
     if (watermark) await run.store.markCaptured(run.session.id, watermark);
@@ -50,6 +52,12 @@ export class ArtifactCaptureService {
       return paths.map((path) => ({ path, skill }));
     }));
     return listed.flat();
+  }
+
+  private async specFiles(session: CaptureSession): Promise<CaptureCandidate[]> {
+    if (!session.specFilesSince || !this.deps.changes) return [];
+    const changed = await this.deps.changes.markdownChangedSince({ checkoutPath: session.checkoutPath, since: session.specFilesSince });
+    return specArtifactCandidates(changed);
   }
 
   private async captureFile(run: CaptureRun, file: CaptureCandidate): Promise<FileOutcome> {

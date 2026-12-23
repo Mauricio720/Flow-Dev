@@ -4,6 +4,7 @@ import type { Database } from "../../client";
 import { taskTerminalEvents, taskTerminalSessions } from "../../schema";
 import { lockSessionWithFolder } from "../terminal/lockedSessionFolder";
 import { captureFoldersOf } from "./sessionCaptureFolders";
+import { discoversSpecFiles } from "../../../../application/services/terminal/specArtifactRule";
 import { findLatestVersion, insertFailure, insertVersion, removeFailure } from "./artifactVersionWrites";
 
 const FILE_EDIT_KIND = "file_edit";
@@ -50,7 +51,8 @@ export class DrizzleArtifactCaptureDao implements ArtifactCaptureDao {
       if (!found) return null;
       const { row } = found;
       const captureFolders = await captureFoldersOf(database, found);
-      const session: CaptureSession = { id: row.id, taskId: row.taskId, projectId: row.projectId, checkoutPath: row.checkoutPath, lastCaptureAt: row.lastCaptureAt, captureFolders };
+      const specFilesSince = discoversSpecFiles(row) ? row.startedAt ?? row.openedAt : null;
+      const session: CaptureSession = { id: row.id, taskId: row.taskId, projectId: row.projectId, checkoutPath: row.checkoutPath, lastCaptureAt: row.lastCaptureAt, captureFolders, specFilesSince };
       return work(session, new DrizzleArtifactCaptureStore(database));
     });
   }

@@ -7,12 +7,13 @@ import { ConsoleTerminalLog } from "../src/application/services/terminal/termina
 import type { ArtifactCaptureTrigger } from "../src/application/terminal/artifactCaptureTrigger";
 import { DrizzleArtifactCaptureDao } from "../src/infra/database/dao/artifacts/drizzleArtifactCaptureDao";
 import { FsCheckoutFileReader } from "../src/infra/terminal/fsCheckoutFileReader";
+import { GitCheckoutChangedFiles } from "../src/infra/terminal/gitCheckoutChangedFiles";
 import { editOf, openedSession, skillOf } from "./terminal-event-support";
 
 type Opened = Awaited<ReturnType<typeof openedSession>>;
 
 export function captureService(world: Pick<Opened, "setup">) {
-  return new ArtifactCaptureService({ dao: new DrizzleArtifactCaptureDao(world.setup.database), reader: new FsCheckoutFileReader(), log: new ConsoleTerminalLog() });
+  return new ArtifactCaptureService({ dao: new DrizzleArtifactCaptureDao(world.setup.database), reader: new FsCheckoutFileReader(), changes: new GitCheckoutChangedFiles(), log: new ConsoleTerminalLog() });
 }
 
 export async function writeFileIn(root: string, relative: string, content: string | Buffer) {
