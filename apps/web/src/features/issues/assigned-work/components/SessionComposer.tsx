@@ -25,7 +25,7 @@ export function SessionComposer({ busy, agent = "claude", onSend, controls }: Pr
   return (
     <div className="space-y-2 rounded-xl border border-line bg-raised p-3 shadow-raised">
       <label htmlFor="session-message" className="text-sm font-medium text-ink">{composerLabelFor(agent)}</label>
-      <Textarea id="session-message" value={content} disabled={busy} aria-invalid={tooLong ? true : undefined} aria-describedby="session-message-hint" onChange={(event) => setContent(event.target.value)} onKeyDown={(event) => submitOnShortcut(event, submit)} className="max-h-48 min-h-20" />
+      <Textarea id="session-message" value={content} disabled={busy} aria-invalid={tooLong ? true : undefined} aria-describedby="session-message-hint" onChange={(event) => setContent(event.target.value)} onKeyDown={(event) => submitOnShortcut(event, submit)} className="max-h-32 min-h-14" />
       <div id="session-message-hint" className="flex flex-wrap justify-between gap-2 text-xs text-ink-3">
         <span className={tooLong ? "text-destructive" : undefined}>{tooLong ? MESSAGE_LIMIT_MESSAGE : COMPOSER_HINT}</span>
         <span>{lengthCounter(content.length, MAX_MESSAGE_LENGTH)}</span>

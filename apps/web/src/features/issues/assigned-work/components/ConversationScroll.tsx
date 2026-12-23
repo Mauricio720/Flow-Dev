@@ -7,7 +7,7 @@ import { CONVERSATION_REGION_LABEL, JUMP_TO_END_LABEL, NEW_ENTRIES_LABEL } from 
 
 type Props = { entryCount: number; followRequest?: number; label: string; children: ReactNode };
 
-const FRAME = "relative flex min-h-40 flex-1 flex-col rounded-lg has-[>[data-conversation-scroll]:focus-visible]:outline-2 has-[>[data-conversation-scroll]:focus-visible]:outline-offset-2 has-[>[data-conversation-scroll]:focus-visible]:outline-lane-project";
+const FRAME = "relative flex min-h-[min(26rem,70dvh)] flex-1 flex-col rounded-lg has-[>[data-conversation-scroll]:focus-visible]:outline-2 has-[>[data-conversation-scroll]:focus-visible]:outline-offset-2 has-[>[data-conversation-scroll]:focus-visible]:outline-lane-project";
 const REGION = "conversation-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain pr-3 [scrollbar-gutter:stable] focus-visible:outline-none";
 const JUMP = "absolute inset-x-0 bottom-3 mx-auto inline-flex h-8 w-fit items-center gap-1.5 rounded-full border border-line bg-raised px-3 text-xs font-medium text-ink transition-colors hover:border-ink-3 motion-safe:animate-[jump-in_320ms_var(--ease-out-expo)_both]";
 
