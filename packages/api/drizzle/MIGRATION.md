@@ -30,3 +30,8 @@ To roll back:
 To roll back, `0075_work_machines_rollback.sql` keeps the most recently updated checkout for each user and project, restores the previous checkout key, and removes the ownership table and signal timestamp. Ownership information and all but one checkout path per user and project are lost.
 
 Rollout follows the normal sequence: end active sessions, stop both instances, apply the migration once, then update and start both instances. Do not mix old and new versions.
+
+
+# 0076 comprehension
+
+`0076_comprehension.sql` adds the source keyed experience, queued/running requests, PNG storage and per-user openings. Existing project agent choices stay unchanged; `skill_human` becomes an accepted agent choice. The rollback drops these four tables and deletes any `skill_human` settings because the previous agent constraint cannot represent them. Generated experiences, requests, images, openings and those settings are lost.

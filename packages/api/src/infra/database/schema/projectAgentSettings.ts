@@ -13,7 +13,7 @@ export const projectAgentSettings = pgTable("project_agent_settings", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 }, (table) => [
   primaryKey({ columns: [table.projectId, table.agent], name: "project_agent_settings_project_id_agent_pk" }),
-  check("project_agent_settings_agent_check", sql`${table.agent} in ('issue_author','planning')`),
+  check("project_agent_settings_agent_check", sql`${table.agent} in ('issue_author','planning','skill_human')`),
   check("project_agent_settings_provider_check", sql`${table.provider} in ('claude','codex')`),
   check("project_agent_settings_effort_check", sql`${table.effort} in ('low','medium','high')`),
   check("project_agent_settings_model_check", sql`char_length(${table.model}) between 1 and 64`),
