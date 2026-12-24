@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { ComponentType } from "react";
-import { BranchIcon, HomeIcon, IssueIcon, SettingsIcon } from "@/components/icons";
-import { projectIssuesPath, projectPath, projectSettingsPath, projectWorkPath } from "@/lib/navigation/projectRoutes";
+import { BookIcon, BranchIcon, HomeIcon, IssueIcon, SettingsIcon } from "@/components/icons";
+import { projectIssuesPath, projectPath, projectSettingsPath, projectSkillHumanPath, projectWorkPath } from "@/lib/navigation/projectRoutes";
 import { cn } from "@/lib/utils";
 
-export type ShellSection = "overview" | "work" | "issues" | "settings";
+export type ShellSection = "overview" | "work" | "issues" | "skill-human" | "settings";
 type ShellMenu = { section: ShellSection; label: string; icon: ComponentType<{ size?: number }>; path: (projectId: string) => string; adminOnly?: boolean };
 type Props = { projectId: string; section: ShellSection; isAdmin: boolean };
 
@@ -12,6 +12,7 @@ export const SHELL_MENUS: ShellMenu[] = [
   { section: "overview", label: "Visão geral", icon: HomeIcon, path: projectPath },
   { section: "work", label: "Trabalho atribuído", icon: BranchIcon, path: projectWorkPath },
   { section: "issues", label: "Issues", icon: IssueIcon, path: projectIssuesPath, adminOnly: true },
+  { section: "skill-human", label: "Skill Human", icon: BookIcon, path: projectSkillHumanPath },
   { section: "settings", label: "Configurações", icon: SettingsIcon, path: projectSettingsPath },
 ];
 

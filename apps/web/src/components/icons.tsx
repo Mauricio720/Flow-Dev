@@ -165,6 +165,12 @@ export const StopIcon = (p: IconProps) => (
   </Stroke>
 );
 
+export const BookIcon = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M12 6.5C10.5 5.3 8.3 5 4 5v13c4.3 0 6.5.3 8 1.5 1.5-1.2 3.7-1.5 8-1.5V5c-4.3 0-6.5.3-8 1.5Zm0 0v13" />
+  </Stroke>
+);
+
 export const SearchIcon = (p: IconProps) => (
   <Stroke {...p}>
     <circle cx="11" cy="11" r="6.5" />
