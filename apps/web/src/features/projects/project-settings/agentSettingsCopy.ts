@@ -10,10 +10,11 @@ export const FORBIDDEN_MESSAGE = "Sua conta não pode mais editar este projeto. 
 export const GENERIC_MESSAGE = "Não foi possível salvar agora. A escolha salva continua a mesma; tente de novo.";
 export const DEFAULT_BADGE = "Padrão";
 
-export const AGENT_LABEL: Record<AgentSettingView["agent"], string> = { issue_author: "Issue Author", planning: "Planejamento" };
+export const AGENT_LABEL: Record<AgentSettingView["agent"], string> = { issue_author: "Issue Author", planning: "Planejamento", skill_human: "Skill Human" };
 export const AGENT_DESCRIPTION: Record<AgentSettingView["agent"], string> = {
   issue_author: "Conversa com a pessoa autora e escreve o rascunho da Issue.",
   planning: "Analisa a Issue publicada e recomenda a rota do planejamento.",
+  skill_human: "Transforma skills, rules e instruções do projeto em uma experiência conferível na fonte.",
 };
 export const PROVIDER_LABEL: Record<string, string> = { claude: "Claude Code", codex: "Codex" };
 export const EFFORT_LABEL: Record<AgentSettingView["effort"], string> = { low: "Baixo", medium: "Médio", high: "Alto" };

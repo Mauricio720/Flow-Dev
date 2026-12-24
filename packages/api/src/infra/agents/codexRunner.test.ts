@@ -15,8 +15,8 @@ beforeAll(() => {
 });
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
-function request(scenario: object): AgentRun {
-  return { choice: { provider: "codex", model: "gpt-6.1-sol", effort: "medium" }, instructions: "Seja objetivo.", prompt: JSON.stringify(scenario), images: [], outputSchema: { $schema: "x", type: "object" }, context: { url: "http://127.0.0.1:1/mcp/e", capability: CAPABILITY }, timeoutMs: 10000, signal: new AbortController().signal };
+function request(scenario: object, overrides: Partial<AgentRun> = {}): AgentRun {
+  return { choice: { provider: "codex", model: "gpt-6.1-sol", effort: "medium" }, instructions: "Seja objetivo.", prompt: JSON.stringify(scenario), images: [], outputSchema: { $schema: "x", type: "object" }, context: { url: "http://127.0.0.1:1/mcp/e", capability: CAPABILITY }, timeoutMs: 10000, signal: new AbortController().signal, ...overrides };
 }
 
 const runner = () => new CodexRunner({ bin: FAKE_CLI, env: { PATH: process.env.PATH, HOME: home, DATABASE_URL: "postgres://secret" } });
@@ -37,6 +37,13 @@ describe("Codex runner", () => {
     expect(dump.env).not.toHaveProperty("DATABASE_URL");
     expect(dump.codexHomeFiles).toEqual(["auth.json"]);
     expect(dump.stdin.startsWith("Seja objetivo.")).toBe(true);
+  });
+
+  it("omits MCP servers and the context token when no context is supplied", async () => {
+    const { output } = await runner().run(request({ mode: "dump" }, { context: undefined }));
+    const dump = output as { args: string[]; env: Record<string, string> };
+    expect(dump.args.join(" ")).not.toContain("mcp_servers.flow");
+    expect(dump.env).not.toHaveProperty("FLOW_CONTEXT_TOKEN");
   });
 
   it("removes the temporary directory after the run", async () => {

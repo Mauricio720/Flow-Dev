@@ -29,6 +29,19 @@ describe("agent settings section", () => {
     expect(screen.getByText("Modelo indisponível, escolha outro")).toBeTruthy();
   });
 
+  it("V-09e shows Skill Human settings to admins and its saved choice read-only to members", () => {
+    const settings = agentSettingsOf({ skill_human: { provider: "codex", model: "gpt-6.1-sol", effort: "low", isDefault: false, version: 1 } });
+    const { unmount } = render(<ProjectSettings project={P1} canEdit agentSettings={settings} />);
+    const skillHuman = block("Skill Human");
+    expect(within(skillHuman).getByText("Transforma skills, rules e instruções do projeto em uma experiência conferível na fonte.")).toBeTruthy();
+    expect(within(skillHuman).getByLabelText("Provedor")).toBeTruthy();
+    unmount();
+    render(<ProjectSettings project={P1} canEdit={false} agentSettings={settings} />);
+    expect(screen.getByText("Skill Human")).toBeTruthy();
+    expect(screen.getByText("gpt-6.1-sol")).toBeTruthy();
+    expect(screen.queryByRole("combobox")).toBeNull();
+  });
+
   it("warns the admin about an unavailable model and keeps it selectable until another is chosen", () => {
     const settings = agentSettingsOf({ planning: { provider: "claude", model: "gpt-antigo", isDefault: false, version: 2, modelAvailable: false } });
     render(<ProjectSettings project={P1} canEdit agentSettings={settings} />);

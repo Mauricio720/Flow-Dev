@@ -38,6 +38,14 @@ describe("project shell navigation by role", () => {
     expect(menus.queryByRole("link", { name: "Issues" })).toBeNull();
     expect(menus.getByRole("link", { name: "Trabalho atribuído" }).getAttribute("aria-current")).toBe("page");
   });
+
+  it.each([true, false])("V-11m is shown and marked current when isAdmin is %s", (isAdmin) => {
+    states.mockImplementation(() => pendingForever());
+    render(<ProjectShell project={projectFixture("p1", "p1", OCTO_DOCS)} section="skill-human" isAdmin={isAdmin}><p>conteúdo</p></ProjectShell>);
+    const link = within(screen.getByRole("navigation", { name: "Menus do projeto" })).getByRole("link", { name: "Skill Human" });
+    expect(link.getAttribute("href")).toBe("/projects/p1/skill-human");
+    expect(link.getAttribute("aria-current")).toBe("page");
+  });
 });
 
 describe("project shell", () => {

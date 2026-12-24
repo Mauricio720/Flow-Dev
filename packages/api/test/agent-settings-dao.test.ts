@@ -48,9 +48,10 @@ describe("agent settings DAO", () => {
     expect(saved?.model).toBe("gpt-antigo");
   });
 
-  it("rejects an agent outside issue_author and planning at the database", async () => {
+  it("rejects an agent outside issue_author, planning, and skill_human at the database", async () => {
     const { project, state } = await setup();
     const insert = state.client`insert into project_agent_settings(project_id, agent, provider, model, effort) values (${project.id}, 'qa', 'claude', 'sonnet', 'low')`;
     await expect(insert).rejects.toThrow();
+    await expect(state.client`insert into project_agent_settings(project_id, agent, provider, model, effort) values (${project.id}, 'skill_human', 'claude', 'sonnet', 'low')`).resolves.toBeDefined();
   });
 });

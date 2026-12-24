@@ -3,7 +3,7 @@ import { fixRequestPrompt } from "../execution-review/executionReviewPrompts";
 import { batchCaveatsPrompt, batchContinuePrompt, batchRetryPrompt, batchStartPrompt, caveatsPrompt, executeContinuation, executeInitialPrompt, reviewContinuation, reviewInitialPrompt } from "../review/reviewPrompts";
 import { qaCaveatsPrompt, qaExecutionContinuationPrompt, qaExecutionInitialPrompt, qaExecutionPrompt, qaPlanningPrompt, qaRetestPrompt } from "../review/cycleProfiles/qaPrompts";
 import { criteriaApprovedMessage, directWithCriteriaInstruction } from "./directPromptCopy";
-import { FEATURE_TESTS_RULE, TASKS_WITHOUT_FULL_SUITE_RULE } from "./featureTestsRule";
+import { E2E_ECONOMY_RULE, FEATURE_TESTS_RULE, TASKS_WITHOUT_FULL_SUITE_RULE } from "./featureTestsRule";
 import { buildExecutionPrompt, buildGenerationPrompt } from "./taskPlanPrompts";
 import { ROUTE_SWITCH_CONFIRMED_MESSAGE } from "./terminalPromptCopy";
 
@@ -39,6 +39,11 @@ describe("feature tests rule", () => {
       qaCaveatsPrompt({ folder: FOLDER, reportPath: "docs/qa/reports/2026-11-28-login-rodada-1.md" }),
     ];
     for (const prompt of prompts) expect(prompt.split(FEATURE_TESTS_RULE)).toHaveLength(2);
+  });
+
+  it("asks every stage to leave e2e to the end, run them together and not repeat what already passed", () => {
+    expect(FEATURE_TESTS_RULE).toContain(E2E_ECONOMY_RULE);
+    for (const limit of ["deixe-os para o fim", "em um só comando", "já passou nesta sessão", "rode só ele mais uma vez, sozinho", "mantém a classificação"]) expect(E2E_ECONOMY_RULE).toContain(limit);
   });
 
   it("V-01a and V-01b keep the precedence and task decomposition clauses", () => {

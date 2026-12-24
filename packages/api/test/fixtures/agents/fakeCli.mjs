@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 
 if (process.argv.includes("--version")) {
   process.stdout.write("fake 1.0.0\n");
@@ -11,12 +11,14 @@ if (process.argv.includes("--version")) {
 const SCENARIO_MARKER = '{"mode"';
 const stdin = readFileSync(0, "utf8");
 const inputFormat = process.argv.includes("--input-format") ? process.argv[process.argv.indexOf("--input-format") + 1] : "";
+const isCodex = process.argv[2] === "exec" || process.argv.includes("exec");
 const message = inputFormat === "stream-json" ? JSON.parse(stdin.trim()).message.content : [];
 const textBlock = message.find((block) => block.type === "text")?.text;
 const line = inputFormat === "stream-json" ? textBlock : stdin.split("\n").find((entry) => entry.startsWith(SCENARIO_MARKER));
-const scenario = line ? JSON.parse(line) : { mode: "echo" };
+const homeScenario = readHomeScenario();
+const scenario = line ? JSON.parse(line) : homeScenario ?? { mode: "echo" };
+if (scenario.recordFile) writeFileSync(scenario.recordFile, JSON.stringify({ args: process.argv.slice(2), env: process.env, cwd: process.cwd(), stdin }));
 const streamImages = message.filter((block) => block.type === "image").map((block) => ({ media_type: block.source.media_type, data: block.source.data }));
-const isCodex = process.argv[2] === "exec" || process.argv.includes("exec");
 const imagePaths = process.argv.flatMap((argument, index) => argument === "--image" ? [process.argv[index + 1]] : []);
 
 function emitStructured(value) {
@@ -50,8 +52,29 @@ function dump() {
   emitStructured({ args: process.argv.slice(2), env: process.env, cwd: process.cwd(), cwdFiles: readdirSync(process.cwd()), executionFiles: readdirSync(dirname(process.cwd())), imageFiles, stdin, streamImages, mcp, codexHomeFiles: codexHome ? readdirSync(codexHome) : null });
 }
 
+function readHomeScenario() {
+  try {
+    const parsed = JSON.parse(readFileSync(join(process.env.HOME ?? "", "fake-scenario.json"), "utf8"));
+    return parsed[isCodex ? "codex" : "claude"] ?? null;
+  } catch { return null; }
+}
+
+function answer() { emitStructured(scenario.value); }
+
+function image() {
+  const home = process.env.CODEX_HOME;
+  if (scenario.value?.png && home) {
+    const folder = join(home, "generated_images", scenario.directory ?? "fake-image");
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, "image.png"), Buffer.from(scenario.value.png, "base64"));
+  }
+  emitStructured({ altText: scenario.value?.altText ?? "Ilustração gerada" });
+}
+
 const modes = {
   fixture: replayFixture,
+  answer,
+  image,
   echo: () => emitStructured({ ok: true }),
   dump,
   sleep: () => { recordPids(); setTimeout(() => process.exit(0), scenario.ms); },

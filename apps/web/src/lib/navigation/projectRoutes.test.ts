@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PROJECTS_PATH, projectWorkPath, projectWorkTaskPath, repositoryConnectPath, safeReturnPath } from "./projectRoutes";
+import { PROJECTS_PATH, projectSkillHumanItemPath, projectSkillHumanPath, projectWorkPath, projectWorkTaskPath, repositoryConnectPath, safeReturnPath } from "./projectRoutes";
 
 const TASK = "00000000-0000-4000-8000-000000000011";
 
@@ -25,6 +25,18 @@ describe("project routes", () => {
   it("rejects the removed local machine and local project return targets", () => {
     expect(safeReturnPath("/settings/local-machine/pairing/Abc_123-", PROJECTS_PATH)).toBe(PROJECTS_PATH);
     expect(safeReturnPath("/projects/p1/settings/local-project", PROJECTS_PATH)).toBe(PROJECTS_PATH);
+  });
+
+  it("V-11n keeps the Skill Human list and item return targets", () => {
+    expect(projectSkillHumanPath("p1")).toBe("/projects/p1/skill-human");
+    expect(safeReturnPath("/projects/p1/skill-human", PROJECTS_PATH)).toBe("/projects/p1/skill-human");
+    expect(safeReturnPath(projectSkillHumanItemPath("p1", "QUdFTlRTLm1k"), PROJECTS_PATH)).toBe("/projects/p1/skill-human/QUdFTlRTLm1k");
+  });
+
+  it("V-11n rejects traversal and extra segments under Skill Human", () => {
+    expect(safeReturnPath("/projects/p1/skill-human/..", PROJECTS_PATH)).toBe(PROJECTS_PATH);
+    expect(safeReturnPath("/projects/p1/skill-human/../settings", PROJECTS_PATH)).toBe(PROJECTS_PATH);
+    expect(safeReturnPath("/projects/p1/skill-human/abc/extra", PROJECTS_PATH)).toBe(PROJECTS_PATH);
   });
 
   it("never forwards an external return target to the repository authorization", () => {

@@ -3,6 +3,8 @@ import { afterEach, vi } from "vitest";
 
 vi.mock("@/lib/trpc/client", () => ({
   trpc: {
+    skillHuman: { catalog: { query: vi.fn() } },
+    comprehension: { view: { query: vi.fn() }, generate: { mutate: vi.fn() }, cancel: { mutate: vi.fn() }, redoIllustration: { mutate: vi.fn() } },
     manualTest: { get: { query: vi.fn() }, open: { mutate: vi.fn() } },
     agentAccounts: { list: { query: vi.fn() }, limits: { query: vi.fn() }, create: { mutate: vi.fn() }, rename: { mutate: vi.fn() }, verify: { mutate: vi.fn() }, remove: { mutate: vi.fn() } },
     issueDeletion: { preview: { query: vi.fn(async () => ({ canDelete: false })) }, start: { mutate: vi.fn() }, status: { query: vi.fn() }, retry: { mutate: vi.fn() } },

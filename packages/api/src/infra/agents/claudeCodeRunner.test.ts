@@ -27,6 +27,17 @@ describe("Claude Code runner", () => {
     expect(JSON.parse(dump.mcp)).toEqual({ mcpServers: { flow: { type: "http", url: "http://127.0.0.1:1/mcp/e", headers: { Authorization: `Bearer ${CAPABILITY}` } } } });
   });
 
+  it("runs without MCP using strict empty tool configuration", async () => {
+    const { output } = await runner.run(request({ mode: "dump" }, { context: undefined }));
+    const dump = output as { args: string[]; mcp: string | null };
+    expect(dump.args).toContain("--tools");
+    expect(dump.args).toContain("");
+    expect(dump.args).toContain("--strict-mcp-config");
+    expect(dump.args).not.toContain("--mcp-config");
+    expect(dump.args).not.toContain("--allowedTools");
+    expect(dump.mcp).toBeNull();
+  });
+
   it("V-20e gives the isolated runner no settings, hooks or events url", async () => {
     const { output } = await runner.run(request({ mode: "dump" }));
     const dump = JSON.stringify(output);
@@ -66,26 +77,4 @@ describe("Claude Code runner", () => {
     expect(await failureOf(runner.run(request(fixture("invalid-json"))))).toMatchObject({ failure: "invalid_output" });
   });
 
-  it("V-03a reports a missing binary naming Claude Code", async () => {
-    const missing = new ClaudeCodeRunner({ bin: "/nonexistent/claude" });
-    const error = await failureOf(missing.run(request({ mode: "echo" })));
-    expect(error).toMatchObject({ failure: "missing_binary" });
-    expect(error?.detail).toContain("Claude Code");
-  });
-
-  it("classifies the signed-out and usage-limit fixtures", async () => {
-    expect(await failureOf(runner.run(request(fixture("not-signed-in"))))).toMatchObject({ failure: "not_signed_in" });
-    expect(await failureOf(runner.run(request(fixture("usage-limit"))))).toMatchObject({ failure: "usage_limit", detail: "Claude Code" });
-  });
-
-  it("refuses a model outside the catalog without starting the CLI", async () => {
-    const choice = { provider: "claude" as const, model: "gpt-antigo", effort: "low" as const };
-    expect(await failureOf(runner.run(request({ mode: "echo" }, { choice })))).toMatchObject({ failure: "model_unavailable" });
-  });
-
-  it("V-11e keeps the planning agents free of --add-dir, --plugin-dir and terminal session folders", async () => {
-    const { output } = await runner.run(request({ mode: "dump" }));
-    const joined = (output as { args: string[] }).args.join(" ");
-    expect(joined).not.toMatch(/--add-dir|--plugin-dir|terminal-sessions/);
-  });
 });

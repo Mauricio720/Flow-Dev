@@ -39,6 +39,8 @@ Durante o trabalho (implementação, revisão, QA e correções):
 
 - Rode só os testes da feature: os que o trabalho criou ou alterou, os que cobrem diretamente os arquivos alterados (`pnpm --dir <pacote> exec vitest run <arquivo>`) e os e2e dos fluxos que ele muda.
 - Rode o `typecheck` e o `lint` dos pacotes alterados. Não rode typecheck a cada edição; agrupe as edições e verifique uma vez.
+- Deixe os e2e para o fim, depois que o typecheck, o lint e os outros testes passarem. Rode todos em um só comando, sem outros testes ao mesmo tempo, e não repita um que já passou se o código do fluxo dele não mudou.
+- Se um e2e falhar, repita só ele, uma vez e sozinho. Se passar, registre como instável e siga; se falhar de novo, leia o `error-context.md` antes de mudar algo.
 - Não rode a suíte completa de nenhum pacote nem o e2e completo. `pnpm build` só entra quando a tarefa altera rotas ou configuração de build.
 
 Na Regressão, antes da publicação:

@@ -56,5 +56,5 @@ export function agentViewOf(agent: AgentSettingView["agent"], patch: Partial<Age
 }
 
 export function agentSettingsOf(patch: Partial<Record<AgentSettingView["agent"], Partial<AgentSettingView>>> = {}): AgentSettings {
-  return { agents: [agentViewOf("issue_author", patch.issue_author), agentViewOf("planning", patch.planning)], catalog: AGENT_CATALOG_FIXTURE };
+  return { agents: [agentViewOf("issue_author", patch.issue_author), agentViewOf("planning", patch.planning), agentViewOf("skill_human", patch.skill_human)], catalog: AGENT_CATALOG_FIXTURE };
 }
