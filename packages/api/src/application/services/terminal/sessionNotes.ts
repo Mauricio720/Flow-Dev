@@ -1,3 +1,4 @@
+import { SWITCH_OLD_NOTE } from "../agent-accounts/accountSwitchCopy";
 import { isUsageLimitNote } from "./usageLimitNote";
 
 export const INTERRUPTED_BY_PERSON_NOTE = "Interrompido por você";
@@ -13,5 +14,5 @@ export function interruptedAtNote(at: Date): string {
 }
 
 export function isInterruptionNote(content: string) {
-  return isUsageLimitNote(content) || content === INTERRUPTED_BY_PERSON_NOTE || content.startsWith(INTERRUPTED_AT_PREFIX);
+  return isUsageLimitNote(content) || content === SWITCH_OLD_NOTE || content === INTERRUPTED_BY_PERSON_NOTE || content.startsWith(INTERRUPTED_AT_PREFIX);
 }

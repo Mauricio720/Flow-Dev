@@ -6,10 +6,20 @@ const ZERO_MINUTES = "00";
 
 export const USAGE_LIMIT_NOTE_PREFIX = "Limite de uso da conta";
 
-export function usageLimitNote(label: string, detail?: string) {
+export type NoOtherAccountProvider = "claude" | "codex";
+
+const PROVIDER_NAMES: Record<NoOtherAccountProvider, string> = { claude: "Claude Code", codex: "Codex" };
+
+export function noOtherAccountSentence(provider: NoOtherAccountProvider) {
+  return `Nenhuma outra conta do ${PROVIDER_NAMES[provider]} tem limite disponível.`;
+}
+
+export function usageLimitNote(label: string, detail?: string, noOtherAccount?: NoOtherAccountProvider) {
   const reached = `${USAGE_LIMIT_NOTE_PREFIX} ${label} atingido`;
   const resetAt = detail ? usageLimitResetTime(detail) : null;
-  return resetAt ? `${reached}. Libera às ${resetAt}; tente de novo depois disso ou use outra conta.` : reached;
+  const note = resetAt ? `${reached}. Libera às ${resetAt}; tente de novo depois disso ou use outra conta.` : reached;
+  if (!noOtherAccount) return note;
+  return `${note}${note.endsWith(".") ? "" : "."} ${noOtherAccountSentence(noOtherAccount)}`;
 }
 
 export function isUsageLimitNote(content: string) {

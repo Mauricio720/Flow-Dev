@@ -6,6 +6,7 @@ import type { TaskAgentAccountDao } from "../../agent-accounts/taskAgentAccountD
 import { ACCOUNT_NOT_FOUND_MESSAGE, AgentAccountError } from "./agentAccountErrors";
 import { toAgentAccountView } from "./agentAccountView";
 import { workChoicesOf, type WorkAccountChoice } from "./workAccountChoiceView";
+import type { WorkAccountOpening } from "./workAccountOpening";
 
 export type WorkAccountErrorReason = "stale" | "not_found" | "account_not_owned" | "account_removed";
 
@@ -14,7 +15,7 @@ export class WorkAccountError extends Error {
 }
 
 export class WorkAccountService {
-  constructor(private readonly deps: { choices: TaskAgentAccountDao; accounts: AgentAccountDao; home: AgentAccountHome; authorization: Pick<WorkAuthorization, "requireOperate">; hostId: string }) {}
+  constructor(private readonly deps: { choices: TaskAgentAccountDao; accounts: AgentAccountDao; home: AgentAccountHome; authorization: Pick<WorkAuthorization, "requireOperate">; hostId: string; opening?: Pick<WorkAccountOpening, "resolve"> }) {}
 
   async get(actorId: string, taskId: string) {
     await this.requireOperator(actorId, taskId);
@@ -32,7 +33,13 @@ export class WorkAccountService {
     return workChoicesOf(rows).find((choice) => choice.provider === input.provider)!;
   }
 
-  async resolve(input: { taskId: string; agent: AgentAccountProvider; actorId: string }) {
+  async resolve(input: { taskId: string; agent: AgentAccountProvider; actorId: string; model?: string | null }) {
+    const chosen = await this.chosenAccount(input);
+    if (!this.deps.opening) return chosen;
+    return this.deps.opening.resolve({ ...input, chosen });
+  }
+
+  private async chosenAccount(input: { taskId: string; agent: AgentAccountProvider; actorId: string }) {
     const choice = (await this.deps.choices.choicesOf(input.taskId)).find((row) => row.provider === input.agent);
     if (!choice) return null;
     if (choice.ownerUserId !== input.actorId) throw new WorkAccountError("account_not_owned", accountOwnerMessage(input.agent));

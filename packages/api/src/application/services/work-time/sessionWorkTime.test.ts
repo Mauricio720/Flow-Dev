@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { SessionActivity } from "../../database/dao/workTimeDao";
 import type { TerminalEventKind } from "../../terminal/terminalEventKind";
 import type { TerminalSessionStatus } from "../../terminal/terminalSessionStatus";
+import { SWITCH_OLD_NOTE } from "../agent-accounts/accountSwitchCopy";
 import { sessionWorkTime } from "./sessionWorkTime";
 
 const sessionId = "s1";
@@ -42,6 +43,10 @@ describe("sessionWorkTime", () => {
 
   it("ignores a late command recorded after the interruption until the next prompt", () => {
     expect(minutesOf({ events: events([0, "prompt"], [4, "command"], [6, "command"], [300, "prompt"], [301, "waiting"]), notes: [note(5, "Interrompido por você")] })).toBe(5);
+  });
+
+  it("stops at the last activity when the account limit moves the work to another session", () => {
+    expect(minutesOf({ events: events([0, "prompt"], [4, "command"], [30, "ended"]), notes: [note(20, SWITCH_OLD_NOTE)] })).toBe(4);
   });
 
   it("does not stop at system notes that are not interruptions", () => {

@@ -19,7 +19,7 @@ export type ScriptStep =
   | { kind: "end_turn" }
   | { kind: "tokens"; input: number; cacheRead: number; cacheWrite: number; output: number }
   | { kind: "fail"; detail: string; limit?: true }
-  | { kind: "crash" };
+  | { kind: "crash"; detail?: string; limit?: true };
 
 export type ScriptContext = { sessionId: string; cwd: string; purpose: SessionPurposeKind };
 export type ScriptSource = ScriptStep[] | ((context: ScriptContext) => ScriptStep[]);

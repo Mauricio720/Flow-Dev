@@ -22,4 +22,11 @@ describe("usage limit note", () => {
     expect(isUsageLimitNote(note)).toBe(true);
     expect(isUsageLimitNote("Sessão interrompida às 17:44. Envie uma mensagem para retomar.")).toBe(false);
   });
+
+  it("V-08a adds the sentence about the other accounts of the provider", () => {
+    const withReset = usageLimitNote("Pessoal", "resets 8:30pm", "claude");
+    expect(withReset).toBe("Limite de uso da conta Pessoal atingido. Libera às 20:30; tente de novo depois disso ou use outra conta. Nenhuma outra conta do Claude Code tem limite disponível.");
+    expect(usageLimitNote("login padrão", undefined, "codex")).toBe("Limite de uso da conta login padrão atingido. Nenhuma outra conta do Codex tem limite disponível.");
+    expect(isUsageLimitNote(withReset)).toBe(true);
+  });
 });

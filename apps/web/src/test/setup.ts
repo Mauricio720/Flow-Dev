@@ -53,7 +53,7 @@ vi.mock("@/lib/trpc/client", () => ({
       regression: { get: { query: vi.fn() }, start: { mutate: vi.fn() }, request: { mutate: vi.fn() }, content: { query: vi.fn() } },
       publication: { get: { query: vi.fn() }, time: { query: vi.fn() }, start: { mutate: vi.fn() } },
       worktree: { choose: { mutate: vi.fn() }, remove: { mutate: vi.fn() } },
-      workAccounts: { get: { query: vi.fn() }, set: { mutate: vi.fn() }, limits: { query: vi.fn() }, sessionLimits: { query: vi.fn() } },
+      workAccounts: { get: { query: vi.fn() }, set: { mutate: vi.fn() }, limits: { query: vi.fn() }, sessionLimits: { query: vi.fn() }, getFailover: { query: vi.fn() }, setFailover: { mutate: vi.fn() } },
       planning: {
         start: { mutate: vi.fn() },
         retry: { mutate: vi.fn() },

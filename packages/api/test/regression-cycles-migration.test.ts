@@ -67,8 +67,9 @@ describe("0073 regression cycles migration", () => {
 
   it("registers a migration journal timestamp newer than every previous entry", async () => {
     const journal = JSON.parse(await readFile(new URL("../drizzle/meta/_journal.json", import.meta.url), "utf8")) as { entries: { when: number; tag: string }[] };
-    const current = journal.entries.at(-1)!;
+    const position = journal.entries.findIndex((entry) => entry.tag === MIGRATION);
+    const current = journal.entries[position]!;
     expect(current).toMatchObject({ tag: MIGRATION, when: 1795800000014 });
-    expect(current.when).toBeGreaterThan(Math.max(...journal.entries.slice(0, -1).map((entry) => entry.when)));
+    expect(current.when).toBeGreaterThan(Math.max(...journal.entries.slice(0, position).map((entry) => entry.when)));
   });
 });

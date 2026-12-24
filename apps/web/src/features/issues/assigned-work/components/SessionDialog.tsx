@@ -37,7 +37,7 @@ export function SessionDialog({ scope, sessions, initialId, reader, trigger, onC
         </header>
         {sessions.length > 0 ? <SessionDialogTabs sessions={sessions} selectedId={selectedId} panelId={PANEL_ID} reader={reader} onPick={setSelectedId} /> : null}
         <div id={PANEL_ID} role="tabpanel" className="flex min-h-0 flex-1 flex-col gap-4" aria-labelledby={selected ? sessionTabDomId(selected.id) : TITLE_ID}>
-          {selected ? <SessionDialogPanel scope={scope} session={selected} reader={reader} /> : <p role="status" className="text-sm text-ink-2">{SESSION_DIALOG_LOADING}</p>}
+          {selected ? <SessionDialogPanel scope={scope} session={selected} reader={reader} onOpenSession={setSelectedId} /> : <p role="status" className="text-sm text-ink-2">{SESSION_DIALOG_LOADING}</p>}
         </div>
       </section>
     </dialog>

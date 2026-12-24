@@ -20,7 +20,7 @@ import { launchSessionInput, launchedPurpose } from "./launchSessionInput";
 import type { LaunchInput } from "./launchSessionInput";
 
 export type { ExecutionReviewLaunchInput, LaunchInput, PublishLaunchInput, ReviewPurpose } from "./launchSessionInput";
-type LaunchDeps = { sessions: TerminalSessionDao; projects: { findById(projectId: string): Promise<ProjectRecord | null> }; guard: Pick<TerminalOpenGuard, "assertServiceRunning" | "assertPrompt" | "requireCheckout" | "assertTools" | "assertSkills">; delivery: SessionAttachmentDelivery; context: SessionContextBuilder; log: TerminalLog; hostId: string; purposes: { confirm(input: { resolved: ResolvedPurpose; actorId: string; sessionId: string }): Promise<void> }; folders: Pick<SessionFolderService, "resolve">; resolveAccount?: (input: { taskId: string; agent: "claude" | "codex"; actorId: string }) => Promise<string | null> };
+type LaunchDeps = { sessions: TerminalSessionDao; projects: { findById(projectId: string): Promise<ProjectRecord | null> }; guard: Pick<TerminalOpenGuard, "assertServiceRunning" | "assertPrompt" | "requireCheckout" | "assertTools" | "assertSkills">; delivery: SessionAttachmentDelivery; context: SessionContextBuilder; log: TerminalLog; hostId: string; purposes: { confirm(input: { resolved: ResolvedPurpose; actorId: string; sessionId: string }): Promise<void> }; folders: Pick<SessionFolderService, "resolve">; resolveAccount?: (input: { taskId: string; agent: "claude" | "codex"; actorId: string; model?: string | null }) => Promise<string | null> };
 type ManualLaunch = { actor: SessionPrincipal; input: { taskId: string; projectId: string; requestKey: string; prompt: string; permissionMode: PermissionMode }; planning: ApprovedPlanning; checkout: VerifiedCheckout; plan: AttachmentPlan; resolved: ResolvedPurpose };
 type ManualSessionInput = Pick<ManualLaunch, "actor" | "input" | "planning" | "checkout"> & { choice: ResolvedPurpose["columns"]; reviewer?: ReviewerChoiceRecord };
 const DIRECT_ROUTE = "direct_execution";
@@ -36,7 +36,7 @@ export class SessionLauncher {
     const existing = await this.deps.sessions.findByRequestKey(input.actorId, input.requestKey);
     if (existing && !existing.launchFailedAt) return { session: existing, created: false };
     const { planning, checkout } = await this.preconditions(input);
-    const agentAccountId = await this.resolveAccount(input.taskId, input.choice.agent, input.actorId);
+    const agentAccountId = await this.resolveAccount({ taskId: input.taskId, agent: input.choice.agent, actorId: input.actorId, model: input.choice.model });
     const created = await this.create(launchSessionInput(input, { planning, checkout, hostId: this.deps.hostId, agentAccountId }), EMPTY_PLAN);
     if (!created.created) return created;
     const resolved = launchedPurpose(input);
@@ -46,7 +46,7 @@ export class SessionLauncher {
   }
 
   async startManual({ actor, input, planning, checkout, plan, resolved }: ManualLaunch) {
-    const agentAccountId = await this.resolveAccount(input.taskId, resolved.columns.agent ?? "claude", actor.userId);
+    const agentAccountId = await this.resolveAccount({ taskId: input.taskId, agent: resolved.columns.agent ?? "claude", actorId: actor.userId, model: resolved.columns.model });
     const created = await this.create(this.manualSessionInput({ actor, input, planning, checkout, choice: resolved.columns, reviewer: resolved.reviewer }, agentAccountId), plan);
     if (!created.created) return openedResult(created.session);
     await this.deps.purposes.confirm({ resolved, actorId: actor.userId, sessionId: created.session.id });
@@ -77,8 +77,8 @@ export class SessionLauncher {
     return { taskId: input.taskId, projectId: input.projectId, userId: actor.userId, planningDecisionId: planning.decisionId, route: planning.route, requestKey: input.requestKey, checkoutPath: checkout.path, branch: checkout.branch, dirty: checkout.dirty, runtime: "flow_dev", permissionMode: input.permissionMode, hostId: this.deps.hostId, ...choice, agentAccountId, ...executionReviewer };
   }
 
-  private resolveAccount(taskId: string, agent: "claude" | "codex", actorId: string) {
-    return this.deps.resolveAccount?.({ taskId, agent, actorId }) ?? Promise.resolve(null);
+  private resolveAccount(input: { taskId: string; agent: "claude" | "codex"; actorId: string; model?: string | null }) {
+    return this.deps.resolveAccount?.(input) ?? Promise.resolve(null);
   }
 
   private async prepare({ session, prompt, plan, route, taskId }: { session: TerminalSessionRecord; prompt: string; plan: AttachmentPlan; route: ApprovedPlanning["route"]; taskId: string }) {

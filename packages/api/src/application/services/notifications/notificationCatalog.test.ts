@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { NOTIFICATION_CATALOG } from "./notificationCatalog";
+import { isBellOnly, NOTIFICATION_CATALOG } from "./notificationCatalog";
 
 describe("notification catalog", () => {
   it("maps the event waiting for a question response to its exact subject and group", () => {
     expect(NOTIFICATION_CATALOG["EV-02"]).toEqual({ group: "waiting", subject: "o agente fez uma pergunta", action: "Responda à pergunta no trabalho." });
   });
   it("maps every event code exactly once", () => {
-    expect(Object.keys(NOTIFICATION_CATALOG)).toEqual(Array.from({ length: 27 }, (_, index) => `EV-${String(index + 1).padStart(2, "0")}`));
+    expect(Object.keys(NOTIFICATION_CATALOG)).toEqual(Array.from({ length: 28 }, (_, index) => `EV-${String(index + 1).padStart(2, "0")}`));
   });
   it("maps the new QA, session and manual test events to their specified groups and subjects", () => {
     expect(Object.fromEntries(Object.entries(NOTIFICATION_CATALOG).slice(16).map(([code, event]) => [code, { group: event.group, subject: event.subject }]))).toEqual({
@@ -21,6 +21,11 @@ describe("notification catalog", () => {
       "EV-25": { group: "completed", subject: "a Regressão aprovou o trabalho" },
       "EV-26": { group: "waiting", subject: "a Regressão encontrou quebras da feature" },
       "EV-27": { group: "failures", subject: "a Regressão falhou" },
+      "EV-28": { group: "failures", subject: "a conta de IA atingiu o limite e o trabalho trocou de conta" },
     });
+  });
+  it("V-09d keeps the account switch notice in the bell only", () => {
+    expect(NOTIFICATION_CATALOG["EV-28"]).toEqual({ group: "failures", subject: "a conta de IA atingiu o limite e o trabalho trocou de conta", action: "Acompanhe a sessão nova no trabalho.", channels: ["bell"] });
+    expect(Object.keys(NOTIFICATION_CATALOG).filter((code) => isBellOnly(code as never))).toEqual(["EV-28"]);
   });
 });

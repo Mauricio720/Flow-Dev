@@ -12,12 +12,14 @@ import { ExecutionStatus } from "./ExecutionStatus";
 import { PlanRunPauseNotice } from "./PlanRunPauseNotice";
 import { SessionAttachmentList } from "./SessionAttachmentList";
 import { SessionConsumption } from "./SessionConsumption";
+import { SessionContinuationLinks } from "./SessionContinuationLinks";
 import { SessionConversation } from "./SessionConversation";
 
-type Props = { scope: TaskScope; session: ExecutionSession; reader: boolean };
+type Props = { scope: TaskScope; session: ExecutionSession; reader: boolean; onOpenSession?: (sessionId: string) => void };
 
 const PLAN_ITEM_PURPOSE = "plan_item";
 export const FLOW_DEV_RUNTIME = "flow_dev";
+const NO_OPEN = () => undefined;
 
 function TerminalRuntimeBody({ session, reader }: { session: ExecutionSession; reader: boolean }) {
   return (
@@ -29,7 +31,7 @@ function TerminalRuntimeBody({ session, reader }: { session: ExecutionSession; r
   );
 }
 
-function SessionHeading({ scope, session }: Omit<Props, "reader">) {
+function SessionHeading({ scope, session, onOpenSession }: Omit<Props, "reader">) {
   const choiceChange = switchChoiceChange(session.switchChoice);
   const choice = session.model && session.effort ? agentChoiceLabel({ agent: session.agent, model: session.model, effort: session.effort }) : null;
   const history = [`${session.userName} · ${sessionPurposeTitle(session)}`, choiceChange ?? choice].filter((part): part is string => Boolean(part)).join(" · ");
@@ -37,16 +39,17 @@ function SessionHeading({ scope, session }: Omit<Props, "reader">) {
     <>
       <p className="text-sm text-ink-2 [overflow-wrap:anywhere]">{history}</p>
       <p className="text-xs text-ink-3">{sessionAccountText(historyAccountText(session.account))}</p>
+      <SessionContinuationLinks continuation={session.continuation} onOpen={onOpenSession ?? NO_OPEN} />
       {session.purpose === PLAN_ITEM_PURPOSE ? <PlanRunPauseNotice scope={scope} sessionId={session.id} /> : null}
     </>
   );
 }
 
-function SessionBody({ scope, session, reader }: Props) {
+function SessionBody({ scope, session, reader, onOpenSession }: Props) {
   if (session.runtime !== FLOW_DEV_RUNTIME) {
     return (
       <div className="space-y-4">
-        <SessionHeading scope={scope} session={session} />
+        <SessionHeading scope={scope} session={session} onOpenSession={onOpenSession} />
         <TerminalRuntimeBody session={session} reader={reader} />
         <SessionAttachmentList attachments={session.attachments} />
       </div>
@@ -54,7 +57,7 @@ function SessionBody({ scope, session, reader }: Props) {
   }
   return (
     <div className="flex h-full flex-col gap-4">
-      <SessionHeading scope={scope} session={session} />
+      <SessionHeading scope={scope} session={session} onOpenSession={onOpenSession} />
       <SessionAttachmentList attachments={session.attachments} />
       <SessionConversation scope={{ ...scope, sessionId: session.id }} session={session} reader={reader} />
     </div>

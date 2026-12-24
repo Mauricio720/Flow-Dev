@@ -38,12 +38,16 @@ function sessionView(session: ExecutionSessionRow, rows: Rows, viewerUserId: str
   const attachments = rows.attachments.filter((item) => item.sessionId === session.id).map(({ name, contentType, byteSize }) => ({ name, contentType, byteSize, availableUntil, removed }));
   return {
     id: session.id, status: session.status, runtime: session.runtime, route: session.route, switchedTo: session.switchedTo, switchChoice: session.switchChoice, userName: session.userName,
-    purpose: session.purpose, fixLabel: session.fixLabel, planItemId: session.planItemId, agent: session.agent, account: sessionAccountView(session, viewerUserId), tokens: sessionTokensView(session.tokens), model: session.model, effort: session.effort,
+    purpose: session.purpose, fixLabel: session.fixLabel, planItemId: session.planItemId, agent: session.agent, account: sessionAccountView(session, viewerUserId), continuation: continuationOf(session, rows.sessions), tokens: sessionTokensView(session.tokens), model: session.model, effort: session.effort,
     openedAt: session.openedAt.toISOString(), endedAt: session.endedAt?.toISOString() ?? null,
     lastEventAt: count?.lastAt?.toISOString() ?? null, silentSince: silent?.toISOString() ?? null,
     droppedEvents: session.droppedEvents, hiddenEvents: Math.max(0, (count?.total ?? 0) - events.length),
     events: events.map((event) => ({ kind: event.kind, summary: event.summary, occurredAt: event.occurredAt.toISOString() })), attachments,
   };
+}
+
+function continuationOf(session: ExecutionSessionRow, sessions: ExecutionSessionRow[]) {
+  return { previousSessionId: session.continuesSessionId, successorSessionId: sessions.find((other) => other.continuesSessionId === session.id)?.id ?? null };
 }
 
 function artifactView(row: ExecutionArtifactRow) {

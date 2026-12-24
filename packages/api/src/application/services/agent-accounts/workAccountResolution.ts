@@ -5,7 +5,7 @@ import { WorkAccountError, type WorkAccountService } from "./workAccountService"
 export class WorkAccountResolution {
   constructor(private readonly accounts: Pick<WorkAccountService, "resolve">) {}
 
-  async resolve(input: { taskId: string; agent: AgentAccountProvider; actorId: string }) {
+  async resolve(input: { taskId: string; agent: AgentAccountProvider; actorId: string; model?: string | null }) {
     try { return await this.accounts.resolve(input); }
     catch (error) {
       if (!(error instanceof WorkAccountError)) throw error;

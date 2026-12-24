@@ -50,6 +50,7 @@ export const taskTerminalSessions = pgTable("task_terminal_sessions", {
   agentVersion: text("agent_version"),
   reviewCycleId: uuid("review_cycle_id").references((): AnyPgColumn => taskReviewCycles.id, { onDelete: "set null" }),
   agentAccountId: uuid("agent_account_id").references(() => agentAccounts.id, { onDelete: "restrict" }),
+  continuesSessionId: uuid("continues_session_id").references((): AnyPgColumn => taskTerminalSessions.id, { onDelete: "set null" }),
   tokensInput: bigint("tokens_input", { mode: "number" }),
   tokensCacheRead: bigint("tokens_cache_read", { mode: "number" }),
   tokensCacheWrite: bigint("tokens_cache_write", { mode: "number" }),
@@ -67,6 +68,7 @@ export const taskTerminalSessions = pgTable("task_terminal_sessions", {
   index("task_terminal_sessions_task_opened_idx").on(table.taskId, table.openedAt.desc()),
   index("task_terminal_sessions_host_status_idx").on(table.hostId, table.status).where(sql`${table.runtime} = 'flow_dev'`),
   index("task_terminal_sessions_plan_item_idx").on(table.planItemId, table.openedAt).where(sql`${table.planItemId} is not null`),
+  uniqueIndex("task_terminal_sessions_continues_unique").on(table.continuesSessionId).where(sql`${table.continuesSessionId} is not null`),
 ]);
 
 export const taskTerminalAttachments = pgTable("task_terminal_attachments", {

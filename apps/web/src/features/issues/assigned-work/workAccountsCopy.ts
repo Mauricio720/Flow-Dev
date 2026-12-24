@@ -32,3 +32,14 @@ export function historyAccountText(account: ExecutionSession["account"]) {
   return account.removed ? `${account.label}${REMOVED_SUFFIX}` : account.label;
 }
 
+
+export const FAILOVER_LABEL = "Trocar de conta sozinho ao atingir o limite";
+export const FAILOVER_HINT = "Quando a conta de uma sessão deste trabalho atingir o limite de uso, o trabalho continua numa sessão nova em outra conta sua, sem você precisar agir.";
+export const FAILOVER_ON_TEXT = "Ligada";
+export const FAILOVER_OFF_TEXT = "Desligada";
+export const FAILOVER_STALE_MESSAGE = "O interruptor mudou em outro lugar; mostramos o estado atual.";
+export const FAILOVER_FAILED_MESSAGE = "Não foi possível salvar o interruptor agora. Tente de novo.";
+export const failoverSwitchId = (taskId: string) => `account-failover-${taskId}`;
+
+export const CONTINUATION_OF_LABEL = "Continuação de uma sessão anterior";
+export const CONTINUES_IN_LABEL = "Continua em uma sessão nova";

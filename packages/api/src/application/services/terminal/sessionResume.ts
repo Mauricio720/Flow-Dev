@@ -13,6 +13,8 @@ import { RESUME_FAILED_NOTE, RESUME_FAILED_REASON } from "./sessionNotes";
 import type { TickStep } from "./sessionTickStep";
 import type { SessionAccountGate } from "./sessionAccountGate";
 
+const PENDING_MESSAGE_SEPARATOR = "\n\n";
+
 export type ResumeDeps = {
   status: Pick<SessionStatusDao, "listInterrupted" | "claimResume" | "markEnded">;
   messages: Pick<SessionMessageDao, "listUndelivered" | "markDelivered" | "markUndelivered" | "insertSystemMessage">;
@@ -72,7 +74,7 @@ export class SessionResumeStep implements TickStep {
   }
 
   private async pauseOnLimit(session: TerminalSessionRecord, outcome: RuntimeExit, queued: SessionMessageRecord[]) {
-    await this.deps.exit.handle(session, { ...outcome, kind: "crashed" });
+    await this.deps.exit.handle(session, { ...outcome, kind: "crashed" }, { pendingMessage: pendingMessageOf(queued) });
     await this.deps.messages.markUndelivered(queued.map((message) => message.id));
   }
 
@@ -82,4 +84,8 @@ export class SessionResumeStep implements TickStep {
     await this.deps.messages.insertSystemMessage({ sessionId, content: note, occurredAt: this.deps.now() });
     await this.deps.messages.markUndelivered(queued.map((message) => message.id));
   }
+}
+
+function pendingMessageOf(queued: SessionMessageRecord[]) {
+  return { id: queued[0]!.id, content: queued.map((message) => message.content).join(PENDING_MESSAGE_SEPARATOR) };
 }

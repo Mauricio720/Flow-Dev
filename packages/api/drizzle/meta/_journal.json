@@ -498,6 +498,13 @@
       "when": 1795800000014,
       "tag": "0073_regression_cycles",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1795800000015,
+      "tag": "0074_account_failover",
+      "breakpoints": true
     }
   ]
 }

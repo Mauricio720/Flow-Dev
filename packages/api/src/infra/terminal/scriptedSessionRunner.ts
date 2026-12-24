@@ -66,7 +66,7 @@ export class ScriptedSessionRunner implements RuntimeHandle {
     if (this.skipping && step.kind !== "wait_message") return "go";
     switch (step.kind) {
       case "fail": return this.exit({ kind: "failed", detail: step.detail, limit: step.limit });
-      case "crash": return this.exit({ kind: "crashed" });
+      case "crash": return this.exit({ kind: "crashed", detail: step.detail, limit: step.limit });
       case "wait_message": await this.waitMessage(); break;
       case "end_turn": this.config.handlers.onHook(sessionHook(this.config, { hook_event_name: "Stop" })); break;
       case "hook": this.config.handlers.onHook(step.payload); break;

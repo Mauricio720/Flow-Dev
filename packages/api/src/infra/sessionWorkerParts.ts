@@ -47,6 +47,9 @@ import type { SessionAccountGate } from "../application/services/terminal/sessio
 import { buildAccountWorkerParts } from "./accountWorkerParts";
 import { buildUsageWorkerParts, type UsageWorkerInput } from "./usageWorkerParts";
 import { selectRuntime } from "./sessionRuntimeSelection";
+import { AccountSwitchEffects } from "../application/services/agent-accounts/accountSwitchEffects";
+import { SessionLimitSwitch } from "../application/services/terminal/sessionLimitSwitch";
+import { createAccountSwitchService } from "./accountSwitchComposition";
 
 type Database = ReturnType<typeof requireDatabase>;
 export type WorkerOverrides = DetectorOverrides & { runtimes?: SessionRuntimes; messages?: SessionMessageDao; permissions?: SessionPermissions; env?: NodeJS.ProcessEnv; now?: () => Date; hostId?: string; workerId?: string; log?: SessionLog; secretAnswerSql?: postgres.Sql; codexProbe?: CodexCatalogProbe; tools?: ToolLocator; reviewCycles?: ReviewCycleWorkerDao; accountGate?: SessionAccountGate; usageProbes?: UsageWorkerInput["probes"] };
@@ -72,7 +75,9 @@ export function buildWorkerParts(database: Database, overrides: WorkerOverrides)
   const pending = new PendingRequestRegistry();
   const gate = new SessionRequestGate();
   const cancellation = new RequestCancellation({ requests, registry: pending, gate, now });
-  const exit = new SessionExitHandling({ sessions, status, messages, cancellation, registry, now, log, accounts: account.accounts, notifications });
+  const switcher = createAccountSwitchService(database, { env, hostId: identity.hostId, now });
+  const limitSwitch = new SessionLimitSwitch({ switcher, effects: new AccountSwitchEffects({ messages, cancellation, notifications, now }), log });
+  const exit = new SessionExitHandling({ sessions, status, messages, cancellation, registry, now, log, accounts: account.accounts, notifications, limitSwitch });
   const tracker = new InflightTracker();
   const broker = new SessionRequestBroker({ requests, status, registry: pending, tracker, gate, log, notifications });
   const secretAnswerReceiver = new SecretAnswerReceiver({ requests, status, registry: pending, gate });
