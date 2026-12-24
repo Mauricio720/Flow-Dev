@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { eq } from "drizzle-orm";
 import { projectLocalCheckouts, taskIssueSnapshots, taskOperations, taskPlanningDecisions, taskWorktreeChoices, tasks } from "../src/infra/database/schema";
+import { machineIdentity } from "../src/infra/terminal/machineIdentity";
 import { FLOW_DEV_SKILLS } from "../src/application/terminal/sessionContext";
 import { FileSessionContextBuilder } from "../src/infra/terminal/fileSessionContextBuilder";
 import type { SessionContextPaths } from "../src/application/terminal/sessionContext";
@@ -83,7 +84,7 @@ export async function approvedWork(body = "Corpo", sourceFormatVersion: 1 | 2 = 
 }
 
 export async function linkClone(setup: PlanningSetup, path: string, userId = setup.ownerId) {
-  await setup.database.insert(projectLocalCheckouts).values({ userId, projectId: setup.project.id, path, verifiedAt: new Date() });
+  await setup.database.insert(projectLocalCheckouts).values({ userId, projectId: setup.project.id, hostId: machineIdentity(), path, verifiedAt: new Date() });
 }
 
 export function openInput(setup: PlanningSetup, overrides: Record<string, unknown> = {}) {

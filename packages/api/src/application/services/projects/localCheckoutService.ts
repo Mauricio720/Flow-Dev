@@ -4,6 +4,7 @@ import type { LocalCheckoutDao, StoredLocalCheckout } from "../../database/dao/l
 import type { ProjectDao, ProjectRecord } from "../../database/dao/projectDao";
 import type { FolderPick, FolderPicker } from "../../terminal/folderPicker";
 import type { GitCheckoutInspector } from "../../terminal/gitCheckoutInspector";
+import { findVerifiedCheckout } from "./verifiedCheckoutReader";
 import { ProjectAccessService } from "../access/projectAccessService";
 import { CheckoutValidationError, StaleLocalCheckoutError } from "./localCheckoutErrors";
 import { isValidCheckoutPath, matchesRepository, repositorySlugOf } from "./localCheckoutRules";
@@ -42,8 +43,8 @@ export class LocalCheckoutService {
   }
 
   async get(actor: SessionPrincipal, projectId: string) {
-    await this.access.requireProject(actor, projectId);
-    const row = await this.checkouts.find(actor.userId, projectId);
+    const project = await this.access.requireProject(actor, projectId);
+    const row = await findVerifiedCheckout({ userId: actor.userId, projectId, repository: repositoryOf(project) }, { checkouts: this.checkouts, verifier: this });
     return row ? toView(row) : null;
   }
 
@@ -56,9 +57,9 @@ export class LocalCheckoutService {
   }
 
   async pickFolder(actor: SessionPrincipal, projectId: string): Promise<FolderPick> {
-    await this.access.requireProject(actor, projectId);
+    const project = await this.access.requireProject(actor, projectId);
     if (!this.picker) return { kind: "unavailable" };
-    const row = await this.checkouts.find(actor.userId, projectId);
+    const row = await findVerifiedCheckout({ userId: actor.userId, projectId, repository: repositoryOf(project) }, { checkouts: this.checkouts, verifier: this });
     return this.picker.pick(row?.path ?? null);
   }
 
@@ -77,4 +78,5 @@ export class LocalCheckoutService {
     if (!matchesRepository(inspection.remotes, repository)) throw new CheckoutValidationError("checkout_remote_mismatch", { repository, remotes: remoteLabels(inspection.remotes) });
     return { path: inspection.root, branch: inspection.branch, detachedSha: inspection.detachedSha, dirty: inspection.dirty };
   }
+
 }

@@ -6,11 +6,12 @@ import { DrizzleLocalCheckoutDao } from "./database/dao/projects/drizzleLocalChe
 import { DrizzleProjectDao } from "./database/dao/projects/drizzleProjectDao";
 import { ExecGitCheckoutInspector } from "./terminal/execGitCheckoutInspector";
 import { ZenityFolderPicker } from "./terminal/zenityFolderPicker";
+import { machineIdentity } from "./terminal/machineIdentity";
 
 type Database = ReturnType<typeof requireDatabase>;
 
-export function createLocalCheckoutService(database: Database) {
-  return new LocalCheckoutService({ checkouts: new DrizzleLocalCheckoutDao(database), inspector: new ExecGitCheckoutInspector(), projects: new DrizzleProjectDao(database), permissions: new DrizzleAccessDao(database), picker: new ZenityFolderPicker() });
+export function createLocalCheckoutService(database: Database, hostId = machineIdentity()) {
+  return new LocalCheckoutService({ checkouts: new DrizzleLocalCheckoutDao(database, hostId), inspector: new ExecGitCheckoutInspector(), projects: new DrizzleProjectDao(database), permissions: new DrizzleAccessDao(database), picker: new ZenityFolderPicker() });
 }
 
 export function createProductionLocalCheckoutController() {

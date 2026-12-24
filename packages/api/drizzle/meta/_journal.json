@@ -505,6 +505,13 @@
       "when": 1795800000015,
       "tag": "0074_account_failover",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1795800000016,
+      "tag": "0075_work_machines",
+      "breakpoints": true
     }
   ]
 }

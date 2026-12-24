@@ -10,6 +10,8 @@ export type SaveLocalCheckoutInput = {
 
 export interface LocalCheckoutDao {
   find(userId: string, projectId: string): Promise<StoredLocalCheckout | null>;
+  findUnassigned(userId: string, projectId: string): Promise<StoredLocalCheckout | null>;
+  adopt(input: { userId: string; projectId: string }): Promise<boolean>;
   save(input: SaveLocalCheckoutInput): Promise<StoredLocalCheckout | null>;
   remove(userId: string, projectId: string): Promise<void>;
 }

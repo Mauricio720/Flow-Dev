@@ -1,4 +1,5 @@
 export { taskTerminalAttachments, taskTerminalSessions } from "./terminal";
+export { taskMachines } from "./machines";
 export { taskTerminalEvents } from "./terminalEvents";
 export { taskTerminalMessages, taskTerminalRequests, terminalSessionHosts } from "./sessionInteraction";
 export { taskArtifactVersions, taskArtifacts } from "./artifacts";
