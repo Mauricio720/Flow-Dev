@@ -7,12 +7,21 @@ import type { WorktreeMode } from "../src/application/worktrees/worktreeChoice";
 import { taskWorktreeChoices } from "../src/infra/database/schema";
 import type { PlanningSetup } from "./planning-support";
 import { terminalHarness } from "./terminal-harness";
-import { approvedWork, gitClone, linkClone, openInput } from "./terminal-support";
+import { PROJECT_REMOTE, approvedWork, gitClone, linkClone, openInput } from "./terminal-support";
 
 export const ISSUE_BRANCH = "flow/issue-41";
 
 export function git(cwd: string, args: string[]) {
   return execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+}
+
+export function githubOf(clone: string) {
+  return join(dirname(clone), "github.git");
+}
+
+function linkGithub(clone: string) {
+  git(dirname(clone), ["init", "--bare", "-q", githubOf(clone)]);
+  git(clone, ["config", `url.${githubOf(clone)}.insteadOf`, PROJECT_REMOTE]);
 }
 
 export async function committedClone() {
@@ -26,6 +35,7 @@ export async function committedClone() {
   await writeFile(join(root, ".env.example"), "SECRET=\n");
   git(root, ["add", "-A"]);
   git(root, ["commit", "-q", "-m", "init"]);
+  linkGithub(root);
   return root;
 }
 
