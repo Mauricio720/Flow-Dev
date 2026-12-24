@@ -9,6 +9,7 @@ export { createProductionRepositoryOAuthController } from "./infra/composition";
 export { createProductionTasksController, createProductionTranscriptionController } from "./infra/composition";
 export { createProductionTaskImageController } from "./infra/taskImageComposition";
 export { createProductionQaImageController } from "./infra/qaImageComposition";
+export { createProductionComprehensionImageController } from "./infra/comprehensionComposition";
 export { createProductionTerminalAttachmentController } from "./infra/terminalAttachmentComposition";
 export { createProductionTerminalEventController } from "./infra/terminalEventComposition";
 export { attachmentFailureOf } from "./controllers/terminalAttachmentController";
