@@ -3,21 +3,21 @@ import type { AgentChoice } from "../../application/agents/agentTypes";
 export const CLAUDE_TOOL_PATTERN = "mcp__flow__*";
 export const CLAUDE_MCP_SERVER = "flow";
 
-type ClaudeArgumentInput = { choice: AgentChoice; instructions: string; schema: object; mcpConfigPath: string; withImages: boolean };
+type ClaudeArgumentInput = { choice: AgentChoice; instructions: string; schema: object; mcpConfigPath?: string; withImages: boolean };
 
 function outputArguments(withImages: boolean) {
   return withImages ? ["--input-format", "stream-json", "--output-format", "stream-json", "--verbose"] : ["--output-format", "json"];
 }
 
 export function claudeArguments(input: ClaudeArgumentInput) {
+  const mcpArguments = input.mcpConfigPath ? ["--mcp-config", input.mcpConfigPath, "--allowedTools", CLAUDE_TOOL_PATTERN] : [];
   return [
     "-p",
     ...outputArguments(input.withImages),
     "--json-schema", JSON.stringify(input.schema),
     "--tools", "",
     "--strict-mcp-config",
-    "--mcp-config", input.mcpConfigPath,
-    "--allowedTools", CLAUDE_TOOL_PATTERN,
+    ...mcpArguments,
     "--setting-sources", "",
     "--no-session-persistence",
     "--system-prompt", input.instructions,

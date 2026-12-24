@@ -7,7 +7,7 @@ export type AgentRun = {
   prompt: string;
   images: AgentImage[];
   outputSchema: object;
-  context: { url: string; capability: string };
+  context?: { url: string; capability: string };
   timeoutMs: number;
   signal: AbortSignal;
 };

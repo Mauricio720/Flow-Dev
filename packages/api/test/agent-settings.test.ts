@@ -48,10 +48,25 @@ describe("projects.agentSettings", () => {
 
   it("V-08e shows a member both agents and hides the project from an outsider", async () => {
     const { state, project, caller } = await setup();
-    expect((await caller(state.member.id).agentSettings.get({ projectId: project.id })).agents).toHaveLength(2);
+    expect((await caller(state.member.id).agentSettings.get({ projectId: project.id })).agents).toHaveLength(3);
     const [outsider] = await state.database.insert(users).values({ name: "Out", email: "out@test.invalid" }).returning();
     const error = await failureOf(caller(outsider!.id).agentSettings.get({ projectId: project.id }));
     expect(error.code).toBe("NOT_FOUND");
+  });
+
+  it("V-09c lets the admin save Skill Human without changing the other defaults", async () => {
+    const { state, project, caller } = await setup();
+    const saved = await caller(state.admin.id).agentSettings.update({ projectId: project.id, agent: "skill_human", provider: "codex", model: "gpt-6.1-sol", effort: "low", expectedVersion: 0 });
+    expect(saved).toMatchObject({ agent: "skill_human", provider: "codex", model: "gpt-6.1-sol", effort: "low", version: 1 });
+    const settings = await caller(state.admin.id).agentSettings.get({ projectId: project.id });
+    expect(settings.agents.find((item) => item.agent === "issue_author")).toMatchObject({ provider: "claude", model: "sonnet", effort: "low", isDefault: true });
+    expect(settings.agents.find((item) => item.agent === "planning")).toMatchObject({ provider: "claude", model: "sonnet", effort: "low", isDefault: true });
+  });
+
+  it("V-09d returns the default Claude choice for Skill Human when no setting exists", async () => {
+    const { state, project, caller } = await setup();
+    const settings = await caller(state.member.id).agentSettings.get({ projectId: project.id });
+    expect(settings.agents.find((item) => item.agent === "skill_human")).toMatchObject({ provider: "claude", model: "sonnet", effort: "low", isDefault: true });
   });
 
   it("V-08h rejects an effort outside low, medium and high at the input schema", async () => {

@@ -42,8 +42,8 @@ export class ClaudeCodeRunner implements LocalAgentRunner {
   }
 
   private async execute(input: AgentRun, directory: string) {
-    const mcpConfigPath = join(directory, MCP_CONFIG_FILE);
-    await writeFile(mcpConfigPath, claudeMcpConfig(input.context), { mode: PRIVATE_FILE_MODE });
+    const mcpConfigPath = input.context ? join(directory, MCP_CONFIG_FILE) : undefined;
+    if (input.context && mcpConfigPath) await writeFile(mcpConfigPath, claudeMcpConfig(input.context), { mode: PRIVATE_FILE_MODE });
     const withImages = input.images.length > 0;
     const args = claudeArguments({ choice: input.choice, instructions: input.instructions, schema: withoutSchemaMeta(input.outputSchema), mcpConfigPath, withImages });
     const stdin = withImages ? claudeStreamInput(input.prompt, input.images) : input.prompt;
