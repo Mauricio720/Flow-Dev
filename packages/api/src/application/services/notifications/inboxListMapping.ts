@@ -1,7 +1,7 @@
 import type { NotificationInboxRecord } from "../../database/dao/notificationInboxDao";
-import { NOTIFICATION_CATALOG, type NotificationEventCode } from "./notificationCatalog";
+import { isBellOnly, NOTIFICATION_CATALOG, type NotificationEventCode } from "./notificationCatalog";
 
-type InboxContent = { projectName?: string; issueNumber?: number; issueTitle?: string };
+type InboxContent = { projectName?: string; issueNumber?: number; issueTitle?: string; detail?: string };
 
 export function toInboxItem(record: NotificationInboxRecord) {
   const content = record.content as InboxContent;
@@ -9,7 +9,7 @@ export function toInboxItem(record: NotificationInboxRecord) {
   return {
     id: record.id,
     code,
-    subject: NOTIFICATION_CATALOG[code].subject,
+    subject: isBellOnly(code) && content.detail ? content.detail : NOTIFICATION_CATALOG[code].subject,
     projectName: content.projectName ?? "",
     issueNumber: content.issueNumber ?? 0,
     issueTitle: content.issueTitle ?? "",

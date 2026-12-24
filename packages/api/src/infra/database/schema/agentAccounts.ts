@@ -1,4 +1,4 @@
-import { check, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { users } from "../schema";
 import { tasks } from "./tasks/records";
@@ -38,4 +38,14 @@ export const taskAgentAccounts = pgTable("task_agent_accounts", {
   primaryKey({ columns: [table.taskId, table.provider], name: "task_agent_accounts_pkey" }),
   check("task_agent_accounts_provider_check", sql`${table.provider} in ('claude','codex')`),
   check("task_agent_accounts_version_check", sql`${table.version} >= 1`),
+]);
+
+export const taskAccountFailover = pgTable("task_account_failover", {
+  taskId: uuid("task_id").primaryKey().references(() => tasks.id, { onDelete: "cascade" }),
+  enabled: boolean("enabled").notNull().default(false),
+  updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
+  version: integer("version").notNull().default(1),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  check("task_account_failover_version_check", sql`${table.version} >= 1`),
 ]);

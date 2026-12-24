@@ -14,6 +14,14 @@ import { DrizzleTaskAgentAccountDao } from "./database/dao/agent-accounts/drizzl
 import type { Database } from "./database/client";
 import { createWorkAuthorization } from "./assignedIssuesComposition";
 import { WorkAccountController } from "../controllers/workAccountController";
+import { AccountCandidatePicker } from "../application/services/agent-accounts/accountCandidatePicker";
+import { AccountCandidateSource } from "../application/services/agent-accounts/accountCandidateSource";
+import { WorkAccountOpening } from "../application/services/agent-accounts/workAccountOpening";
+import { DrizzleUsageLimitsDao } from "./database/dao/usage-limits/drizzleUsageLimitsDao";
+import { DrizzleSessionHostDao } from "./database/dao/terminal/drizzleSessionHostDao";
+import { AccountFailoverController } from "../controllers/accountFailoverController";
+import { AccountFailoverService } from "../application/services/agent-accounts/accountFailoverService";
+import { DrizzleAccountFailoverDao } from "./database/dao/agent-accounts/drizzleAccountFailoverDao";
 
 export function createProductionAgentAccountService() {
   const env = process.env;
@@ -29,11 +37,29 @@ export function createProductionAgentAccountController() {
   return new AgentAccountController(createProductionAgentAccountService());
 }
 
-export function createWorkAccountService(database: Database, authorization: Pick<WorkAuthorization, "requireOperate">, hostId: string, env: NodeJS.ProcessEnv = process.env) {
-  return new WorkAccountService({ choices: new DrizzleTaskAgentAccountDao(database), accounts: new DrizzleAgentAccountDao(database), home: new FileAgentAccountHome(env), authorization, hostId });
+type WorkAccountOptions = { hostId: string; env?: NodeJS.ProcessEnv; now?: () => Date };
+
+export function createWorkAccountService(database: Database, authorization: Pick<WorkAuthorization, "requireOperate">, options: WorkAccountOptions) {
+  const accounts = new DrizzleAgentAccountDao(database);
+  const { hostId, env = process.env } = options;
+  return new WorkAccountService({ choices: new DrizzleTaskAgentAccountDao(database), accounts, home: new FileAgentAccountHome(env), authorization, hostId, opening: createWorkAccountOpening(database, accounts, options) });
+}
+
+function createWorkAccountOpening(database: Database, accounts: DrizzleAgentAccountDao, options: WorkAccountOptions) {
+  const source = new AccountCandidateSource({ accounts, limits: new DrizzleUsageLimitsDao(database), hosts: new DrizzleSessionHostDao(database), hostId: options.hostId });
+  return new WorkAccountOpening({ failover: new DrizzleAccountFailoverDao(database), source, picker: new AccountCandidatePicker(), now: options.now ?? (() => new Date()) });
 }
 
 export function createProductionWorkAccountController() {
   const database = requireDatabase();
-  return new WorkAccountController(createWorkAccountService(database, createWorkAuthorization(database), machineIdentity()));
+  return new WorkAccountController(createWorkAccountService(database, createWorkAuthorization(database), { hostId: machineIdentity() }));
+}
+
+export function createAccountFailoverService(database: Database, authorization: Pick<WorkAuthorization, "requireRead" | "requireOperate">) {
+  return new AccountFailoverService({ failover: new DrizzleAccountFailoverDao(database), tasks: new DrizzleTaskAgentAccountDao(database), authorization });
+}
+
+export function createProductionAccountFailoverController() {
+  const database = requireDatabase();
+  return new AccountFailoverController(createAccountFailoverService(database, createWorkAuthorization(database)));
 }

@@ -25,6 +25,7 @@ export type ExecutionSessionRow = {
   fixLabel: string | null;
   planItemId: string | null;
   agent: SessionAgent;
+  continuesSessionId: string | null;
   accountId: string | null;
   accountLabel: string | null;
   accountOwnerUserId: string | null;

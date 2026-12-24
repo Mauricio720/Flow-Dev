@@ -43,7 +43,7 @@ import { DrizzleTaskAgentAccountDao } from "./database/dao/agent-accounts/drizzl
 import { FileAgentAccountHome } from "./agents/fileAgentAccountHome";
 
 type Database = ReturnType<typeof requireDatabase>;
-export type TerminalOverrides = { tools?: ToolLocator; context?: SessionContextBuilder; env?: NodeJS.ProcessEnv; now?: () => Date; hostId?: string; workAuthorization?: ReturnType<typeof createWorkAuthorization>; agents?: ReadonlySet<SessionAgent>; codexProbe?: CodexCatalogProbe; resolveAccount?: (input: { taskId: string; agent: "claude" | "codex"; actorId: string }) => Promise<string | null> };
+export type TerminalOverrides = { tools?: ToolLocator; context?: SessionContextBuilder; env?: NodeJS.ProcessEnv; now?: () => Date; hostId?: string; workAuthorization?: ReturnType<typeof createWorkAuthorization>; agents?: ReadonlySet<SessionAgent>; codexProbe?: CodexCatalogProbe; resolveAccount?: (input: { taskId: string; agent: "claude" | "codex"; actorId: string; model?: string | null }) => Promise<string | null> };
 
 export function createTerminalController(database: Database, overrides: TerminalOverrides = {}) {
   return composeTerminal(database, overrides).controller;
@@ -72,7 +72,7 @@ function composeTerminal(database: Database, overrides: TerminalOverrides = {}) 
   const delivery = new SessionAttachmentDelivery({ attachments, issueImages, files });
   const sessions = new DrizzleTerminalSessionDao(database, createWorkNotificationRecorderFor(database));
   const authorization = overrides.workAuthorization ?? createWorkAuthorization(database);
-  const accountResolution = new WorkAccountResolution(createWorkAccountService(database, authorization, hostId, env));
+  const accountResolution = new WorkAccountResolution(createWorkAccountService(database, authorization, { hostId, env, now }));
   const purposes = createPurposeResolver(database, overrides, service);
   const folders = createSessionFolderService(database);
   const launcher = new SessionLauncher({ sessions, projects, guard, delivery, context, hostId, log, purposes, folders, resolveAccount: overrides.resolveAccount ?? ((input) => accountResolution.resolve(input)) });

@@ -1,7 +1,7 @@
 import type { NewNotificationDelivery } from "../../database/dao/notificationDeliveryDao";
 import type { NewNotificationInbox } from "../../database/dao/notificationInboxDao";
 import type { ExternalNotificationChannel, NotificationChannel } from "../../notifications/channelSender";
-import { NOTIFICATION_CATALOG, type NotificationEventCode } from "./notificationCatalog";
+import { isBellOnly, NOTIFICATION_CATALOG } from "./notificationCatalog";
 import { truncateAgentText } from "./agentTextTruncation";
 import type { WorkNotificationEvent } from "./workNotificationRecorder";
 
@@ -17,11 +17,12 @@ export function buildChannelRecords({ event, userId, preferences, now, work = {}
   const occurrenceKey = `${event.code}:${event.taskId}:${event.occurrence}`;
   const input = { event, userId, occurrenceKey, now, work };
   const inboxItem = preferences.app.enabled && preferences.app.groups[group] ? buildInboxItem(input) : null;
-  return { inboxItem, deliveries: buildDeliveries(input) };
+  return { inboxItem, deliveries: isBellOnly(event.code) ? [] : buildDeliveries(input) };
 }
 
 function buildInboxItem({ event, userId, occurrenceKey, now, work }: RecordInput & { occurrenceKey: string }): NewNotificationInbox {
-  return { userId, taskId: event.taskId, projectId: event.projectId, kind: event.code, occurrenceKey, refs: event.refs, content: { ...work, ...event.content }, createdAt: now };
+  const detail = isBellOnly(event.code) && event.detail?.kind === "text" ? { detail: event.detail.text } : {};
+  return { userId, taskId: event.taskId, projectId: event.projectId, kind: event.code, occurrenceKey, refs: event.refs, content: { ...work, ...event.content, ...detail }, createdAt: now };
 }
 
 function buildDeliveries({ event, userId, occurrenceKey, now, work }: RecordInput & { occurrenceKey: string }): NewNotificationDelivery[] {

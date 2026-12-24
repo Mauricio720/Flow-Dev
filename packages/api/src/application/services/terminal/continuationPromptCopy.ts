@@ -1,0 +1,12 @@
+export const CONTINUATION_MAX_CHARS = 60_000;
+export const CONTINUATION_OMITTED_NOTICE = "Parte inicial da conversa omitida";
+export const CONTINUATION_INTRO = "Esta sessão continua o trabalho de uma sessão anterior que atingiu o limite de uso da conta. A conversa da sessão anterior está abaixo.";
+export const CONTINUATION_INSTRUCTION = "Continue a partir do estado atual dos arquivos do trabalho, sem refazer o que já foi feito.";
+export const CONTINUATION_CONVERSATION_HEADING = "Conversa anterior:";
+export const CONTINUATION_PENDING_HEADING = "Mensagem da pessoa ainda sem resposta:";
+export const CONTINUATION_ATTACHMENTS_HEADING = "Anexos da sessão anterior (as imagens não foram reenviadas):";
+export const PERSON_LABEL = "Pessoa";
+export const AGENT_LABEL = "Agente";
+export const QUESTION_LABEL = "Pergunta do agente";
+export const ANSWER_LABEL = "Resposta da pessoa";
+export const UNANSWERED_QUESTION_TEXT = "ainda sem resposta";
