@@ -152,9 +152,9 @@ Then walk through `references/noise-patterns.md`. It is the catalog of how cheap
 
 ### 6. Verify with fresh evidence
 
-Run the verification commands the project defines, proportionally, as AGENTS.md or the spec's Definição de pronto says. Usually that means the affected test files, typecheck and lint for the changed packages, and the full suite or e2e only when the change and the rules call for it.
+Run the verification commands the project defines, proportionally, as AGENTS.md or the spec's Definição de pronto says. Usually that means the affected test files, typecheck and lint for the changed packages, and the full suite or e2e only when the change and the rules call for it. If the request reserves the full suite for another stage, do not run it, even when AGENTS.md, the spec or a task asks for it: verify with the narrower tests the request names and say in the report that the full suite belongs to that stage.
 
-Long suites cost minutes each: run the full suite once, with the project's normal cache (no `--force` or other cache-busting flags), in the background when it takes minutes, and wait for it to end instead of polling it with sleep loops. When something fails, rerun only the failing files until they pass, then confirm with a single full run. Never run two full suites of the same checkout at the same time.
+Unless the request reserved it, long suites cost minutes each: run the full suite once, with the project's normal cache (no `--force` or other cache-busting flags), in the background when it takes minutes, and wait for it to end instead of polling it with sleep loops. When something fails, rerun only the failing files until they pass, then confirm with a single full run. Never run two full suites of the same checkout at the same time.
 
 Record each command, its exit code, and the key output lines (passed/failed counts, the first errors). If a command cannot run (missing service, missing credentials), say so explicitly. Never infer a pass.
 

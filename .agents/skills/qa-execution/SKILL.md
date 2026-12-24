@@ -37,8 +37,8 @@ Each step names the reference that owns its detail — read it in full when you 
 
 **Step 1 — Resolve the tree, scope, and preconditions**
 - Read, in order: `<qa-docs-path>/README.md` (entry points, dev-server command, area codes), the in-scope `scenarios/` files, open `bugs/`, and this cycle's charters. The tree is the memory; running without reading it recreates the duplication this design kills.
-- Scope: a **branch/PR run** covers the journeys its user-visible diff touches plus one adjacent canary — no user-visible change, report that and stop. A **release/full run** covers the journeys the cycle plan marked in scope.
-- Preconditions: the automated suite is green (a precondition, not a QA step — gaps route to `agent-output-audit`) and the product is reachable in a production-parity build (real dev server, real auth, no mocks). Not reachable → name the exact gap and stop.
+- Scope: a **branch/PR run** covers the journeys its user-visible diff touches plus one adjacent canary — no user-visible change, report that and stop. A **release/full run** covers the journeys the cycle plan marked in scope. If the request limits the scope to what the work created or changed, the request wins: no adjacent canary.
+- Preconditions: the automated suite is green (a precondition, not a QA step — gaps route to `agent-output-audit`) and the product is reachable in a production-parity build (real dev server, real auth, no mocks). Not reachable → name the exact gap and stop. If the request reserves the full suite for another stage, do not run it: this precondition is met by the narrower tests the request names.
 - **Done when:** scope is fixed and every precondition is met or its gap is surfaced.
 
 **Step 2 — Build the matrix and create the report now**
@@ -73,12 +73,12 @@ Each step names the reference that owns its detail — read it in full when you 
 
 **Step 7 — Fix loop (governed)**
 - Read `references/fix-loop.md` — the **governor**, the regression-test-per-fix rule, and Decisions for a Human.
-- Judge each fix against the governor **before editing**: only what passes all its bounds is auto-fixed, and each auto-fix ships a regression test (red before, green after, or a documented replay) and re-walks its impacted and adjacent journeys in persona. Everything else goes to the report's **Decisions for a Human** with options and a recommendation.
+- Judge each fix against the governor **before editing**: only what passes all its bounds is auto-fixed, and each auto-fix ships a regression test (red before, green after, or a documented replay) and re-walks its impacted and adjacent journeys in persona (only the fixed bugs and the touched journeys when the request limits the retest to them). Everything else goes to the report's **Decisions for a Human** with options and a recommendation.
 - **Done when:** every finding is either fixed-and-retested or escalated with a recommendation, and no fix is left half-applied.
 
 **Step 8 — Close the round**
 - Re-read the round-close checklist in `references/status-and-reporting.md`; map matrix verdicts to tracker enums per `../qa-report/references/state-schema.md`.
-- Exit gate: run the project's full automated suite once and record the result verbatim — a green matrix over a red suite is not ready, and Final Status must say so.
+- Exit gate: run the project's full automated suite once and record the result verbatim — a green matrix over a red suite is not ready, and Final Status must say so. Exception: if the request reserves the full suite for another stage, do not run it: record the results of the narrower tests it names and state that the full suite belongs to that stage.
 - **Done when:** zero matrix rows are `Pending`, scenario-file verdicts and bug statuses are current, every session's debrief is in the report, and the report's Final Status states release readiness with totals by impact tier — backed by fresh evidence from the current build.
 
 ## Companion skills

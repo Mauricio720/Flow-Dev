@@ -59,11 +59,13 @@ Sharp paper cuts (the persona would complain or hesitate to return) enter the go
 After any fix:
 
 1. Re-walk the impacted journey **from scratch, in persona** — a fresh session (fresh state, real entry), not a resumed browser. The Recovering User persona is often the right walker: it tests the fix *and* the recovery experience.
-2. Re-walk **adjacent journeys** — the ones sharing components or services with the change. A fix that breaks the neighbor is a regression the matrix must catch now, not next cycle.
+2. Re-walk **adjacent journeys** — the ones sharing components or services with the change. A fix that breaks the neighbor is a regression the matrix must catch now, not next cycle. If the request limits the retest to the fixed bugs and the journeys the fixes touched, stay inside that limit.
 3. On pass: bug → `fixed` (then `verified` once confirmed under the original persona), matrix row → `Fixed`, tracker row per the schema (`fix_status: fixed`, `retest_status: pass`, `fix_commits` updated).
 4. On fail: reopen, revert if the fix caused it, escalate if the second attempt would exceed the governor.
 
 ## The exit gate
+
+**Exception:** if the request reserves the full suite for another stage, do not run it. Run only the tests the request names, record them as the gate and state that the full suite belongs to that stage. Everything below about the full suite applies only when no such reservation was made.
 
 Before the run's Final Status: **run the project's full automated suite once.** A green matrix with a red suite is not ready — some fix broke something the sessions didn't walk. The gate result goes in the report verbatim; a red gate makes Final Status "not ready" regardless of the matrix.
 
