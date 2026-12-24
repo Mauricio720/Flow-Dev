@@ -3,20 +3,23 @@ import { ASK_THEN_LIMIT, FAILOVER_QUESTION, FAILOVER_SUCCESSOR_TEXT, OLD_SESSION
 import { linkClone } from "./fixtures/conversationSteps";
 import { createGitRepository } from "./fixtures/gitRepository";
 import { writeSessionScript } from "./fixtures/sessionScript";
+import { fiveHourWindow, seedAccountLimits } from "./fixtures/usageLimitsSeed";
 
 const START = { name: "Iniciar sessão" };
 const WITHIN_TEN_SECONDS = { timeout: 10_000 };
 const WITHIN_TWENTY_SECONDS = { timeout: 20_000 };
 const FAILOVER_SWITCH = { name: "Trocar de conta sozinho ao atingir o limite" };
 const CLAUDE_ACCOUNT = { name: "Conta do Claude Code" };
+const LOWEST_USED_PERCENT = 1;
 const DETAILS_TAB = { name: /^Detalhes/ };
 const PLANNING_TAB = { name: /^Planejamento/ };
 
-test("V-12a the operator turns the switch on, the session hits the limit and the work continues in a new session", async ({ page, seed, workSeed, signInAs }) => {
+test("V-12a the operator turns the switch on, the session hits the limit and the work continues in a new session", async ({ page, seed, workSeed, signInAs, db }) => {
   const operator = await seed.operator();
   const project = await seed.project({ label: "Troca", assignedTo: [operator] });
   await seed.agentAccount(operator, { provider: "claude", label: "Pessoal" });
-  await seed.agentAccount(operator, { provider: "claude", label: "Trabalho" });
+  const successor = await seed.agentAccount(operator, { provider: "claude", label: "Trabalho" });
+  await seedAccountLimits(db, successor.id, [fiveHourWindow(LOWEST_USED_PERCENT)]);
   const clone = await createGitRepository(project.repository);
   const work = await workSeed.approvedWork(project, operator);
   await writeSessionScript(clone.path, ASK_THEN_LIMIT);

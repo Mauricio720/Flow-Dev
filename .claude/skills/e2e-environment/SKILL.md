@@ -15,7 +15,7 @@ pnpm --dir apps/web e2e:prepare
 
 O script (`packages/api/test/e2e/prepareE2eEnvironment.ts`):
 
-1. recria o banco `flow_dev_e2e` no Postgres do docker (`flow_dev_db`, credenciais do `.env` da raiz) com `DROP ... WITH (FORCE)`;
+1. recria o banco `flow_dev_e2e` no Postgres do docker (`flow_dev_db`, credenciais do `.env` da raiz) com `DROP ... WITH (FORCE)` e `synchronous_commit = off`, porque a espera pelo disco segurava as gravações por segundos;
 2. aplica as migrations na ordem de `packages/api/test/databaseMigrations.ts` (a mesma dos testes de integração; `db:migrate` falha num banco vazio);
 3. escreve `apps/web/.env.e2e` (gitignored) com `E2E_DATABASE_URL`, `E2E_AUTH_SECRET`, `E2E_REPOSITORY_TOKEN_KEY`, `E2E_BASE_URL` e `E2E_FAKE_GITHUB_PORT`, mantendo os segredos de execuções anteriores.
 
@@ -31,7 +31,7 @@ pnpm --dir apps/web test:e2e e2e/<arquivo>.spec.ts
 
 O `playwright.config.ts` carrega `.env.e2e` e sobe sozinho:
 
-- `next dev` em `http://127.0.0.1:3100` com `distDir` `.next-e2e`. Ele convive com o `next dev` da porta 3000; o lock do Next 16 é por `distDir`. O servidor recebe `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` e `GITHUB_REPOSITORY_TOKEN_KEY` do E2E, que têm precedência sobre o `.env.local`.
+- `next dev` em `http://127.0.0.1:3100` com `distDir` `.next-e2e`. Ele convive com o `next dev` da porta 3000; o lock do Next 16 é por `distDir`. O servidor recebe `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` e `GITHUB_REPOSITORY_TOKEN_KEY` do E2E, que têm precedência sobre o `.env.local`. O Strict Mode do React fica desligado nesse servidor (`FLOW_DEV_REACT_STRICT_MODE=off`): em desenvolvimento ele dobra cada consulta da tela e fazia as jornadas estourarem 30 s.
 - No global setup (`e2e/globalSetup.ts`): o GitHub falso em `127.0.0.1:3199`, o worker de sessões (`terminalSessionsWorker` com o banco E2E) e o aquecimento das rotas (`e2e/warmUpServer.ts`), porque o dev frio leva mais de 5 s para compilar uma rota e estoura as asserções.
 
 Sem `.env.e2e`, os specs com fixtures pulam com "Ambiente E2E não preparado". Um spec pulado não é um spec que passou: confira a contagem `skipped` e diga no relatório quantos pularam.

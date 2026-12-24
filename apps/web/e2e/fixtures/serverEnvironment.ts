@@ -3,6 +3,7 @@ import { terminalStateDirectory } from "./sessionFiles";
 import { sessionScriptDirectory } from "./sessionScript";
 
 export const E2E_NEXT_DIST_DIR = ".next-e2e";
+const E2E_REACT_STRICT_MODE = "off";
 const FAKE_AGENT_LOGIN_STATE = "logged_in";
 const E2E_GITHUB_OAUTH_CLIENT_ID = "e2e-github-client";
 const E2E_GITHUB_OAUTH_CLIENT_SECRET = "e2e-github-client-secret";
@@ -19,6 +20,7 @@ export function e2eServerEnvironment(baseURL: string): Record<string, string> {
     GITHUB_REPOSITORY_CLIENT_SECRET: E2E_GITHUB_OAUTH_CLIENT_SECRET,
     FLOW_DEV_GITHUB_API_URL: fakeGithubUrl,
     FLOW_DEV_NEXT_DIST_DIR: E2E_NEXT_DIST_DIR,
+    FLOW_DEV_REACT_STRICT_MODE: E2E_REACT_STRICT_MODE,
     RESEND_API_KEY: e2eResendApiKey,
     NOTIFICATION_EMAIL_FROM: e2eEmailSender,
     RESEND_API_URL: fakeResendUrl,

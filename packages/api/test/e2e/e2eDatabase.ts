@@ -29,6 +29,7 @@ async function recreateDatabase(serverUrl: string, name: string) {
   try {
     await server`DROP DATABASE IF EXISTS ${server(name)} WITH (FORCE)`;
     await server`CREATE DATABASE ${server(name)}`;
+    await server`ALTER DATABASE ${server(name)} SET synchronous_commit = off`;
   } catch (error) {
     throw new Error(`Não consegui recriar o banco ${name} em ${new URL(serverUrl).host}. O container do Postgres está de pé (docker compose up -d)?`, { cause: error });
   } finally {
