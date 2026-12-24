@@ -39,7 +39,7 @@ A suspeita vale para o fluxo, mas não explica as sessões de QA. Nelas pesam as
 
 - O-1: nenhuma etapa antes da Regressão roda a suíte completa.
 - O-2: o QA trata só dos comportamentos que a feature criou ou alterou.
-- O-3: nenhum PR é publicado sem que a suíte completa tenha rodado sobre aquele código, ou sem o aceite registrado de uma pessoa.
+- O-3: nenhum PR é publicado sem que a suíte completa de testes unitários e de integração tenha rodado sobre aquele código, ou sem o aceite registrado de uma pessoa.
 - O-4: cada quebra causada pela feature chega com causa e correção sugerida.
 
 ## 4. Fora de escopo
@@ -113,7 +113,7 @@ QA (US-02)
 Rodar a Regressão (US-03)
 - **REQ-007**: QUANDO a revisão do trabalho está aprovada ou aceita e não há ciclo de Revisão, QA ou Regressão em andamento, o sistema DEVE permitir à operadora iniciar a Regressão, escolhendo quem roda e quem corrige.
 - **REQ-008**: SE há um ciclo em andamento ou a revisão não terminou, ENTÃO o sistema DEVE recusar o início e dizer o motivo.
-- **REQ-009**: A sessão de Regressão DEVE ser instruída a rodar a suíte automatizada completa do projeto uma vez, a classificar cada falha conforme BR-02 e a não alterar código.
+- **REQ-009**: A sessão de Regressão DEVE ser instruída a rodar uma vez a suíte completa de testes unitários e de integração do projeto, sem o e2e completo (DEC-05), a classificar cada falha conforme BR-02 e a não alterar código.
 - **REQ-010**: QUANDO a rodada termina sem quebra da feature, o sistema DEVE aprovar a Regressão, mesmo com falhas da base ou instáveis.
 - **REQ-011**: QUANDO a rodada termina com ao menos uma quebra da feature, o sistema DEVE esperar a decisão da operadora.
 - **REQ-012**: O sistema DEVE mostrar, por rodada, o resultado, a contagem por classificação e o relatório com a causa e a correção sugerida de cada quebra.
@@ -139,7 +139,7 @@ Avisos
 - **BR-01 — Testes da feature:** os testes que o trabalho criou ou alterou, os que cobrem diretamente os arquivos alterados e os e2e dos fluxos que ele muda, além do typecheck e do lint dos pacotes alterados.
 - **BR-02 — Classificação de uma falha,** nesta ordem:
   1. passa ao rodar de novo sozinha → **instável**;
-  2. também falha no código da branch base → **já falhava na base**;
+  2. também falha no commit da base de onde a branch saiu → **já falhava na base**;
   3. nos demais casos, inclusive quando não dá para comparar com a base → **quebra da feature**, com a evidência.
 - **BR-03 — Mudança de código:** qualquer arquivo do trabalho criado, alterado ou removido, exceto arquivos `.md`, a pasta `docs/`, a pasta `.flow-spec/` e arquivos ignorados pelo git. Transformar em commit o mesmo conteúdo não é mudança.
 - **BR-04 — Código de referência:** uma rodada vale para o código que existia quando ela começou. Um aceite vale para o código do momento do aceite.
@@ -347,6 +347,15 @@ Erros novos: `regression_cycle_active`, `regression_gate_closed` e `regression_c
 - **Alternativas consideradas:** confiar só na linha `etapa:` — uma quebra listada poderia passar como aprovada; o Flow Dev rodar a suíte e ler a saída — cada projeto tem comandos e formatos próprios.
 - **Consequências:** o relatório tem um formato mínimo obrigatório. "Tentar de novo" cobre o erro de formato.
 
+### DEC-05 — Regressão sem o e2e completo e com a branch atualizada
+
+- **Data:** 2026-12-24, a pedido da operadora, depois das Regressões das Issues #57 e #60.
+- **Decisão:** a Regressão roda só testes unitários e de integração. O e2e completo roda fora do fluxo, na branch base, uma vez por dia ou antes de uma entrega maior. Onde este documento fala em "suíte completa", vale essa definição.
+- **Por quê:** nas duas issues o e2e completo não achou nenhuma quebra causada pela feature e tomou a maior parte do tempo. O defeito real da #60 veio dos testes unitários.
+- **Atualização da branch:** antes de cada rodada, e antes de gravar o código de referência (BR-04), o sistema busca a base no GitHub e avança a branch da worktree só com fast-forward. Se a branch já tem commits próprios, se há mudança pendente no mesmo arquivo ou se o GitHub não responde, nada muda e a rodada segue. O clone da operadora nunca é alterado.
+- **Comparação:** a base de BR-02 é o commit de onde a branch saiu, para que uma falha já corrigida na base não conte como quebra da feature.
+- **Risco aceito:** uma quebra de tela fora da feature pode aparecer só depois do merge.
+
 ## 18. Segurança, privacidade e permissões
 
 As ações passam por `WorkAuthorization.requireOperate` no controller, e as leituras pelo acesso ao repositório, como no QA. Caminhos de relatório usam a validação de caminho relativo já existente. O Flow Dev não executa comandos vindos do relatório. O git roda sem shell, com argumentos fixos.
@@ -427,3 +436,4 @@ Nenhuma. Decisões da operadora em 2026-12-23: todas as execuções da suíte v�
 ## Histórico
 
 - 2026-12-23 — Criação da spec.
+- 2026-12-24 — DEC-05: Regressão sem o e2e completo e com a branch atualizada antes da rodada.

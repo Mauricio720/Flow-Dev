@@ -68,6 +68,6 @@ O servidor (`apps/web/e2e/fakeGithub/`) responde a partir do próprio banco E2E:
 
 ## Ao terminar uma tarefa com e2e
 
-- Rode só o spec afetado. O e2e completo pertence aos gates de feature e release.
+- Rode só o spec afetado. O e2e completo não faz parte do fluxo de uma issue, nem da Regressão: roda na `main`, uma vez por dia ou antes de uma entrega maior.
 - Um `test.fixme` com o motivo "verificação do GitHub" não vale mais por esse motivo: troque o usuário por `seed.operator()` e rode. Se falhar por outro motivo, mantenha o `fixme` com o motivo real e verificado (anotação nova, não a antiga).
 - Registre no log da tarefa: comando, contagem de passed/failed/skipped e qualquer rota que precisou entrar no GitHub falso.

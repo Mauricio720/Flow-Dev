@@ -43,9 +43,14 @@ Durante o trabalho (implementação, revisão, QA e correções):
 
 Na Regressão, antes da publicação:
 
-- Rode a suíte completa de cada pacote (`test`, e `test:integration` em `packages/api`) e o e2e completo. Repita só o que falhou até corrigir.
+- Rode a suíte completa de cada pacote: `test`, e `test:integration` em `packages/api`. Repita só o que falhou até corrigir.
+- Não rode o e2e completo. Os e2e da feature já rodaram durante o trabalho.
 
-Em qualquer dos dois momentos:
+Fora do fluxo das issues, na `main`:
+
+- O e2e completo (`pnpm --dir apps/web e2e:prepare` e depois `pnpm --dir apps/web test:e2e`) roda uma vez por dia ou antes de uma entrega maior, com nenhum outro Playwright em andamento. Uma falha que se repete com o teste sozinho vira correção própria.
+
+Em qualquer momento:
 
 - Antes do primeiro Playwright da sessão (e depois de cada migration nova), rode `pnpm --dir apps/web e2e:prepare`; detalhes na skill `e2e-environment`. Spec pulado não conta como verificado.
 - Não aumente `testTimeout` nem reduza workers para contornar lentidão; investigue a causa.
