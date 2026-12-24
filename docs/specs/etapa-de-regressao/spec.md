@@ -137,6 +137,7 @@ Avisos
 ## 7. Regras de negócio
 
 - **BR-01 — Testes da feature:** os testes que o trabalho criou ou alterou, os que cobrem diretamente os arquivos alterados e os e2e dos fluxos que ele muda, além do typecheck e do lint dos pacotes alterados.
+  Os e2e ficam para o fim do trabalho pedido, em um só comando; um que já passou não roda de novo enquanto o código do fluxo dele não mudar, e um que falhou é repetido uma vez, sozinho.
 - **BR-02 — Classificação de uma falha,** nesta ordem:
   1. passa ao rodar de novo sozinha → **instável**;
   2. também falha no commit da base de onde a branch saiu → **já falhava na base**;
@@ -436,4 +437,4 @@ Nenhuma. Decisões da operadora em 2026-12-23: todas as execuções da suíte v�
 ## Histórico
 
 - 2026-12-23 — Criação da spec.
-- 2026-12-24 — DEC-05: Regressão sem o e2e completo e com a branch atualizada antes da rodada.
+- 2026-12-24 — DEC-05: Regressão sem o e2e completo e com a branch atualizada antes da rodada; BR-01 com economia de e2e em todas as etapas.
