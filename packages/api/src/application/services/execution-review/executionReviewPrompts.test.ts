@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RefusalReason } from "./executionReviewBlock";
-import { fixRequestPrompt, refusalPrompt, reviewRequestPrompt } from "./executionReviewPrompts";
+import { REVIEW_E2E_RULE, fixRequestPrompt, refusalPrompt, reviewRequestPrompt } from "./executionReviewPrompts";
 import { FEATURE_TESTS_RULE } from "../terminal/featureTestsRule";
 
 const REPORT_PATH = "docs/specs/login-sem-senha/revisao.md";
@@ -20,6 +20,11 @@ describe("execution review prompts", () => {
   it("V-03b asks to check the previous corrections from round 2", () => {
     expect(request(2)).toContain(`Confira as correções da rodada anterior em \`${REPORT_PATH}\`.`);
     expect(request(2)).toContain(FEATURE_TESTS_RULE);
+  });
+
+  it("asks every review round to reuse e2e results, run them together and keep earlier classifications", () => {
+    for (const round of [1, 2]) expect(request(round).endsWith(REVIEW_E2E_RULE)).toBe(true);
+    for (const limit of ["já passou nesta sessão", "em um só comando", "rode só ele mais uma vez, sozinho", "mantém a classificação"]) expect(REVIEW_E2E_RULE).toContain(limit);
   });
 
   it("V-03c asks for the fix without guidance", () => {
