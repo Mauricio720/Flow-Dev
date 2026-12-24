@@ -1,5 +1,5 @@
 import type { UsageLimitsState, UsageWindow } from "./usageLimitsContract";
-import { formatSpokenResetsAt } from "./usageLimitsTime";
+import { formatResetsAt, formatSpokenResetsAt } from "./usageLimitsTime";
 
 export const NEEDS_LOGIN_NOTE = "Faça login para ver os limites";
 export const CODEX_NOT_INSTALLED_NOTE = "Codex não encontrado nesta máquina";
@@ -14,6 +14,11 @@ export function formatPercent(value: number) {
 
 export function windowSummary(window: UsageWindow) {
   return `${window.label} · ${formatPercent(window.usedPercent)}`;
+}
+
+export function windowLine(window: UsageWindow, now: Date) {
+  const reset = formatResetsAt(window.resetsAt, now);
+  return reset ? `${windowSummary(window)} · reinicia ${reset}` : windowSummary(window);
 }
 
 export function spokenWindow(window: UsageWindow) {

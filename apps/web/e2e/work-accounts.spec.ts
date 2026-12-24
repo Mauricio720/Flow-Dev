@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { createGitRepository } from "./fixtures/gitRepository";
+import { fiveHourWindow, seedAccountLimits, weekWindow } from "./fixtures/usageLimitsSeed";
 import { WORKTREE_SCRIPT, WORKTREE_SESSION_TEXT, writeSessionScript } from "./fixtures/sessionScript";
 
 const START = { name: "Iniciar sessão" };
@@ -46,4 +47,27 @@ test("V-12b the operator chooses the Trabalho account and the session opens and 
   await expect(page.getByText(WORKTREE_SESSION_TEXT)).toBeVisible(WITHIN_TEN_SECONDS);
   await expect(page.getByRole("dialog", { name: "Terminal" }).getByText("Conta: Trabalho")).toBeVisible();
   await clone.cleanup();
+});
+
+test("CA-01 CA-02 the operator sees the limits on every tab, opens them and reaches the account choice", async ({ page, seed, workSeed, signInAs, db }) => {
+  const operator = await seed.operator();
+  const project = await seed.project({ label: "Limites", assignedTo: [operator] });
+  const account = await seed.agentAccount(operator, { provider: "claude", label: "Pessoal" });
+  await seedAccountLimits(db, account.id, [fiveHourWindow(14), weekWindow(18)]);
+  const work = await workSeed.approvedWork(project, operator);
+  await signInAs(page, operator);
+  await page.goto(`/projects/${project.id}/work/${work.taskId}`);
+  await page.getByRole("tab", DETAILS_TAB).click();
+  await page.getByRole("combobox", CLAUDE_ACCOUNT).selectOption({ label: "Pessoal · Logada" });
+  const strip = page.getByRole("region", { name: "Limites das contas em uso" });
+  await expect(strip.getByText("Claude Code · Pessoal:")).toBeVisible();
+  await expect(strip.getByText("Janela de 5 h · 14% · Semana · 18%")).toBeVisible();
+  await page.getByRole("tab", PLANNING_TAB).click();
+  await expect(strip.getByText("Janela de 5 h · 14% · Semana · 18%")).toBeInViewport();
+  await strip.getByRole("button", { name: "Ver limites" }).press("Enter");
+  await expect(strip.getByText(/^Janela de 5 h · 14% · reinicia/)).toBeVisible();
+  await expect(strip.getByText(/^Lido /).first()).toBeVisible();
+  await strip.getByRole("button", { name: "Trocar conta do Claude Code" }).click();
+  await expect(page.getByRole("tab", DETAILS_TAB)).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("combobox", CLAUDE_ACCOUNT)).toBeFocused();
 });

@@ -15,13 +15,14 @@ async function requestWorkLimits(taskId: string) {
   }
 }
 
-export function useWorkAccountLimits(taskId: string, version: number) {
+export function useWorkAccountLimits(taskId: string, version: number | null) {
   const key = `${taskId}:${version}`;
   const [result, setResult] = useState<{ key: string; limits: WorkAccountLimits } | null>(null);
   const refresh = useCallback(() => requestWorkLimits(taskId).then((limits) => { if (limits) setResult({ key, limits }); }), [taskId, key]);
+  const enabled = version !== null;
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
-  usePolling(() => void refresh(), WORK_LIMITS_REFRESH_MS);
+    if (enabled) void refresh();
+  }, [enabled, refresh]);
+  usePolling(() => void refresh(), enabled ? WORK_LIMITS_REFRESH_MS : null);
   return result?.key === key ? result.limits : null;
 }

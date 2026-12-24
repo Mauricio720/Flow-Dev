@@ -1,8 +1,6 @@
 "use client";
 
-import { useWorkAccountLimits } from "../hooks/useWorkAccountLimits";
-import type { WorkAccountsState } from "../hooks/useWorkAccounts";
-import { useWorkAccountsContext } from "../workAccountsContext";
+import { useWorkAccountsContext, type WorkAccountsView } from "../workAccountsContext";
 import type { WorkAccounts } from "../workAccountsContract";
 import { PROVIDERS, SAVING_CHOICE_NOTE, WORK_ACCOUNTS_HEADING, WORK_ACCOUNTS_INTRO, WORK_ACCOUNTS_SECTION_ID } from "../workAccountsCopy";
 import { WorkAccountLimitsSummary } from "./WorkAccountLimitsSummary";
@@ -10,8 +8,8 @@ import { WorkAccountSelect } from "./WorkAccountSelect";
 
 const HEADING_ID = `${WORK_ACCOUNTS_SECTION_ID}-titulo`;
 
-function WorkAccountFields({ accounts, data }: { accounts: WorkAccountsState; data: WorkAccounts }) {
-  const limits = useWorkAccountLimits(accounts.taskId, data.version);
+function WorkAccountFields({ accounts, data }: { accounts: WorkAccountsView; data: WorkAccounts }) {
+  const { limits } = accounts;
   return (
     <div className="flex flex-col gap-4 sm:flex-row">
       {PROVIDERS.map((provider) => (

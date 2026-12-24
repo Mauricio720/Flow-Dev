@@ -7,6 +7,7 @@ import { usePlanningTab } from "../hooks/usePlanningTab";
 import { usePublicationTab } from "../hooks/usePublicationTab";
 import { planningLifecycle } from "../planningModel";
 import { withOperatorPermissions } from "../planningPermissions";
+import { useAccountLimitsBanner } from "../hooks/useAccountLimitsBanner";
 import { useDetailsTab } from "../hooks/useDetailsTab";
 import { useCycleStageTabs } from "../hooks/useCycleStageTabs";
 import { useManualTestTab } from "../hooks/useManualTestTab";
@@ -48,14 +49,15 @@ export function OperatorStages({ project, snapshot, refresh, onFailure }: Props)
   const { flow, review, qa, regression } = useCycleStageTabs({ detail, tasksReadable: tasks.readable, reader: !operate, refresh, readPublication: publication.read });
   const manualTest = useManualTestTab({ detail, enabled: lifecycle === "approved", reader: !operate, refresh });
   const details = useDetailsTab({ snapshot, projectId: project.id });
-  if (planningTab === null) return <StageTabs tabs={[details]} current={details.id} canAct={claimed} />;
+  const limits = useAccountLimitsBanner();
+  if (planningTab === null) return <StageTabs tabs={[details]} current={details.id} canAct={claimed} {...limits} />;
   const { sessions } = manualTest;
   const attention = withoutIdleSessions(sessions, tasks.idleSessionIds);
   const tabs = withExecutionReviewAttention(flow.view, withSessionAttention([planningTab, ...optional(tasks.specTab), ...optional(tasks.tab), ...optional(review.tab), ...optional(qa.tab), ...optional(manualTest.tab), ...optional(regression.tab), ...optional(publication.tab), details], attention, settledStageTabIds({ hasSpec: tasks.specTab !== null, hasSet: tasks.hasSet, tasksDone: tasks.tab?.state === "done", regressionDecided: regression.settled, sessions })));
   const current = initialTabId({ tabs, regressionOpen: regression.open, qaOpen: qa.open, reviewOpen: review.open, hasSet: tasks.hasSet, activeTabIds: activeSessionTabIds(sessions) });
   return (
     <SessionDialogScope scope={{ projectId: detail.task.projectId, taskId: detail.task.id }} sessions={sessions} reader={!operate}>
-      <StageTabs tabs={tabs} current={current} canAct={claimed} />
+      <StageTabs tabs={tabs} current={current} canAct={claimed} {...limits} />
     </SessionDialogScope>
   );
 }

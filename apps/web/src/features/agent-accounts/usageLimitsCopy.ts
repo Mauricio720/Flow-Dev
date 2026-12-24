@@ -1,9 +1,9 @@
-import type { ExtraUsage, UsageWindow } from "@/lib/agentAccounts/usageLimitsContract";
-import { dayMonth, formatResetsAt } from "@/lib/agentAccounts/usageLimitsTime";
-import { formatPercent, windowSummary } from "@/lib/agentAccounts/usageLimitsText";
+import type { ExtraUsage } from "@/lib/agentAccounts/usageLimitsContract";
+import { dayMonth } from "@/lib/agentAccounts/usageLimitsTime";
+import { formatPercent } from "@/lib/agentAccounts/usageLimitsText";
 
 export { formatFailure, formatReadAt, formatResetsAt } from "@/lib/agentAccounts/usageLimitsTime";
-export { formatPercent, spokenWindow, usageStatusNote } from "@/lib/agentAccounts/usageLimitsText";
+export { formatPercent, spokenWindow, usageStatusNote, windowLine } from "@/lib/agentAccounts/usageLimitsText";
 
 export const USAGE_WINDOWS_LABEL = "Janelas de limite";
 export const DEFAULT_LOGIN_TITLE = "Login padrão desta máquina";
@@ -15,11 +15,6 @@ const DECIMAL_BASE = 10;
 
 type ClaudeExtra = Extract<ExtraUsage, { provider: "claude" }>;
 type CodexExtra = Extract<ExtraUsage, { provider: "codex" }>;
-
-export function windowLine(window: UsageWindow, now: Date) {
-  const reset = formatResetsAt(window.resetsAt, now);
-  return reset ? `${windowSummary(window)} · reinicia ${reset}` : windowSummary(window);
-}
 
 function moneyText(minorUnits: number, decimals: number) {
   const format = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });

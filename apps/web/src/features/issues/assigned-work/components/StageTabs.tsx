@@ -8,11 +8,11 @@ import { StageSubTabs } from "./StageSubTabs";
 import { StageTabList, stageTabDomId } from "./StageTabList";
 
 export type StageFocus = { id: string; nonce: number };
-type Props = { tabs: StageTab[]; current: string; canAct: boolean; summary?: ReactNode; headerAction?: ReactNode; focus?: StageFocus | null };
+type Props = { tabs: StageTab[]; current: string; canAct: boolean; banner?: ReactNode; summary?: ReactNode; headerAction?: ReactNode; focus?: StageFocus | null };
 
 const PANEL_ID = "stage-tab-panel";
 
-export function StageTabs({ tabs, current, canAct, summary = null, headerAction = null, focus = null }: Props) {
+export function StageTabs({ tabs, current, canAct, banner = null, summary = null, headerAction = null, focus = null }: Props) {
   const [wantedId, pickTab] = useFlowPick(current);
   const [seenFocus, setSeenFocus] = useState(focus?.nonce ?? 0);
   if (focus && focus.nonce !== seenFocus) {
@@ -23,7 +23,7 @@ export function StageTabs({ tabs, current, canAct, summary = null, headerAction 
   if (!active) return null;
   return (
     <div className="space-y-3">
-      <div data-testid="stage-fixed-area" className="sticky top-0 z-20 space-y-2 bg-ground py-2"><div className="flex items-start gap-2"><div className="min-w-0 flex-1"><StageTabList tabs={tabs} activeId={active.id} panelId={PANEL_ID} canAct={canAct} onPick={pickTab} /></div>{headerAction}</div><StageBar key={active.id} bar={active.bar} /></div>
+      <div data-testid="stage-fixed-area" className="sticky top-0 z-20 space-y-2 bg-ground py-2">{banner}<div className="flex items-start gap-2"><div className="min-w-0 flex-1"><StageTabList tabs={tabs} activeId={active.id} panelId={PANEL_ID} canAct={canAct} onPick={pickTab} /></div>{headerAction}</div><StageBar key={active.id} bar={active.bar} /></div>
       {summary}
       <div id={PANEL_ID} role="tabpanel" aria-labelledby={stageTabDomId(active.id)} className="row-strike" key={active.id}>{active.subTabs ? <StageSubTabs {...active.subTabs} /> : active.panel}</div>
     </div>

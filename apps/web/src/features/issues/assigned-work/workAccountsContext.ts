@@ -2,8 +2,11 @@
 
 import { createContext, useContext } from "react";
 import type { WorkAccountsState } from "./hooks/useWorkAccounts";
+import type { WorkAccountLimits } from "./workAccountsContract";
 
-export const WorkAccountsContext = createContext<WorkAccountsState | null>(null);
+export type WorkAccountsView = WorkAccountsState & { limits: WorkAccountLimits | null };
+
+export const WorkAccountsContext = createContext<WorkAccountsView | null>(null);
 
 export function useWorkAccountsContext() {
   return useContext(WorkAccountsContext);
