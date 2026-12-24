@@ -6,6 +6,7 @@ import { UsageLimitsController } from "../src/controllers/usageLimitsController"
 import { DrizzleAgentAccountDao } from "../src/infra/database/dao/agent-accounts/drizzleAgentAccountDao";
 import { DrizzleTaskAgentAccountDao } from "../src/infra/database/dao/agent-accounts/drizzleTaskAgentAccountDao";
 import { DrizzleSessionHostDao } from "../src/infra/database/dao/terminal/drizzleSessionHostDao";
+import { DrizzleTerminalSessionDao } from "../src/infra/database/dao/terminal/drizzleTerminalSessionDao";
 import { DrizzleUsageLimitsDao } from "../src/infra/database/dao/usage-limits/drizzleUsageLimitsDao";
 import { createAgentAccountsRouter } from "../src/routers/agentAccounts";
 import { createWorkAccountsRouter } from "../src/routers/workAccounts";
@@ -24,7 +25,7 @@ export async function limitsWorld() {
   const choices = new DrizzleTaskAgentAccountDao(setup.database);
   const hosts = new DrizzleSessionHostDao(setup.database);
   const authorization = { requireOperate: async ({ actorId }: { actorId: string }) => { if (actorId !== setup.ownerId) throw new AssignedIssueError("operator_required"); } } as never;
-  const service = new UsageLimitsService({ limits, accounts, choices, hosts, authorization, hostId: HOST });
+  const service = new UsageLimitsService({ limits, accounts, choices, hosts, sessions: new DrizzleTerminalSessionDao(setup.database), authorization, hostId: HOST });
   const controller = new UsageLimitsController(service);
   const principal = (userId: string) => ({ principal: { userId, sessionId: setup.sessionId }, requestId: "usage-limits" });
   const owner = createAgentAccountsRouter(undefined, controller).createCaller(principal(setup.ownerId));

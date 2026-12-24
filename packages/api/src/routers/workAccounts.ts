@@ -1,6 +1,6 @@
 import { WorkAccountController } from "../controllers/workAccountController";
 import { mapAgentAccountError } from "../controllers/agentAccountErrorMapper";
-import { workAccountGetInputSchema, workAccountSetInputSchema } from "../schemas/workAccounts";
+import { workAccountGetInputSchema, workAccountSessionLimitsInputSchema, workAccountSetInputSchema } from "../schemas/workAccounts";
 import { protectedProcedure, router } from "../trpc";
 import { createProductionWorkAccountController } from "../infra/agentAccountComposition";
 import type { UsageLimitsController } from "../controllers/usageLimitsController";
@@ -14,6 +14,7 @@ export function createWorkAccountsRouter(controller?: WorkAccountController | ((
   return router({
     get: protectedProcedure.input(workAccountGetInputSchema).query(({ ctx, input }) => getController().get(ctx.principal, input).catch(mapAgentAccountError)),
     limits: protectedProcedure.input(workAccountGetInputSchema).query(({ ctx, input }) => getLimits().forWork(ctx.principal, input).catch(mapAgentAccountError)),
+    sessionLimits: protectedProcedure.input(workAccountSessionLimitsInputSchema).query(({ ctx, input }) => getLimits().forSession(ctx.principal, input).catch(mapAgentAccountError)),
     set: protectedProcedure.input(workAccountSetInputSchema).mutation(({ ctx, input }) => getController().set(ctx.principal, input).catch(mapAgentAccountError)),
   });
 }
