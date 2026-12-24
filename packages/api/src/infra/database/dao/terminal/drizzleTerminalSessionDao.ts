@@ -3,7 +3,7 @@ import { FINAL_SESSION_STATUSES } from "../../../../application/terminal/termina
 import { NO_ATTACHMENT_LINKS, type SessionAttachmentLinks } from "../../../../application/database/dao/terminalAttachmentLinks";
 import type { CreateTerminalSessionInput, CreatedTerminalSession, TerminalSessionDao } from "../../../../application/database/dao/terminalSessionDao";
 import type { Database } from "../../client";
-import { taskTerminalSessions } from "../../schema";
+import { taskReviewCycles, taskTerminalSessions } from "../../schema";
 import { isUsageLimitNote } from "../../../../application/services/terminal/usageLimitNote";
 import { linkAttachments, releaseAttachments } from "./terminalAttachmentLinks";
 import { readLastOpened } from "./terminalLastOpened";
@@ -60,8 +60,10 @@ export class DrizzleTerminalSessionDao implements TerminalSessionDao {
   async markLaunchFailed(sessionId: string, reason: string) {
     const failed = await this.database.transaction(async (tx) => {
       const database = tx as unknown as Database;
-      const [row] = await database.update(taskTerminalSessions).set({ launchFailedAt: new Date(), launchError: reason, status: LAUNCH_FAILED_STATUS }).where(eq(taskTerminalSessions.id, sessionId)).returning({ taskId: taskTerminalSessions.taskId, projectId: taskTerminalSessions.projectId, launchError: taskTerminalSessions.launchError });
+      const [row] = await database.update(taskTerminalSessions).set({ launchFailedAt: new Date(), launchError: reason, status: LAUNCH_FAILED_STATUS }).where(eq(taskTerminalSessions.id, sessionId)).returning({ taskId: taskTerminalSessions.taskId, projectId: taskTerminalSessions.projectId, launchError: taskTerminalSessions.launchError, reviewCycleId: taskTerminalSessions.reviewCycleId });
       await releaseAttachments(database, sessionId);
+      const [cycle] = row?.reviewCycleId ? await database.select({ kind: taskReviewCycles.kind }).from(taskReviewCycles).where(eq(taskReviewCycles.id, row.reviewCycleId)).limit(1) : [];
+      if (cycle?.kind === "regression") return null;
       return row;
     });
     if (failed) await this.notifications?.record({ code: isUsageLimitNote(reason) ? "EV-20" : "EV-13", projectId: failed.projectId, taskId: failed.taskId, occurrence: sessionId, refs: { sessionId }, ...(failed.launchError ? { detail: { kind: "text", text: failed.launchError } } : {}) });

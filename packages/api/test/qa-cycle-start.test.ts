@@ -10,6 +10,8 @@ import { EXECUTOR, seedCycle } from "./qa-cycle-start-support";
 
 afterEach(async () => { await closeTaskFixture(); await cleanupTerminalFolders(); });
 
+const APPROVED_REGRESSION = { state: "approved", code: "current" } as const;
+
 describe("QA cycle start service", () => {
   it("closes the gate for a newer review while retaining the previous QA", async () => {
     const world = await qaCycleWorld();
@@ -85,11 +87,11 @@ describe("QA cycle start service", () => {
     const world = await qaCycleWorld();
     const review = await seedCycle({ world, state: "accepted" });
     const latestReview = await new DrizzleReviewCycleDao(world.setup.database).findLatest(world.setup.taskId);
-    const before = publicationBlockReason({ hasIssue: true, workClosed: false, publishing: false, sessionBusy: false, latestCycle: latestReview });
+    const before = publicationBlockReason({ hasIssue: true, workClosed: false, publishing: false, sessionBusy: false, executionReview: null, regression: APPROVED_REGRESSION, latestCycle: latestReview });
     const qa = await seedCycle({ world, kind: "qa" });
     await world.setup.database.update(taskReviewCycles).set({ state: "failed" }).where(eq(taskReviewCycles.id, qa.id));
     const afterReview = await new DrizzleReviewCycleDao(world.setup.database).findLatest(world.setup.taskId);
-    const after = publicationBlockReason({ hasIssue: true, workClosed: false, publishing: false, sessionBusy: false, latestCycle: afterReview });
+    const after = publicationBlockReason({ hasIssue: true, workClosed: false, publishing: false, sessionBusy: false, executionReview: null, regression: APPROVED_REGRESSION, latestCycle: afterReview });
     expect([latestReview?.id, afterReview?.id, before, after]).toEqual([review.id, review.id, null, null]);
   });
 });

@@ -10,7 +10,7 @@ afterEach(closeTaskFixture);
 describe("0066 manual test guides migration", () => {
   it("keeps current purposes, constrains active generations, and rolls back cleanly", async () => {
     const { setup, decisionId } = await world();
-    for (const purpose of SESSION_PURPOSES.filter((candidate) => candidate !== "execution_review")) {
+    for (const purpose of SESSION_PURPOSES.filter((candidate) => !["execution_review", "regression", "regression_execute"].includes(candidate))) {
       const [session] = await setup.database.insert(taskTerminalSessions).values(sessionValues(setup, decisionId, { purpose })).returning();
       expect(session!.purpose).toBe(purpose);
     }

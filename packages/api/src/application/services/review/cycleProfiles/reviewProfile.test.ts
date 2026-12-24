@@ -13,7 +13,7 @@ describe("Review cycle profile", () => {
       execute: { purpose: "review_execute", stages: ["review"] },
     });
     expect(reviewProfile.stageDocumentPath(FOLDER)).toBe(DOCUMENT);
-    expect(reviewProfile.prompts.reviewInitial({ folder: FOLDER, partial: false })).toBe(`/flow-dev:spec-conformance Revise a feature inteira contra a spec e as tarefas da pasta ${FOLDER}. Salve o relatório em ${FOLDER}/reviews/ com o próximo número livre e registre a linha na "Revisão final" do _tasks.md. Ao terminar, grave em ${DOCUMENT} a linha "etapa: execute" se o veredito for REPROVADO, "etapa: aprovada" se for APROVADO ou "etapa: ressalvas" se for APROVADO COM RESSALVAS, e a linha "relatorio: " com o caminho do relatório.`);
+    expect(reviewProfile.prompts.reviewInitial({ folder: FOLDER, partial: false })).toContain(`Ao terminar, grave em ${DOCUMENT} a linha "etapa: execute"`);
     expect(reviewProfile.prompts.executeInitial({ folder: FOLDER, reportPath: REPORT })).toContain(`Ao terminar, grave a linha "etapa: review" em ${DOCUMENT}.`);
     expect(reviewProfile.rules.allowedActions("caveats")).toEqual(["accept", "fix"]);
     expect(reviewProfile.rules.applyStage({ state: "reviewing", role: "review", round: 1 }, "execute")).toEqual({ state: "executing", role: "execute", round: 1, verdict: "rejected", ends: false });

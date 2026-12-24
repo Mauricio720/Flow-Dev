@@ -1,5 +1,5 @@
 import { fieldErrorsOf } from "@/lib/tasks/taskFailure";
-import { QA_ACTIVE_MESSAGE, QA_CHANGED_MESSAGE, QA_GATE_CLOSED_MESSAGE, QA_REVIEW_ACTIVE_MESSAGE } from "./qaCopy";
+import { QA_ACTIVE_MESSAGE, QA_CHANGED_MESSAGE, QA_GATE_CLOSED_MESSAGE, QA_REGRESSION_ACTIVE_MESSAGE, QA_REVIEW_ACTIVE_MESSAGE } from "./qaCopy";
 import { reviewReasonOf } from "./reviewFailure";
 
 const QA_CHANGED_REASON = "qa_cycle_changed";
@@ -9,6 +9,7 @@ const REASON_MESSAGE = new Map([
   ["qa_cycle_active", QA_ACTIVE_MESSAGE],
   ["review_cycle_active", QA_REVIEW_ACTIVE_MESSAGE],
   ["qa_gate_closed", QA_GATE_CLOSED_MESSAGE],
+  ["regression_cycle_active", QA_REGRESSION_ACTIVE_MESSAGE],
 ]);
 
 export function qaSessionsOpenCount(error: unknown): number | null {

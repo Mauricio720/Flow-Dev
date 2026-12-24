@@ -19,3 +19,9 @@ it("does not pass Node instrumentation preloads to Git or change the parent envi
   expect(options.env).toMatchObject({ PATH: process.env.PATH, GIT_TERMINAL_PROMPT: "0", GIT_OPTIONAL_LOCKS: "0" });
   expect(process.env.LD_PRELOAD).toBe(preload);
 });
+
+it("passes an optional Git index path without changing the default environment options", async () => {
+  executeGit.mockImplementation((_file, _args, _options, callback) => callback(null, "tree\n"));
+  await runGit("/work/shop", ["write-tree"], undefined, { GIT_INDEX_FILE: "/tmp/temporary-index" });
+  expect(executeGit.mock.lastCall?.[2].env).toMatchObject({ GIT_INDEX_FILE: "/tmp/temporary-index", GIT_OPTIONAL_LOCKS: "0" });
+});

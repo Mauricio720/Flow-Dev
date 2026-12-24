@@ -6,6 +6,8 @@ import type { TaskSet } from "../tasks-set/taskSetTypes";
 import { TaskError } from "../tasks/taskErrors";
 import { taskErrorMessage } from "../tasks/taskErrorMessage";
 import type { FixType } from "./reviewFixChoices";
+import type { ReviewCycleKind } from "./reviewCycleTypes";
+import { activeCycleError } from "./qaStartChecks";
 
 export type ReviewStartChecksDeps = { guard: Pick<TerminalOpenGuard, "assertTools">; agents: ReadonlySet<SessionAgent>; catalog: Pick<SessionCatalogStatus, "codexStatus">; taskId: string };
 
@@ -21,8 +23,8 @@ export function requireCompleteTasks(set: TaskSet, partial: boolean) {
 
 export function requireNoActiveCycle(cycle: unknown) {
   if (!cycle) return;
-  const kind = typeof cycle === "object" && cycle !== null && "kind" in cycle ? cycle.kind : "review";
-  throw new TaskError(kind === "qa" ? "qa_cycle_active" : "review_cycle_active");
+  const kind = typeof cycle === "object" && cycle !== null && "kind" in cycle ? (cycle.kind as ReviewCycleKind) : "review";
+  throw activeCycleError(kind);
 }
 
 export function requireNoExecutionReview(review: unknown) {

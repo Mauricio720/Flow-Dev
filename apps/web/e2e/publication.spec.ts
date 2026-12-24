@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { addPublishedWorktree, commitBase, createGitRepository } from "./fixtures/gitRepository";
 import { PUBLICATION_SESSION_TEXT, PUBLISHED_COMMIT, PUBLISHED_PULL_NUMBER, publicationScript } from "./fixtures/publicationScripts";
+import { seedApprovedRegression } from "./fixtures/regressionCycleSeed";
 import { seedAcceptedReviewCycle } from "./fixtures/reviewCycleSeed";
 import { writeSessionScript } from "./fixtures/sessionScript";
 import { expectStageBarInViewport, stageBar, stageTab } from "./fixtures/stageBar";
@@ -27,6 +28,7 @@ test("V-12 the operator publishes the approved work, sees the PR and removes the
   const worktree = await addPublishedWorktree(clone, ISSUE_NUMBER);
   const work = await workSeed.approvedWork(project, operator, { worktree: "worktree", issueNumber: ISSUE_NUMBER });
   await seedAcceptedReviewCycle(db, { taskId: work.taskId, projectId: project.id }, operator);
+  await seedApprovedRegression(db, { work: { taskId: work.taskId, projectId: project.id }, operator, folder: worktree.path });
   await writeSessionScript(worktree.path, publicationScript(project.repository));
   await signInAs(page, operator);
   await linkClone(page, project.id, clone.path);

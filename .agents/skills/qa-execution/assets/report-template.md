@@ -93,7 +93,7 @@ Status legend: `Pending | Pass | Fixed | Skipped | Blocked (needs human verify) 
 
 <!-- Written LAST, after the exit gate. -->
 
-- **Exit gate (full automated suite):** <command + result, verbatim>
+- **Exit gate (full automated suite):** <command + result, verbatim; if the request reserves the full suite for another stage, the narrower tests run and the stage that owns the full suite>
 - **Issues by user impact:** Blocks-Completion <N> · Data-Loss <N> · Trust-Damage <N> · Friction <N> · Cosmetic <N>
 - **Coverage:** <journeys walked / in scope; skips disclosed>
 - **Verdict:** <ready | not ready | ready with blocked items> — <one actionable sentence>

@@ -48,7 +48,7 @@ export const ROUTE_SWITCH_SCRIPT: SessionScriptStep[] = [
 export const WORKTREE_SESSION_TEXT = "Trabalhando no worktree da Issue.";
 export const WORKTREE_SCRIPT: SessionScriptStep[] = [{ kind: "text", text: WORKTREE_SESSION_TEXT }, { kind: "end_turn" }];
 
-export type ScriptPurpose = "route" | "review" | "execution_review" | "review_execute" | "qa" | "qa_execute" | "manual_test";
+export type ScriptPurpose = "route" | "review" | "execution_review" | "review_execute" | "qa" | "qa_execute" | "regression" | "regression_execute" | "manual_test";
 
 export async function writeSessionScript(clonePath: string, steps: SessionScriptStep[], purpose?: ScriptPurpose) {
   await mkdir(sessionScriptDirectory, { recursive: true });

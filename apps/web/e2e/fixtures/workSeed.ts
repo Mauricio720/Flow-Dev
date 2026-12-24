@@ -3,6 +3,7 @@ import type { Sql } from "postgres";
 import type { SeededProject, SeededUser } from "./seed";
 import { FAKE_BOARD, IN_PROGRESS_OPTION_ID, boardItemIdFor } from "../fakeGithub/fakeBoard";
 import { issueContentHash } from "./repositoryCredential";
+import { retryOnDeadlock } from "./retryOnDeadlock";
 import { seedTaskSetFiles, type SeededFile } from "./taskSetSeed";
 
 const ISSUE_TITLE = "Trocar Entar por Entrar";
@@ -62,7 +63,7 @@ export class WorkSeed {
   }
 
   async cleanup() {
-    for (const taskId of this.taskIds) await this.purge(taskId);
+    for (const taskId of this.taskIds) await retryOnDeadlock(() => this.purge(taskId));
   }
 
   private async purge(taskId: string) {

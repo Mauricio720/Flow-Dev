@@ -9,10 +9,9 @@ import { isActiveSession } from "../../terminal/terminalSessionStatus";
 import { DEFAULT_SESSION_CHOICE, type AgentChoice, type SessionAgent } from "../../terminal/sessionAgentCatalog";
 import type { SessionCatalogStatus } from "../terminal/sessionServiceStatus";
 import type { TerminalOpenGuard } from "../terminal/terminalOpenGuard";
-import { repositoryOf } from "../projects/localCheckoutService";
 import { TaskError } from "../tasks/taskErrors";
 import { requireReviewChoices } from "./reviewStartChecks";
-import { qaGateReason, requireNoCycle, requireSessionConfirmation } from "./qaStartChecks";
+import { qaGateReason, requireNoCycle, requireSessionConfirmation, requireStageCheckout } from "./qaStartChecks";
 import { resolveQaBase, type QaBase } from "./qaStartBase";
 import type { ReviewPlanningSource } from "./reviewStartTarget";
 import { allowedQaActions } from "./reviewCycleRules";
@@ -46,7 +45,7 @@ export class QaCycleService {
     const base = await resolveQaBase(this.deps, input.taskId);
     requireSessionConfirmation(sessions.filter((session) => isActiveSession(session.status)).length, input.confirmOpenSessions);
     await this.validateChoices(input);
-    await this.requireCheckout(input);
+    await requireStageCheckout(this.deps, input);
     return this.create(input, base);
   }
 
@@ -68,14 +67,6 @@ export class QaCycleService {
   private async needsAnswer(sessionId: string | null) {
     if (!sessionId || !this.deps.worker) return false;
     return (await this.deps.worker.sessionTurn(sessionId))?.pending ?? false;
-  }
-
-  private async requireCheckout(input: QaStartInput) {
-    await this.deps.guard.assertServiceRunning();
-    const project = await this.deps.projects.findById(input.projectId);
-    if (!project) throw new TaskError("project_unavailable");
-    await this.deps.guard.requireCheckout({ userId: input.actorId, projectId: input.projectId, repository: repositoryOf(project) });
-    await this.deps.guard.assertSkills();
   }
 
   private async create(input: QaStartInput, base: QaBase) {

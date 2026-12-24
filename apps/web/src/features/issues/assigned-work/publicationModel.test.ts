@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { blockedOf, openedOf, publicationOf, stageOf, worktreeOf } from "@/test/publication";
 import { blockReasonText, referenceText } from "./publicationCopy";
-import { publicationTabState, removeBlockText, visibleActions } from "./publicationModel";
+import { publicationTabState, publishBlockText, removeBlockText, visibleActions } from "./publicationModel";
 
 describe("publicationTabState with an execution review", () => {
   it("stays pending, not waiting for you, while the execution review has not finished", () => {
@@ -55,5 +55,17 @@ describe("publication texts", () => {
   it("says whether the PR closes the Issue", () => {
     expect(referenceText("closes", 42)).toBe("Fecha a Issue #42");
     expect(referenceText("refs", 42)).toBe("Mantém a Issue #42 aberta");
+  });
+});
+
+describe("publication blocked by the Regression", () => {
+  it.each([
+    ["regression_pending", "Publique depois da Regressão aprovada ou aceita"],
+    ["regression_stale", "O código mudou depois da Regressão. Rode de novo ou aceite as mudanças."],
+    ["regression_unknown", "Não foi possível conferir se o código mudou"],
+  ] as const)("V-09c explains %s with the spec text", (reason, text) => {
+    const stage = stageOf({ available: false, blockReason: reason });
+    expect(blockReasonText(reason)).toBe(text);
+    expect(publishBlockText(stage)).toBe(text);
   });
 });

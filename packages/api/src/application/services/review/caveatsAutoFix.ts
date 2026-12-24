@@ -3,6 +3,7 @@ import type { ReviewCycleRecord } from "../../database/dao/reviewCycleDao";
 
 const CAVEATS_STATE = "caveats";
 const QA_KIND = "qa";
+const REGRESSION_KIND = "regression";
 const ONLY_CURRENT_ROUND = 1;
 // Lê o campo "lotes" do frontmatter do relatório de revisão: um número inteiro na própria linha.
 const BATCH_COUNT_LINE = /^lotes:\s*(\d+)\s*$/m;
@@ -19,6 +20,7 @@ export class CaveatsAutoFix {
 
   async request(input: CaveatsAutoFixInput): Promise<boolean> {
     const { cycle, report, at } = input;
+    if (cycle.kind === REGRESSION_KIND) return false;
     if (cycle.state !== CAVEATS_STATE) return false;
     if (cycle.kind !== QA_KIND && !reportHasFixBatches(report)) return false;
     if ((await this.dao.caveatRounds(cycle.id)) > ONLY_CURRENT_ROUND) return false;

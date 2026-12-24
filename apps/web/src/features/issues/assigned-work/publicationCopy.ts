@@ -34,6 +34,9 @@ const BLOCK_REASON_TEXT: Record<PublicationBlockReason, string> = {
   session_busy: "Há uma sessão trabalhando agora",
   review_not_approved: "Publique depois de uma revisão aprovada",
   execution_review_pending: "Publique depois da revisão da execução aprovada ou das pendências aceitas.",
+  regression_pending: "Publique depois da Regressão aprovada ou aceita",
+  regression_stale: "O código mudou depois da Regressão. Rode de novo ou aceite as mudanças.",
+  regression_unknown: "Não foi possível conferir se o código mudou",
   no_issue: "A publicação exige uma Issue associada ao trabalho",
 };
 

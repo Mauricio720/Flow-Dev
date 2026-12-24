@@ -8,27 +8,22 @@ import { usePublicationTab } from "../hooks/usePublicationTab";
 import { planningLifecycle } from "../planningModel";
 import { withOperatorPermissions } from "../planningPermissions";
 import { useDetailsTab } from "../hooks/useDetailsTab";
-import { useReadOnAcceptance } from "../hooks/useReadOnAcceptance";
+import { useCycleStageTabs } from "../hooks/useCycleStageTabs";
 import { useManualTestTab } from "../hooks/useManualTestTab";
-import { useQaStageTab } from "../hooks/useQaStageTab";
-import { useAgentCatalog } from "../hooks/useAgentCatalog";
-import { useExecutionFlow } from "../hooks/useExecutionFlow";
-import { useReviewTab } from "../hooks/useReviewTab";
 import { withExecutionReviewAttention } from "../executionReviewModel";
-import { directReviewAvailable } from "../reviewModel";
 import { useTasksTab } from "../hooks/useTasksTab";
 import { withoutIdleSessions } from "../idleTaskSessions";
 import { activeSessionTabIds, settledStageTabIds, withSessionAttention } from "../sessionStageModel";
-import { PLANNING_TAB_ID, QA_TAB_ID, REVIEW_TAB_ID, SPEC_TAB_ID, TASKS_TAB_ID, type StageTab } from "../stageTabs";
+import { PLANNING_TAB_ID, QA_TAB_ID, REGRESSION_TAB_ID, REVIEW_TAB_ID, SPEC_TAB_ID, TASKS_TAB_ID, type StageTab } from "../stageTabs";
 import { workStarted } from "../workStarted";
-import { sessionActivityKeyOf } from "../sessionActivityKey";
 import { SessionDialogScope } from "./SessionDialogScope";
 import { StageTabs } from "./StageTabs";
 
-type InitialTab = { tabs: StageTab[]; qaOpen: boolean; reviewOpen: boolean; hasSet: boolean; activeTabIds: readonly string[] };
+type InitialTab = { tabs: StageTab[]; regressionOpen: boolean; qaOpen: boolean; reviewOpen: boolean; hasSet: boolean; activeTabIds: readonly string[] };
 
-function initialTabId({ tabs, qaOpen, reviewOpen, hasSet, activeTabIds }: InitialTab) {
+function initialTabId({ tabs, regressionOpen, qaOpen, reviewOpen, hasSet, activeTabIds }: InitialTab) {
   const present = new Set(tabs.map((tab) => tab.id));
+  if (regressionOpen) return REGRESSION_TAB_ID;
   if (qaOpen) return QA_TAB_ID;
   if (reviewOpen) return REVIEW_TAB_ID;
   const active = activeTabIds.find((id) => present.has(id));
@@ -50,20 +45,14 @@ export function OperatorStages({ project, snapshot, refresh, onFailure }: Props)
   const lifecycle = planningLifecycle(detail.planning);
   const planningTab = usePlanningTab({ detail, actions: operate ? planning : null, started: workStarted(snapshot), onRefresh: () => void refresh() });
   const tasks = useTasksTab({ detail, approved: lifecycle === "approved", reader: !operate, refresh });
-  const flow = useExecutionFlow(detail);
-  const reviewEnabled = !flow.pending && !flow.newFlow && (tasks.readable || directReviewAvailable(detail));
-  const review = useReviewTab({ detail, enabled: reviewEnabled, reader: !operate, refresh });
-  const qaEnabled = flow.newFlow || reviewEnabled;
-  const newFlowAgents = useAgentCatalog({ projectId: detail.task.projectId, taskId: detail.task.id }, flow.newFlow && operate);
-  const qa = useQaStageTab({ detail, enabled: qaEnabled, reviewApproved: flow.newFlow ? flow.finished : review.approved, reviewKey: flow.newFlow ? flow.stateKey : review.stateKey, agents: flow.newFlow ? newFlowAgents : review.agents, reader: !operate, refresh });
+  const { flow, review, qa, regression } = useCycleStageTabs({ detail, tasksReadable: tasks.readable, reader: !operate, refresh, readPublication: publication.read });
   const manualTest = useManualTestTab({ detail, enabled: lifecycle === "approved", reader: !operate, refresh });
   const details = useDetailsTab({ snapshot, projectId: project.id });
-  useReadOnAcceptance(review.accepted || flow.finished, publication.read, sessionActivityKeyOf(detail));
   if (planningTab === null) return <StageTabs tabs={[details]} current={details.id} canAct={claimed} />;
   const { sessions } = manualTest;
   const attention = withoutIdleSessions(sessions, tasks.idleSessionIds);
-  const tabs = withExecutionReviewAttention(flow.view, withSessionAttention([planningTab, ...optional(tasks.specTab), ...optional(tasks.tab), ...optional(review.tab), ...optional(qa.tab), ...optional(manualTest.tab), ...optional(publication.tab), details], attention, settledStageTabIds({ hasSpec: tasks.specTab !== null, hasSet: tasks.hasSet, tasksDone: tasks.tab?.state === "done", sessions })));
-  const current = initialTabId({ tabs, qaOpen: qa.open, reviewOpen: review.open, hasSet: tasks.hasSet, activeTabIds: activeSessionTabIds(sessions) });
+  const tabs = withExecutionReviewAttention(flow.view, withSessionAttention([planningTab, ...optional(tasks.specTab), ...optional(tasks.tab), ...optional(review.tab), ...optional(qa.tab), ...optional(manualTest.tab), ...optional(regression.tab), ...optional(publication.tab), details], attention, settledStageTabIds({ hasSpec: tasks.specTab !== null, hasSet: tasks.hasSet, tasksDone: tasks.tab?.state === "done", regressionDecided: regression.settled, sessions })));
+  const current = initialTabId({ tabs, regressionOpen: regression.open, qaOpen: qa.open, reviewOpen: review.open, hasSet: tasks.hasSet, activeTabIds: activeSessionTabIds(sessions) });
   return (
     <SessionDialogScope scope={{ projectId: detail.task.projectId, taskId: detail.task.id }} sessions={sessions} reader={!operate}>
       <StageTabs tabs={tabs} current={current} canAct={claimed} />

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { RefusalReason } from "./executionReviewBlock";
 import { fixRequestPrompt, refusalPrompt, reviewRequestPrompt } from "./executionReviewPrompts";
+import { FEATURE_TESTS_RULE } from "../terminal/featureTestsRule";
 
 const REPORT_PATH = "docs/specs/login-sem-senha/revisao.md";
 const request = (round: number) => reviewRequestPrompt({ criteriaPath: "docs/specs/login-sem-senha/criterios.md", criteriaVersion: 3, criteriaContent: "CA-01 entra sem senha", round, reportPath: REPORT_PATH });
@@ -12,11 +13,13 @@ describe("execution review prompts", () => {
     expect(prompt).toContain("CA-01 entra sem senha");
     for (const limit of ["não confira regras do projeto", "não corrija", "não altere os critérios"]) expect(prompt).toContain(limit);
     expect(prompt).toContain("```flow-dev-revisao-da-execucao\narquivo: docs/specs/login-sem-senha/revisao.md\n```");
+    expect(prompt).toContain(FEATURE_TESTS_RULE);
     expect(prompt).not.toContain("Confira as correções da rodada anterior");
   });
 
   it("V-03b asks to check the previous corrections from round 2", () => {
     expect(request(2)).toContain(`Confira as correções da rodada anterior em \`${REPORT_PATH}\`.`);
+    expect(request(2)).toContain(FEATURE_TESTS_RULE);
   });
 
   it("V-03c asks for the fix without guidance", () => {
@@ -24,6 +27,7 @@ describe("execution review prompts", () => {
     expect(prompt).toContain("A revisão da rodada 2 marcou pendências em `docs/specs/login-sem-senha/revisao.md`");
     expect(prompt).toContain("sem alterar os critérios nem o relatório");
     expect(prompt).toContain("rode as verificações");
+    expect(prompt).toContain(FEATURE_TESTS_RULE);
     expect(prompt).not.toContain("Orientação da operadora");
   });
 
@@ -31,6 +35,7 @@ describe("execution review prompts", () => {
     const prompt = fixRequestPrompt({ round: 2, reportPath: REPORT_PATH, guidance: "use o dublê de e-mail dos testes" });
     expect(prompt.startsWith("Orientação da operadora:\nuse o dublê de e-mail dos testes\n\n")).toBe(true);
     expect(prompt).toContain("A revisão da rodada 2 marcou pendências");
+    expect(prompt).toContain(FEATURE_TESTS_RULE);
   });
 
   it("V-03e refuses with a distinct readable reason for each of the five cases", () => {

@@ -34,7 +34,7 @@ describe("OperatorStages QA tab", () => {
     reviewedWork(state);
     serveQa(null);
     await mountStages(withSessions([]));
-    expect(tabNames()).toEqual([`PlanejamentoConcluída`, "SpecConcluída", "TarefasConcluída", state === "approved" ? "RevisãoAguardando você" : "RevisãoConcluída", "QAPendente"]);
+    expect(tabNames()).toEqual([`PlanejamentoConcluída`, "SpecConcluída", "TarefasConcluída", state === "approved" ? "RevisãoAguardando você" : "RevisãoConcluída", "QAPendente", "RegressãoPendente"]);
   });
 
   it("V-10i keeps the tab and the previous QA when a new review is running, with the start closed", async () => {
@@ -78,7 +78,7 @@ describe("OperatorStages QA tab", () => {
     reviewGet.mockResolvedValue(reviewOf(cycleOf({ state: "accepted" }), { basis: null, tasks: { total: 0, completed: 0 } }));
     serveQa(null);
     await mountStages({ ...withSessions([direct]), planning: { ...withSessions([]).planning, routeSwitch: null } });
-    expect(tabNames()).toEqual(["PlanejamentoConcluída", "RevisãoConcluída", "QAPendente"]);
+    expect(tabNames()).toEqual(["PlanejamentoConcluída", "RevisãoConcluída", "QAPendente", "RegressãoPendente"]);
   });
 
   it.each([
@@ -94,13 +94,13 @@ describe("OperatorStages QA tab", () => {
     reviewedWork();
     serveQa(cycle);
     await mountStages(withSessions([]));
-    expect(tabNames()).toEqual([...TABS_BEFORE_QA, label]);
+    expect(tabNames()).toEqual([...TABS_BEFORE_QA, label, "RegressãoPendente"]);
   });
 
   it("V-10k tells a member that the operator is awaited", async () => {
     reviewedWork();
     serveQa(qaCycleOf({ state: "caveats" }));
     await mountStages(withSessions([]), false);
-    expect(tabNames()).toEqual([...TABS_BEFORE_QA, "QAAguardando a pessoa operadora"]);
+    expect(tabNames()).toEqual([...TABS_BEFORE_QA, "QAAguardando a pessoa operadora", "RegressãoPendente"]);
   });
 });

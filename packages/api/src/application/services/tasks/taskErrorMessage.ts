@@ -5,6 +5,11 @@ import { planMessage } from "../tasks-set/planErrorCatalog";
 import { WORK_CLOSED_MESSAGE, worktreeMessage } from "../worktrees/worktreeErrorCatalog";
 
 const DIRECT_REVIEWS_IN_EXECUTION_MESSAGE = "A rota direta revisa na própria execução.";
+const REGRESSION_BLOCK_MESSAGE: Record<string, string> = {
+  regression_pending: "Publique depois da Regressão aprovada ou aceita",
+  regression_stale: "O código mudou depois da Regressão. Rode de novo ou aceite as mudanças.",
+  regression_unknown: "Não foi possível conferir se o código mudou",
+};
 const EXECUTION_REVIEW_PENDING_MESSAGE = "Publique depois da revisão da execução aprovada ou das pendências aceitas.";
 
 export function taskErrorMessage(reason: TaskError["reason"], fieldErrors?: Record<string, string>) {
@@ -21,6 +26,9 @@ export function taskErrorMessage(reason: TaskError["reason"], fieldErrors?: Reco
   if (reason === "qa_cycle_active") return "Há um QA em andamento neste trabalho.";
   if (reason === "qa_cycle_changed") return "O QA mudou. Veja o estado atual.";
   if (reason === "qa_sessions_open") return `Há ${fieldErrors?.count ?? "0"} sessões abertas neste trabalho. O QA pode ver mudanças que elas ainda estão fazendo. Iniciar mesmo assim?`;
+  if (reason === "regression_gate_closed") return "A revisão deste trabalho não está aprovada.";
+  if (reason === "regression_cycle_active") return "Há uma Regressão em andamento neste trabalho.";
+  if (reason === "regression_cycle_changed") return "A Regressão mudou. Veja o estado atual.";
   if (reason === "publication_unavailable") return publicationBlockMessage(fieldErrors?.blockReason);
   if (reason === "publication_base_invalid") return fieldErrors?.baseBranch ?? "A base do PR é inválida.";
   if (reason === "publication_folder_busy") return "Há uma sessão ativa nesta pasta; encerre-a antes de publicar";
@@ -39,6 +47,7 @@ function publicationBlockMessage(reason?: string) {
   if (reason === "publishing") return "Já existe uma publicação em andamento neste trabalho.";
   if (reason === "session_busy") return "Encerre as sessões do trabalho antes de publicar.";
   if (reason === "execution_review_pending") return EXECUTION_REVIEW_PENDING_MESSAGE;
+  if (reason && REGRESSION_BLOCK_MESSAGE[reason]) return REGRESSION_BLOCK_MESSAGE[reason];
   if (reason === "no_issue") return "A publicação exige uma Issue associada ao trabalho.";
   return "A publicação exige uma revisão aprovada ou ressalvas aceitas.";
 }

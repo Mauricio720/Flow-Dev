@@ -6,8 +6,8 @@ const GIT_FIXED_ARGUMENTS = ["-c", "core.fsmonitor=false"];
 
 export type GitResult = { ok: true; stdout: string } | { ok: false; stderr: string; exitCode?: number };
 
-export function runGit(directory: string, args: string[], timeoutMs = GIT_TIMEOUT_MS): Promise<GitResult> {
-  const env: NodeJS.ProcessEnv = { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_OPTIONAL_LOCKS: "0" };
+export function runGit(directory: string, args: string[], timeoutMs = GIT_TIMEOUT_MS, extraEnv: Partial<NodeJS.ProcessEnv> = {}): Promise<GitResult> {
+  const env: NodeJS.ProcessEnv = { ...process.env, ...extraEnv, GIT_TERMINAL_PROMPT: "0", GIT_OPTIONAL_LOCKS: "0" };
   delete env.LD_PRELOAD;
   const options = { timeout: timeoutMs, maxBuffer: GIT_MAX_BUFFER_BYTES, shell: false, env };
   return new Promise((resolve) => {

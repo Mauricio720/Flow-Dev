@@ -11,6 +11,7 @@ import { sessionAccountChanged } from "./sessionAccountChanged";
 
 const OPEN_STATES = ["reviewing", "executing", "caveats", "failed"];
 const APPROVED_STATE = "approved";
+const ACCEPTED_STATE = "accepted";
 const FINAL_SESSION_STATES = ["ended", "launch_failed"];
 
 function cycleRecord(row: typeof taskReviewCycles.$inferSelect): ReviewCycleRecord {
@@ -21,19 +22,19 @@ export class DrizzleReviewCycleWorkerDao implements ReviewCycleWorkerDao {
   constructor(private readonly database: Database) {}
 
   async listForHost(hostId: string) {
-    const rows = await this.database.select().from(taskReviewCycles).where(and(eq(taskReviewCycles.hostId, hostId), or(inArray(taskReviewCycles.state, OPEN_STATES), and(eq(taskReviewCycles.state, APPROVED_STATE), isNotNull(taskReviewCycles.pendingAction))))).orderBy(asc(taskReviewCycles.startedAt));
+    const rows = await this.database.select().from(taskReviewCycles).where(and(eq(taskReviewCycles.hostId, hostId), or(inArray(taskReviewCycles.state, OPEN_STATES), and(inArray(taskReviewCycles.state, [APPROVED_STATE, ACCEPTED_STATE]), isNotNull(taskReviewCycles.pendingAction))))).orderBy(asc(taskReviewCycles.startedAt));
     return rows.map(cycleRecord);
   }
 
   async setSession(input: { cycleId: string; role: CycleStepRole; sessionId: string; stepStartedAt: Date }) {
-    const reviewRole = input.role === "review" || input.role === "qa_plan" || input.role === "qa";
+    const reviewRole = input.role === "review" || input.role === "qa_plan" || input.role === "qa" || input.role === "regression";
     const session = reviewRole ? { reviewSessionId: input.sessionId } : { executeSessionId: input.sessionId };
     const [row] = await this.database.update(taskReviewCycles).set({ ...session, stepStartedAt: input.stepStartedAt, updatedAt: input.stepStartedAt, revision: sql`${taskReviewCycles.revision} + 1` }).where(and(eq(taskReviewCycles.id, input.cycleId), isNull(reviewRole ? taskReviewCycles.reviewSessionId : taskReviewCycles.executeSessionId), isNull(taskReviewCycles.pendingAction), inArray(taskReviewCycles.state, OPEN_STATES))).returning();
     return row ? cycleRecord(row) : null;
   }
 
   async transition(input: Parameters<ReviewCycleWorkerDao["transition"]>[0]) {
-    const [row] = await this.database.update(taskReviewCycles).set({ state: input.next.state, stepRole: input.next.stepRole, round: input.next.round, stepStartedAt: input.next.stepStartedAt, endedBy: input.next.endedBy, endedAt: input.next.endedAt, failure: input.next.failure, stopReason: input.next.stopReason, attempt: input.next.attempt, reviewSessionId: input.next.reviewSessionId, executeSessionId: input.next.executeSessionId, pendingAction: null, pendingBy: null, pendingAt: null, updatedAt: input.next.endedAt ?? input.next.stepStartedAt ?? new Date(), revision: sql`${taskReviewCycles.revision} + 1` }).where(and(eq(taskReviewCycles.id, input.cycleId), eq(taskReviewCycles.revision, input.revision))).returning();
+    const [row] = await this.database.update(taskReviewCycles).set({ state: input.next.state, stepRole: input.next.stepRole, round: input.next.round, stepStartedAt: input.next.stepStartedAt, codeTree: input.next.codeTree, endedBy: input.next.endedBy, endedAt: input.next.endedAt, failure: input.next.failure, stopReason: input.next.stopReason, attempt: input.next.attempt, reviewSessionId: input.next.reviewSessionId, executeSessionId: input.next.executeSessionId, pendingAction: null, pendingBy: null, pendingAt: null, updatedAt: input.next.endedAt ?? input.next.stepStartedAt ?? new Date(), revision: sql`${taskReviewCycles.revision} + 1` }).where(and(eq(taskReviewCycles.id, input.cycleId), eq(taskReviewCycles.revision, input.revision))).returning();
     return row ? cycleRecord(row) : null;
   }
 

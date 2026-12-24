@@ -3,10 +3,12 @@ import { eq } from "drizzle-orm";
 import { taskReviewCycles, taskReviewRounds, taskTerminalSessions } from "../src/infra/database/schema";
 import { DrizzleReviewCycleDao } from "../src/infra/database/dao/review/drizzleReviewCycleDao";
 import { reviewOpenRequestKey } from "../src/application/services/review/reviewRequestKeys";
+import { qaExecutionPrompt } from "../src/application/services/review/cycleProfiles/qaPrompts";
 import { qaCycleWorld, qaCycleWorkerWorld } from "./qa-cycle-support";
 import { closeTaskFixture } from "./task-api-support";
 import { cleanupTerminalFolders } from "./terminal-support";
 import { cycle } from "./session-worker-support";
+import { REPORT_PATH, blockedScript, reach, seedCaveatsCycle } from "./qa-cycle-actions-support";
 
 afterEach(async () => { await closeTaskFixture(); await cleanupTerminalFolders(); });
 
@@ -63,7 +65,7 @@ describe("tasks.qa actions", () => {
     await cycle(world);
     const [retried] = await world.setup.database.select().from(taskReviewCycles).where(eq(taskReviewCycles.id, world.qaCycle.id));
     expect(retried).toMatchObject({ state: "reviewing", stepRole: "qa", round: 1, attempt: replace ? 2 : 1, pendingAction: null });
-    const prompt = `/flow-dev:qa-execution docs/qa Execute o ciclo de QA que você acabou de planejar. Suba o app conforme docs/qa/README.md e derrube-o ao terminar. Não corrija nada: pule o Passo 7 e registre cada achado no registro de bugs, porque outra sessão corrige. Faça o relatório começar, logo depois do título, com "## Resumo" e 2 a 5 frases em português simples sobre o que foi testado, o que funcionou e o que falhou; em seguida, inclua "## O que depende de você" com as verificações e decisões exclusivas da pessoa operadora, ou "Nada.". Salve o relatório em ${REPORT_PATH} e insira cada captura citada com a sintaxe de imagem do Markdown, com o caminho relativo ao relatório. Preserve os rótulos do modelo em cada documento de bug e insira cada captura na seção de evidências com sintaxe de imagem do Markdown e caminho relativo ao documento do bug. Verificações que só uma pessoa pode fazer, como contas reais de serviços externos, e decisões de produto vão em "O que depende de você" e não são bugs. Uma falha da suíte automatizada que também acontece na branch base é preexistente: cite-a no relatório e não a conte como bug. Em cada documento de bug, deixe os passos de reprodução e o resultado esperado que provam a correção. Ao terminar, grave em ${QA_STAGE} a linha "relatorio: " com o caminho do relatório e a etapa pelos bugs abertos desta rodada: "etapa: execute" se algum for Blocks-Completion, Data-Loss ou Trust-Damage, "etapa: ressalvas" se forem só Friction ou Cosmetic e "etapa: aprovada" se não houver bug aberto, mesmo com itens em "O que depende de você". Se não conseguir subir o app ou usar o browser, não continue: grave em ${QA_STAGE} a linha "etapa: bloqueada" e a linha "motivo: " com o que faltou, em uma frase.`;
+    const prompt = qaExecutionPrompt({ folder: "docs/specs/login", round: 1, date: new Date("2026-11-23T00:00:00Z") });
     if (replace) {
       const [session] = await world.setup.database.select().from(taskTerminalSessions).where(eq(taskTerminalSessions.id, retried!.reviewSessionId!));
       expect(session).toMatchObject({ purpose: "qa", requestKey: reviewOpenRequestKey({ cycleId: world.qaCycle.id, role: "qa", attempt: 2 }) });
@@ -78,23 +80,3 @@ describe("tasks.qa actions", () => {
     }
   });
 });
-const REPORT_PATH = "docs/qa/reports/2026-11-23-login-rodada-1.md";
-const QA_STAGE = "docs/specs/login/qa/etapa.md";
-
-function blockedScript(): import("../src/infra/terminal/scriptedSessionSteps").ScriptStep[] {
-  return [{ kind: "write_file", path: QA_STAGE, content: "etapa: plano\n" }, { kind: "end_turn" }, { kind: "wait_message" }, { kind: "write_file", path: QA_STAGE, content: "etapa: bloqueada\nmotivo: app indisponível\n" }, { kind: "end_turn" }, { kind: "wait_message" }, { kind: "write_file", path: REPORT_PATH, content: "# Aprovado\n" }, { kind: "write_file", path: QA_STAGE, content: `relatorio: ${REPORT_PATH}\netapa: aprovada\n` }, { kind: "end_turn" }, { kind: "wait_message" }];
-}
-async function reach(world: Awaited<ReturnType<typeof qaCycleWorkerWorld>>, state: string) {
-  for (let tick = 0; tick < 12; tick += 1) {
-    world.clock.advance(1_000); await cycle(world);
-    const [row] = await world.setup.database.select().from(taskReviewCycles).where(eq(taskReviewCycles.id, world.qaCycle.id));
-    if (row?.state === state) return row;
-  }
-  throw new Error(`O ciclo não alcançou ${state}.`);
-}
-
-async function seedCaveatsCycle(world: Awaited<ReturnType<typeof qaCycleWorld>>) {
-  const cycle = await new DrizzleReviewCycleDao(world.setup.database).create({ taskId: world.setup.taskId, projectId: world.setup.project.id, hostId: world.hostId, startedBy: world.setup.ownerId, requestKey: crypto.randomUUID(), reviewer: { agent: "claude", model: "opus", effort: "max" }, executor: { agent: "claude", model: "sonnet", effort: "high" }, tasksFolder: "docs/specs/login", partial: false, basis: "tasks", criteriaId: null, kind: "qa", stepRole: "qa" });
-  await world.setup.database.update(taskReviewCycles).set({ state: "caveats" }).where(eq(taskReviewCycles.id, cycle.id));
-  return cycle;
-}

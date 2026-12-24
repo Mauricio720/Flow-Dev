@@ -25,6 +25,18 @@ export class NotificationChannelRelevanceReads {
     const [row] = await this.database.select({ id: taskReviewCycles.id }).from(taskReviewCycles).where(and(eq(taskReviewCycles.id, id), eq(taskReviewCycles.kind, "qa"), eq(taskReviewCycles.state, state))).limit(1);
     return Boolean(row);
   }
+  async regressionApproved(id: unknown, taskId: string) {
+    if (!await this.regressionState(id, "approved")) return false;
+    const [publication] = await this.database.select({ id: taskPublications.id }).from(taskPublications).where(and(eq(taskPublications.taskId, taskId), eq(taskPublications.state, "publishing"))).limit(1);
+    return !publication;
+  }
+  async regressionState(id: unknown, state: string, round?: unknown) {
+    if (typeof id !== "string" || (round !== undefined && typeof round !== "number")) return false;
+    const filters = [eq(taskReviewCycles.id, id), eq(taskReviewCycles.kind, "regression"), eq(taskReviewCycles.state, state)];
+    if (typeof round === "number") filters.push(eq(taskReviewCycles.round, round));
+    const [row] = await this.database.select({ id: taskReviewCycles.id }).from(taskReviewCycles).where(and(...filters)).limit(1);
+    return Boolean(row);
+  }
   async sessionEventCurrent(id: unknown, taskId: string, statuses: string[]) {
     if (typeof id !== "string") return false;
     const [row] = await this.database.select({ id: taskTerminalSessions.id, openedAt: taskTerminalSessions.openedAt }).from(taskTerminalSessions).where(and(eq(taskTerminalSessions.id, id), inArray(taskTerminalSessions.status, statuses))).limit(1);

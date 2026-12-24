@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isSessionBusy, publicationBlockReason, type EligibilityInput } from "./publicationRules";
 
-const ready: EligibilityInput = { hasIssue: true, workClosed: false, publishing: false, sessionBusy: false, latestCycle: { state: "accepted", partial: false }, executionReview: null };
+const ready: EligibilityInput = { hasIssue: true, workClosed: false, publishing: false, sessionBusy: false, latestCycle: { state: "accepted", partial: false }, executionReview: null, regression: { state: "approved", code: "current" } };
 
 describe("publication eligibility", () => {
   it.each(["accepted"] as const)("allows a review the operator accepted (state %s) on every route", (state) => {
@@ -55,5 +55,26 @@ describe("publication eligibility", () => {
 
   it("keeps busy sessions blocking an approved execution review", () => {
     expect(publicationBlockReason({ ...ready, sessionBusy: true, latestCycle: null, executionReview: { state: "approved" } })).toBe("session_busy");
+  });
+
+  it("V-09a blocks without any Regression", () => {
+    expect(publicationBlockReason({ ...ready, regression: null })).toBe("regression_pending");
+  });
+
+  it.each(["reviewing", "caveats", "executing", "failed", "stopped"] as const)("V-09a blocks while the Regression is %s", (state) => {
+    expect(publicationBlockReason({ ...ready, regression: { state, code: "current" } })).toBe("regression_pending");
+  });
+
+  it.each(["approved", "accepted"] as const)("releases an %s Regression for the current code and holds it for changed or unreadable code", (state) => {
+    expect(publicationBlockReason({ ...ready, regression: { state, code: "current" } })).toBeNull();
+    expect(publicationBlockReason({ ...ready, regression: { state, code: "changed" } })).toBe("regression_stale");
+    expect(publicationBlockReason({ ...ready, regression: { state, code: "unknown" } })).toBe("regression_unknown");
+  });
+
+  it("V-09b orders the review reason, then the Regression, then busy sessions", () => {
+    expect(publicationBlockReason({ ...ready, latestCycle: null, regression: null })).toBe("review_not_approved");
+    expect(publicationBlockReason({ ...ready, latestCycle: null, executionReview: { state: "fixing" }, regression: null })).toBe("execution_review_pending");
+    expect(publicationBlockReason({ ...ready, regression: null, sessionBusy: true })).toBe("regression_pending");
+    expect(publicationBlockReason({ ...ready, sessionBusy: true })).toBe("session_busy");
   });
 });

@@ -1,4 +1,4 @@
-export type NotificationEventCode = "EV-01" | "EV-02" | "EV-03" | "EV-04" | "EV-05" | "EV-06" | "EV-07" | "EV-08" | "EV-09" | "EV-10" | "EV-11" | "EV-12" | "EV-13" | "EV-14" | "EV-15" | "EV-16" | "EV-17" | "EV-18" | "EV-19" | "EV-20" | "EV-21" | "EV-22" | "EV-23" | "EV-24";
+export type NotificationEventCode = "EV-01" | "EV-02" | "EV-03" | "EV-04" | "EV-05" | "EV-06" | "EV-07" | "EV-08" | "EV-09" | "EV-10" | "EV-11" | "EV-12" | "EV-13" | "EV-14" | "EV-15" | "EV-16" | "EV-17" | "EV-18" | "EV-19" | "EV-20" | "EV-21" | "EV-22" | "EV-23" | "EV-24" | "EV-25" | "EV-26" | "EV-27";
 export type NotificationGroup = "waiting" | "completed" | "failures";
 export const NOTIFICATION_GROUPS: NotificationGroup[] = ["waiting", "completed", "failures"];
 export const NOTIFICATION_CATALOG: Record<NotificationEventCode, { group: NotificationGroup; subject: string; action: string }> = {
@@ -26,4 +26,7 @@ export const NOTIFICATION_CATALOG: Record<NotificationEventCode, { group: Notifi
   "EV-22": { group: "completed", subject: "as instruções de teste manual estão prontas", action: "Siga as instruções na aba Teste manual." },
   "EV-23": { group: "completed", subject: "a revisão da execução aprovou, você pode publicar", action: "Publique o trabalho." },
   "EV-24": { group: "waiting", subject: "a revisão da execução encontrou bloqueio", action: "Decida o bloqueio da revisão da execução no trabalho." },
+  "EV-25": { group: "completed", subject: "a Regressão aprovou o trabalho", action: "Consulte o relatório da Regressão no trabalho." },
+  "EV-26": { group: "waiting", subject: "a Regressão encontrou quebras da feature", action: "Revise as quebras da Regressão e decida se quer corrigir ou aceitar." },
+  "EV-27": { group: "failures", subject: "a Regressão falhou", action: "Revise o motivo e tente a Regressão novamente." },
 };

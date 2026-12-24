@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { taskReviewCycles, taskReviewRounds } from "../src/infra/database/schema";
 import { qaCycleWorkerWorld } from "./qa-cycle-support";
+import { qaExecutionContinuationPrompt } from "../src/application/services/review/cycleProfiles/qaPrompts";
 import { closeTaskFixture } from "./task-api-support";
 import { cleanupTerminalFolders } from "./terminal-support";
 import { cycle } from "./session-worker-support";
@@ -23,7 +24,7 @@ describe("QA cycle rounds", () => {
     await reach(world, (row) => row.state === "approved");
     const [finished] = await world.setup.database.select().from(taskReviewCycles).where(eq(taskReviewCycles.id, world.qaCycle.id));
     expect(finished).toMatchObject({ round: 3, state: "approved" });
-    expect(world.runtime.runnerOf(finished!.executeSessionId!).received).toContain(`O QA reprovou de novo em ${REPORT_TWO}. Corrija os bugs dele como antes e, ao terminar, grave "etapa: qa" em ${stage}.`);
+    expect(world.runtime.runnerOf(finished!.executeSessionId!).received).toContain(qaExecutionContinuationPrompt({ folder: "docs/specs/login", reportPath: REPORT_TWO }));
   });
   it("records an oversized report written in the checkout and opens execution", async () => {
     const world = await qaCycleWorkerWorld(({ purpose }) => purpose === "qa_execute" ? [{ kind: "wait_message" }] : [

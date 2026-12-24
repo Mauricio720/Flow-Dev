@@ -53,7 +53,7 @@ A feature usually has 3–7 tasks.
 **Mini-tasks** (the checkboxes inside a task) are the unit of execution and proof. A task usually has 2–6. A mini-task is right-sized when:
 1. **It is one reviewable change.** A few files, a diff that reads in about 10 minutes, roughly 200–300 changed lines at most.
 2. **It ends in proof.** "Pronto quando" names the exact command (its test, the package typecheck) or the visible behavior that shows it worked.
-3. **It leaves the system working.** After it, the build, the typecheck and the existing tests still pass.
+3. **It leaves the system working.** After it, the build, the typecheck and the existing tests still pass. If the request reserves the full suite for another stage, no mini-task, "Pronto quando" or success criterion asks for the full suite: name only the affected tests, the typecheck and the lint.
 4. **Its tests come with it, and they are written per the project's testing skill.** The mini-task that builds a behavior includes the test that proves it; there is never a "write the tests for the above" step. If the user wants strict TDD, split it into a red step (failing test) and a green step (make it pass).
 
 Typical order inside a task: contract or schema → core logic with its unit tests → wiring or integration with its integration test → UI → end-to-end check. Merge a mini-task that has nothing to verify into its neighbor, and put setup in the step that first needs it.

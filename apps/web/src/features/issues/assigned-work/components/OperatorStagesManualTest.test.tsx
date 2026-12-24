@@ -27,13 +27,13 @@ describe("OperatorStages manual test tab", () => {
   it("V-11a puts Teste manual between QA and Publicação when there is a generation", async () => {
     manualTestGet.mockResolvedValue(manualTestViewOf());
     await mountStages(withSessions([]));
-    expect(tabNames()).toEqual([...BEFORE_MANUAL_TEST, "Teste manualConcluída", "PublicaçãoAguardando você"]);
+    expect(tabNames()).toEqual([...BEFORE_MANUAL_TEST, "Teste manualConcluída", "RegressãoPendente", "PublicaçãoAguardando você"]);
   });
 
   it("V-11b keeps the same tabs and the same initial tab as today when there is no generation", async () => {
     manualTestGet.mockResolvedValue(null);
     await mountStages(withSessions([]));
-    expect(tabNames()).toEqual([...BEFORE_MANUAL_TEST, "PublicaçãoAguardando você"]);
+    expect(tabNames()).toEqual([...BEFORE_MANUAL_TEST, "RegressãoPendente", "PublicaçãoAguardando você"]);
     const initial = selectedTab();
     expect(allTabNames().some((name) => name?.startsWith("Teste manual"))).toBe(false);
     expect(initial).toBe("TarefasConcluída");

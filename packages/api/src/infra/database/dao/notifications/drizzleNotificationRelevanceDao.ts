@@ -50,6 +50,9 @@ export class DrizzleNotificationRelevanceDao implements NotificationRelevanceDao
       case "EV-22": return this.channelReads.manualTestGuideCurrent(reference(delivery, "guideId"), delivery.taskId);
       case "EV-23": return this.executionReviewReads.approved(reference(delivery, "reviewId"));
       case "EV-24": return this.executionReviewReads.blocked(reference(delivery, "reviewId"), reference(delivery, "round"));
+      case "EV-25": return this.channelReads.regressionApproved(reference(delivery, "cycleId"), delivery.taskId);
+      case "EV-26": return this.channelReads.regressionState(reference(delivery, "cycleId"), "caveats", reference(delivery, "round"));
+      case "EV-27": return this.channelReads.regressionState(reference(delivery, "cycleId"), "failed", reference(delivery, "round"));
       default: return false;
     }
   }

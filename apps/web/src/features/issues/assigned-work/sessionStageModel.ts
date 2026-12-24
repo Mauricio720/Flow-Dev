@@ -1,6 +1,6 @@
 import type { ExecutionSession } from "./executionContract";
 import { executionTabState, isFinalSession } from "./executionModel";
-import { MANUAL_TEST_TAB_ID, PLANNING_TAB_ID, PUBLICATION_TAB_ID, QA_TAB_ID, REVIEW_TAB_ID, SPEC_TAB_ID, TASKS_TAB_ID, type StageTab } from "./stageTabs";
+import { MANUAL_TEST_TAB_ID, PLANNING_TAB_ID, PUBLICATION_TAB_ID, QA_TAB_ID, REGRESSION_TAB_ID, REVIEW_TAB_ID, SPEC_TAB_ID, TASKS_TAB_ID, type StageTab } from "./stageTabs";
 
 type SessionPurpose = ExecutionSession["purpose"];
 
@@ -9,6 +9,7 @@ export const GENERATE_PURPOSES: readonly SessionPurpose[] = ["generate_tasks"];
 const ASKING_STATUS: ExecutionSession["status"] = "asking";
 export const REVIEW_PURPOSES: readonly SessionPurpose[] = ["review", "review_execute"];
 export const QA_PURPOSES: readonly SessionPurpose[] = ["qa", "qa_execute"];
+export const REGRESSION_PURPOSES: readonly SessionPurpose[] = ["regression", "regression_execute"];
 
 const TAB_PURPOSES: Record<string, readonly SessionPurpose[]> = {
   [PLANNING_TAB_ID]: ROUTE_PURPOSES,
@@ -16,6 +17,7 @@ const TAB_PURPOSES: Record<string, readonly SessionPurpose[]> = {
   [TASKS_TAB_ID]: [...GENERATE_PURPOSES, "plan_item"],
   [REVIEW_TAB_ID]: REVIEW_PURPOSES,
   [QA_TAB_ID]: QA_PURPOSES,
+  [REGRESSION_TAB_ID]: REGRESSION_PURPOSES,
   [PUBLICATION_TAB_ID]: ["publish"],
   [MANUAL_TEST_TAB_ID]: ["manual_test"],
 };
@@ -28,6 +30,8 @@ const PURPOSE_TABS: Partial<Record<SessionPurpose, readonly string[]>> = {
   review_execute: [REVIEW_TAB_ID],
   qa: [QA_TAB_ID],
   qa_execute: [QA_TAB_ID],
+  regression: [REGRESSION_TAB_ID],
+  regression_execute: [REGRESSION_TAB_ID],
   publish: [PUBLICATION_TAB_ID],
 };
 
@@ -45,7 +49,7 @@ function tabNeedsYou(sessions: ExecutionSession[], tabId: string) {
   return sessions.some((session) => purposes.includes(session.purpose) && executionTabState(session) === "yours");
 }
 
-type SettledInput = { hasSpec: boolean; hasSet: boolean; tasksDone?: boolean; sessions: ExecutionSession[] };
+type SettledInput = { hasSpec: boolean; hasSet: boolean; tasksDone?: boolean; regressionDecided?: boolean; sessions: ExecutionSession[] };
 
 function specSettled({ hasSpec, hasSet, sessions }: SettledInput) {
   if (hasSet || latestSessionOf(sessions, GENERATE_PURPOSES) !== null) return true;
@@ -53,7 +57,7 @@ function specSettled({ hasSpec, hasSet, sessions }: SettledInput) {
 }
 
 export function settledStageTabIds(input: SettledInput): readonly string[] {
-  return [...(input.hasSpec ? [PLANNING_TAB_ID] : []), ...(specSettled(input) ? [SPEC_TAB_ID] : []), ...(input.tasksDone ? [TASKS_TAB_ID] : [])];
+  return [...(input.hasSpec ? [PLANNING_TAB_ID] : []), ...(specSettled(input) ? [SPEC_TAB_ID] : []), ...(input.tasksDone ? [TASKS_TAB_ID] : []), ...(input.regressionDecided ? [REGRESSION_TAB_ID] : [])];
 }
 
 export function withSessionAttention(tabs: StageTab[], sessions: ExecutionSession[], settled: readonly string[] = []): StageTab[] {

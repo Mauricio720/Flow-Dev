@@ -118,7 +118,9 @@ If execution becomes operationally impossible while DIRECT is still valid, stop 
 
 Discover verification commands from package scripts, CI config, `CLAUDE.md`, and applicable project rules. Run the narrowest useful checks plus required project gates.
 
-Long suites cost minutes each: run the full suite once, with the project's normal cache (no `--force` or other cache-busting flags), in the background when it takes minutes, and wait for it to end instead of polling it with sleep loops. When something fails, rerun only the failing files until they pass, then confirm with a single full run. Never run two full suites of the same checkout at the same time.
+If the request reserves the full suite for another stage, do not run it, even when project rules or the task ask for it: run only the tests the request names, plus the typecheck and lint of the changed packages.
+
+Otherwise, long suites cost minutes each: run the full suite once, with the project's normal cache (no `--force` or other cache-busting flags), in the background when it takes minutes, and wait for it to end instead of polling it with sleep loops. When something fails, rerun only the failing files until they pass, then confirm with a single full run. Never run two full suites of the same checkout at the same time.
 
 Typical checks include:
 
