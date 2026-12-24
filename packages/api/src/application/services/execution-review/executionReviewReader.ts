@@ -40,7 +40,7 @@ export class ExecutionReviewReader {
       await this.deps.control.requireOwn({ ...scope, sessionId: review.executionSessionId });
       return true;
     } catch (error) {
-      if (error instanceof TaskError && error.reason === "session_control_denied") return false;
+      if (error instanceof TaskError && ["session_control_denied", "work_on_other_machine"].includes(error.reason)) return false;
       throw error;
     }
   }

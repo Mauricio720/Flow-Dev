@@ -35,7 +35,7 @@ export class TerminalAttachmentService {
   constructor(private readonly deps: TerminalAttachmentDeps) {}
 
   async upload(actor: Actor, input: UploadInput) {
-    await this.deps.authorization.requireOperate({ projectId: input.projectId, taskId: input.taskId, actorId: actor.userId });
+    await this.deps.authorization.requireOperate({ projectId: input.projectId, taskId: input.taskId, actorId: actor.userId }, { action: "attachment.upload" });
     if (!(await this.deps.plannings.approvedPlanning(input.taskId))) throw new TaskError("planning_not_approved");
     const verdict = classifyAttachment({ name: input.name, content: input.content });
     if (!verdict.ok) throw this.rejected(new TerminalAttachmentError(verdict.reason), input.content.byteLength);

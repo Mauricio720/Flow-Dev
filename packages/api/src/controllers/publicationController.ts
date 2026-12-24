@@ -14,7 +14,7 @@ export class PublicationController {
   }
 
   async start(actor: SessionPrincipal, input: PublicationStartRequest) {
-    await this.deps.authorization.requireOperate({ projectId: input.projectId, taskId: input.taskId, actorId: actor.userId });
+    await this.deps.authorization.requireOperate({ projectId: input.projectId, taskId: input.taskId, actorId: actor.userId }, { action: "publication.start" });
     return this.deps.service.start({ ...input, actorId: actor.userId });
   }
 }

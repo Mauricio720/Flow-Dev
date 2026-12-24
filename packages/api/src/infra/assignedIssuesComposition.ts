@@ -20,8 +20,11 @@ import { RepositoryAuthorizationService } from "../application/github/repository
 import { GitHubHttpAssignedIssueGateway } from "./github/githubAssignedIssueGateway";
 import { createRepositoryAccessService } from "./repositoryAccessFactory";
 import { oauthClient, tokenCipher } from "./composition";
+import { DrizzleWorkMachineDao } from "./database/dao/machines/drizzleWorkMachineDao";
+import { DrizzleWorktreeChoiceDao } from "./database/dao/worktrees/drizzleWorktreeChoiceDao";
+import { machineIdentity } from "./terminal/machineIdentity";
 
-type Overrides = { gateway?: AssignedIssueGateway; repositories?: RepositoryAccessService; clock?: () => Date; tokens?: (userId: string) => Promise<string | null>; exclude?: import("../application/services/assigned-issues/assignedIssueDiscovery").DiscoveryExclusion };
+type Overrides = { gateway?: AssignedIssueGateway; repositories?: RepositoryAccessService; clock?: () => Date; tokens?: (userId: string) => Promise<string | null>; exclude?: import("../application/services/assigned-issues/assignedIssueDiscovery").DiscoveryExclusion; hostId?: string };
 
 export function createWorkAuthorization(database: ReturnType<typeof requireDatabase>, overrides: Overrides = {}) {
   const gateway = overrides.gateway ?? new GitHubHttpAssignedIssueGateway();
@@ -47,7 +50,7 @@ export function createAssignedIssuesServices(database: ReturnType<typeof require
     lookup: new AssignedIssueLookup({ repositories, verifier, sources }),
     claims: new IssueClaimService({ repositories, verifier, sources, claims, dispatcher }),
     reconciliation: new ClaimReconciliation({ repositories, claims, reconciler, tokens }),
-    reader: new AssignedWorkReader({ repositories, claims, authorization }),
+    reader: new AssignedWorkReader({ repositories, claims, authorization, machines: new DrizzleWorkMachineDao(database), hostId: overrides.hostId ?? machineIdentity(), worktreeRemoved: async (taskId) => Boolean((await new DrizzleWorktreeChoiceDao(database).state(taskId)).choice?.removedAt) }),
   };
 }
 

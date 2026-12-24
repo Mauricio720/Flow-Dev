@@ -11,11 +11,16 @@ import { DrizzleWorktreeChoiceDao } from "./database/dao/worktrees/drizzleWorktr
 import { createPublicationStageLoader, createWorktreeRemovalService } from "./publicationStageComposition";
 import { ExecGitCheckoutInspector } from "./terminal/execGitCheckoutInspector";
 import { GitWorktreeManager } from "./worktrees/gitWorktreeManager";
+import { GitRemoteBranchReader } from "./worktrees/gitRemoteBranchReader";
+import { GitWorktreeTransferPreparer } from "./worktrees/gitWorktreeTransferPreparer";
+import { machineIdentity } from "./terminal/machineIdentity";
+import { createMachineBoundAuthorization } from "./machineComposition";
 
-export type WorktreeOverrides = { workAuthorization?: Pick<WorkAuthorization, "requireOperate">; now?: () => Date; log?: WorktreeLog };
+export type WorktreeOverrides = { workAuthorization?: Pick<WorkAuthorization, "requireOperate">; now?: () => Date; log?: WorktreeLog; hostId?: string };
 
 export function createSessionFolderService(database: Database) {
-  return new SessionFolderService({ choices: new DrizzleWorktreeChoiceDao(database), worktrees: new GitWorktreeManager(new ExecGitCheckoutInspector()) });
+  const inspector = new ExecGitCheckoutInspector();
+  return new SessionFolderService({ choices: new DrizzleWorktreeChoiceDao(database), worktrees: new GitWorktreeManager(inspector), remote: new GitRemoteBranchReader(), transfer: new GitWorktreeTransferPreparer(inspector) });
 }
 
 function createWorktreeChoiceService(database: Database, overrides: WorktreeOverrides) {
@@ -25,12 +30,13 @@ function createWorktreeChoiceService(database: Database, overrides: WorktreeOver
 
 export function createWorktreeController(database: Database, overrides: WorktreeOverrides = {}) {
   const choices = createWorktreeChoiceService(database, overrides);
-  return new WorktreeChoiceController({ authorization: overrides.workAuthorization ?? createWorkAuthorization(database), choices, stages: createPublicationStageLoader(database) });
+  const hostId = overrides.hostId ?? machineIdentity();
+  return new WorktreeChoiceController({ authorization: createMachineBoundAuthorization(database, { authorization: overrides.workAuthorization ?? createWorkAuthorization(database), hostId }), choices, stages: createPublicationStageLoader(database, hostId) });
 }
 
 export function createPublicationWorktreeCleanup(database: Database, overrides: WorktreeOverrides = {}) {
   const log = overrides.log ?? new ConsoleWorktreeLog();
-  return new PublicationWorktreeCleanup({ stages: createPublicationStageLoader(database), worktrees: createWorktreeChoiceService(database, { ...overrides, log }), log });
+  return new PublicationWorktreeCleanup({ stages: createPublicationStageLoader(database, overrides.hostId ?? machineIdentity()), worktrees: createWorktreeChoiceService(database, { ...overrides, log }), log });
 }
 
 export function createProductionWorktreeController() {

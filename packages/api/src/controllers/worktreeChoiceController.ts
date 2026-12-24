@@ -14,13 +14,13 @@ export class WorktreeChoiceController {
   constructor(private readonly deps: WorktreeControllerDeps) {}
 
   async choose(actor: SessionPrincipal, input: WorktreeChooseInput) {
-    await this.deps.authorization.requireOperate({ projectId: input.projectId, taskId: input.taskId, actorId: actor.userId });
+    await this.deps.authorization.requireOperate({ projectId: input.projectId, taskId: input.taskId, actorId: actor.userId }, { action: "worktree.choose" });
     return this.deps.choices.choose({ taskId: input.taskId, actorId: actor.userId, mode: input.mode });
   }
 
   async remove(actor: SessionPrincipal, input: WorktreeRemoveInput): Promise<PublicationStage & { branchWarning: string | null }> {
     const scope = { projectId: input.projectId, taskId: input.taskId };
-    await this.deps.authorization.requireOperate({ ...scope, actorId: actor.userId });
+    await this.deps.authorization.requireOperate({ ...scope, actorId: actor.userId }, { action: "worktree.remove" });
     const task = await this.deps.stages.taskContext(scope);
     if (!task?.issueNumber) throw new TaskError("task_unavailable");
     if (!task.checkoutRoot) throw new TaskError("checkout_missing");

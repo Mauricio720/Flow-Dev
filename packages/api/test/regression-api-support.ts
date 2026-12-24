@@ -41,7 +41,7 @@ function regressionDeps(world: Awaited<ReturnType<typeof qaCycleWorld>>) {
   const database = world.setup.database;
   const catalog = new HeartbeatSessionServiceStatus({ hosts: new DrizzleSessionHostDao(database), hostId: world.hostId, now: () => HARNESS_NOW });
   const projects = new DrizzleProjectDao(database);
-  const checkouts = new DrizzleLocalCheckoutDao(database);
+  const checkouts = new DrizzleLocalCheckoutDao(database, world.hostId);
   const verifier = new LocalCheckoutService({ checkouts, inspector: new ExecGitCheckoutInspector(), projects, permissions: new DrizzleAccessDao(database) });
   const guard = new TerminalOpenGuard({ env: world.harness.env, checkouts, verifier, tools: { has: async () => true }, context: world.harness.context, service: catalog, log: new ConsoleTerminalLog(), codexProbe: new PublishedCodexCatalog(catalog, () => HARNESS_NOW) });
   return { cycles: new DrizzleReviewCycleDao(database), executionReviews: new DrizzleExecutionReviewDao(database), planning: new DrizzleReviewPlanningSource(database), sessions: new DrizzleTerminalExecutionDao(database), choices: new DrizzleWorktreeChoiceDao(database), projects, guard, agents: REGISTERED_SESSION_AGENTS, catalog, hostId: world.hostId, worker: new DrizzleReviewCycleWorkerDao(database), code: createWorkCodeService(database) };

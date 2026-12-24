@@ -10,17 +10,20 @@ import type { TerminalAttachmentService } from "../application/services/terminal
 import type { TerminalOpenGuard } from "../application/services/terminal/terminalOpenGuard";
 import type { SessionLauncher } from "../application/services/terminal/sessionLauncher";
 import type { SessionFolderService } from "../application/services/worktrees/sessionFolderService";
+import type { WorkMachineClaims } from "../application/services/machines/workMachineClaims";
 import type { PermissionMode } from "../application/terminal/sessionInteraction";
 import type { OpenPurpose, PreviewPurpose, ResolvedPurpose } from "../application/terminal/sessionPurposeInput";
 import type { SessionPrincipal } from "../context";
 
 export type Scope = { projectId: string; taskId: string };
 export type PreflightInput = Scope & { purpose: PreviewPurpose };
-export type OpenInput = Scope & { prompt: string; requestKey: string; attachmentIds: string[]; issueImageIds: string[]; allowAdditional: boolean; permissionMode: PermissionMode; purpose: OpenPurpose };
+export type OpenInput = Scope & { prompt: string; requestKey: string; attachmentIds: string[]; issueImageIds: string[]; allowAdditional: boolean; acceptHeadBase: boolean; permissionMode: PermissionMode; purpose: OpenPurpose };
 export type OpenRequest = { actor: SessionPrincipal; input: OpenInput; planning: ApprovedPlanning; checkout: VerifiedCheckout; plan: AttachmentPlan; resolved: ResolvedPurpose };
 
 export type TerminalControllerDeps = {
   authorization: Pick<WorkAuthorization, "requireOperate">;
+  hostId: string;
+  machineClaims: WorkMachineClaims;
   sessions: TerminalSessionDao;
   projects: { findById(projectId: string): Promise<ProjectRecord | null> };
   guard: TerminalOpenGuard;

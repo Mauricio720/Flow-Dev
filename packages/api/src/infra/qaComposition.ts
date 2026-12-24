@@ -21,19 +21,19 @@ import { createGuard } from "./reviewComposition";
 import { QaCycleController } from "../controllers/qaCycleController";
 import { QaContentService } from "../application/services/review/qaContentService";
 import { DrizzleQaContentDao } from "./database/dao/review/drizzleQaContentDao";
+import { createMachineBoundAuthorization } from "./machineComposition";
 
-export function createQaController(database = requireDatabase()) {
+export function createQaController(database = requireDatabase(), hostId = machineIdentity(), workAuthorization = createWorkAuthorization(database)) {
   const env = process.env;
-  const hostId = machineIdentity();
   const now = () => new Date();
   const taskSets = new DrizzleTaskSetReadDao(database);
   const projects = new DrizzleProjectDao(database);
-  const checkouts = new DrizzleLocalCheckoutDao(database);
+  const checkouts = new DrizzleLocalCheckoutDao(database, hostId);
   const catalog = new HeartbeatSessionServiceStatus({ hosts: new DrizzleSessionHostDao(database), hostId, now });
   const guard = createGuard({ database, env, context: new FileSessionContextBuilder(env), checkouts, projects, catalog, tools: terminalPorts(env).tools, now });
   const service = new QaCycleService({ cycles: new DrizzleReviewCycleDao(database), executionReviews: new DrizzleExecutionReviewDao(database), planning: new DrizzleReviewPlanningSource(database), sessions: new DrizzleTerminalExecutionDao(database), worker: new DrizzleReviewCycleWorkerDao(database), choices: new DrizzleWorktreeChoiceDao(database), projects, guard, agents: REGISTERED_SESSION_AGENTS, catalog, hostId });
   const content = new QaContentService(new DrizzleQaContentDao(database));
-  return new QaCycleController({ service, content, repositories: createRepositoryAccessService(database), tasks: taskSets, authorization: createWorkAuthorization(database) });
+  return new QaCycleController({ service, content, repositories: createRepositoryAccessService(database), tasks: taskSets, authorization: createMachineBoundAuthorization(database, { hostId, authorization: workAuthorization }) });
 }
 
 export function createProductionQaController() {

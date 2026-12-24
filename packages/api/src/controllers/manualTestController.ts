@@ -50,7 +50,7 @@ export class ManualTestController {
 
   private async requireOperator(actor: SessionPrincipal, input: Scope) {
     try {
-      await this.deps.authorization.requireOperate({ ...input, actorId: actor.userId });
+      await this.deps.authorization.requireOperate({ ...input, actorId: actor.userId }, { action: "manual_test.start" });
     } catch (error) {
       if (!(error instanceof AssignedIssueError) || error.reason !== "operator_required") throw error;
       this.deps.log.info("manual_test.open_refused", { reason: error.reason });

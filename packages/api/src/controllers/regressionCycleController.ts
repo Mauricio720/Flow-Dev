@@ -28,12 +28,12 @@ export class RegressionCycleController {
   }
 
   async start(actor: SessionPrincipal, input: RegressionStartRequest) {
-    await this.requireOperate(actor, input);
+    await this.requireOperate(actor, input, "regression.start");
     return this.deps.service.start({ ...input, actorId: actor.userId });
   }
 
   async request(actor: SessionPrincipal, input: RegressionRequest) {
-    await this.requireOperate(actor, input);
+    await this.requireOperate(actor, input, `regression.${input.action}`);
     return this.deps.service.request({ ...input, by: actor.userId, at: (this.deps.now ?? (() => new Date()))() });
   }
 
@@ -42,8 +42,8 @@ export class RegressionCycleController {
     return this.deps.content.content(input);
   }
 
-  private requireOperate(actor: SessionPrincipal, input: RegressionScope) {
-    return this.deps.authorization.requireOperate({ projectId: input.projectId, taskId: input.taskId, actorId: actor.userId });
+  private requireOperate(actor: SessionPrincipal, input: RegressionScope, action: string) {
+    return this.deps.authorization.requireOperate({ projectId: input.projectId, taskId: input.taskId, actorId: actor.userId }, { action });
   }
 
   private async requireReadTask(actor: SessionPrincipal, input: RegressionScope) {

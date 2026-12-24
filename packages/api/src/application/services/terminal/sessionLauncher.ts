@@ -60,12 +60,13 @@ export class SessionLauncher {
     this.deps.guard.assertPrompt(input.prompt);
     const project = await this.deps.projects.findById(input.projectId);
     if (!project) throw new TaskError("project_unavailable");
-    const checkout = await this.deps.guard.requireCheckout({ userId: input.actorId, projectId: input.projectId, repository: repositoryOf(project) });
+    const repository = repositoryOf(project);
+    const checkout = await this.deps.guard.requireCheckout({ userId: input.actorId, projectId: input.projectId, repository });
     await this.deps.guard.assertTools(input.choice, input.taskId);
     await this.deps.guard.assertSkills();
     const planning = await this.deps.sessions.approvedPlanning(input.taskId);
     if (!planning) throw new TaskError("planning_not_approved");
-    return { planning, checkout: await this.deps.folders.resolve({ taskId: input.taskId, issueNumber: planning.issue.number, checkout }) };
+    return { planning, checkout: await this.deps.folders.resolve({ taskId: input.taskId, issueNumber: planning.issue.number, repository, checkout, acceptHeadBase: false }) };
   }
 
   private async create(input: CreateTerminalSessionInput, plan: AttachmentPlan) {

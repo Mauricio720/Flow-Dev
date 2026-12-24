@@ -17,7 +17,9 @@ import { closeTaskFixture } from "./task-api-support";
 import { workAuthorizationFor } from "./terminal-harness";
 import { cleanupTerminalFolders } from "./terminal-support";
 import { openSession, refusalOf, worktreeWorld } from "./worktree-support";
-
+import { GitRemoteBranchReader } from "../src/infra/worktrees/gitRemoteBranchReader";
+import { GitWorktreeTransferPreparer } from "../src/infra/worktrees/gitWorktreeTransferPreparer";
+import { ExecGitCheckoutInspector } from "../src/infra/terminal/execGitCheckoutInspector";
 afterEach(async () => { await closeTaskFixture(); await cleanupTerminalFolders(); });
 const WORK_CLOSED_MESSAGE = "O trabalho local foi encerrado";
 const REMOVED_AT = new Date("2026-11-28T15:00:00Z");
@@ -26,7 +28,6 @@ async function closeWork(setup: PlanningSetup) {
   await setup.database.delete(taskWorktreeChoices);
   await setup.database.insert(taskWorktreeChoices).values({ taskId: setup.taskId, mode: "worktree", chosenByUserId: setup.ownerId, removedAt: REMOVED_AT, removedBy: setup.ownerId });
 }
-
 function recordingManager() {
   const ensured: unknown[] = [];
   const manager: WorktreeManager = {
@@ -37,15 +38,14 @@ function recordingManager() {
   };
   return { manager, ensured };
 }
-
 describe("a work whose worktree was removed", () => {
   it("V-08a SessionFolderService.resolve refuses work_closed without ensuring the worktree", async () => {
     const world = await worktreeWorld();
     await closeWork(world.setup);
     const { manager, ensured } = recordingManager();
-    const folders = new SessionFolderService({ choices: new DrizzleWorktreeChoiceDao(world.setup.database), worktrees: manager });
+    const folders = new SessionFolderService({ choices: new DrizzleWorktreeChoiceDao(world.setup.database), worktrees: manager, remote: new GitRemoteBranchReader(), transfer: new GitWorktreeTransferPreparer(new ExecGitCheckoutInspector()) });
     const checkout = { path: world.clone, branch: "main", detachedSha: null, dirty: false };
-    await expect(folders.resolve({ taskId: world.setup.taskId, issueNumber: 41, checkout })).rejects.toMatchObject({ reason: "work_closed" });
+    await expect(folders.resolve({ taskId: world.setup.taskId, issueNumber: 41, repository: "acme/private", checkout, acceptHeadBase: false })).rejects.toMatchObject({ reason: "work_closed" });
     expect(ensured).toEqual([]);
   });
 

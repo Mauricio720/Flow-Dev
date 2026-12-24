@@ -30,7 +30,7 @@ export type TaskErrorReason =
   | "criteria_decided" | "criteria_changed" | "criteria_adjustment_required" | "criteria_not_found"
   | "worktree_choice_required" | "worktree_choice_locked" | "worktree_folder_conflict" | "worktree_branch_busy" | "worktree_failed"
   | "publication_unavailable" | "publication_base_invalid" | "publication_folder_busy" | "publication_branch_exists" | "publication_branch_failed" | "publication_origin_unrecorded" | "work_closed" | "worktree_remove_blocked"
-  | "account_not_owned" | "account_removed";
+  | "account_not_owned" | "account_removed" | "work_on_other_machine" | "machine_remote_unavailable" | "machine_transfer_active" | "machine_changed" | "machine_branch_missing" | "machine_branch_diverged";
 
 export class TaskError extends Error {
   constructor(readonly reason: TaskErrorReason, readonly fieldErrors?: Record<string, string>, cause?: unknown, readonly retryAfterSeconds?: number) {

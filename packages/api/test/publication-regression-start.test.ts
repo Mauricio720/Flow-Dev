@@ -17,7 +17,7 @@ async function recordsOf(world: Awaited<ReturnType<typeof publicationRegressionW
 async function seedOpenedPullRequest(world: Awaited<ReturnType<typeof publicationRegressionWorld>>) {
   const dao = new DrizzlePublicationDao(world.work.setup.database);
   const input = world.startInput();
-  const record = await dao.insertPublishing({ taskId: input.taskId, projectId: input.projectId, hostId: "host-1", startedBy: input.actorId, requestKey: input.requestKey, agent: "claude", model: "opus", effort: "max", branch: "flow/issue-41", baseBranch: "main", issueReference: "closes" });
+  const record = await dao.insertPublishing({ taskId: input.taskId, projectId: input.projectId, hostId: world.hostId, startedBy: input.actorId, requestKey: input.requestKey, agent: "claude", model: "opus", effort: "max", branch: "flow/issue-41", baseBranch: "main", issueReference: "closes" });
   if (record === "conflict") throw new Error("seed conflict");
   await dao.finish({ id: record.id, revision: record.revision, state: "opened", prUrl: PR_URL, reason: null, report: null, at: new Date("2026-12-01T10:00:00Z") });
 }

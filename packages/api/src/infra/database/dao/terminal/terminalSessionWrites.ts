@@ -7,6 +7,7 @@ import type { TerminalSessionStatus } from "../../../../application/terminal/ter
 import type { PlanningRoute } from "../../../../application/services/tasks/planningContracts";
 import type { Database } from "../../client";
 import { taskTerminalSessions } from "../../schema";
+import { claimOrCheckMachine } from "../machines/claimOrCheckMachine";
 
 const OPENING_STATUS = "opening";
 
@@ -33,6 +34,7 @@ async function relaunch(database: Database, existing: TerminalSessionRecord, inp
 }
 
 export async function insertOrRelaunch(database: Database, input: CreateTerminalSessionInput): Promise<CreatedTerminalSession> {
+  if (input.hostId) await claimOrCheckMachine(database, { taskId: input.taskId, hostId: input.hostId, actorId: input.userId });
   const [inserted] = await database.insert(taskTerminalSessions).values(input).onConflictDoNothing().returning();
   if (inserted) return { session: toSessionRecord(inserted), created: true };
   const existing = await findSessionByRequestKey(database, input.userId, input.requestKey);

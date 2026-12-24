@@ -28,13 +28,13 @@ export class ExecutionReviewService {
   constructor(private readonly deps: ExecutionReviewServiceDeps) {}
 
   async accept(input: DecisionScope) {
-    const { review } = await this.load(input);
+    const { review } = await this.load(input, "execution_review.accept");
     const effects: ReviewEffects = { at: this.deps.now(), messages: [], endSessionIds: sessionsToEnd(review) };
     return this.decide({ review, input, decision: "accept", guidance: null, effects });
   }
 
   async guide(input: GuideInput) {
-    const { session, review } = await this.load(input);
+    const { session, review } = await this.load(input, "execution_review.guide");
     if (review.state === BLOCKED_STATE && !isLiveSession(session)) throw new TaskError("session_not_active");
     const criteria = await this.deps.criteria.findApprovedForDecision(session.planningDecisionId);
     if (!criteria) throw new TaskError("execution_review_not_found");
@@ -43,8 +43,8 @@ export class ExecutionReviewService {
     return this.decide({ review, input, decision: "guide", guidance: input.guidance, effects });
   }
 
-  private async load(input: DecisionScope): Promise<Loaded> {
-    const session = await this.deps.control.requireOwn({ projectId: input.projectId, taskId: input.taskId, sessionId: input.sessionId, actorId: input.actorId });
+  private async load(input: DecisionScope, action: string): Promise<Loaded> {
+    const session = await this.deps.control.requireOwn({ projectId: input.projectId, taskId: input.taskId, sessionId: input.sessionId, actorId: input.actorId }, action);
     const review = await this.deps.reviews.findBySession(session.id);
     if (!review) throw new TaskError("execution_review_not_found");
     return { session, review };

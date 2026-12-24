@@ -15,23 +15,23 @@ function isOperatorRequired(error: unknown): boolean {
 export class SessionControlAuthorization {
   constructor(private readonly deps: SessionControlDeps) {}
 
-  async requireOwn(scope: ControlScope): Promise<TerminalSessionRecord> {
+  async requireOwn(scope: ControlScope, action = "session.control"): Promise<TerminalSessionRecord> {
     const session = await this.deps.sessions.findById(scope.sessionId);
     const owned = session && session.taskId === scope.taskId && session.projectId === scope.projectId && session.userId === scope.actorId;
     if (!owned) throw new TaskError("session_control_denied");
-    await this.requireOperator(scope);
+    await this.requireOperator(scope, action);
     return session;
   }
 
-  async requireOwnActive(scope: ControlScope): Promise<TerminalSessionRecord> {
-    const session = await this.requireOwn(scope);
+  async requireOwnActive(scope: ControlScope, action = "session.control"): Promise<TerminalSessionRecord> {
+    const session = await this.requireOwn(scope, action);
     if (session.runtime !== "flow_dev" || !isActiveSession(session.status)) throw new TaskError("session_not_active");
     return session;
   }
 
-  private async requireOperator(scope: ControlScope) {
+  private async requireOperator(scope: ControlScope, action: string) {
     try {
-      await this.deps.authorization.requireOperate({ projectId: scope.projectId, taskId: scope.taskId, actorId: scope.actorId });
+      await this.deps.authorization.requireOperate({ projectId: scope.projectId, taskId: scope.taskId, actorId: scope.actorId }, { action });
     } catch (error) {
       if (isOperatorRequired(error)) throw new TaskError("session_control_denied", undefined, error);
       throw error;

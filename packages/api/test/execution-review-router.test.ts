@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { createExecutionReviewController } from "../src/infra/executionReviewComposition";
 import { createExecutionReviewRouter } from "../src/routers/executionReview";
+import { DrizzleWorkMachineDao } from "../src/infra/database/dao/machines/drizzleWorkMachineDao";
 import { taskArtifactVersions } from "../src/infra/database/schema";
 import { blockedWorld, DECIDED_AT } from "./execution-review-decide-support";
 import { BLOCKED_REPORT } from "./execution-review-step-support";
 import { reviewWorld } from "./execution-review-support";
 import { closeTaskFixture } from "./task-api-support";
+import { CASA, NOTEBOOK } from "./two-machines-support";
 
 afterEach(closeTaskFixture);
 
@@ -15,10 +17,10 @@ const GUIDANCE_LIMIT = 2000;
 
 const decisionInput = (world: Awaited<ReturnType<typeof blockedWorld>>, overrides: Record<string, string> = {}) => ({ projectId: world.setup.project.id, taskId: world.setup.taskId, sessionId: world.session.id, requestKey: crypto.randomUUID(), ...overrides });
 
-function routerFor(world: { setup: Awaited<ReturnType<typeof reviewWorld>>["setup"] }) {
+function routerFor(world: { setup: Awaited<ReturnType<typeof reviewWorld>>["setup"] }, hostId?: string) {
   const operators = new Set([world.setup.ownerId]);
   const workAuthorization = { requireOperate: async ({ projectId, taskId, actorId }: { projectId: string; taskId: string; actorId: string }) => { if (!operators.has(actorId)) throw OPERATOR_REQUIRED; return { projectId, taskId, actorId, sourceSnapshotId: "snapshot", claimRevision: 1 }; } };
-  const controller = createExecutionReviewController(world.setup.database, { workAuthorization, repositories: { requireRead: async () => ({}) as never }, now: () => DECIDED_AT });
+  const controller = createExecutionReviewController(world.setup.database, { workAuthorization, repositories: { requireRead: async () => ({}) as never }, now: () => DECIDED_AT, hostId });
   const router = createExecutionReviewRouter(() => controller);
   const caller = (userId: string) => router.createCaller({ principal: { userId }, requestId: "execution-review-test" });
   return { caller };
@@ -54,6 +56,16 @@ describe("tasks.executionReview", () => {
     const expected = { sessionId: world.session.id, state: "blocked", reviewer: { mode: "same" }, rounds: [{ round: 1, verdict: "blocked", fulfilled: 3, pending: 0, blocked: 1, reportArtifactId: world.reportArtifact.id, reportVersion: 1, blockedReasons: [{ id: "CA-04", reason: "evidência de CA-04" }] }], decision: null };
     expect(await caller(world.setup.ownerId).get(input)).toEqual({ ...expected, actions: ["accept", "guide"] });
     expect(await caller(world.setup.readerId).get(input)).toEqual({ ...expected, actions: [] });
+  });
+
+  it("V-03a reads rounds outside the owning machine and returns no actions", async () => {
+    const world = await blockedWorld();
+    await recordBlockedRound(world);
+    await new DrizzleWorkMachineDao(world.setup.database).claim({ taskId: world.setup.taskId, hostId: CASA, actorId: world.setup.ownerId });
+    const { caller } = routerFor(world, NOTEBOOK);
+    const review = await caller(world.setup.ownerId).get({ projectId: world.setup.project.id, taskId: world.setup.taskId });
+    expect(review).toMatchObject({ state: "blocked", rounds: [{ round: 1, verdict: "blocked" }], actions: [] });
+    await expect(caller(world.setup.ownerId).accept(decisionInput(world))).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
   });
 
   it("V-08g returns the decision after accepting and null for the old flow", async () => {

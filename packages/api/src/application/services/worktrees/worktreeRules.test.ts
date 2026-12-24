@@ -23,4 +23,12 @@ describe("worktree rules", () => {
     expect(previewStateOf({ kind: "branch_busy", busyPath: "/work/shop" }, true)).toBe("branch_busy");
     expect(previewStateOf({ kind: "conflict" }, false)).toBe("conflict");
   });
+
+  it("says when a missing branch comes from GitHub or could not be looked up there", () => {
+    const missing = { kind: "missing", branchExists: false } as const;
+    expect(previewStateOf(missing, false, { kind: "found", remote: "origin" })).toBe("from_remote");
+    expect(previewStateOf(missing, true, { kind: "unavailable", reason: "no_network" })).toBe("remote_unavailable");
+    expect(previewStateOf(missing, false, { kind: "missing", remote: "origin" })).toBe("create");
+    expect(previewStateOf(missing, true, { kind: "missing", remote: "origin" })).toBe("restore_branch");
+  });
 });

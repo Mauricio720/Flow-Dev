@@ -22,6 +22,7 @@ import { DrizzleSessionHostDao } from "./database/dao/terminal/drizzleSessionHos
 import { AccountFailoverController } from "../controllers/accountFailoverController";
 import { AccountFailoverService } from "../application/services/agent-accounts/accountFailoverService";
 import { DrizzleAccountFailoverDao } from "./database/dao/agent-accounts/drizzleAccountFailoverDao";
+import { createMachineBoundAuthorization } from "./machineComposition";
 
 export function createProductionAgentAccountService() {
   const env = process.env;
@@ -39,10 +40,11 @@ export function createProductionAgentAccountController() {
 
 type WorkAccountOptions = { hostId: string; env?: NodeJS.ProcessEnv; now?: () => Date };
 
-export function createWorkAccountService(database: Database, authorization: Pick<WorkAuthorization, "requireOperate">, options: WorkAccountOptions) {
+export function createWorkAccountService(database: Database, authorization: Pick<WorkAuthorization, "requireRead" | "requireOperate">, options: WorkAccountOptions) {
   const accounts = new DrizzleAgentAccountDao(database);
   const { hostId, env = process.env } = options;
-  return new WorkAccountService({ choices: new DrizzleTaskAgentAccountDao(database), accounts, home: new FileAgentAccountHome(env), authorization, hostId, opening: createWorkAccountOpening(database, accounts, options) });
+  const machineAuthorization = createMachineBoundAuthorization(database, { hostId, authorization });
+  return new WorkAccountService({ choices: new DrizzleTaskAgentAccountDao(database), accounts, home: new FileAgentAccountHome(env), authorization, machineAuthorization, hostId, opening: createWorkAccountOpening(database, accounts, options) });
 }
 
 function createWorkAccountOpening(database: Database, accounts: DrizzleAgentAccountDao, options: WorkAccountOptions) {
@@ -52,14 +54,17 @@ function createWorkAccountOpening(database: Database, accounts: DrizzleAgentAcco
 
 export function createProductionWorkAccountController() {
   const database = requireDatabase();
-  return new WorkAccountController(createWorkAccountService(database, createWorkAuthorization(database), { hostId: machineIdentity() }));
+  const hostId = machineIdentity();
+  return new WorkAccountController(createWorkAccountService(database, createWorkAuthorization(database), { hostId }));
 }
 
-export function createAccountFailoverService(database: Database, authorization: Pick<WorkAuthorization, "requireRead" | "requireOperate">) {
-  return new AccountFailoverService({ failover: new DrizzleAccountFailoverDao(database), tasks: new DrizzleTaskAgentAccountDao(database), authorization });
+type FailoverOverrides = { hostId?: string; authorization?: Pick<WorkAuthorization, "requireRead" | "requireOperate"> };
+
+export function createAccountFailoverService(database: Database, overrides: FailoverOverrides = {}) {
+  return new AccountFailoverService({ failover: new DrizzleAccountFailoverDao(database), tasks: new DrizzleTaskAgentAccountDao(database), authorization: createMachineBoundAuthorization(database, overrides) });
 }
 
 export function createProductionAccountFailoverController() {
   const database = requireDatabase();
-  return new AccountFailoverController(createAccountFailoverService(database, createWorkAuthorization(database)));
+  return new AccountFailoverController(createAccountFailoverService(database));
 }

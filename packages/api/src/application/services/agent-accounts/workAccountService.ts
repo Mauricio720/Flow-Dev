@@ -15,7 +15,7 @@ export class WorkAccountError extends Error {
 }
 
 export class WorkAccountService {
-  constructor(private readonly deps: { choices: TaskAgentAccountDao; accounts: AgentAccountDao; home: AgentAccountHome; authorization: Pick<WorkAuthorization, "requireOperate">; hostId: string; opening?: Pick<WorkAccountOpening, "resolve"> }) {}
+  constructor(private readonly deps: { choices: TaskAgentAccountDao; accounts: AgentAccountDao; home: AgentAccountHome; authorization: Pick<WorkAuthorization, "requireOperate">; machineAuthorization?: Pick<WorkAuthorization, "requireOperate">; hostId: string; opening?: Pick<WorkAccountOpening, "resolve"> }) {}
 
   async get(actorId: string, taskId: string) {
     await this.requireOperator(actorId, taskId);
@@ -25,7 +25,7 @@ export class WorkAccountService {
   }
 
   async set(actorId: string, input: { taskId: string; provider: AgentAccountProvider; accountId: string | null; version: number }): Promise<WorkAccountChoice> {
-    await this.requireOperator(actorId, input.taskId);
+    await this.requireOperator(actorId, input.taskId, this.deps.machineAuthorization ?? this.deps.authorization);
     await this.requireSelectableAccount(actorId, input.provider, input.accountId);
     const version = await this.deps.choices.set({ ...input, chosenBy: actorId });
     if (version === null) throw new WorkAccountError("stale", "A escolha mudou; recarregue");
@@ -47,10 +47,10 @@ export class WorkAccountService {
     return choice.accountId;
   }
 
-  private async requireOperator(actorId: string, taskId: string) {
+  private async requireOperator(actorId: string, taskId: string, authorization = this.deps.authorization) {
     const projectId = await this.deps.choices.projectIdOf(taskId);
     if (!projectId) throw new WorkAccountError("not_found", "Trabalho não encontrado.");
-    await this.deps.authorization.requireOperate({ projectId, taskId, actorId });
+    await authorization.requireOperate({ projectId, taskId, actorId }, { action: "work_account.set" });
   }
 
   private async requireSelectableAccount(actorId: string, provider: AgentAccountProvider, accountId: string | null) {

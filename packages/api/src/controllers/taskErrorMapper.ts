@@ -8,6 +8,7 @@ import { sessionErrorCode } from "../application/services/terminal/sessionErrorC
 import { terminalErrorCode } from "../application/services/terminal/terminalErrorCatalog";
 import { planErrorCode } from "../application/services/tasks-set/planErrorCatalog";
 import { worktreeErrorCode } from "../application/services/worktrees/worktreeErrorCatalog";
+import { machineErrorCode } from "../application/services/machines/machineErrorCatalog";
 
 import { taskErrorMessage } from "../application/services/tasks/taskErrorMessage";
 
@@ -33,7 +34,7 @@ export function normalizeTaskError(error: unknown) {
 
 function taskErrorCode(reason: TaskError["reason"]): "BAD_REQUEST" | "CONFLICT" | "FORBIDDEN" | "NOT_FOUND" | "PRECONDITION_FAILED" | "INTERNAL_SERVER_ERROR" | "UNAUTHORIZED" | "TOO_MANY_REQUESTS" {
   if (reason === "session_required") return "UNAUTHORIZED";
-  const terminalCode = terminalErrorCode(reason) ?? sessionErrorCode(reason) ?? planErrorCode(reason) ?? worktreeErrorCode(reason);
+  const terminalCode = terminalErrorCode(reason) ?? sessionErrorCode(reason) ?? planErrorCode(reason) ?? worktreeErrorCode(reason) ?? machineErrorCode(reason);
   if (terminalCode) return terminalCode;
   if (reason === "review_cycle_active" || reason === "review_cycle_changed") return "CONFLICT";
   if (reason === "review_tasks_incomplete" || reason === "review_sessions_open" || reason === "review_criteria_missing") return "PRECONDITION_FAILED";

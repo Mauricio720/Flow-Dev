@@ -18,4 +18,4 @@ const openGeneration = z.object({ kind: z.literal("generate_tasks"), specArtifac
 const ROUTE_DEFAULT = { kind: "route" as const };
 
 export const terminalPreflightInputSchema = scope.extend({ purpose: z.discriminatedUnion("kind", [route, previewGeneration, planItem]).default(ROUTE_DEFAULT) }).strict();
-export const terminalOpenInputSchema = scope.extend({ prompt: z.string().max(PROMPT_INPUT_MAX_LENGTH), requestKey: z.string().uuid(), attachmentIds: idList, issueImageIds: idList, allowAdditional: z.boolean(), permissionMode: z.enum(PERMISSION_MODES).default(DEFAULT_PERMISSION_MODE), purpose: z.discriminatedUnion("kind", [route, openGeneration, forcedPlanItem]).default(ROUTE_DEFAULT) }).strict();
+export const terminalOpenInputSchema = scope.extend({ prompt: z.string().max(PROMPT_INPUT_MAX_LENGTH), requestKey: z.string().uuid(), attachmentIds: idList, issueImageIds: idList, allowAdditional: z.boolean(), acceptHeadBase: z.boolean().default(false), permissionMode: z.enum(PERMISSION_MODES).default(DEFAULT_PERMISSION_MODE), purpose: z.discriminatedUnion("kind", [route, openGeneration, forcedPlanItem]).default(ROUTE_DEFAULT) }).strict();

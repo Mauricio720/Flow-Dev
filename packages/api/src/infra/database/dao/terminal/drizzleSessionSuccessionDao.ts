@@ -4,6 +4,7 @@ import { FINAL_SESSION_STATUSES, type TerminalSessionStatus } from "../../../../
 import type { Database } from "../../client";
 import { taskTerminalSessions } from "../../schema";
 import { relinkSessionOwners } from "./successionOwnerRelinks";
+import { claimOrCheckMachine } from "../machines/claimOrCheckMachine";
 
 const sessions = taskTerminalSessions;
 const OPENING_STATUS = "opening";
@@ -28,6 +29,8 @@ export class DrizzleSessionSuccessionDao implements SessionSuccessionDao {
   succeed(input: SucceedInput): Promise<SucceedResult> {
     return this.database.transaction(async (tx) => {
       const database = tx as unknown as Database;
+      const [candidate] = await database.select({ taskId: sessions.taskId, userId: sessions.userId, hostId: sessions.hostId }).from(sessions).where(eq(sessions.id, input.oldSessionId)).limit(1);
+      if (candidate?.hostId) await claimOrCheckMachine(database, { taskId: candidate.taskId, hostId: candidate.hostId, actorId: candidate.userId });
       const [old] = await database.select().from(sessions).where(eq(sessions.id, input.oldSessionId)).for("update");
       if (!old || FINAL_SESSION_STATUSES.has(old.status as TerminalSessionStatus)) return "already_succeeded";
       const [existing] = await database.select({ id: sessions.id }).from(sessions).where(eq(sessions.continuesSessionId, old.id)).limit(1);

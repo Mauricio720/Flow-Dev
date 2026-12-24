@@ -1,6 +1,8 @@
 import type { PublicationRecord } from "../src/application/database/dao/publicationDao";
 import type { PublicationStageLoaderDeps } from "../src/application/services/publication/publicationStageLoader";
 import { PublicationService } from "../src/application/services/publication/publicationService";
+import { WorkMachineClaims } from "../src/application/services/machines/workMachineClaims";
+import { DrizzleWorkMachineDao } from "../src/infra/database/dao/machines/drizzleWorkMachineDao";
 import { DrizzlePublicationDao } from "../src/infra/database/dao/publication/drizzlePublicationDao";
 import { DrizzleExecutionReviewDao } from "../src/infra/database/dao/execution-review/drizzleExecutionReviewDao";
 import { DrizzleReviewCycleDao } from "../src/infra/database/dao/review/drizzleReviewCycleDao";
@@ -21,11 +23,9 @@ import { createWorkCodeService } from "../src/infra/workCodeComposition";
 import { GitWorktreeManager } from "../src/infra/worktrees/gitWorktreeManager";
 import { ExecGitCheckoutInspector } from "../src/infra/terminal/execGitCheckoutInspector";
 import { worktreeTargetOf } from "../src/application/services/worktrees/worktreeRules";
-
 const ISSUE_NUMBER = 41;
 export const CODE_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
 const APPROVED_REGRESSION = { state: "approved", codeTree: CODE_TREE };
-
 export function stageFixture(overrides: Partial<{ cycleState: string | null; executionReviewState: string | null; sessionStatus: string; latest: PublicationRecord | null; lastOpened: PublicationRecord | null; regression: { state: string; codeTree: string | null } | null; codeTree: string | null }> = {}) {
   const latest = overrides.latest ?? null;
   const lastOpened = overrides.lastOpened ?? null;
@@ -70,7 +70,7 @@ export function startFixture(options: { mode?: "worktree" | "checkout"; activePa
     attachSession: async ({ id, sessionId }: { id: string; sessionId: string }) => { const record = records.find((item) => item.id === id)!; record.sessionId = sessionId; return true; },
     finish: async ({ id, state, reason, at }: { id: string; state: "opened" | "blocked"; reason: string | null; at: Date }) => { const record = records.find((item) => item.id === id)!; record.state = state; record.reason = reason; record.finishedAt = at; publishing = false; return true; },
   };
-  const service = new PublicationService({ stageLoader: new PublicationStageLoader(stageDeps), publications: publications as never, origins: { defaultBase: async () => "development", isValidBranchName: async () => true }, branches: stageDeps.branches, launcher: { launch: async () => { if (options.launchFailure) throw typeof options.launchFailure === "string" ? new Error(options.launchFailure) : options.launchFailure; return { session: { id: "session-1" }, created: true } as never; } }, hasActiveSessionAtPath: async () => options.activePath ?? false, logStarted: (event) => events.push(event), logFinished: (event) => events.push(event), hostId: "host-1", now: () => new Date("2026-11-28T11:00:00Z") });
+  const service = new PublicationService({ stageLoader: new PublicationStageLoader(stageDeps), publications: publications as never, origins: { defaultBase: async () => "development", isValidBranchName: async () => true }, branches: stageDeps.branches, launcher: { launch: async () => { if (options.launchFailure) throw typeof options.launchFailure === "string" ? new Error(options.launchFailure) : options.launchFailure; return { session: { id: "session-1" }, created: true } as never; } }, hasActiveSessionAtPath: async () => options.activePath ?? false, logStarted: (event) => events.push(event), logFinished: (event) => events.push(event), hostId: "host-1", machineClaims: new WorkMachineClaims({ claim: async () => ({ claimed: false }), releaseUnused: async () => false }), now: () => new Date("2026-11-28T11:00:00Z") });
   return { service, records, events, publications };
 }
 
@@ -87,8 +87,8 @@ export async function realPublicationFixture() {
   const branches = new GitCheckoutBranchPreparer();
   const sessions = new DrizzleTerminalSessionDao(work.setup.database);
   const loader = new PublicationStageLoader({ task: async () => ({ issueNumber: planning!.issue.number, issue: { title: planning!.issue.title, body: planning!.issue.body }, repository: { owner: project.repository!.owner, name: project.repository!.name }, checkoutRoot: work.clone, checkoutPath: work.clone, mode: "worktree" }), publications, reviews: new DrizzleReviewCycleDao(work.setup.database), code: createWorkCodeService(work.setup.database), executionReviews: new DrizzleExecutionReviewDao(work.setup.database), sessions: new DrizzleTerminalExecutionDao(work.setup.database), choices: new DrizzleWorktreeChoiceDao(work.setup.database), origins, branches, removal: createWorktreeRemovalService(work.setup.database) });
-  const service = new PublicationService({ stageLoader: loader, publications, origins, branches, launcher: createTerminalLauncher(work.setup.database, { env: harness.env, context: harness.context, hostId, now: () => HARNESS_NOW, tools: { has: async () => true } }), hasActiveSessionAtPath: (path) => sessions.hasActiveSessionAtPath(path), logStarted: () => undefined, logFinished: () => undefined, hostId, now: () => HARNESS_NOW });
-  return { service, work, harness };
+  const service = new PublicationService({ stageLoader: loader, publications, origins, branches, launcher: createTerminalLauncher(work.setup.database, { env: harness.env, context: harness.context, hostId, now: () => HARNESS_NOW, tools: { has: async () => true } }), hasActiveSessionAtPath: (path) => sessions.hasActiveSessionAtPath({ path, hostId }), logStarted: () => undefined, logFinished: () => undefined, hostId, machineClaims: new WorkMachineClaims(new DrizzleWorkMachineDao(work.setup.database)), now: () => HARNESS_NOW });
+  return { service, work, harness, hostId };
 }
 
 async function seedCurrentRegression(work: Awaited<ReturnType<typeof worktreeWorld>>, hostId: string) {

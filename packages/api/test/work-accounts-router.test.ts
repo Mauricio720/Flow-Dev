@@ -12,10 +12,31 @@ import { terminalHarness } from "./terminal-harness";
 import { cleanupTerminalFolders } from "./terminal-support";
 import { executionWorld, seedSession } from "./terminal-execution-support";
 import { AssignedIssueError } from "../src/application/services/assigned-issues/assignedIssueErrors";
+import { createWorkAccountService } from "../src/infra/agentAccountComposition";
+import { DrizzleWorkMachineDao } from "../src/infra/database/dao/machines/drizzleWorkMachineDao";
+import { CASA, NOTEBOOK } from "./two-machines-support";
 
 afterEach(async () => { await closeTaskFixture(); await cleanupTerminalFolders(); });
 
 describe("tasks.workAccounts and session history", () => {
+  it("V-02e lets the operator read choices off-machine, denies readers and fences changes", async () => {
+    const world = await executionWorld();
+    const { setup } = world;
+    await setup.authorize(setup.readerId);
+    await new DrizzleWorkMachineDao(setup.database).claim({ taskId: setup.taskId, hostId: CASA, actorId: setup.ownerId });
+    const authorization = { requireOperate: async ({ projectId, taskId, actorId }: { projectId: string; taskId: string; actorId: string }) => {
+      if (actorId !== setup.ownerId) throw new AssignedIssueError("operator_required");
+      return { projectId, taskId, actorId, sourceSnapshotId: "snapshot", claimRevision: 1 };
+    }, requireRead: async () => ({ taskId: setup.taskId }) as never };
+    const service = createWorkAccountService(setup.database, authorization, { hostId: NOTEBOOK });
+    const router = createWorkAccountsRouter(new WorkAccountController(service));
+    const operator = router.createCaller({ principal: { userId: setup.ownerId }, requestId: "work-account-machine" });
+    const reader = router.createCaller({ principal: { userId: setup.readerId }, requestId: "work-account-machine" });
+    await expect(operator.get({ taskId: setup.taskId })).resolves.toMatchObject({ choices: expect.any(Array) });
+    await expect(reader.get({ taskId: setup.taskId })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(operator.set({ taskId: setup.taskId, provider: "codex", accountId: null, version: 0 })).rejects.toMatchObject({ code: "PRECONDITION_FAILED", message: expect.stringContaining("casa") });
+  });
+
   it("V-06f returns owner-aware live labels and operator-only work choices", async () => {
     const world = await executionWorld();
     const { setup } = world;

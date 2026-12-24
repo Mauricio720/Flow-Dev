@@ -67,7 +67,7 @@ describe("session supervisor start", () => {
   it("V-24i writes the heartbeat of the host with the clock time", async () => {
     const world = await workerWorld();
     await world.worker.supervisor.beat();
-    expect(await new DrizzleSessionHostDao(world.setup.database).lastBeat(machineIdentity())).toEqual({ hostId: machineIdentity(), workerId: "worker-1", heartbeatAt: world.clock.now(), codexStatus: null });
+    expect(await new DrizzleSessionHostDao(world.setup.database).lastBeat(machineIdentity())).toEqual({ hostId: machineIdentity(), workerId: "worker-1", heartbeatAt: world.clock.now(), lastSeenAt: expect.any(Date), codexStatus: null });
   });
 
   it("V-24i records the Claude session id and moves the session to running on the first message", async () => {

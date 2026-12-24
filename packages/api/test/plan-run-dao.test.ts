@@ -35,8 +35,8 @@ describe("DrizzlePlanRunDao", () => {
     expect(paused!.pausedByName).not.toBeNull();
     expect(await runs.transition({ runId: created.id, revision: 1, next: { state: "running" } })).toBeNull();
     expect(await runs.findByPlan(input.planId)).toMatchObject({ state: "paused", revision: 2 });
-    const restarted = await runs.restart({ runId: created.id, revision: 2, hostId: "host-2", startedBy: world.setup.ownerId, requestKey: crypto.randomUUID() });
-    expect(restarted).toMatchObject({ state: "running", revision: 3, resumeCount: 1, hostId: "host-2", pausedBy: null, pauseReason: null });
+    const restarted = await runs.restart({ runId: created.id, revision: 2, hostId: "host-test", startedBy: world.setup.ownerId, requestKey: crypto.randomUUID() });
+    expect(restarted).toMatchObject({ state: "running", revision: 3, resumeCount: 1, hostId: "host-test", pausedBy: null, pauseReason: null });
   });
 
   it("V-04b keeps one run per plan and deletes it with the plan", async () => {

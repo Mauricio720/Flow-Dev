@@ -28,12 +28,12 @@ export class QaCycleController {
   }
 
   async start(actor: SessionPrincipal, input: QaStartRequest) {
-    await this.deps.authorization.requireOperate({ projectId: input.projectId, taskId: input.taskId, actorId: actor.userId });
+    await this.deps.authorization.requireOperate({ projectId: input.projectId, taskId: input.taskId, actorId: actor.userId }, { action: "qa.start" });
     return this.deps.service.start({ ...input, actorId: actor.userId });
   }
 
   async request(actor: SessionPrincipal, input: QaRequest) {
-    await this.deps.authorization.requireOperate({ projectId: input.projectId, taskId: input.taskId, actorId: actor.userId });
+    await this.deps.authorization.requireOperate({ projectId: input.projectId, taskId: input.taskId, actorId: actor.userId }, { action: `qa.${input.action}` });
     return this.deps.service.request({ ...input, by: actor.userId, at: (this.deps.now ?? (() => new Date()))() });
   }
 

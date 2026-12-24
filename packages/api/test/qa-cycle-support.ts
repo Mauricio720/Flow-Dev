@@ -37,7 +37,7 @@ export async function qaCycleWorld(options: Parameters<typeof readySetup>[0] = {
   const hostId = machineIdentity();
   const catalog = new HeartbeatSessionServiceStatus({ hosts: new DrizzleSessionHostDao(database), hostId, now: () => HARNESS_NOW });
   const projects = new DrizzleProjectDao(database);
-  const checkouts = new DrizzleLocalCheckoutDao(database);
+  const checkouts = new DrizzleLocalCheckoutDao(database, hostId);
   const verifier = new LocalCheckoutService({ checkouts, inspector: new ExecGitCheckoutInspector(), projects, permissions: new DrizzleAccessDao(database) });
   const guard = new TerminalOpenGuard({ env: harness.env, checkouts, verifier, tools: { has: async () => true }, context: harness.context, service: catalog, log: new ConsoleTerminalLog(), codexProbe: new PublishedCodexCatalog(catalog, () => HARNESS_NOW) });
   const service = new QaCycleService({ cycles: new DrizzleReviewCycleDao(database), executionReviews: new DrizzleExecutionReviewDao(database), planning: new DrizzleReviewPlanningSource(database), sessions: new DrizzleTerminalExecutionDao(database), worker: new DrizzleReviewCycleWorkerDao(database), choices: new DrizzleWorktreeChoiceDao(database), projects, guard, agents: REGISTERED_SESSION_AGENTS, catalog, hostId });

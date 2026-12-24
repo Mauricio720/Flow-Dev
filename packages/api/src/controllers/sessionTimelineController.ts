@@ -5,6 +5,7 @@ import { TaskError } from "../application/services/tasks/taskErrors";
 import type { SessionTimelineReader } from "../application/services/terminal/sessionTimelineReader";
 import type { SessionRequestDao } from "../application/terminal/sessionInteractionPorts";
 import type { SessionPrincipal } from "../context";
+import type { WorkMachineDao } from "../application/database/dao/workMachineDao";
 
 type TimelineInput = { projectId: string; taskId: string; sessionId: string; after?: string };
 
@@ -12,6 +13,8 @@ export type SessionTimelineDeps = {
   repositories: Pick<RepositoryAccessService, "requireRead">;
   sessions: { findById(sessionId: string): Promise<TerminalSessionRecord | null> };
   claims: Pick<IssueClaimDao, "claimByTask">;
+  machines: Pick<WorkMachineDao, "find">;
+  hostId: string;
   requests: Pick<SessionRequestDao, "pendingIds">;
   expireUnconfirmed(scope: { projectId: string; taskId: string }, now: Date): Promise<void>;
   reader: SessionTimelineReader;
@@ -30,8 +33,8 @@ export class SessionTimelineController {
     await this.requireRead(actor, input.projectId, now);
     await this.deps.expireUnconfirmed({ projectId: input.projectId, taskId: input.taskId }, now);
     const session = await this.requireSession(input);
-    const [page, pending, canControl] = await Promise.all([this.deps.reader.read({ sessionId: session.id, after: input.after, now }), this.deps.requests.pendingIds(session.id), this.canControl(actor, session)]);
-    return { status: session.status, canControl, pending: { requestIds: pending }, ...page };
+    const [page, pending, control] = await Promise.all([this.deps.reader.read({ sessionId: session.id, after: input.after, now }), this.deps.requests.pendingIds(session.id), this.control(actor, session)]);
+    return { status: session.status, control, pending: { requestIds: pending }, ...page };
   }
 
   private async requireRead(actor: SessionPrincipal, projectId: string, now: Date) {
@@ -47,9 +50,11 @@ export class SessionTimelineController {
     return session;
   }
 
-  private async canControl(actor: SessionPrincipal, session: TerminalSessionRecord) {
-    if (session.runtime !== "flow_dev" || session.userId !== actor.userId) return false;
+  private async control(actor: SessionPrincipal, session: TerminalSessionRecord): Promise<"full" | "stop_only" | "none"> {
+    if (session.runtime !== "flow_dev" || session.userId !== actor.userId) return "none";
     const claim = await this.deps.claims.claimByTask(session.projectId, session.taskId);
-    return claim?.state === "claimed" && claim.operatorUserId === actor.userId;
+    if (claim?.state !== "claimed" || claim.operatorUserId !== actor.userId) return "none";
+    const machine = await this.deps.machines.find(session.taskId);
+    return machine && machine.hostId !== this.deps.hostId ? "stop_only" : "full";
   }
 }

@@ -2,7 +2,6 @@ import { RegressionCycleController } from "../controllers/regressionCycleControl
 import { RegressionContentService } from "../application/services/review/regressionContentService";
 import { RegressionCycleService } from "../application/services/review/regressionCycleService";
 import { HeartbeatSessionServiceStatus } from "../application/services/terminal/sessionServiceStatus";
-import { createWorkAuthorization } from "./assignedIssuesComposition";
 import { requireDatabase } from "./database/client";
 import { DrizzleTaskSetReadDao } from "./database/dao/artifacts/drizzleTaskSetReadDao";
 import { DrizzleExecutionReviewDao } from "./database/dao/execution-review/drizzleExecutionReviewDao";
@@ -22,23 +21,24 @@ import { FileSessionContextBuilder } from "./terminal/fileSessionContextBuilder"
 import { machineIdentity } from "./terminal/machineIdentity";
 import { terminalPorts } from "./terminal/terminalPorts";
 import { createWorkCodeService } from "./workCodeComposition";
+import { createMachineBoundAuthorization } from "./machineComposition";
+import { createWorkAuthorization } from "./assignedIssuesComposition";
 
-export function createRegressionController(database = requireDatabase()) {
+export function createRegressionController(database = requireDatabase(), hostId = machineIdentity(), workAuthorization = createWorkAuthorization(database)) {
   const content = new RegressionContentService(new DrizzleRegressionContentDao(database));
-  return new RegressionCycleController({ service: createRegressionService(database), content, repositories: createRepositoryAccessService(database), tasks: new DrizzleTaskSetReadDao(database), authorization: createWorkAuthorization(database) });
+  return new RegressionCycleController({ service: createRegressionService(database, hostId), content, repositories: createRepositoryAccessService(database), tasks: new DrizzleTaskSetReadDao(database), authorization: createMachineBoundAuthorization(database, { hostId, authorization: workAuthorization }) });
 }
 
 export function createProductionRegressionController() {
   return createRegressionController();
 }
 
-function createRegressionService(database: ReturnType<typeof requireDatabase>) {
+function createRegressionService(database: ReturnType<typeof requireDatabase>, hostId: string) {
   const env = process.env;
-  const hostId = machineIdentity();
   const now = () => new Date();
   const projects = new DrizzleProjectDao(database);
-  const checkouts = new DrizzleLocalCheckoutDao(database);
+  const checkouts = new DrizzleLocalCheckoutDao(database, hostId);
   const catalog = new HeartbeatSessionServiceStatus({ hosts: new DrizzleSessionHostDao(database), hostId, now });
   const guard = createGuard({ database, env, context: new FileSessionContextBuilder(env), checkouts, projects, catalog, tools: terminalPorts(env).tools, now });
-  return new RegressionCycleService({ cycles: new DrizzleReviewCycleDao(database), executionReviews: new DrizzleExecutionReviewDao(database), planning: new DrizzleReviewPlanningSource(database), sessions: new DrizzleTerminalExecutionDao(database), worker: new DrizzleReviewCycleWorkerDao(database), choices: new DrizzleWorktreeChoiceDao(database), code: createWorkCodeService(database), projects, guard, agents: REGISTERED_SESSION_AGENTS, catalog, hostId });
+  return new RegressionCycleService({ cycles: new DrizzleReviewCycleDao(database), executionReviews: new DrizzleExecutionReviewDao(database), planning: new DrizzleReviewPlanningSource(database), sessions: new DrizzleTerminalExecutionDao(database), worker: new DrizzleReviewCycleWorkerDao(database), choices: new DrizzleWorktreeChoiceDao(database), code: createWorkCodeService(database, hostId), projects, guard, agents: REGISTERED_SESSION_AGENTS, catalog, hostId });
 }
