@@ -4,6 +4,7 @@ import type { PlanningClaim } from "../../../../application/database/dao/taskPla
 import { PLANNING_DEADLINE_MS, PLANNING_LEASE_MS, PLANNING_MAX_DISPATCHES } from "../../../../application/services/tasks/planningWorkerRules";
 import { taskContextCapabilities, taskOperations, tasks } from "../../schema";
 import type { Database } from "../../client";
+import { continuedPlanningStart } from "./planningWorkedTime";
 import { hashCapability } from "./taskOperationClaim";
 import { activeDeletionForTask } from "../issue-deletion/deletionFence";
 
@@ -21,7 +22,7 @@ export function claimPlanning(database: Database, workerId: string, now: Date): 
     const executionId = crypto.randomUUID();
     const leaseUntil = new Date(now.getTime() + PLANNING_LEASE_MS);
     const fence = row.operation.fence + 1;
-    await tx.update(taskOperations).set({ state: "running", executionId, leaseOwner: workerId, leaseUntil, heartbeatAt: now, fence, attempts: row.operation.attempts + 1, updatedAt: now }).where(eq(taskOperations.id, row.operation.id));
+    await tx.update(taskOperations).set({ state: "running", executionId, leaseOwner: workerId, leaseUntil, heartbeatAt: now, dispatchStartedAt: continuedPlanningStart(row.operation, now), fence, attempts: row.operation.attempts + 1, updatedAt: now }).where(eq(taskOperations.id, row.operation.id));
     await tx.update(tasks).set({ version: sql`${tasks.version} + 1`, updatedAt: now }).where(eq(tasks.id, row.task.id));
     const contextCapability = await issueCapability(tx, { operationId: row.operation.id, executionId, fence, expiresAt: leaseUntil }, now);
     return { taskId: row.task.id, projectId: row.task.projectId, requesterUserId: row.operation.requesterUserId!, sessionId: row.operation.initiatedSessionId, operationId: row.operation.id, executionId, fence, workerId, leaseUntil, attempts: row.operation.attempts + 1, deadline: new Date(row.operation.createdAt.getTime() + PLANNING_DEADLINE_MS), repositoryId: row.task.repositoryId, repositoryNodeId: row.task.repositoryNodeId, contextCapability };

@@ -22,7 +22,7 @@ export function completePlanning(database: Database, input: PlanningSettlement, 
 export function failPlanning(database: Database, input: PlanningFailure, now: Date) {
   return database.transaction(async (tx) => {
     await lockCurrent(tx, input.claim, now, false);
-    await tx.update(taskOperations).set({ state: "failed", lastError: input.reason, leaseOwner: null, leaseUntil: null, updatedAt: now }).where(eq(taskOperations.id, input.claim.operationId));
+    await tx.update(taskOperations).set({ state: "failed", lastError: input.reason, heartbeatAt: now, leaseOwner: null, leaseUntil: null, updatedAt: now }).where(eq(taskOperations.id, input.claim.operationId));
     await tx.update(tasks).set({ planningStatus: "failed", activeOperationId: null, version: sql`${tasks.version} + 1`, updatedAt: now }).where(eq(tasks.id, input.claim.taskId));
   });
 }
@@ -30,7 +30,7 @@ export function failPlanning(database: Database, input: PlanningFailure, now: Da
 export function requeuePlanning(database: Database, input: PlanningRequeue, now: Date) {
   return database.transaction(async (tx) => {
     await lockCurrent(tx, input.claim, now, false);
-    await tx.update(taskOperations).set({ state: "queued", nextRunAt: input.nextRunAt, leaseOwner: null, leaseUntil: null, updatedAt: now }).where(eq(taskOperations.id, input.claim.operationId));
+    await tx.update(taskOperations).set({ state: "queued", nextRunAt: input.nextRunAt, heartbeatAt: now, leaseOwner: null, leaseUntil: null, updatedAt: now }).where(eq(taskOperations.id, input.claim.operationId));
     await tx.update(tasks).set({ version: sql`${tasks.version} + 1`, updatedAt: now }).where(eq(tasks.id, input.claim.taskId));
   });
 }
