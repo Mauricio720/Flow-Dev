@@ -13,7 +13,7 @@ export function WorkDetailsTab({ snapshot, projectId }: Props) {
     <div className="space-y-4">
       <SourceSummary source={view.source} />
       <ClaimPanel view={view} />
-      <WorkAccountsSection />
+      <WorkAccountsSection taskId={detail.task.id} viewerCanOperate={view.viewerCanOperate} />
       <IssueDeletionAction target={{ kind: "task", projectId, taskId: detail.task.id }} returnTo={projectWorkPath(projectId)} />
     </div>
   );

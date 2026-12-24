@@ -42,10 +42,12 @@ describe("V-11c work accounts section", () => {
     expect(links.map((link) => link.getAttribute("href"))).toEqual(["/settings/ai-accounts", "/settings/ai-accounts"]);
   });
 
-  it("does not show the section nor read the choice for a person who only reads the work", async () => {
+  it("shows a person who only reads the work the failover state alone, without reading or listing the accounts", async () => {
+    vi.mocked(trpc.tasks.workAccounts.getFailover.query).mockResolvedValue({ enabled: true, version: 1, canEdit: false });
     render(<WorkDetail project={CART_PROJECT} initial={{ taskId: T, work: { kind: "ready", snapshot: snapshotOf({ viewerCanOperate: false, reason: "operator_required" }, publishedDetail()) } }} />);
     await openDetails();
-    expect(screen.queryByRole("heading", { name: "Contas deste trabalho" })).toBeNull();
+    expect(await screen.findByRole("switch", { name: "Trocar de conta sozinho ao atingir o limite" })).toHaveProperty("disabled", true);
+    expect(screen.queryByRole("combobox", { name: "Conta do Claude Code" })).toBeNull();
     expect(get).not.toHaveBeenCalled();
   });
 
