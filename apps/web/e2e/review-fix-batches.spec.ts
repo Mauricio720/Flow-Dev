@@ -69,6 +69,7 @@ test("V-13 the operator chooses refactor by type and the rejected review is fixe
   await expect(page.getByText("Rodada 1 · Corrigindo lote 2 de 2 (refactor) com Claude Code")).toBeVisible(WITHIN_FIFTEEN_SECONDS);
   await releaseFixSession(page, { label: "refactor", batchNumber: 2 });
   await expect(page.getByText("Aprovada na rodada 2")).toBeVisible(WITHIN_FIFTEEN_SECONDS);
+  await page.getByRole("list", { name: "Rodadas" }).getByRole("button", { name: /^Rodada 1/ }).click();
   const firstRoundBatches = page.getByRole("list", { name: "Lotes da rodada 1" }).getByRole("listitem");
   await expect(firstRoundBatches).toHaveText([/^Lote 1 · backend.*Concluído/, /^Lote 2 · refactor.*Concluído/]);
   await clone.cleanup();

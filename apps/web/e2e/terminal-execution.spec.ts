@@ -52,7 +52,7 @@ const EDITED_PROMPT = "/flow-dev:direct-executor Use o componente Button existen
 const ATTACHMENTS_SECTION_SEPARATOR = "\n\nAnexos (leia antes de começar):\n";
 const NOTE_SIZE_LABEL = "6 B";
 const PNG_BYTES = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
-const FLOW_DEV_SKILLS = ["direct-executor", "flow-pull-request", "qa-execution", "qa-report", "spec-conformance", "spec-to-tasks", "spec-writer"];
+const FLOW_DEV_SKILLS = ["direct-executor", "flow-pull-request", "manual-test-guide", "qa-execution", "qa-report", "spec-conformance", "spec-to-tasks", "spec-writer"];
 
 async function linkClone(page: Page, projectId: string, path: string) {
   await page.goto(`/projects/${projectId}/settings`);

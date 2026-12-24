@@ -57,8 +57,8 @@ test("a malformed task link stays inside the project and shows the task as unava
   await signInAs(page, member);
   await page.goto(`/projects/${project.id}/issues/nao-e-uma-tarefa`);
   await expect(page.getByRole("group", { name: "Projeto ativo" })).toContainText(project.name);
-  await expect(page.getByRole("heading", { name: "Não foi possível abrir esta tarefa" })).toBeVisible();
-  await expect(page.getByText("Esta tarefa não existe neste projeto ou não está disponível para você.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Esta issue não está mais disponível" })).toBeVisible();
+  await expect(page.getByText("Ela pode ter sido excluída ou seu acesso pode ter mudado.")).toBeVisible();
   await expect(page.getByLabel("Mensagem para o Issue Author")).toHaveCount(0);
 });
 

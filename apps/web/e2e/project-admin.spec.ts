@@ -2,6 +2,7 @@ import { expect, test } from "./fixtures";
 
 const SEE_OTHER = 303;
 const GITHUB_CONSENT_URL = "https://github.com/login/oauth/authorize";
+const ADMIN_FIELDS = ["Nome do projeto", "Descrição (opcional)", "Link do GitHub Project"];
 const CONTROLLED_GITHUB_REASON = "Requer servidor GitHub controlado para listar, revisar e criar a partir de um repositório.";
 
 test("E2E-003 an administrator without repository consent gets the authorization path and keeps the draft", async ({ page, seed, signInAs }) => {
@@ -47,7 +48,7 @@ test("E2E-005 an administrator edits the details and a member only reads them", 
   await signInAs(page, admin);
   await page.goto(`/projects/${project.id}/settings`);
   await expect(page.getByText(project.repository, { exact: true }).last()).toBeVisible();
-  await expect(page.getByRole("textbox")).toHaveCount(3);
+  for (const field of ADMIN_FIELDS) await expect(page.getByRole("textbox", { name: field })).toBeEditable();
   await page.getByLabel("Nome do projeto").fill(renamed);
   await page.getByLabel("Descrição (opcional)").fill("");
   await page.getByRole("button", { name: "Salvar detalhes" }).click();
@@ -62,7 +63,8 @@ test("E2E-005 an administrator edits the details and a member only reads them", 
   await signInAs(reader, member);
   await reader.goto(`/projects/${project.id}/settings`);
   await expect(reader.getByText(renamed).last()).toBeVisible();
-  await expect(reader.getByRole("textbox")).toHaveCount(0);
+  await expect(reader.getByRole("textbox", { name: "Pasta do clone" })).toBeEditable();
+  await expect(reader.getByRole("textbox")).toHaveCount(1);
   await expect(reader.getByRole("button", { name: "Salvar detalhes" })).toHaveCount(0);
   await reader.context().close();
 });
