@@ -3,7 +3,7 @@ import { alias } from "drizzle-orm/pg-core";
 import type { ReviewCycleView, ReviewRoundView } from "../../../../application/services/review/reviewCycleView";
 import type { CycleStepRole, ReviewCycleKind } from "../../../../application/services/review/reviewCycleTypes";
 import type { Database } from "../../client";
-import { taskAcceptanceCriteria, taskArtifactVersions, taskReviewCycles, taskReviewRounds, taskTerminalSessions } from "../../schema";
+import { taskAcceptanceCriteria, taskArtifactVersions, taskReviewCycles, taskReviewRounds, taskTerminalSessions, users } from "../../schema";
 import { fixDefaults } from "../../../../application/services/review/reviewFixChoices";
 import { DrizzleReviewFixBatchDao } from "./drizzleReviewFixBatchDao";
 import { roundBatches, stepBatch } from "../../../../application/services/review/reviewBatchView";
@@ -13,7 +13,7 @@ const executeSession = alias(taskTerminalSessions, "execute_session");
 
 export function roleFor(state: string, stepRole: string, kind: ReviewCycleKind = "review"): CycleStepRole {
   if (kind === "qa") return state === "executing" || state === "caveats" ? "execute" : stepRole as CycleStepRole;
-  if (state === "reviewing") return "review";
+  if (state === "reviewing") return kind === "regression" ? "regression" : "review";
   if (state === "executing" || state === "caveats") return "execute";
   return stepRole as CycleStepRole;
 }
@@ -32,11 +32,18 @@ export async function readReviewCycleView(database: Database, cycleId: string, k
   const [labels, batchRows] = await Promise.all([batchDao.listLabels(cycleId), batchDao.listBatches(cycleId)]);
   const cycle = row.cycle;
   const role = roleFor(cycle.state, cycle.stepRole, kind);
-  const reviewRole = role === "review" || role === "qa_plan" || role === "qa";
+  const reviewRole = role !== "execute";
   const sessionId = reviewRole ? cycle.reviewSessionId : cycle.executeSessionId;
   const sessionStatus = reviewRole ? row.reviewStatus : row.executeStatus;
   const fixes = fixDefaults({ lastCycle: { executor: { agent: cycle.executorAgent as "claude" | "codex", model: cycle.executorModel, effort: cycle.executorEffort } }, labels });
   const cycleState = cycle.state as ReviewCycleView["state"];
   const roundViews = rounds.map((round) => roundView(round, roundBatches({ rows: batchRows, cycleState, fixes, round: round.number })));
   return { id: cycle.id, state: cycleState, partial: cycle.partial, basis: cycle.basis as ReviewCycleView["basis"], criteriaPath: row.criteriaPath, round: cycle.round, revision: cycle.revision, reviewer: { agent: cycle.reviewerAgent as "claude" | "codex", model: cycle.reviewerModel, effort: cycle.reviewerEffort }, ...(kind === "qa" ? { executor: { agent: cycle.executorAgent as "claude" | "codex", model: cycle.executorModel, effort: cycle.executorEffort } } : {}), fixes, step: { role, sessionId, sessionStatus: sessionStatus as ReviewCycleView["step"]["sessionStatus"], batch: stepBatch({ rows: batchRows, fixes }) }, sessions: { review: cycle.reviewSessionId, execute: cycle.executeSessionId }, pendingAction: cycle.pendingAction as ReviewCycleView["pendingAction"], failure: cycle.failure, stopReason: cycle.stopReason, rounds: roundViews, startedAt: cycle.startedAt.toISOString(), endedAt: cycle.endedAt?.toISOString() ?? null };
+}
+
+export async function readRegressionCycleView(database: Database, cycleId: string) {
+  const view = await readReviewCycleView(database, cycleId, "regression");
+  if (!view) return null;
+  const [actor] = await database.select({ name: users.name, displayName: users.displayName }).from(taskReviewCycles).innerJoin(users, eq(users.id, taskReviewCycles.endedBy)).where(eq(taskReviewCycles.id, cycleId)).limit(1);
+  return { ...view, endedByName: actor?.displayName ?? actor?.name ?? null };
 }

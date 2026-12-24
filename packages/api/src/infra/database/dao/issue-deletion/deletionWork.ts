@@ -3,6 +3,7 @@ import type { Database } from "../../client";
 import { issueDeletionOperations, taskExecutionRuns, taskIssueSources, taskOperations, taskPublicationAttempts, taskReviewCycles, taskSpecAttempts, taskSpecStages, taskSpecWorkflows, taskTerminalSessions, tasks } from "../../schema";
 import type { FrozenIssueIdentity } from "../../../../application/services/issue-deletion/issueDeletionContracts";
 import type { StoppedReviewCycle } from "../../../../application/database/dao/issueDeletionDao";
+import type { CycleStepRole, ReviewCycleKind } from "../../../../application/services/review/reviewCycleTypes";
 
 const CANCELABLE_STATES = ["queued", "running", "uncertain"];
 const ACTIVE_RUN_STATES = ["queued", "dispatching", "running", "waiting", "finalizing", "stopping", "reconciling"];
@@ -15,7 +16,7 @@ export async function cancelTaskWork(database: Database, taskId: string, deletio
     const db = raw as unknown as Database;
     const now = new Date();
     const stoppedRows = await db.update(taskReviewCycles).set({ state: "stopped", stepStartedAt: null, pendingAction: null, pendingBy: null, pendingAt: null, failure: null, endedBy: null, endedAt: now, updatedAt: now, revision: sql`${taskReviewCycles.revision} + 1` }).where(and(eq(taskReviewCycles.taskId, taskId), inArray(taskReviewCycles.state, ACTIVE_REVIEW_STATES))).returning({ id: taskReviewCycles.id, taskId: taskReviewCycles.taskId, kind: taskReviewCycles.kind, round: taskReviewCycles.round, stepRole: taskReviewCycles.stepRole, reviewSessionId: taskReviewCycles.reviewSessionId, executeSessionId: taskReviewCycles.executeSessionId, startedAt: taskReviewCycles.startedAt });
-    const stoppedCycles = stoppedRows.map((row) => ({ ...row, kind: row.kind as "review" | "qa", stepRole: row.stepRole as "review" | "execute" | "qa_plan" | "qa" }));
+    const stoppedCycles = stoppedRows.map((row) => ({ ...row, kind: row.kind as ReviewCycleKind, stepRole: row.stepRole as CycleStepRole }));
     await db.update(taskTerminalSessions).set({ endRequestedAt: now }).where(and(eq(taskTerminalSessions.taskId, taskId), isNotNull(taskTerminalSessions.reviewCycleId), notInArray(taskTerminalSessions.status, FINAL_SESSION_STATES)));
     await db.update(taskOperations).set({ state: "canceled", deletionOperationId, leaseOwner: null, leaseUntil: null, executionId: null, updatedAt: now })
       .where(and(eq(taskOperations.taskId, taskId), inArray(taskOperations.kind, ["generate", "plan"]), inArray(taskOperations.state, CANCELABLE_STATES)));

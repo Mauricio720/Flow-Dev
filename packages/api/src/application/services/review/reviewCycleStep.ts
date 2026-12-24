@@ -12,7 +12,7 @@ import type { ReviewStepGuards } from "./reviewStepGuards";
 const ZERO_DURATION_MS = 0;
 const FIRST_ROUND = 1;
 
-export type ReviewCycleStepDeps = { cycles: Pick<ReviewCycleWorkerDao, "listForHost">; open: Pick<ReviewStepOpen, "openMissing">; actions: Pick<ReviewStepActions, "run">; guards: Pick<ReviewStepGuards, "run">; failure: Pick<ReviewStepFailure, "run">; turn: Pick<ReviewStepTurn, "run">; hostId: string; log: SessionLog };
+export type ReviewCycleStepDeps = { cycles: Pick<ReviewCycleWorkerDao, "listForHost">; open: Pick<ReviewStepOpen, "openMissing">; actions: Pick<ReviewStepActions, "run">; guards: Pick<ReviewStepGuards, "run">; failure: Pick<ReviewStepFailure, "run">; turn: Pick<ReviewStepTurn, "run">; regression?: { run(cycle: ReviewCycleRecord): Promise<void> }; hostId: string; log: SessionLog };
 
 export class ReviewCycleStep implements TickStep {
   readonly name = "review";
@@ -27,6 +27,7 @@ export class ReviewCycleStep implements TickStep {
       if (cycle.pendingAction) continue;
       await this.openMissingSession(cycle);
       await this.deps.failure.run(cycle);
+      if (cycle.kind === "regression") { await this.deps.regression?.run(cycle); continue; }
       await this.deps.turn.run(cycle);
     }
   }
@@ -45,6 +46,6 @@ export class ReviewCycleStep implements TickStep {
 function needsSession(cycle: ReviewCycleRecord) {
   if (cycle.pendingAction) return false;
   if (cycle.state !== "reviewing" && cycle.state !== "executing") return false;
-  const reviewSession = cycle.stepRole === "review" || cycle.stepRole === "qa_plan" || cycle.stepRole === "qa";
+  const reviewSession = cycle.stepRole === "review" || cycle.stepRole === "qa_plan" || cycle.stepRole === "qa" || cycle.stepRole === "regression";
   return (reviewSession ? cycle.reviewSessionId : cycle.executeSessionId) === null;
 }

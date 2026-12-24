@@ -21,11 +21,9 @@ import type { TaskArtifactController } from "../controllers/taskArtifactControll
 import { createProductionArtifactController } from "../infra/artifactComposition";
 import type { TerminalSessionController } from "../controllers/terminalSessionController";
 import { createProductionTerminalController } from "../infra/terminalComposition";
-import type { ReviewCycleController } from "../controllers/reviewCycleController";
-import { createProductionReviewController } from "../infra/reviewComposition";
-import { createReviewRouter } from "./review";
 import { createProductionSessionControllers, type SessionControllers } from "../infra/sessionInteractionComposition";
 import { createSessionRouter } from "./session";
+import { createStageCycleRouters, type StageCycleControllers } from "./stageCycleRouters";
 import { lazyController } from "./lazyController";
 import type { WorktreeChoiceController } from "../controllers/worktreeChoiceController";
 import { createProductionWorktreeController } from "../infra/worktreeComposition";
@@ -37,16 +35,10 @@ import { createProductionWorkAccountController } from "../infra/agentAccountComp
 import type { PublicationController } from "../controllers/publicationController";
 import { createProductionPublicationController } from "../infra/publicationComposition";
 import { createPublicationRouter } from "./publication";
-import type { QaCycleController } from "../controllers/qaCycleController";
-import { createProductionQaController } from "../infra/qaComposition";
-import { createQaRouter } from "./qa";
-import type { ExecutionReviewController } from "../controllers/executionReviewController";
-import { createProductionExecutionReviewController } from "../infra/executionReviewComposition";
-import { createExecutionReviewRouter } from "./executionReview";
 import type { UsageLimitsController } from "../controllers/usageLimitsController";
 import { createProductionUsageLimitsController } from "../infra/usageLimitsComposition";
 
-export type TasksRouterExtras = { planning?: TaskPlanningController; terminal?: TerminalSessionController; artifacts?: TaskArtifactController; session?: SessionControllers; taskSet?: TaskSetController; plan?: ExecutionPlanController; planRun?: PlanRunController; review?: ReviewCycleController; qa?: QaCycleController; worktree?: WorktreeChoiceController; workAccounts?: WorkAccountController; usageLimits?: UsageLimitsController; publication?: PublicationController; executionReview?: ExecutionReviewController };
+export type TasksRouterExtras = { planning?: TaskPlanningController; terminal?: TerminalSessionController; artifacts?: TaskArtifactController; session?: SessionControllers; taskSet?: TaskSetController; plan?: ExecutionPlanController; planRun?: PlanRunController; worktree?: WorktreeChoiceController; workAccounts?: WorkAccountController; usageLimits?: UsageLimitsController; publication?: PublicationController } & StageCycleControllers;
 
 export function createTasksRouter(controller?: TasksController, publicationController?: TaskPublicationController, extras: TasksRouterExtras = {}) {
   const getController = lazyController(controller, createProductionTasksController);
@@ -58,9 +50,6 @@ export function createTasksRouter(controller?: TasksController, publicationContr
   const getTaskSetController = lazyController(extras.taskSet, createProductionTaskSetController);
   const getPlanController = lazyController(extras.plan, createProductionPlanController);
   const getPlanRunController = lazyController(extras.planRun, createProductionPlanRunController);
-  const getReviewController = lazyController(extras.review, createProductionReviewController);
-  const getQaController = lazyController(extras.qa, createProductionQaController);
-  const getExecutionReviewController = lazyController(extras.executionReview, createProductionExecutionReviewController);
   const getWorktreeController = lazyController(extras.worktree, createProductionWorktreeController);
   const getWorkAccountController = lazyController(extras.workAccounts, createProductionWorkAccountController);
   const getUsageLimitsController = lazyController(extras.usageLimits, createProductionUsageLimitsController);
@@ -84,9 +73,7 @@ export function createTasksRouter(controller?: TasksController, publicationContr
     artifacts: createArtifactsRouter(getArtifactController),
     taskSet: createTaskSetRouter(getTaskSetController),
     plan: createPlanRouter(getPlanController, getPlanRunController),
-    review: createReviewRouter(getReviewController),
-    qa: createQaRouter(getQaController),
-    executionReview: createExecutionReviewRouter(getExecutionReviewController),
+    ...createStageCycleRouters(extras),
     session: createSessionRouter(getSessionController),
     worktree: createWorktreeRouter(getWorktreeController),
     workAccounts: createWorkAccountsRouter(getWorkAccountController, getUsageLimitsController),

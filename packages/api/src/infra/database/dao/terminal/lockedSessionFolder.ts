@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import type { Database } from "../../client";
 import { taskReviewCycles, taskSessionPlanItems, taskSessionPlans, taskTerminalSessions } from "../../schema";
 
-const CYCLE_PURPOSES: ReadonlySet<string> = new Set(["review", "review_execute", "qa", "qa_execute"]);
+const CYCLE_PURPOSES: ReadonlySet<string> = new Set(["review", "review_execute", "qa", "qa_execute", "regression", "regression_execute"]);
 
 export type LockedSessionRow = { row: typeof taskTerminalSessions.$inferSelect; captureFolder: string | null };
 

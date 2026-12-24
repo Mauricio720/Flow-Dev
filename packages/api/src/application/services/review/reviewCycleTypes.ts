@@ -1,7 +1,7 @@
 export type ReviewCycleState = "reviewing" | "executing" | "caveats" | "failed" | "approved" | "accepted" | "stopped";
-export type ReviewCycleKind = "review" | "qa";
+export type ReviewCycleKind = "review" | "qa" | "regression";
 export type ReviewRole = "review" | "execute";
-export type CycleStepRole = ReviewRole | "qa_plan" | "qa";
+export type CycleStepRole = ReviewRole | "qa_plan" | "qa" | "regression";
 export type ReviewAction = "stop" | "retry" | "accept" | "fix";
 export type ReviewStage = "execute" | "aprovada" | "ressalvas" | "review";
 export type ReviewVerdict = "approved" | "caveats" | "rejected";

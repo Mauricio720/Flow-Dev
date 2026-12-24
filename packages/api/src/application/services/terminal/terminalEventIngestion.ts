@@ -27,7 +27,7 @@ function withImplicitStart(summarized: SummarizedHookEvent, session: LockedSessi
 type Progress = { status: TerminalSessionStatus; activeSkill: string | null };
 
 function planSkillOf(event: NewTerminalEvent, session: LockedSession) {
-  if (session.purpose === "qa" || session.purpose === "qa_execute") return null;
+  if (["qa", "qa_execute", "regression", "regression_execute"].includes(session.purpose)) return null;
   const { captureFolder } = session;
   const inPlanFolder = typeof captureFolder === "string" && event.path !== null && isPlanTaskFile(event.path, captureFolder);
   return inPlanFolder ? PLAN_EXECUTION_SKILL : null;

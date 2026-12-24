@@ -5,7 +5,7 @@ import type { ReviewBasis } from "../../../../application/services/review/review
 import type { Database } from "../../client";
 import { taskReviewCycles } from "../../schema";
 import { DrizzleReviewFixBatchDao } from "./drizzleReviewFixBatchDao";
-import { readReviewCycleView } from "./drizzleReviewCycleView";
+import { readRegressionCycleView, readReviewCycleView } from "./drizzleReviewCycleView";
 import { saveFixLabelChange } from "./saveFixLabelChange";
 import { WHOLE_REPORT_LABEL, type FixChoices } from "../../../../application/services/review/reviewFixChoices";
 
@@ -66,6 +66,10 @@ export class DrizzleReviewCycleDao implements ReviewCycleDao {
 
   viewQa(cycleId: string) {
     return readReviewCycleView(this.database, cycleId, "qa");
+  }
+
+  viewRegression(cycleId: string) {
+    return readRegressionCycleView(this.database, cycleId);
   }
 }
 

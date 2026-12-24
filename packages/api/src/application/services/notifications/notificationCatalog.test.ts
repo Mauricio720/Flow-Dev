@@ -6,7 +6,7 @@ describe("notification catalog", () => {
     expect(NOTIFICATION_CATALOG["EV-02"]).toEqual({ group: "waiting", subject: "o agente fez uma pergunta", action: "Responda à pergunta no trabalho." });
   });
   it("maps every event code exactly once", () => {
-    expect(Object.keys(NOTIFICATION_CATALOG)).toEqual(Array.from({ length: 24 }, (_, index) => `EV-${String(index + 1).padStart(2, "0")}`));
+    expect(Object.keys(NOTIFICATION_CATALOG)).toEqual(Array.from({ length: 27 }, (_, index) => `EV-${String(index + 1).padStart(2, "0")}`));
   });
   it("maps the new QA, session and manual test events to their specified groups and subjects", () => {
     expect(Object.fromEntries(Object.entries(NOTIFICATION_CATALOG).slice(16).map(([code, event]) => [code, { group: event.group, subject: event.subject }]))).toEqual({
@@ -18,6 +18,9 @@ describe("notification catalog", () => {
       "EV-22": { group: "completed", subject: "as instruções de teste manual estão prontas" },
       "EV-23": { group: "completed", subject: "a revisão da execução aprovou, você pode publicar" },
       "EV-24": { group: "waiting", subject: "a revisão da execução encontrou bloqueio" },
+      "EV-25": { group: "completed", subject: "a Regressão aprovou o trabalho" },
+      "EV-26": { group: "waiting", subject: "a Regressão encontrou quebras da feature" },
+      "EV-27": { group: "failures", subject: "a Regressão falhou" },
     });
   });
 });

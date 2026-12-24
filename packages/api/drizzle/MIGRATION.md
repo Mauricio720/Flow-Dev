@@ -9,6 +9,10 @@ The original `0000_catalog.sql` and `0001_auth_access.sql` migrations remain par
 
 Use `catalog:import` without `--backfill` only to import verified projects during normal operation. Never fill the staging table with IDs copied from an unverified source.
 
+# 0073 regression cycles
+
+`0073_regression_cycles.sql` adds the `regression` cycle kind and step role, the `regression` and `regression_execute` session purposes, and nullable `code_tree` on cycles. Existing Review and QA rows keep their values and receive `code_tree = NULL`. The rollback removes only Regression cycles and sessions, drops `code_tree`, and restores the previous checks; it leaves Review and QA rows intact.
+
 # 0060 acceptance criteria
 
 `0060_acceptance_criteria.sql` is additive and has no backfill. It creates `task_acceptance_criteria`, adds the nullable `previous_model`, `previous_effort`, `chosen_model` and `chosen_effort` columns to `task_route_switches`, and adds `basis` (NOT NULL DEFAULT `'tasks'`) and `criteria_id` to `task_review_cycles`. Existing cycles stay with `basis = 'tasks'` and existing route switches keep the four choice columns empty. The number 0060 was reserved because 0058 and 0059 belong to Issues #11 and #20; check for collisions when merging.

@@ -4,7 +4,7 @@ import { DrizzleReviewCycleDao } from "../src/infra/database/dao/review/drizzleR
 import type { qaCycleWorld } from "./qa-cycle-support";
 
 type World = Awaited<ReturnType<typeof qaCycleWorld>>;
-type SeedCycleInput = { world: World; kind?: "review" | "qa"; state?: string; reviewer?: { agent: "claude" | "codex"; model: string; effort: string }; executor?: { agent: "claude" | "codex"; model: string; effort: string }; startedAt?: Date };
+type SeedCycleInput = { world: World; kind?: "review" | "qa" | "regression"; state?: string; reviewer?: { agent: "claude" | "codex"; model: string; effort: string }; executor?: { agent: "claude" | "codex"; model: string; effort: string }; startedAt?: Date };
 
 export const EXECUTOR = { agent: "claude" as const, model: "sonnet", effort: "high" };
 

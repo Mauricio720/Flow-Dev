@@ -1,14 +1,29 @@
 import type { ReviewCycleRecord } from "../../database/dao/reviewCycleDao";
-import type { ReviewStage, ReviewRole, ReviewVerdict } from "./reviewCycleTypes";
+import type { ReviewStage, ReviewVerdict } from "./reviewCycleTypes";
 import type { QaStage } from "./cycleProfiles/qaStageValidation";
 import type { CycleTurnDeps } from "./cycleTurnTypes";
+import { TaskError } from "../tasks/taskErrors";
+import { regressionRole, reviewRole } from "./cycleProfiles/engineProfile";
 import { qaProfile } from "./cycleProfiles/qaProfile";
 import { reviewProfile } from "./cycleProfiles/reviewProfile";
+import { regressionProfile } from "./cycleProfiles/regressionProfile";
+import type { RegressionStage } from "./cycleProfiles/regressionStageValidation";
 
-export function turnTransition(cycle: ReviewCycleRecord, stage: ReviewStage | QaStage) {
+export function turnTransition(cycle: ReviewCycleRecord, stage: ReviewStage | QaStage | RegressionStage) {
   const position = { state: cycle.state, role: cycle.stepRole, round: cycle.round };
   if (cycle.kind === "qa") return qaProfile.rules.applyStage(position, stage as QaStage);
-  return reviewProfile.rules.applyStage({ ...position, role: position.role as ReviewRole }, stage as ReviewStage);
+  if (cycle.kind === "regression") return regressionProfile.rules.applyStage({ ...position, role: regressionRole(position.role) }, regressionStage(stage));
+  return reviewProfile.rules.applyStage({ ...position, role: reviewRole(position.role) }, reviewStage(stage));
+}
+
+function reviewStage(stage: ReviewStage | QaStage | RegressionStage): ReviewStage {
+  if (stage === "execute" || stage === "aprovada" || stage === "ressalvas" || stage === "review") return stage;
+  throw new TaskError("review_action_invalid");
+}
+
+function regressionStage(stage: ReviewStage | QaStage | RegressionStage): RegressionStage {
+  if (stage === "aprovada" || stage === "quebras" || stage === "bloqueada" || stage === "regressao") return stage;
+  throw new TaskError("review_action_invalid");
 }
 
 export function loadReviewTurn(deps: CycleTurnDeps, cycle: ReviewCycleRecord, turn: NonNullable<Awaited<ReturnType<CycleTurnDeps["cycles"]["sessionTurn"]>>>) {
