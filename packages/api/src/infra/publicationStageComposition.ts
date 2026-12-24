@@ -13,10 +13,12 @@ import { ExecGitCheckoutInspector } from "./terminal/execGitCheckoutInspector";
 import { GitBranchOrigin } from "./worktrees/gitBranchOrigin";
 import { GitCheckoutBranchPreparer } from "./worktrees/gitCheckoutBranchPreparer";
 import { GitWorktreeManager } from "./worktrees/gitWorktreeManager";
+import { effectiveChoice } from "../application/services/worktrees/worktreeRules";
+import { createWorkCodeService } from "./workCodeComposition";
 
 type TaskScope = { taskId: string; projectId: string };
 
-function stageTaskReader(database: Database) {
+export function stageTaskReader(database: Database) {
   const planning = new DrizzleTaskPlanningDao(database);
   const projects = new DrizzleProjectDao(database);
   const checkouts = new DrizzleLocalCheckoutDao(database);
@@ -26,7 +28,7 @@ function stageTaskReader(database: Database) {
     if (!projection.source || !project) return null;
     const operatorId = projection.source.claim?.operatorUserId;
     const checkout = operatorId ? await checkouts.find(operatorId, projectId) : null;
-    return { issueNumber: projection.source.issueNumber, issue: { title: projection.source.title, body: projection.source.bodyMarkdown }, repository: { owner: project.repository?.owner ?? "", name: project.repository?.name ?? "" }, checkoutRoot: checkout?.path ?? null, checkoutPath: checkout?.path ?? null, mode: worktree.choice?.mode ?? (worktree.opened ? "checkout" : null) };
+    return { issueNumber: projection.source.issueNumber, issue: { title: projection.source.title, body: projection.source.bodyMarkdown }, repository: { owner: project.repository?.owner ?? "", name: project.repository?.name ?? "" }, checkoutRoot: checkout?.path ?? null, checkoutPath: checkout?.path ?? null, mode: effectiveChoice(worktree).mode };
   };
 }
 
@@ -35,5 +37,5 @@ export function createWorktreeRemovalService(database: Database) {
 }
 
 export function createPublicationStageLoader(database: Database) {
-  return new PublicationStageLoader({ task: stageTaskReader(database), publications: new DrizzlePublicationDao(database), reviews: new DrizzleReviewCycleDao(database), executionReviews: new DrizzleExecutionReviewDao(database), sessions: new DrizzleTerminalExecutionDao(database), choices: new DrizzleWorktreeChoiceDao(database), origins: new GitBranchOrigin(), branches: new GitCheckoutBranchPreparer(), removal: createWorktreeRemovalService(database) });
+  return new PublicationStageLoader({ task: stageTaskReader(database), publications: new DrizzlePublicationDao(database), reviews: new DrizzleReviewCycleDao(database), code: createWorkCodeService(database), executionReviews: new DrizzleExecutionReviewDao(database), sessions: new DrizzleTerminalExecutionDao(database), choices: new DrizzleWorktreeChoiceDao(database), origins: new GitBranchOrigin(), branches: new GitCheckoutBranchPreparer(), removal: createWorktreeRemovalService(database) });
 }

@@ -17,14 +17,23 @@ import { taskReviewCycles } from "../src/infra/database/schema";
 import { cleanupTerminalFolders } from "./terminal-support";
 import { HARNESS_NOW, terminalHarness } from "./terminal-harness";
 import { worktreeWorld } from "./worktree-support";
+import { createWorkCodeService } from "../src/infra/workCodeComposition";
+import { GitWorktreeManager } from "../src/infra/worktrees/gitWorktreeManager";
+import { ExecGitCheckoutInspector } from "../src/infra/terminal/execGitCheckoutInspector";
+import { worktreeTargetOf } from "../src/application/services/worktrees/worktreeRules";
 
-export function stageFixture(overrides: Partial<{ cycleState: string | null; executionReviewState: string | null; sessionStatus: string; latest: PublicationRecord | null; lastOpened: PublicationRecord | null }> = {}) {
+const ISSUE_NUMBER = 41;
+export const CODE_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
+const APPROVED_REGRESSION = { state: "approved", codeTree: CODE_TREE };
+
+export function stageFixture(overrides: Partial<{ cycleState: string | null; executionReviewState: string | null; sessionStatus: string; latest: PublicationRecord | null; lastOpened: PublicationRecord | null; regression: { state: string; codeTree: string | null } | null; codeTree: string | null }> = {}) {
   const latest = overrides.latest ?? null;
   const lastOpened = overrides.lastOpened ?? null;
   const deps: PublicationStageLoaderDeps = {
     task: async () => ({ issueNumber: 42, issue: { title: "Add publishing", body: "Issue body" }, repository: { owner: "acme", name: "app" }, checkoutRoot: "/repo", checkoutPath: "/repo/worktree", mode: "worktree" }),
     publications: { latestForTask: async () => latest, lastOpenedForTask: async () => lastOpened },
-    reviews: { findLatest: async () => overrides.cycleState === null ? null : ({ state: overrides.cycleState ?? "accepted", partial: false } as never) },
+    reviews: { findLatest: async () => overrides.cycleState === null ? null : ({ state: overrides.cycleState ?? "accepted", partial: false } as never), findLatestByKind: async () => overrides.regression === null ? null : ({ ...(overrides.regression ?? APPROVED_REGRESSION), taskId: "task-42", projectId: "project-1" } as never) },
+    code: { current: async () => overrides.codeTree === undefined ? CODE_TREE : overrides.codeTree },
     executionReviews: { findLatestForTask: async () => overrides.executionReviewState ? ({ state: overrides.executionReviewState } as never) : null },
     sessions: { sessionsOf: async () => [{ status: overrides.sessionStatus ?? "ended" }] as never },
     choices: { state: async () => ({ choice: { mode: "worktree", chosenByUserId: "operator", chosenAt: new Date(), removedAt: null, removedBy: null }, opened: true, removedAt: null, removedBy: null, removedByName: null }) },
@@ -72,11 +81,20 @@ export async function realPublicationFixture() {
   const planning = await new DrizzleTerminalSessionDao(work.setup.database).approvedPlanning(work.setup.taskId);
   const project = work.setup.project;
   await work.setup.database.insert(taskReviewCycles).values({ taskId: work.setup.taskId, projectId: project.id, hostId, startedBy: work.setup.ownerId, requestKey: crypto.randomUUID(), reviewerAgent: "claude", reviewerModel: "sonnet", reviewerEffort: "high", executorAgent: "claude", executorModel: "opus", executorEffort: "max", tasksFolder: "docs/specs/login", partial: false, state: "accepted" });
+  await seedCurrentRegression(work, hostId);
   const publications = new DrizzlePublicationDao(work.setup.database);
   const origins = new GitBranchOrigin();
   const branches = new GitCheckoutBranchPreparer();
   const sessions = new DrizzleTerminalSessionDao(work.setup.database);
-  const loader = new PublicationStageLoader({ task: async () => ({ issueNumber: planning!.issue.number, issue: { title: planning!.issue.title, body: planning!.issue.body }, repository: { owner: project.repository!.owner, name: project.repository!.name }, checkoutRoot: work.clone, checkoutPath: work.clone, mode: "worktree" }), publications, reviews: new DrizzleReviewCycleDao(work.setup.database), executionReviews: new DrizzleExecutionReviewDao(work.setup.database), sessions: new DrizzleTerminalExecutionDao(work.setup.database), choices: new DrizzleWorktreeChoiceDao(work.setup.database), origins, branches, removal: createWorktreeRemovalService(work.setup.database) });
+  const loader = new PublicationStageLoader({ task: async () => ({ issueNumber: planning!.issue.number, issue: { title: planning!.issue.title, body: planning!.issue.body }, repository: { owner: project.repository!.owner, name: project.repository!.name }, checkoutRoot: work.clone, checkoutPath: work.clone, mode: "worktree" }), publications, reviews: new DrizzleReviewCycleDao(work.setup.database), code: createWorkCodeService(work.setup.database), executionReviews: new DrizzleExecutionReviewDao(work.setup.database), sessions: new DrizzleTerminalExecutionDao(work.setup.database), choices: new DrizzleWorktreeChoiceDao(work.setup.database), origins, branches, removal: createWorktreeRemovalService(work.setup.database) });
   const service = new PublicationService({ stageLoader: loader, publications, origins, branches, launcher: createTerminalLauncher(work.setup.database, { env: harness.env, context: harness.context, hostId, now: () => HARNESS_NOW, tools: { has: async () => true } }), hasActiveSessionAtPath: (path) => sessions.hasActiveSessionAtPath(path), logStarted: () => undefined, logFinished: () => undefined, hostId, now: () => HARNESS_NOW });
   return { service, work, harness };
+}
+
+async function seedCurrentRegression(work: Awaited<ReturnType<typeof worktreeWorld>>, hostId: string) {
+  const ensured = await new GitWorktreeManager(new ExecGitCheckoutInspector()).ensure(worktreeTargetOf(work.clone, ISSUE_NUMBER));
+  if (ensured.kind !== "ready") throw new Error("Publication fixture worktree unavailable");
+  const scope = { taskId: work.setup.taskId, projectId: work.setup.project.id };
+  const codeTree = await createWorkCodeService(work.setup.database).current(scope);
+  await work.setup.database.insert(taskReviewCycles).values({ ...scope, hostId, startedBy: work.setup.ownerId, requestKey: crypto.randomUUID(), reviewerAgent: "claude", reviewerModel: "sonnet", reviewerEffort: "high", executorAgent: "claude", executorModel: "opus", executorEffort: "max", tasksFolder: "docs/specs/login", partial: false, kind: "regression", stepRole: "regression", state: "approved", codeTree });
 }

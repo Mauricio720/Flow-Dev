@@ -2,18 +2,21 @@ import type { ExecutionReviewState } from "../../database/dao/executionReviewDao
 import type { ReviewCycleState } from "../review/reviewCycleTypes";
 import type { TerminalSessionStatus } from "../../terminal/terminalSessionStatus";
 
-export type PublicationBlockReason = "work_closed" | "publishing" | "session_busy" | "review_not_approved" | "execution_review_pending" | "no_issue";
-export type EligibilityInput = { hasIssue: boolean; workClosed: boolean; publishing: boolean; sessionBusy: boolean; latestCycle: { state: ReviewCycleState; partial: boolean } | null; executionReview: { state: ExecutionReviewState } | null };
+export type PublicationBlockReason = "work_closed" | "publishing" | "session_busy" | "review_not_approved" | "execution_review_pending" | "regression_pending" | "regression_stale" | "regression_unknown" | "no_issue";
+export type RegressionEligibility = { state: ReviewCycleState; code: "current" | "changed" | "unknown" };
+export type EligibilityInput = { hasIssue: boolean; workClosed: boolean; publishing: boolean; sessionBusy: boolean; latestCycle: { state: ReviewCycleState; partial: boolean } | null; executionReview: { state: ExecutionReviewState } | null; regression: RegressionEligibility | null };
 const PUBLISHABLE_STATES: readonly ReviewCycleState[] = ["accepted"];
 const PUBLISHABLE_EXECUTION_REVIEW_STATES: readonly ExecutionReviewState[] = ["approved", "accepted"];
+const PUBLISHABLE_REGRESSION_STATES: readonly ReviewCycleState[] = ["approved", "accepted"];
+const REGRESSION_CODE_BLOCK: Record<RegressionEligibility["code"], PublicationBlockReason | null> = { current: null, changed: "regression_stale", unknown: "regression_unknown" };
 const BUSY_SESSION_STATES: readonly TerminalSessionStatus[] = ["opening", "running", "unconfirmed"];
 
 export function publicationBlockReason(input: EligibilityInput): PublicationBlockReason | null {
   if (!input.hasIssue) return "no_issue";
   if (input.workClosed) return "work_closed";
   if (input.publishing) return "publishing";
-  const reviewReason = reviewBlockReason(input);
-  if (reviewReason) return reviewReason;
+  const stageReason = reviewBlockReason(input) ?? regressionBlockReason(input.regression);
+  if (stageReason) return stageReason;
   if (input.sessionBusy) return "session_busy";
   return null;
 }
@@ -22,6 +25,11 @@ function reviewBlockReason(input: EligibilityInput): PublicationBlockReason | nu
   if (input.executionReview) return PUBLISHABLE_EXECUTION_REVIEW_STATES.includes(input.executionReview.state) ? null : "execution_review_pending";
   if (!input.latestCycle || !PUBLISHABLE_STATES.includes(input.latestCycle.state)) return "review_not_approved";
   return null;
+}
+
+function regressionBlockReason(regression: RegressionEligibility | null): PublicationBlockReason | null {
+  if (!regression || !PUBLISHABLE_REGRESSION_STATES.includes(regression.state)) return "regression_pending";
+  return REGRESSION_CODE_BLOCK[regression.code];
 }
 
 export function isSessionBusy(status: TerminalSessionStatus): boolean {
