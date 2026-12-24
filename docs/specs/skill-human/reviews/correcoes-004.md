@@ -1,0 +1,6 @@
+| Achado | Status | Teste de regressão | Conferência |
+|---|---|---|---|
+| B-1 | corrigido | `secretMask.test.ts`: sete valores sem aspas mascarados; uniões de tipos e `token_count` preservados. A regressão falhou antes da correção, expondo os sete valores sem máscara. | `pnpm --dir packages/api exec vitest run src/application/services/skill-human/secretMask.test.ts` — passou, 1 arquivo/6 testes |
+| M-1 | corrigido | `test/skill-human-bundle-citations.test.ts`: referência `docs/grande.md` de 1 MiB + 1 byte recebe `outside_skill`. A regressão falhou antes da correção, classificando o caminho como `missing`. | `pnpm --dir packages/api exec vitest run --config vitest.integration.config.ts test/skill-human-bundle-citations.test.ts` — passou, 1 arquivo/3 testes |
+
+Verificação final do lote: `pnpm --dir packages/api exec vitest run src/application/services/skill-human` — passou (3 arquivos/13 testes); `pnpm --dir packages/api exec vitest run --config vitest.integration.config.ts test/skill-human-` — passou (6 arquivos/28 testes); `pnpm --dir packages/api typecheck` — passou. `packages/api` não declara script de lint. `pnpm --dir apps/web e2e:prepare` passou; `pnpm --dir apps/web test:e2e skill-human.spec.ts` passou (1 teste, exit 0).
