@@ -19,7 +19,7 @@ import { regressionProfile } from "./cycleProfiles/regressionProfile";
 
 const CURRENT_ROUND_OFFSET = 1;
 
-export type ReviewStepOpenDeps = { cycles: Pick<ReviewCycleWorkerDao, "setSession" | "openRound" | "previousReportPath" | "roundVerdict" | "transition">; batches?: Pick<ReviewFixBatchDao, "runningBatch" | "listLabels" | "replaceRunningBatchSession" | "setLabelSession">; launcher: Pick<SessionLauncher, "launch">; failure: Pick<ReviewStepFailure, "failOpen">; code: Pick<WorkCodeService, "current">; hostId: string; now: () => Date; log: SessionLog; contracts?: ReviewContractSource };
+export type ReviewStepOpenDeps = { cycles: Pick<ReviewCycleWorkerDao, "setSession" | "openRound" | "previousReportPath" | "roundVerdict" | "transition">; batches?: Pick<ReviewFixBatchDao, "runningBatch" | "listLabels" | "replaceRunningBatchSession" | "setLabelSession">; launcher: Pick<SessionLauncher, "launch">; failure: Pick<ReviewStepFailure, "failOpen">; code: Pick<WorkCodeService, "updatedFromBase">; hostId: string; now: () => Date; log: SessionLog; contracts?: ReviewContractSource };
 export type ReviewStepOpenInput = { cycle: ReviewCycleRecord; role: CycleStepRole; reportPath: string; prompt?: string; choice?: AgentChoice };
 
 export class ReviewStepOpen {

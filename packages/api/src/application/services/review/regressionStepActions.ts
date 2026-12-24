@@ -10,7 +10,7 @@ import { logReview } from "./reviewLog";
 
 const NEXT_ROUND_OFFSET = 1;
 const NEXT_ATTEMPT_OFFSET = 1;
-export type RegressionStepActionsDeps = { cycles: Pick<ReviewCycleWorkerDao, "roundReviewReport" | "previousReportPath" | "sessionTurn" | "transition">; open: Pick<ReviewStepOpen, "open">; messenger: Pick<ReviewMessenger, "send">; code: Pick<WorkCodeService, "current">; finish: (cycle: ReviewCycleRecord, at: Date) => Promise<void>; now: () => Date; log: SessionLog };
+export type RegressionStepActionsDeps = { cycles: Pick<ReviewCycleWorkerDao, "roundReviewReport" | "previousReportPath" | "sessionTurn" | "transition">; open: Pick<ReviewStepOpen, "open">; messenger: Pick<ReviewMessenger, "send">; code: Pick<WorkCodeService, "current" | "updatedFromBase">; finish: (cycle: ReviewCycleRecord, at: Date) => Promise<void>; now: () => Date; log: SessionLog };
 
 export class RegressionStepActions {
   constructor(private readonly deps: RegressionStepActionsDeps) {}
@@ -51,7 +51,7 @@ export class RegressionStepActions {
     const replace = needsReplacement(sessionId, turn);
     const at = this.deps.now();
     const next = cycleAction(cycle, "retry");
-    const codeTree = cycle.stepRole === "regression" ? await this.deps.code.current({ taskId: cycle.taskId, projectId: cycle.projectId }) : undefined;
+    const codeTree = cycle.stepRole === "regression" ? await this.deps.code.updatedFromBase({ taskId: cycle.taskId, projectId: cycle.projectId }) : undefined;
     const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: next.state, stepRole: next.role, round: next.round, stepStartedAt: at, failure: null, attempt: cycle.attempt + NEXT_ATTEMPT_OFFSET, ...(codeTree !== undefined ? { codeTree } : {}), ...(replace ? cycle.stepRole === "execute" ? { executeSessionId: null } : { reviewSessionId: null } : {}) } });
     if (!updated) return;
     const content = cycle.stepRole === "execute" ? regressionProfile.prompts.regressionFixPrompt({ folder: updated.tasksFolder, reportPath: reportPath! }) : regressionProfile.prompts.regressionRunPrompt({ folder: updated.tasksFolder, round: updated.round, date: at });

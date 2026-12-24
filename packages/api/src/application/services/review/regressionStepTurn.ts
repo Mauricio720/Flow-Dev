@@ -13,7 +13,7 @@ import type { WorkNotificationRecorder } from "../notifications/workNotification
 import { recordReviewOutcome } from "./reviewNotification";
 
 type RegressionTurnDao = Pick<ReviewCycleWorkerDao, "sessionTurn" | "openRound" | "recordReview" | "recordExecution" | "transition">;
-export type RegressionStepTurnDeps = { cycles: RegressionTurnDao; loader: Pick<RegressionStageLoader, "load" | "execution">; finisher: Pick<ReviewCycleFinisher, "finish">; messenger: Pick<ReviewMessenger, "send">; code: Pick<WorkCodeService, "current">; now: () => Date; log: SessionLog; notifications?: WorkNotificationRecorder };
+export type RegressionStepTurnDeps = { cycles: RegressionTurnDao; loader: Pick<RegressionStageLoader, "load" | "execution">; finisher: Pick<ReviewCycleFinisher, "finish">; messenger: Pick<ReviewMessenger, "send">; code: Pick<WorkCodeService, "updatedFromBase">; now: () => Date; log: SessionLog; notifications?: WorkNotificationRecorder };
 
 export class RegressionStepTurn {
   constructor(private readonly deps: RegressionStepTurnDeps) {}
@@ -56,7 +56,7 @@ export class RegressionStepTurn {
     if (loaded.stage !== "regressao") return this.fail(cycle, turn, "A sessão de correção terminou sem devolver o ciclo à Regressão.");
     const at = this.deps.now();
     const next = turnTransition(cycle, loaded.stage);
-    const codeTree = await this.deps.code.current({ taskId: cycle.taskId, projectId: cycle.projectId });
+    const codeTree = await this.deps.code.updatedFromBase({ taskId: cycle.taskId, projectId: cycle.projectId });
     const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: next.state, stepRole: next.role, round: next.round, stepStartedAt: at, codeTree, failure: null } });
     if (!updated) return;
     logStageRead(this.deps.log, { cycle, role: "execute", sessionId: cycle.executeSessionId!, stage: loaded.stage, reportPath: null, at });
