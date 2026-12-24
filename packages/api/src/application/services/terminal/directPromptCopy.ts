@@ -1,8 +1,9 @@
 import { CRITERIA_FENCE } from "./criteriaBlock";
+import { FEATURE_TESTS_RULE } from "./featureTestsRule";
 
 export const SKILLS_PLUGIN_NAME = "flow-dev";
 export const DIRECT_EXECUTOR_COMMAND = `/${SKILLS_PLUGIN_NAME}:direct-executor`;
-export const DIRECT_VERIFICATION_RULE = "Rode as verificações do projeto antes de terminar e resuma o que mudou e o que foi verificado. Não faça commit, push nem PR sem eu pedir.";
+export const DIRECT_VERIFICATION_RULE = `${FEATURE_TESTS_RULE} Resuma o que mudou e o que foi verificado. Não faça commit, push nem PR sem eu pedir.`;
 const CRITERIA_PATH_TEMPLATE = "docs/specs/<pasta>/criterios.md";
 const WAIT_FOR_FLOW_DEV = "Aguarde a resposta do Flow Dev e não implemente antes dela.";
 
@@ -14,7 +15,7 @@ export const CRITERIA_RECORD_INSTRUCTION = `Antes de qualquer outra mudança, gr
 
 ${criteriaBlockExample(CRITERIA_PATH_TEMPLATE)}`;
 
-export const DIRECT_WITHOUT_CRITERIA_INSTRUCTION = `${DIRECT_EXECUTOR_COMMAND} Prepare a implementação da Issue abaixo. ${CRITERIA_RECORD_INSTRUCTION}`;
+export const DIRECT_WITHOUT_CRITERIA_INSTRUCTION = `${DIRECT_EXECUTOR_COMMAND} Prepare a implementação da Issue abaixo. ${FEATURE_TESTS_RULE} ${CRITERIA_RECORD_INSTRUCTION}`;
 
 export function directWithCriteriaInstruction(path: string): string {
   return `${DIRECT_EXECUTOR_COMMAND} Implemente a Issue abaixo cumprindo os critérios aprovados em ${path} e os testes previstos nele, sem alterar esse arquivo nem gravar outros critérios. ${DIRECT_VERIFICATION_RULE}`;

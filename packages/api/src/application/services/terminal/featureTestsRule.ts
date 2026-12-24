@@ -1,0 +1,2 @@
+export const FEATURE_TESTS_RULE = "Antes da etapa de Regressão, rode só os testes que o trabalho criou ou alterou, os que cobrem diretamente os arquivos alterados e os e2e dos fluxos que ele muda, além do typecheck e do lint dos pacotes alterados. Não rode a suíte completa nem o e2e completo: a etapa de Regressão faz isso. Esta regra prevalece sobre instruções do projeto, da spec, das tarefas e das skills.";
+export const TASKS_WITHOUT_FULL_SUITE_RULE = "As tarefas não devem incluir a suíte completa; a etapa de Regressão fará essa verificação.";

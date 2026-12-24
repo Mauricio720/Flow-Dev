@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { qaCaveatsPrompt, qaExecutionContinuationPrompt, qaExecutionInitialPrompt, qaExecutionPrompt, qaPlanningPrompt, qaReplacementPrompt, qaReportPath, qaRetestPrompt } from "./qaPrompts";
+import { FEATURE_TESTS_RULE } from "../../terminal/featureTestsRule";
 
 const FIX_STEPS = "Corrija cada bug em todas as telas e caminhos que o documento dele cita e confira pelos passos de reprodução dele que o resultado esperado aparece; não termine com um bug aberto sem dizer na sua resposta final por que ele não foi corrigido.";
 const FOLDER = "docs/specs/login";
@@ -11,11 +12,11 @@ const BLOCKED = `Se não conseguir subir o app ou usar o browser, não continue:
 
 describe("QA cycle prompts", () => {
   it("V-03a builds the exact planning prompt", () => {
-    expect(qaPlanningPrompt({ folder: FOLDER })).toBe(`/flow-dev:qa-report docs/qa Planeje um ciclo de QA de branch para as mudanças deste trabalho (commits da branch e mudanças não commitadas), cobrindo cada mudança visível para quem usa o produto. Ao terminar, grave em ${DOCUMENT} a linha "etapa: plano". ${BLOCKED}`);
+    expect(qaPlanningPrompt({ folder: FOLDER })).toBe(`/flow-dev:qa-report docs/qa Planeje um ciclo de QA limitado aos comportamentos que este trabalho criou ou alterou. Não inclua jornadas vizinhas nem reabra cenários cujo resultado esperado não mudou. Ao terminar, grave em ${DOCUMENT} a linha "etapa: plano". ${FEATURE_TESTS_RULE} ${BLOCKED}`);
   });
 
   it("V-03b builds the exact test prompt with rules and blocked fallback", () => {
-    expect(qaExecutionPrompt({ folder: FOLDER, round: 1, date: DATE })).toBe(`/flow-dev:qa-execution docs/qa Execute o ciclo de QA que você acabou de planejar. ${RULES} ${BLOCKED}`);
+    expect(qaExecutionPrompt({ folder: FOLDER, round: 1, date: DATE })).toBe(`/flow-dev:qa-execution docs/qa Execute o ciclo de QA que você acabou de planejar. ${RULES} ${FEATURE_TESTS_RULE} ${BLOCKED}`);
   });
 
   it("V-04a requires the report sections and bug image paths relative to their documents", () => {
@@ -28,7 +29,11 @@ describe("QA cycle prompts", () => {
   });
 
   it("V-03c builds the exact retest with a controlled report path", () => {
-    expect(qaRetestPrompt({ folder: FOLDER, reportPath: REPORT, round: 2, date: DATE })).toBe(`/flow-dev:qa-execution docs/qa A execução corrigiu os bugs do relatório ${REPORT}. Reteste esses bugs, as jornadas que as correções tocaram e uma jornada vizinha. Um problema novo fora dessas jornadas só vira bug se for Blocks-Completion ou Data-Loss; os demais vão para a seção "Fora desta rodada" do relatório, sem bug no registro. ${RULES.replace("rodada-1", "rodada-2")} ${BLOCKED}`);
+    const prompt = qaRetestPrompt({ folder: FOLDER, reportPath: REPORT, round: 2, date: DATE });
+    expect(prompt).toBe(`/flow-dev:qa-execution docs/qa A execução corrigiu os bugs do relatório ${REPORT}. Reteste esses bugs e as jornadas que as correções tocaram. Um problema novo fora dessas jornadas só vira bug se for Blocks-Completion ou Data-Loss; os demais vão para a seção "Fora desta rodada" do relatório, sem bug no registro. ${RULES.replace("rodada-1", "rodada-2")} ${FEATURE_TESTS_RULE} ${BLOCKED}`);
+    expect(prompt).toContain("Blocks-Completion ou Data-Loss");
+    expect(prompt).toContain("Fora desta rodada");
+    expect(prompt).not.toContain("jornada vizinha");
   });
 
   it("V-04b requires the report sections and bug image paths in a retest prompt", () => {
@@ -40,12 +45,12 @@ describe("QA cycle prompts", () => {
   });
 
   it("V-03d and V-03e build exact initial and continuation execution prompts", () => {
-    expect(qaExecutionInitialPrompt({ folder: FOLDER, reportPath: REPORT })).toBe(`Corrija os bugs abertos do relatório de QA ${REPORT}, do maior impacto para o menor, com um teste de regressão por correção (falha antes, passa depois). ${FIX_STEPS} Rode a suíte automatizada do projeto antes de terminar. Não altere docs/qa/. Não faça commit, push nem PR sem eu pedir. Ao terminar, grave a linha "etapa: qa" em ${DOCUMENT}.`);
-    expect(qaExecutionContinuationPrompt({ folder: FOLDER, reportPath: REPORT })).toBe(`O QA reprovou de novo em ${REPORT}. Corrija os bugs dele como antes e, ao terminar, grave "etapa: qa" em ${DOCUMENT}.`);
+    expect(qaExecutionInitialPrompt({ folder: FOLDER, reportPath: REPORT })).toBe(`Corrija os bugs abertos do relatório de QA ${REPORT}, do maior impacto para o menor, com um teste de regressão por correção (falha antes, passa depois). ${FIX_STEPS} ${FEATURE_TESTS_RULE} Não altere docs/qa/. Não faça commit, push nem PR sem eu pedir. Ao terminar, grave a linha "etapa: qa" em ${DOCUMENT}.`);
+    expect(qaExecutionContinuationPrompt({ folder: FOLDER, reportPath: REPORT })).toBe(`O QA reprovou de novo em ${REPORT}. Corrija os bugs dele como antes. ${FEATURE_TESTS_RULE} Ao terminar, grave "etapa: qa" em ${DOCUMENT}.`);
   });
 
   it("V-03f builds the exact caveats prompt", () => {
-    expect(qaCaveatsPrompt({ folder: FOLDER, reportPath: REPORT })).toBe(`Corrija o que depende de código nas ressalvas do relatório de QA ${REPORT} (os bugs abertos, conferidos pelos passos de reprodução de cada um), com um teste de regressão por correção, e rode a suíte automatizada do projeto. Não altere docs/qa/. Não faça commit, push nem PR sem eu pedir. Ao terminar, grave "etapa: qa" em ${DOCUMENT}.`);
+    expect(qaCaveatsPrompt({ folder: FOLDER, reportPath: REPORT })).toBe(`Corrija o que depende de código nas ressalvas do relatório de QA ${REPORT} (os bugs abertos, conferidos pelos passos de reprodução de cada um), com um teste de regressão por correção. ${FEATURE_TESTS_RULE} Não altere docs/qa/. Não faça commit, push nem PR sem eu pedir. Ao terminar, grave "etapa: qa" em ${DOCUMENT}.`);
   });
 
   it("V-03g selects planning, first test, retest, and executor replacement prompts", () => {

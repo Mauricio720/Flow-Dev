@@ -7,6 +7,7 @@ import { cycle, workerWorld } from "./session-worker-support";
 import { closeTaskFixture } from "./task-api-support";
 import { seedVersions } from "./task-set-support";
 import { cleanupTerminalFolders, openInput } from "./terminal-support";
+import { buildGenerationPrompt } from "../src/application/services/terminal/taskPlanPrompts";
 
 afterEach(async () => {
   await closeTaskFixture();
@@ -30,7 +31,7 @@ describe("task plan journey: generate, plan, execute", () => {
     const spec = await seedVersions(world.setup, { path: `${FOLDER}/spec.md`, versions: [{ skill: "spec-writer", content: "# Spec", at: T10 }] });
 
     const generation = await caller.terminal.preflight({ ...scope, purpose: { kind: "generate_tasks" } });
-    expect(generation.prompt).toBe(`/flow-dev:spec-to-tasks Quebre em tarefas a spec ${FOLDER}/spec.md. Salve os arquivos na pasta dela e pare para minha revisão. Não implemente.`);
+    expect(generation.prompt).toBe(buildGenerationPrompt(`${FOLDER}/spec.md`));
     const generated = await caller.terminal.open({ ...openInput(world.setup, { prompt: generation.prompt }), purpose: { kind: "generate_tasks", specArtifactId: spec.id, choice: OPUS_MAX } });
     await cycle(world);
     const afterGeneration = await caller.taskSet.get(scope);

@@ -5,6 +5,7 @@ import { closeTaskFixture } from "./task-api-support";
 import { readySetup } from "./terminal-open-support";
 import { cleanupTerminalFolders } from "./terminal-support";
 import { DEFAULT_SESSION_CHOICE } from "../src/application/terminal/sessionAgentCatalog";
+import { buildGenerationPrompt } from "../src/application/services/terminal/taskPlanPrompts";
 
 afterEach(async () => {
   await closeTaskFixture();
@@ -21,7 +22,7 @@ describe("tasks.terminal.preflight with a purpose", () => {
     const older = await seedVersions(world.setup, { path: "docs/specs/a/spec.md", versions: [{ skill: "spec-writer", content: "a", at: T10 }] });
     await seedVersions(world.setup, { path: "docs/specs/b/spec.md", versions: [{ skill: "spec-writer", content: "b", at: T11 }] });
     const newest = await world.harness.caller.terminal.preflight({ ...scopeOf(world), purpose: { kind: "generate_tasks" } });
-    expect(newest.prompt).toBe("/flow-dev:spec-to-tasks Quebre em tarefas a spec docs/specs/b/spec.md. Salve os arquivos na pasta dela e pare para minha revisão. Não implemente.");
+    expect(newest.prompt).toBe(buildGenerationPrompt("docs/specs/b/spec.md"));
     expect(newest.choice).toEqual(DEFAULT_SESSION_CHOICE);
     expect(newest.agents).toEqual([
       { agent: "claude", available: true, reason: null, models: ["opus", "sonnet", "haiku"], efforts: ["low", "medium", "high", "xhigh", "max"] },

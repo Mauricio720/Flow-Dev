@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { buildExecutionPrompt, buildGenerationPrompt } from "./taskPlanPrompts";
+import { FEATURE_TESTS_RULE, TASKS_WITHOUT_FULL_SUITE_RULE } from "./featureTestsRule";
 
-const EXECUTION_TAIL = 'Siga o "Como executar" do _tasks.md: uma mini-tarefa por vez; marque [x] e atualize o status no arquivo da tarefa e no _tasks.md só depois de rodar o "Pronto quando". Trabalhe até concluir todas essas tarefas, sem encerrar a resposta com trabalho pendente nem pedir confirmação para continuar. Pare ao terminar essas tarefas e não comece outras. Não faça commit, push nem PR sem eu pedir.';
+const EXECUTION_TAIL = `Siga o "Como executar" do _tasks.md: uma mini-tarefa por vez; marque [x] e atualize o status no arquivo da tarefa e no _tasks.md só depois de rodar o "Pronto quando". ${FEATURE_TESTS_RULE} ${TASKS_WITHOUT_FULL_SUITE_RULE} Trabalhe até concluir todas essas tarefas, sem encerrar a resposta com trabalho pendente nem pedir confirmação para continuar. Pare ao terminar essas tarefas e não comece outras. Não faça commit, push nem PR sem eu pedir.`;
 
 describe("task plan prompts", () => {
   it("V-37c builds the generation prompt with the spec path, exactly as the spec words it", () => {
-    expect(buildGenerationPrompt("docs/specs/login/spec.md")).toBe("/flow-dev:spec-to-tasks Quebre em tarefas a spec docs/specs/login/spec.md. Salve os arquivos na pasta dela e pare para minha revisão. Não implemente.");
+    const prompt = buildGenerationPrompt("docs/specs/login/spec.md");
+    expect(prompt).toContain("/flow-dev:spec-to-tasks Quebre em tarefas a spec docs/specs/login/spec.md.");
+    expect(prompt).toContain(FEATURE_TESTS_RULE);
+    expect(prompt).toContain(TASKS_WITHOUT_FULL_SUITE_RULE);
   });
 
   it("V-37d builds the execution prompt with the task paths in order, separated by commas, and the folder", () => {

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { ReviewMessenger } from "../src/application/services/review/reviewMessenger";
 import { executeContinuation, reviewContinuation, reviewInitialPrompt } from "../src/application/services/review/reviewPrompts";
+import { FEATURE_TESTS_RULE } from "../src/application/services/terminal/featureTestsRule";
 import { withDirectContract } from "../src/application/services/review/reviewDirectContract";
 import { DrizzleReviewContractSource } from "../src/infra/database/dao/review/drizzleReviewContractSource";
 import { DrizzleReviewCycleDao } from "../src/infra/database/dao/review/drizzleReviewCycleDao";
@@ -39,6 +40,6 @@ describe("direct review contract", () => {
     await messenger.send({ cycle, role: "execute", sessionId: world.switchSessionId, content: execution, round: 2, startedAt: new Date() });
     expect(sent[0]!.content).toContain(APPROVED_CONTENT);
     expect(sent[1]!.content).toBe(execution);
-    expect(execution.endsWith("Não altere os critérios.")).toBe(true);
+    expect(execution.endsWith(`Não altere os critérios. ${FEATURE_TESTS_RULE}`)).toBe(true);
   });
 });

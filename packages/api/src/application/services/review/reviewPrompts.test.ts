@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { codexTurnInput } from "../terminal/codex/codexTurnInput";
 import { batchCaveatsPrompt, batchContinuePrompt, batchRetryPrompt, batchStartPrompt, caveatsPrompt, executeContinuation, executeInitialPrompt, reviewContinuation, reviewInitialPrompt, stageDocumentPath } from "./reviewPrompts";
 import { stageNotUpdatedReason } from "./reviewCopy";
+import { FEATURE_TESTS_RULE } from "../terminal/featureTestsRule";
 
 const FOLDER = "docs/specs/x";
 const DOCUMENT = `${FOLDER}/reviews/etapa.md`;
@@ -16,13 +17,13 @@ function expectInvalidPath(run: () => string) {
 describe("review cycle prompts", () => {
   it("V-03a builds the exact initial review prompt", () => {
     expect(stageDocumentPath(FOLDER)).toBe(DOCUMENT);
-    expect(reviewInitialPrompt({ folder: FOLDER, partial: false })).toBe(REVIEW_INITIAL);
+    expect(reviewInitialPrompt({ folder: FOLDER, partial: false })).toBe(`${REVIEW_INITIAL} ${FEATURE_TESTS_RULE}`);
   });
 
   it("V-03b builds the exact continuation and appends the partial note only to review prompts", () => {
-    expect(reviewContinuation({ folder: FOLDER, partial: false })).toBe(`A execução terminou as correções. Revise de novo a feature com a mesma skill, conferindo as correções, o registro de correções ao lado do relatório anterior e tudo o que as correções tocaram. Salve um relatório novo em ${FOLDER}/reviews/ e atualize ${DOCUMENT} como na primeira vez.`);
-    expect(reviewInitialPrompt({ folder: FOLDER, partial: true })).toBe(`${REVIEW_INITIAL} ${PARTIAL_NOTE}`);
-    expect(reviewContinuation({ folder: FOLDER, partial: true })).toBe(`A execução terminou as correções. Revise de novo a feature com a mesma skill, conferindo as correções, o registro de correções ao lado do relatório anterior e tudo o que as correções tocaram. Salve um relatório novo em ${FOLDER}/reviews/ e atualize ${DOCUMENT} como na primeira vez. ${PARTIAL_NOTE}`);
+    expect(reviewContinuation({ folder: FOLDER, partial: false })).toContain(FEATURE_TESTS_RULE);
+    expect(reviewInitialPrompt({ folder: FOLDER, partial: true })).toBe(`${REVIEW_INITIAL} ${PARTIAL_NOTE} ${FEATURE_TESTS_RULE}`);
+    expect(reviewContinuation({ folder: FOLDER, partial: true })).toContain(`${PARTIAL_NOTE} ${FEATURE_TESTS_RULE}`);
     expect(executeInitialPrompt({ folder: FOLDER, reportPath: REPORT })).not.toContain(PARTIAL_NOTE);
     expect(executeContinuation({ folder: FOLDER, reportPath: REPORT })).not.toContain(PARTIAL_NOTE);
   });
@@ -31,9 +32,10 @@ describe("review cycle prompts", () => {
     const ledger = `${FOLDER}/reviews/correcoes-004.md`;
     const rules = `Para cada achado, corrija todos os locais listados em "Onde", crie o teste de regressão que ele pede e rode a "Conferência" dele até ela passar. Registre cada achado em ${ledger} (crie o arquivo se não existir e acrescente ao que já houver) numa linha da tabela | Achado | Status | Teste de regressão | Conferência |, com o status "corrigido" ou "bloqueado: <motivo>" e o comando da conferência com o resultado. Não termine com um achado sem linha nesse registro. Não altere os relatórios de revisão; altere a spec só para registrar o que um achado pedir.`;
     const protections = `${rules} Não faça commit, push nem PR sem eu pedir.`;
-    expect(executeInitialPrompt({ folder: FOLDER, reportPath: REPORT })).toBe(`Corrija os achados do relatório ${REPORT}, na ordem do "Prompt de correção" dele, e rode as verificações que ele pede antes de terminar. ${protections} Ao terminar, grave a linha "etapa: review" em ${DOCUMENT}.`);
-    expect(executeContinuation({ folder: FOLDER, reportPath: REPORT })).toBe(`A revisão reprovou de novo em ${REPORT}. Corrija os achados dele como antes, registrando cada um em ${ledger}, e, ao terminar, grave "etapa: review" em ${DOCUMENT}.`);
-    expect(caveatsPrompt({ folder: FOLDER, reportPath: REPORT })).toBe(`Corrija os achados do relatório ${REPORT} que estão no "Prompt de correção" dele, na ordem dele, e rode as verificações que ele pede antes de terminar. ${protections} Ao terminar, grave "etapa: review" em ${DOCUMENT}.`);
+    expect(executeInitialPrompt({ folder: FOLDER, reportPath: REPORT })).toContain(FEATURE_TESTS_RULE);
+    expect(executeInitialPrompt({ folder: FOLDER, reportPath: REPORT })).toContain(`${protections} Ao terminar, grave a linha "etapa: review" em ${DOCUMENT}.`);
+    expect(executeContinuation({ folder: FOLDER, reportPath: REPORT })).toContain(FEATURE_TESTS_RULE);
+    expect(caveatsPrompt({ folder: FOLDER, reportPath: REPORT })).toContain(FEATURE_TESTS_RULE);
     expect(batchStartPrompt({ reportPath: REPORT, batchNumber: 2 })).toContain(`Registre cada achado em ${ledger}`);
   });
 
@@ -42,6 +44,7 @@ describe("review cycle prompts", () => {
     expect(start).toContain("lote 2");
     expect(start).toContain(REPORT);
     expect(start).toContain("rode as verificações do lote");
+    expect(start).toContain(FEATURE_TESTS_RULE);
     expect(start).toContain('"etapa: review" e "lote: 2"');
     expect(start).not.toContain("backend");
     expect(start).not.toContain("achados");
@@ -56,7 +59,7 @@ describe("review cycle prompts", () => {
 
   it("V-03d gives a replacement session the initial prompt and current report", () => {
     expect(executeInitialPrompt({ folder: FOLDER, reportPath: REPORT })).toContain(REPORT);
-    expect(reviewInitialPrompt({ folder: FOLDER, partial: false })).toBe(REVIEW_INITIAL);
+    expect(reviewInitialPrompt({ folder: FOLDER, partial: false })).toBe(`${REVIEW_INITIAL} ${FEATURE_TESTS_RULE}`);
   });
 
   it("V-03e refuses unsafe folders and reports outside the task folder", () => {
@@ -80,9 +83,9 @@ describe("review cycle prompts", () => {
 
   it("V-09d adds the criteria rule to every execution prompt of a direct basis only", () => {
     for (const basis of ["criteria", "issue"] as const) {
-      expect(executeInitialPrompt({ folder: FOLDER, reportPath: REPORT, basis }).endsWith("Não altere os critérios.")).toBe(true);
-      expect(executeContinuation({ folder: FOLDER, reportPath: REPORT, basis }).endsWith("Não altere os critérios.")).toBe(true);
-      expect(caveatsPrompt({ folder: FOLDER, reportPath: REPORT, basis }).endsWith("Não altere os critérios.")).toBe(true);
+      expect(executeInitialPrompt({ folder: FOLDER, reportPath: REPORT, basis }).endsWith(`Não altere os critérios. ${FEATURE_TESTS_RULE}`)).toBe(true);
+      expect(executeContinuation({ folder: FOLDER, reportPath: REPORT, basis }).endsWith(`Não altere os critérios. ${FEATURE_TESTS_RULE}`)).toBe(true);
+      expect(caveatsPrompt({ folder: FOLDER, reportPath: REPORT, basis }).endsWith(`Não altere os critérios. ${FEATURE_TESTS_RULE}`)).toBe(true);
       expect(reviewContinuation({ folder: FOLDER, partial: false, basis })).not.toContain("_tasks.md");
     }
     expect(executeInitialPrompt({ folder: FOLDER, reportPath: REPORT, basis: "tasks" })).toBe(executeInitialPrompt({ folder: FOLDER, reportPath: REPORT }));

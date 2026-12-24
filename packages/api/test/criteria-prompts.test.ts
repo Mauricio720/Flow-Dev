@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { criteriaAdjustMessage, criteriaApprovedMessage } from "../src/application/services/terminal/criteriaPromptCopy";
 import { DIRECT_VERIFICATION_RULE } from "../src/application/services/terminal/directPromptCopy";
+import { FEATURE_TESTS_RULE } from "../src/application/services/terminal/featureTestsRule";
 import { ROUTE_SWITCH_CONFIRMED_MESSAGE } from "../src/application/services/terminal/terminalPromptCopy";
 import { taskAcceptanceCriteria, taskArtifacts, taskPlanningDecisions, taskTerminalSessions, tasks } from "../src/infra/database/schema";
 import { publishedTask, seedReview } from "./planning-support";
@@ -71,6 +72,6 @@ describe("direct execution prompts and criteria messages", () => {
     expect(message.startsWith("/flow-dev:direct-executor")).toBe(true);
     expect(message).toContain(`cumprindo esses critérios e os testes previstos, sem alterar o arquivo`);
     expect(message.endsWith(DIRECT_VERIFICATION_RULE)).toBe(true);
-    expect(DIRECT_VERIFICATION_RULE).toBe("Rode as verificações do projeto antes de terminar e resuma o que mudou e o que foi verificado. Não faça commit, push nem PR sem eu pedir.");
+    expect(DIRECT_VERIFICATION_RULE).toBe(`${FEATURE_TESTS_RULE} Resuma o que mudou e o que foi verificado. Não faça commit, push nem PR sem eu pedir.`);
   });
 });

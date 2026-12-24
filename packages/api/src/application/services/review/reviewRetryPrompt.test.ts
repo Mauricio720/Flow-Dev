@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ReviewCycleRecord } from "../../database/dao/reviewCycleDao";
 import { batchRetryPrompt, caveatsPrompt, executeContinuation, executeInitialPrompt, reviewContinuation, reviewInitialPrompt } from "./reviewPrompts";
 import { retryPrompt } from "./reviewRetryPrompt";
+import { FEATURE_TESTS_RULE } from "../terminal/featureTestsRule";
 
 const FOLDER = "docs/specs/x";
 const REPORT = "docs/specs/x/reviews/review-004.md";
@@ -14,9 +15,9 @@ describe("retryPrompt", () => {
   it("repeats the QA execution message for the current round and verdict", () => {
     const reportPath = "docs/qa/reports/round.md";
     const qa = (round: number) => ({ ...cycleAt(round), kind: "qa" as const });
-    expect(retryPrompt({ cycle: qa(1), role: "execute", reportPath, verdict: "rejected" })).toBe('Corrija os bugs abertos do relatório de QA docs/qa/reports/round.md, do maior impacto para o menor, com um teste de regressão por correção (falha antes, passa depois). Corrija cada bug em todas as telas e caminhos que o documento dele cita e confira pelos passos de reprodução dele que o resultado esperado aparece; não termine com um bug aberto sem dizer na sua resposta final por que ele não foi corrigido. Rode a suíte automatizada do projeto antes de terminar. Não altere docs/qa/. Não faça commit, push nem PR sem eu pedir. Ao terminar, grave a linha "etapa: qa" em docs/specs/x/qa/etapa.md.');
-    expect(retryPrompt({ cycle: qa(2), role: "execute", reportPath, verdict: "rejected" })).toBe('O QA reprovou de novo em docs/qa/reports/round.md. Corrija os bugs dele como antes e, ao terminar, grave "etapa: qa" em docs/specs/x/qa/etapa.md.');
-    expect(retryPrompt({ cycle: qa(1), role: "execute", reportPath, verdict: "caveats" })).toBe('Corrija o que depende de código nas ressalvas do relatório de QA docs/qa/reports/round.md (os bugs abertos, conferidos pelos passos de reprodução de cada um), com um teste de regressão por correção, e rode a suíte automatizada do projeto. Não altere docs/qa/. Não faça commit, push nem PR sem eu pedir. Ao terminar, grave "etapa: qa" em docs/specs/x/qa/etapa.md.');
+    expect(retryPrompt({ cycle: qa(1), role: "execute", reportPath, verdict: "rejected" })).toContain(`${FEATURE_TESTS_RULE} Não altere docs/qa/.`);
+    expect(retryPrompt({ cycle: qa(2), role: "execute", reportPath, verdict: "rejected" })).toContain(`${FEATURE_TESTS_RULE} Ao terminar, grave "etapa: qa" em docs/specs/x/qa/etapa.md.`);
+    expect(retryPrompt({ cycle: qa(1), role: "execute", reportPath, verdict: "caveats" })).toContain(`${FEATURE_TESTS_RULE} Não altere docs/qa/.`);
   });
   it("repeats the review prompt of the round", () => {
     expect(retryPrompt({ cycle: cycleAt(1), role: "review", reportPath: null, verdict: null })).toBe(reviewInitialPrompt({ folder: FOLDER, partial: false }));
