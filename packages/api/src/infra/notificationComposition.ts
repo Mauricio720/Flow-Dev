@@ -65,7 +65,7 @@ export function createProductionTelegramUpdateLoop(log: (event: string, fields?:
   const client = new TelegramBotClient(config);
   const service = createTelegramLinkService({ codes: new DrizzleTelegramLinkCodesDao(database), links, channels: createNotificationChannelPreferences({ channels: channelRecords }), deliveries: new DrizzleNotificationDeliveryDao(database), username: config.username });
   const messages = new DrizzleTelegramQuestionMessagesDao(database);
-  const answers = new TelegramAnswerService({ messages, requests: new DrizzleSessionRequestDao(database), sessions: new DrizzleTerminalSessionDao(database), controller: createSessionControllers(database).requests, client, log });
+  const answers = new TelegramAnswerService({ messages, requests: new DrizzleSessionRequestDao(database), sessions: new DrizzleTerminalSessionDao(database), controller: createSessionControllers(database, { machineBound: false }).requests, client, log });
   const handler = createTelegramUpdateHandler({ links, service, client, log, messages, answers });
   return createTelegramUpdateLoop({ client, state: new DrizzleTelegramPollStateDao(database), handler, log });
 }

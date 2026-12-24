@@ -1,6 +1,7 @@
 import { basename, dirname, join } from "node:path";
 import type { WorktreeChoiceState } from "../../database/dao/worktreeChoiceDao";
 import { CHECKOUT_MODE, type WorktreeMode } from "../../worktrees/worktreeChoice";
+import type { RemoteLookup } from "../../worktrees/remoteBranch";
 import type { WorktreeInspection, WorktreeTarget } from "../../worktrees/worktreeManager";
 import { TaskError } from "../tasks/taskErrors";
 
@@ -9,7 +10,7 @@ const FOLDER_SUFFIX = "-worktrees";
 const ISSUE_FOLDER_PREFIX = "issue-";
 
 export type EffectiveWorktreeChoice = { mode: WorktreeMode | null; locked: boolean };
-export type WorktreePreviewState = "ready" | "create" | "from_branch" | "restore_folder" | "restore_branch" | "conflict" | "branch_busy";
+export type WorktreePreviewState = "ready" | "create" | "from_branch" | "restore_folder" | "restore_branch" | "from_remote" | "remote_unavailable" | "conflict" | "branch_busy";
 
 export function worktreeBranchOf(issueNumber: number) {
   return `${BRANCH_PREFIX}${issueNumber}`;
@@ -28,8 +29,10 @@ export function effectiveChoice(state: WorktreeChoiceState): EffectiveWorktreeCh
   return { mode: state.opened ? CHECKOUT_MODE : null, locked: state.opened };
 }
 
-export function previewStateOf(inspection: WorktreeInspection, locked: boolean): WorktreePreviewState {
+export function previewStateOf(inspection: WorktreeInspection, locked: boolean, remote: RemoteLookup | null = null): WorktreePreviewState {
   if (inspection.kind !== "missing") return inspection.kind;
+  if (remote?.kind === "found") return "from_remote";
+  if (remote?.kind === "unavailable") return "remote_unavailable";
   if (inspection.branchExists) return locked ? "restore_folder" : "from_branch";
   return locked ? "restore_branch" : "create";
 }

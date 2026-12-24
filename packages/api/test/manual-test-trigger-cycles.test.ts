@@ -4,6 +4,7 @@ import { ManualTestTriggerStep } from "../src/application/services/manual-test/m
 import { DrizzleManualTestTriggerDao } from "../src/infra/database/dao/drizzleManualTestTriggerDao";
 import { DrizzleManualTestGuideDao } from "../src/infra/database/dao/drizzleManualTestGuideDao";
 import { taskManualTestGuides, taskReviewCycles, taskTerminalSessions } from "../src/infra/database/schema";
+import { ownTask } from "./manual-test-trigger-test-support";
 import { closeTaskFixture } from "./task-api-support";
 import { sessionValues, world } from "./terminal-tracking-support";
 
@@ -53,6 +54,7 @@ async function cycleWorld(input: { state: string; kind: "review" | "qa"; session
   const context = await world();
   const { setup, decisionId } = context;
   const hostId = "manual-test-cycle-host";
+  await ownTask(setup, hostId);
   const cycle = await addCycle(setup, input, hostId);
   const session = input.session ? await addExecutionSession(setup, decisionId, cycle.id, input.kind, hostId) : null;
   if (session) await setup.database.update(taskReviewCycles).set({ executeSessionId: session.id }).where(eq(taskReviewCycles.id, cycle.id));

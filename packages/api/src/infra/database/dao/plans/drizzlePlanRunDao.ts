@@ -3,6 +3,8 @@ import type { SQL } from "drizzle-orm";
 import type { NewPlanRun, PlanRunDao, PlanRunRecord, PlanRunRestart, PlanRunState, PlanRunTransition } from "../../../../application/database/dao/planRunDao";
 import type { Database } from "../../client";
 import { taskSessionPlanRuns, taskSessionPlans, tasks, users } from "../../schema";
+import { claimOrCheckMachine } from "../machines/claimOrCheckMachine";
+import { ConsoleWorkMachineLog } from "../../../../application/services/machines/workMachineLog";
 
 const RUNNING: PlanRunState = "running";
 
@@ -20,13 +22,27 @@ export class DrizzlePlanRunDao implements PlanRunDao {
   }
 
   async create(input: NewPlanRun) {
-    const [row] = await this.database.insert(taskSessionPlanRuns).values(input).returning({ id: taskSessionPlanRuns.id });
-    return (await this.findWhere(eq(taskSessionPlanRuns.id, row!.id)))!;
+    const result = await this.database.transaction(async (tx) => {
+      const database = tx as unknown as Database;
+      const [plan] = await database.select({ taskId: taskSessionPlans.taskId }).from(taskSessionPlans).where(eq(taskSessionPlans.id, input.planId)).limit(1);
+      const claim = plan ? await claimOrCheckMachine(database, { taskId: plan.taskId, hostId: input.hostId, actorId: input.startedBy }) : null;
+      const [row] = await database.insert(taskSessionPlanRuns).values(input).returning({ id: taskSessionPlanRuns.id });
+      return { run: (await new DrizzlePlanRunDao(database).findWhere(eq(taskSessionPlanRuns.id, row!.id)))!, taskId: plan?.taskId, claimed: claim?.claimed ?? false };
+    });
+    if (result.claimed && result.taskId) new ConsoleWorkMachineLog().claimed({ taskId: result.taskId, hostId: input.hostId, actorId: input.startedBy });
+    return result.run;
   }
 
   async restart(input: PlanRunRestart) {
     const values = { state: RUNNING, hostId: input.hostId, startedBy: input.startedBy, requestKey: input.requestKey, pauseReason: null, pausedBy: null, currentItemId: null, currentSessionId: null, resumeCount: sql`${taskSessionPlanRuns.resumeCount} + 1` };
-    return this.update(input, values);
+    const result = await this.database.transaction(async (tx) => {
+      const database = tx as unknown as Database;
+      const [run] = await database.select({ taskId: taskSessionPlans.taskId }).from(taskSessionPlanRuns).innerJoin(taskSessionPlans, eq(taskSessionPlans.id, taskSessionPlanRuns.planId)).where(eq(taskSessionPlanRuns.id, input.runId)).limit(1);
+      const claim = run ? await claimOrCheckMachine(database, { taskId: run.taskId, hostId: input.hostId, actorId: input.startedBy }) : null;
+      return { run: await new DrizzlePlanRunDao(database).update(input, values), taskId: run?.taskId, claimed: claim?.claimed ?? false };
+    });
+    if (result.claimed && result.taskId) new ConsoleWorkMachineLog().claimed({ taskId: result.taskId, hostId: input.hostId, actorId: input.startedBy });
+    return result.run;
   }
 
   transition(input: PlanRunTransition) {

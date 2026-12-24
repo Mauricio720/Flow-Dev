@@ -28,7 +28,7 @@ export function activeItemOf(patch: Partial<ActiveItem> = {}): ActiveItem {
 export function viewOf(patch: Partial<WorkView> = {}): WorkView {
   const source = { snapshotId: U, revision: 1, origin: "external" as const, title: "Corrigir total do carrinho", contentHash: "abcdef0123456789", githubUpdatedAt: NOW, issueNumber: 41, issueUrl: "https://github.com/acme/cart/issues/41" };
   const claim = { taskId: T, state: "claimed" as const, operatorId: OPERATOR_ID, reason: null };
-  return { taskId: T, projectId: P, sourceSnapshotId: U, source, claim, viewerCanOperate: true, reason: null, sourceChanged: false, ...patch };
+  return { taskId: T, projectId: P, sourceSnapshotId: U, source, claim, viewerCanOperate: true, reason: null, sourceChanged: false, machine: { state: "none", name: null, version: 0, transferable: false }, ...patch };
 }
 
 export function snapshotOf(view: Partial<WorkView> = {}, detail = publishedDetail()): WorkSnapshot {

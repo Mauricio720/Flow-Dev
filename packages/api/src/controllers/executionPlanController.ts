@@ -54,7 +54,7 @@ export class ExecutionPlanController {
 
   async save(actor: SessionPrincipal, input: PlanSaveInput) {
     await this.requireTask(actor, input);
-    await requirePlanOperator(this.deps.authorization, { projectId: input.projectId, taskId: input.taskId, actorId: actor.userId });
+    await requirePlanOperator(this.deps.authorization, { projectId: input.projectId, taskId: input.taskId, actorId: actor.userId }, "plan.save");
     return this.saver.save({ taskId: input.taskId, actorId: actor.userId, version: input.version, items: input.items });
   }
 

@@ -19,7 +19,7 @@ export class TerminalSessionController {
     const repository = await this.repositoryOf(scope.projectId);
     const found = await this.deps.guard.readCheckout({ userId: actor.userId, projectId: scope.projectId, repository });
     const checkout = found && { path: found.path, branch: found.branch, detachedSha: found.detachedSha, dirty: found.dirty };
-    const worktree = await this.deps.folders.preview({ taskId: scope.taskId, issueNumber: planning.issue.number, checkout: found });
+    const worktree = await this.deps.folders.preview({ taskId: scope.taskId, issueNumber: planning.issue.number, repository, checkout: found });
     const issueImages = await this.deps.issueImages.select(scope.taskId, planning.issue.body);
     const sessionService = { running: await this.deps.guard.serviceRunning() };
     const defaultPrompt = buildDefaultPrompt(promptSource(planning));
@@ -43,8 +43,10 @@ export class TerminalSessionController {
     await this.deps.guard.assertTools({ agent: resolved.columns.agent ?? "claude", model: resolved.columns.model ?? DEFAULT_SESSION_CHOICE.model, effort: resolved.columns.effort ?? DEFAULT_SESSION_CHOICE.effort }, input.taskId);
     await this.deps.guard.assertSkills();
     const plan = await this.deps.delivery.plan({ userId: actor.userId, taskId: input.taskId, issueBody: planning.issue.body, attachmentIds: input.attachmentIds, issueImageIds: input.issueImageIds });
-    const folder = await this.deps.folders.resolve({ taskId: input.taskId, issueNumber: planning.issue.number, checkout });
-    return this.start({ actor, input, planning, checkout: folder, plan, resolved });
+    return this.deps.machineClaims.during({ taskId: input.taskId, hostId: this.deps.hostId, actorId: actor.userId }, async () => {
+      const folder = await this.deps.folders.resolve({ taskId: input.taskId, issueNumber: planning.issue.number, repository, checkout, acceptHeadBase: input.acceptHeadBase });
+      return this.start({ actor, input, planning, checkout: folder, plan, resolved });
+    });
   }
 
   private async start({ actor, input, planning, checkout, plan, resolved }: OpenRequest) {
@@ -56,7 +58,7 @@ export class TerminalSessionController {
   }
 
   private requireOperator(actor: SessionPrincipal, scope: Scope) {
-    return this.deps.authorization.requireOperate({ projectId: scope.projectId, taskId: scope.taskId, actorId: actor.userId });
+    return this.deps.authorization.requireOperate({ projectId: scope.projectId, taskId: scope.taskId, actorId: actor.userId }, { action: "session.open" });
   }
 
   private async requireApproved(taskId: string) {

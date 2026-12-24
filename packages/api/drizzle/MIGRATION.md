@@ -22,3 +22,11 @@ To roll back:
 1. Stop every active review cycle whose basis is not `tasks`. After the rollback those cycles would be read as task-set reviews and fail the task-set guard:
    `UPDATE task_review_cycles SET state = 'stopped', ended_at = now() WHERE basis IN ('criteria','issue') AND state NOT IN ('approved','accepted','stopped');`
 2. Run `0060_acceptance_criteria_rollback.sql`. It drops the cycle constraints and the `criteria_id` foreign key before the columns, then the route switch columns, then the `task_acceptance_criteria` table. Cycles, rounds and route switches are kept; the recorded criteria, the review basis and the model/effort chosen in route switches are lost.
+
+# 0075 work machines
+
+`0075_work_machines.sql` records the owning machine for each task, scopes local checkout paths by machine, and adds the database-clock session signal timestamp. Existing ownership is assigned to the latest successfully opened session with a recorded host. Existing checkout paths are assigned to the latest recorded session host for that user and project, falling back to the most recently signaled machine and then the empty host ID.
+
+To roll back, `0075_work_machines_rollback.sql` keeps the most recently updated checkout for each user and project, restores the previous checkout key, and removes the ownership table and signal timestamp. Ownership information and all but one checkout path per user and project are lost.
+
+Rollout follows the normal sequence: end active sessions, stop both instances, apply the migration once, then update and start both instances. Do not mix old and new versions.

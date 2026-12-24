@@ -8,3 +8,4 @@ export type WorktreePreview = NonNullable<TerminalPreflight["worktree"]>;
 export type WorktreeFolderPreview = Extract<WorktreePreview, { mode: "worktree" }>;
 export type WorktreePreviewState = WorktreeFolderPreview["state"];
 export type WorktreeBase = Pick<TerminalCheckout, "branch" | "detachedSha" | "dirty">;
+export type HeadBaseAcceptance = { required: boolean; accepted: boolean; disabled: boolean; onChange: (accepted: boolean) => void };

@@ -7,7 +7,7 @@ import { DrizzleManualTestGuideDao } from "../src/infra/database/dao/drizzleManu
 import { DrizzleTaskSetReadDao } from "../src/infra/database/dao/artifacts/drizzleTaskSetReadDao";
 import { taskAcceptanceCriteria, taskArtifacts, taskManualTestGuides, taskTerminalEvents, taskTerminalSessions } from "../src/infra/database/schema";
 import { closeTaskFixture } from "./task-api-support";
-import { seedManualTestTaskSet } from "./manual-test-trigger-test-support";
+import { ownTask, seedManualTestTaskSet } from "./manual-test-trigger-test-support";
 import { sessionValues, world } from "./terminal-tracking-support";
 
 afterEach(closeTaskFixture);
@@ -72,6 +72,7 @@ describe("ManualTestTriggerStep PRD trigger", () => {
 
 async function setup(complete: boolean, includeSet: boolean, sessionOverrides: Record<string, unknown> = {}, empty = false, eventAt = new Date()) {
   const { setup, decisionId } = await world();
+  await ownTask(setup, "manual-test-trigger-host");
   const [session] = await setup.database.insert(taskTerminalSessions).values(sessionValues(setup, decisionId, { purpose: "plan_item", status: "waiting", runtime: "flow_dev", hostId: "manual-test-trigger-host", agent: "codex", model: "gpt-5.1-codex", effort: "medium", ...sessionOverrides })).returning();
   if (session!.status === "waiting") await setup.database.insert(taskTerminalEvents).values({ sessionId: session!.id, kind: "waiting", summary: "Turno concluído", occurredAt: eventAt });
   if (includeSet) await seedManualTestTaskSet(setup, complete, empty);

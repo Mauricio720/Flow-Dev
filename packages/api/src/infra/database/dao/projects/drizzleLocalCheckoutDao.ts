@@ -11,11 +11,21 @@ function toStored(row: typeof projectLocalCheckouts.$inferSelect): StoredLocalCh
 }
 
 export class DrizzleLocalCheckoutDao implements LocalCheckoutDao {
-  constructor(private readonly database: Database) {}
+  constructor(private readonly database: Database, private readonly hostId = "") {}
 
   async find(userId: string, projectId: string) {
     const [row] = await this.database.select().from(projectLocalCheckouts).where(this.owner(userId, projectId)).limit(1);
     return row ? toStored(row) : null;
+  }
+
+  async findUnassigned(userId: string, projectId: string) {
+    const [row] = await this.database.select().from(projectLocalCheckouts).where(and(eq(projectLocalCheckouts.userId, userId), eq(projectLocalCheckouts.projectId, projectId), eq(projectLocalCheckouts.hostId, ""))).limit(1);
+    return row ? toStored(row) : null;
+  }
+
+  async adopt(input: { userId: string; projectId: string }) {
+    const [row] = await this.database.update(projectLocalCheckouts).set({ hostId: this.hostId }).where(and(eq(projectLocalCheckouts.userId, input.userId), eq(projectLocalCheckouts.projectId, input.projectId), eq(projectLocalCheckouts.hostId, ""))).returning({ hostId: projectLocalCheckouts.hostId });
+    return row?.hostId === this.hostId;
   }
 
   async save(input: SaveLocalCheckoutInput) {
@@ -29,19 +39,19 @@ export class DrizzleLocalCheckoutDao implements LocalCheckoutDao {
   }
 
   private owner(userId: string, projectId: string) {
-    return and(eq(projectLocalCheckouts.userId, userId), eq(projectLocalCheckouts.projectId, projectId));
+    return and(eq(projectLocalCheckouts.userId, userId), eq(projectLocalCheckouts.projectId, projectId), eq(projectLocalCheckouts.hostId, this.hostId));
   }
 
   private async insertFirst(input: SaveLocalCheckoutInput) {
-    const values = { userId: input.userId, projectId: input.projectId, path: input.path, verifiedAt: input.verifiedAt, version: FIRST_VERSION };
+    const values = { userId: input.userId, projectId: input.projectId, hostId: this.hostId, path: input.path, verifiedAt: input.verifiedAt, version: FIRST_VERSION };
     const [row] = await this.database.insert(projectLocalCheckouts).values(values).onConflictDoNothing().returning();
     return row ? toStored(row) : null;
   }
 
   private async upsert(input: SaveLocalCheckoutInput) {
-    const values = { userId: input.userId, projectId: input.projectId, path: input.path, verifiedAt: input.verifiedAt, version: FIRST_VERSION };
+    const values = { userId: input.userId, projectId: input.projectId, hostId: this.hostId, path: input.path, verifiedAt: input.verifiedAt, version: FIRST_VERSION };
     const changes = { path: input.path, verifiedAt: input.verifiedAt, version: sql`${projectLocalCheckouts.version} + 1`, updatedAt: new Date() };
-    const [row] = await this.database.insert(projectLocalCheckouts).values(values).onConflictDoUpdate({ target: [projectLocalCheckouts.userId, projectLocalCheckouts.projectId], set: changes }).returning();
+    const [row] = await this.database.insert(projectLocalCheckouts).values(values).onConflictDoUpdate({ target: [projectLocalCheckouts.userId, projectLocalCheckouts.projectId, projectLocalCheckouts.hostId], set: changes }).returning();
     return toStored(row!);
   }
 

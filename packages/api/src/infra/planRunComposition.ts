@@ -22,6 +22,7 @@ import { machineIdentity } from "./terminal/machineIdentity";
 import { terminalPorts } from "./terminal/terminalPorts";
 import type { SessionContextBuilder } from "../application/terminal/sessionContext";
 import type { ToolLocator } from "../application/terminal/toolLocator";
+import { createMachineBoundAuthorization } from "./machineComposition";
 
 export type PlanRunOverrides = { guard?: TerminalOpenGuard; catalog?: SessionCatalogStatus; hostId?: string; now?: () => Date; env?: NodeJS.ProcessEnv; log?: PlanLog; context?: SessionContextBuilder; tools?: ToolLocator; authorization?: Pick<WorkAuthorization, "requireOperate"> };
 
@@ -31,7 +32,7 @@ export function createPlanRunService(database: Database, overrides: PlanRunOverr
   const now = overrides.now ?? (() => new Date());
   const log = overrides.log ?? new ConsolePlanLog();
   const projects = new DrizzleProjectDao(database);
-  const checkouts = new DrizzleLocalCheckoutDao(database);
+  const checkouts = new DrizzleLocalCheckoutDao(database, hostId);
   const catalog = overrides.catalog ?? new HeartbeatSessionServiceStatus({ hosts: new DrizzleSessionHostDao(database), hostId, now });
   const guard = overrides.guard ?? createGuard({ database, env, context: overrides.context ?? new FileSessionContextBuilder(env), checkouts, projects, catalog, tools: overrides.tools ?? terminalPorts(env).tools, now });
   const loader = new TaskSetLoader(new DrizzleTaskSetReadDao(database), log);
@@ -39,7 +40,7 @@ export function createPlanRunService(database: Database, overrides: PlanRunOverr
 }
 
 export function createPlanRunController(database: Database, overrides: PlanRunOverrides = {}) {
-  return new PlanRunController({ service: createPlanRunService(database, overrides), authorization: overrides.authorization ?? createWorkAuthorization(database) });
+  return new PlanRunController({ service: createPlanRunService(database, overrides), authorization: createMachineBoundAuthorization(database, { authorization: overrides.authorization ?? createWorkAuthorization(database), hostId: overrides.hostId }) });
 }
 
 export function createProductionPlanRunController() {

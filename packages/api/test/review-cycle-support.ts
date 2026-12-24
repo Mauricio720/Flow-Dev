@@ -62,7 +62,7 @@ export async function reviewCycleContext(world: Awaited<ReturnType<typeof readyS
   const now = () => HARNESS_NOW;
   const catalog = new HeartbeatSessionServiceStatus({ hosts: new DrizzleSessionHostDao(database), hostId, now });
   const projects = new DrizzleProjectDao(database);
-  const checkouts = new DrizzleLocalCheckoutDao(database);
+  const checkouts = new DrizzleLocalCheckoutDao(database, hostId);
   const verifier = new LocalCheckoutService({ checkouts, inspector: new ExecGitCheckoutInspector(), projects, permissions: new DrizzleAccessDao(database) });
   const missingTools = new Set(options.missingTools ?? []);
   const tools = { has: async (binary: string) => !missingTools.has(binary) };

@@ -27,26 +27,31 @@ import { createRouteSwitchChoiceValidation } from "./routeSwitchChoiceCompositio
 import { ConsoleSessionLog, type SessionLog } from "../application/services/terminal/sessionLog";
 import type { SecretAnswerSender } from "../application/terminal/secretAnswerTransport";
 import { PostgresSecretAnswerSender } from "./database/postgresSecretAnswerSender";
+import { createMachineBoundAuthorization } from "./machineComposition";
+import { DrizzleWorkMachineDao } from "./database/dao/machines/drizzleWorkMachineDao";
+import { machineIdentity } from "./terminal/machineIdentity";
 
 type Database = ReturnType<typeof requireDatabase>;
 export type SessionControllers = { interaction: SessionInteractionController; requests: SessionRequestController; routeSwitches: RouteSwitchController; criteria: CriteriaController; timeline: SessionTimelineController };
-export type SessionInteractionOverrides = { workAuthorization?: Pick<WorkAuthorization, "requireOperate">; repositories?: Pick<RepositoryAccessService, "requireRead">; secretAnswers?: SecretAnswerSender; now?: () => Date; log?: SessionLog; choices?: ChoiceValidation };
+export type SessionInteractionOverrides = { workAuthorization?: Pick<WorkAuthorization, "requireOperate">; machineBound?: boolean; hostId?: string; repositories?: Pick<RepositoryAccessService, "requireRead">; secretAnswers?: SecretAnswerSender; now?: () => Date; log?: SessionLog; choices?: ChoiceValidation };
 
 export function createSessionControllers(database: Database, overrides: SessionInteractionOverrides = {}): SessionControllers {
   const authorization = overrides.workAuthorization ?? createWorkAuthorization(database);
   const control = new SessionControlAuthorization({ sessions: new DrizzleTerminalSessionDao(database), authorization });
+  const machineAuthorization = overrides.machineBound === false ? authorization : createMachineBoundAuthorization(database, { authorization, hostId: overrides.hostId });
+  const machineControl = new SessionControlAuthorization({ sessions: new DrizzleTerminalSessionDao(database), authorization: machineAuthorization });
   const requests = new DrizzleSessionRequestDao(database);
   const messages = new DrizzleSessionMessageDao(database);
   const log = overrides.log ?? new ConsoleSessionLog();
   const routeSwitchDao = new DrizzleRouteSwitchDao(database);
   const choices = overrides.choices ?? createRouteSwitchChoiceValidation(database, overrides.now);
   const service = new RouteSwitchService({ routeSwitches: routeSwitchDao, messages, log, now: overrides.now ?? (() => new Date()), choices });
-  const routeSwitches = new RouteSwitchController({ control, routeSwitches: routeSwitchDao, service, log });
-  const interaction = new SessionInteractionController({ control, messages, controls: new DrizzleSessionControlDao(database), now: overrides.now });
+  const routeSwitches = new RouteSwitchController({ control: machineControl, routeSwitches: routeSwitchDao, service, log });
+  const interaction = new SessionInteractionController({ control, sendControl: machineControl, messages, controls: new DrizzleSessionControlDao(database), now: overrides.now });
   const execution = new TerminalExecutionReader(new DrizzleTerminalExecutionDao(database));
-  const timeline = new SessionTimelineController({ repositories: overrides.repositories ?? createRepositoryAccessService(database), sessions: new DrizzleTerminalSessionDao(database), claims: new DrizzleIssueClaimDao(database), requests, expireUnconfirmed: (scope, now) => execution.expireUnconfirmed(scope, now), reader: new SessionTimelineReader(new DrizzleSessionTimelineDao(database)), now: overrides.now });
-  const criteria = createCriteriaController({ database, control, messages, log, now: overrides.now });
-  return { interaction, requests: new SessionRequestController({ control, requests, secretAnswers: overrides.secretAnswers, now: overrides.now }), routeSwitches, criteria, timeline };
+  const timeline = new SessionTimelineController({ repositories: overrides.repositories ?? createRepositoryAccessService(database), sessions: new DrizzleTerminalSessionDao(database), claims: new DrizzleIssueClaimDao(database), machines: new DrizzleWorkMachineDao(database), hostId: overrides.hostId ?? machineIdentity(), requests, expireUnconfirmed: (scope, now) => execution.expireUnconfirmed(scope, now), reader: new SessionTimelineReader(new DrizzleSessionTimelineDao(database)), now: overrides.now });
+  const criteria = createCriteriaController({ database, control: machineControl, messages, log, now: overrides.now });
+  return { interaction, requests: new SessionRequestController({ control: machineControl, requests, secretAnswers: overrides.secretAnswers, now: overrides.now }), routeSwitches, criteria, timeline };
 }
 
 export function createProductionSessionControllers() {

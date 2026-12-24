@@ -3,10 +3,12 @@ import type { TaskAgentAccountDao } from "../../agent-accounts/taskAgentAccountD
 import { AssignedIssueError } from "../assigned-issues/assignedIssueErrors";
 import type { WorkAuthorization } from "../assigned-issues/workAuthorization";
 import { AccountFailoverError } from "./accountFailoverErrors";
+import { TaskError } from "../tasks/taskErrors";
+import type { MachineBoundAuthorization } from "../machines/machineBoundAuthorization";
 
 export type FailoverState = { enabled: boolean; version: number; canEdit: boolean };
 type Scope = { projectId: string; taskId: string; actorId: string };
-type Authorization = Pick<WorkAuthorization, "requireRead" | "requireOperate">;
+type Authorization = Pick<WorkAuthorization, "requireRead" | "requireOperate"> & Partial<Pick<MachineBoundAuthorization, "requireOperateWithoutLog">>;
 
 const NOT_FOUND_MESSAGE = "Trabalho não encontrado.";
 const NOT_OPERATOR_MESSAGE = "Somente a pessoa operadora do trabalho pode alterar a troca de conta.";
@@ -24,7 +26,12 @@ export class AccountFailoverService {
 
   async set(input: { taskId: string; userId: string; enabled: boolean; version: number }): Promise<FailoverState> {
     const scope = await this.requireReadable(input);
-    if (!(await this.canOperate(scope))) throw new AccountFailoverError("not_operator", NOT_OPERATOR_MESSAGE);
+    try {
+      await this.deps.authorization.requireOperate(scope, { action: "account_failover.set" });
+    } catch (error) {
+      if (error instanceof AssignedIssueError) throw new AccountFailoverError("not_operator", NOT_OPERATOR_MESSAGE);
+      throw error;
+    }
     const saved = await this.deps.failover.save({ taskId: input.taskId, enabled: input.enabled, version: input.version, userId: input.userId });
     if (saved === "stale") throw new AccountFailoverError("stale", STALE_MESSAGE);
     return { ...saved, canEdit: true };
@@ -47,8 +54,9 @@ export class AccountFailoverService {
   }
 
   private async canOperate(scope: Scope) {
-    try { await this.deps.authorization.requireOperate(scope); return true; }
-    catch (error) { if (error instanceof AssignedIssueError) return false; throw error; }
+    const canOperate = this.deps.authorization.requireOperateWithoutLog?.bind(this.deps.authorization) ?? this.deps.authorization.requireOperate.bind(this.deps.authorization);
+    try { await canOperate(scope, { action: "account_failover.read_check" }); return true; }
+    catch (error) { if (error instanceof AssignedIssueError || error instanceof TaskError && error.reason === "work_on_other_machine") return false; throw error; }
   }
 }
 

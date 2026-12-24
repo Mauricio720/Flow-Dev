@@ -7,6 +7,7 @@ export const terminalSessionHosts = pgTable("terminal_session_hosts", {
   hostId: text("host_id").primaryKey(),
   workerId: text("worker_id").notNull(),
   heartbeatAt: timestamp("heartbeat_at", { withTimezone: true }).defaultNow().notNull(),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
   codexStatus: jsonb("codex_status"),
 });
 

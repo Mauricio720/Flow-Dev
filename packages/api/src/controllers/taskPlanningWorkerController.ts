@@ -54,7 +54,7 @@ export class TaskPlanningWorkerController {
   }
 
   private async authorize(claim: PlanningClaim) {
-    try { await this.authorization?.requireOperate({ projectId: claim.projectId, taskId: claim.taskId, actorId: claim.requesterUserId }, { currentSource: true }); }
+    try { await this.authorization?.requireOperate({ projectId: claim.projectId, taskId: claim.taskId, actorId: claim.requesterUserId }, { currentSource: true, action: "planning.worker" }); }
     catch (error) { if (error instanceof AssignedIssueError || error instanceof TaskError) throw new TaskError("planning_access_revoked", undefined, error); throw error; }
     if (!await this.claims.sessionActive(claim)) throw new TaskError("planning_access_revoked");
     const repository = await this.repositories.requireRead({ userId: claim.requesterUserId, sessionId: claim.sessionId }, claim.projectId);

@@ -8,6 +8,8 @@ import { DrizzleReviewFixBatchDao } from "./drizzleReviewFixBatchDao";
 import { readRegressionCycleView, readReviewCycleView } from "./drizzleReviewCycleView";
 import { saveFixLabelChange } from "./saveFixLabelChange";
 import { WHOLE_REPORT_LABEL, type FixChoices } from "../../../../application/services/review/reviewFixChoices";
+import { claimOrCheckMachine } from "../machines/claimOrCheckMachine";
+import { ConsoleWorkMachineLog } from "../../../../application/services/machines/workMachineLog";
 
 const OPEN_STATES = ["reviewing", "executing", "caveats", "failed"];
 
@@ -38,11 +40,14 @@ export class DrizzleReviewCycleDao implements ReviewCycleDao {
   }
 
   async create(input: NewReviewCycle) {
-    return this.database.transaction(async (tx) => {
+    const result = await this.database.transaction(async (tx) => {
+      const claim = await claimOrCheckMachine(tx as unknown as Database, { taskId: input.taskId, hostId: input.hostId, actorId: input.startedBy });
       const [row] = await tx.insert(taskReviewCycles).values({ taskId: input.taskId, projectId: input.projectId, hostId: input.hostId, startedBy: input.startedBy, requestKey: input.requestKey, reviewerAgent: input.reviewer.agent, reviewerModel: input.reviewer.model, reviewerEffort: input.reviewer.effort, executorAgent: input.executor.agent, executorModel: input.executor.model, executorEffort: input.executor.effort, tasksFolder: input.tasksFolder, partial: input.partial, basis: input.basis, criteriaId: input.criteriaId, kind: input.kind ?? "review", stepRole: input.stepRole }).returning();
       if (input.fixes) await this.saveFixChoices({ cycleId: row!.id, fixes: input.fixes, tx });
-      return record(row!);
+      return { cycle: record(row!), claimed: claim.claimed };
     });
+    if (result.claimed) new ConsoleWorkMachineLog().claimed({ taskId: input.taskId, hostId: input.hostId, actorId: input.startedBy });
+    return result.cycle;
   }
 
   private async saveFixChoices(input: { cycleId: string; fixes: FixChoices; tx: Parameters<Parameters<Database["transaction"]>[0]>[0] }) {

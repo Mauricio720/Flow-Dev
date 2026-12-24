@@ -30,12 +30,12 @@ export class ReviewCycleController {
   }
 
   async start(actor: SessionPrincipal, input: ReviewStartRequest) {
-    await this.deps.authorization.requireOperate({ projectId: input.projectId, taskId: input.taskId, actorId: actor.userId });
+    await this.deps.authorization.requireOperate({ projectId: input.projectId, taskId: input.taskId, actorId: actor.userId }, { action: "review.start" });
     return this.deps.service.start({ ...input, actorId: actor.userId });
   }
 
   async request(actor: SessionPrincipal, input: ReviewRequest) {
-    await this.deps.authorization.requireOperate({ projectId: input.projectId, taskId: input.taskId, actorId: actor.userId });
+    await this.deps.authorization.requireOperate({ projectId: input.projectId, taskId: input.taskId, actorId: actor.userId }, { action: `review.${input.action}` });
     return this.deps.service.request({ taskId: input.taskId, cycleId: input.cycleId, revision: input.revision, action: input.action, choice: input.choice, by: actor.userId, at: this.now() });
   }
 

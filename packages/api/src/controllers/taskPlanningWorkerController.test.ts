@@ -39,7 +39,7 @@ describe("TaskPlanningWorkerController", () => {
     vi.spyOn(console, "info").mockImplementation(() => {});
     const { worker, authorize, analyze } = build();
     await worker.tick();
-    expect(authorize).toHaveBeenCalledWith({ projectId: "p", taskId: "t", actorId: "u" }, { currentSource: true });
+    expect(authorize).toHaveBeenCalledWith({ projectId: "p", taskId: "t", actorId: "u" }, { currentSource: true, action: "planning.worker" });
     expect(analyze).toHaveBeenCalledTimes(1);
   });
 

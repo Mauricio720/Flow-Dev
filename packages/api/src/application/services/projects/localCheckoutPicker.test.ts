@@ -12,7 +12,7 @@ const SAVED = { path: "/home/ana/shop", verifiedAt: new Date(), version: 2 } as 
 
 function serviceWith(options: { visible?: boolean; saved?: StoredLocalCheckout | null; picker?: FolderPicker }) {
   const projects = { findVisible: async () => (options.visible === false ? null : PROJECT) } as unknown as ProjectDao;
-  const checkouts = { find: vi.fn(async () => options.saved ?? null) } as unknown as LocalCheckoutDao;
+  const checkouts = { find: vi.fn(async () => options.saved ?? null), findUnassigned: vi.fn(async () => null), adopt: vi.fn(async () => false) } as unknown as LocalCheckoutDao;
   const inspector = { inspect: vi.fn() } as unknown as GitCheckoutInspector;
   return new LocalCheckoutService({ projects, checkouts, inspector, picker: options.picker });
 }

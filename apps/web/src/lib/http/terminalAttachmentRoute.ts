@@ -19,6 +19,7 @@ const FAILURE_STATUS: Record<string, number> = {
   attachment_duplicate: 409,
   planning_not_approved: 409,
   claim_unresolved: 412,
+  work_on_other_machine: 412,
   issue_ineligible: 412,
   source_changed: 412,
   repository_authorization_needed: 412,

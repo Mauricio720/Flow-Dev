@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
 import type { ManualTestTriggerDao } from "../../../application/database/dao/manualTestTriggerDao";
 import type { Database } from "../client";
-import { taskExecutionReviews, taskReviewCycles, taskRouteSwitches, taskTerminalEvents, taskTerminalSessions, taskManualTestTriggerCutoff } from "../schema";
+import { taskExecutionReviews, taskReviewCycles, taskRouteSwitches, taskTerminalEvents, taskTerminalSessions, taskManualTestTriggerCutoff, taskMachines } from "../schema";
 import { directExecutionApprovalCondition } from "./terminal/directExecutionApprovalCondition";
 
 const SESSIONS = taskTerminalSessions;
@@ -29,18 +29,22 @@ const runsDirectExecution = or(eq(SESSIONS.route, DIRECT_EXECUTION_ROUTE), confi
 const effectiveRoute = sql<string>`case when ${confirmedSwitchToDirect} then ${DIRECT_EXECUTION_ROUTE} else ${SESSIONS.route} end`;
 const directExecutionFinished = and(eq(SESSIONS.purpose, ROUTE_PURPOSE), runsDirectExecution, or(endedWithoutReview, executionReviewFinished), directExecutionApprovalCondition);
 
+function ownedBy(taskId: typeof SESSIONS.taskId | typeof CYCLES.taskId, hostId: string) {
+  return and(eq(taskMachines.taskId, taskId), eq(taskMachines.hostId, hostId));
+}
+
 export class DrizzleManualTestTriggerDao implements ManualTestTriggerDao {
   constructor(private readonly database: Database) {}
 
   async settledSessions(hostId: string) {
     const [cutoff] = await this.database.select({ at: taskManualTestTriggerCutoff.cutoffAt }).from(taskManualTestTriggerCutoff).where(eq(taskManualTestTriggerCutoff.id, 1));
     if (!cutoff) return [];
-    const rows = await this.database.select({ taskId: SESSIONS.taskId, projectId: SESSIONS.projectId, sessionId: SESSIONS.id, purpose: SESSIONS.purpose, route: effectiveRoute, agent: SESSIONS.agent, model: SESSIONS.model, effort: SESSIONS.effort, settledAt }).from(SESSIONS).where(and(eq(SESSIONS.hostId, hostId), eq(SESSIONS.runtime, FLOW_DEV_RUNTIME), sql`${settledAt} > ${cutoff.at.toISOString()}::timestamptz`, or(planItemSettled, directExecutionFinished))).orderBy(desc(settledAt));
+    const rows = await this.database.select({ taskId: SESSIONS.taskId, projectId: SESSIONS.projectId, sessionId: SESSIONS.id, purpose: SESSIONS.purpose, route: effectiveRoute, agent: SESSIONS.agent, model: SESSIONS.model, effort: SESSIONS.effort, settledAt }).from(SESSIONS).innerJoin(taskMachines, ownedBy(SESSIONS.taskId, hostId)).where(and(eq(SESSIONS.hostId, hostId), eq(SESSIONS.runtime, FLOW_DEV_RUNTIME), sql`${settledAt} > ${cutoff.at.toISOString()}::timestamptz`, or(planItemSettled, directExecutionFinished))).orderBy(desc(settledAt));
     return rows.map((row) => ({ ...row, settledAt: new Date(String(row.settledAt)) }));
   }
 
   async settledCycles(hostId: string) {
-    const rows = await this.database.select({ taskId: CYCLES.taskId, projectId: CYCLES.projectId, sessionId: SESSIONS.id, cycleId: CYCLES.id, kind: CYCLES.kind, settledAt }).from(CYCLES).innerJoin(SESSIONS, and(eq(SESSIONS.reviewCycleId, CYCLES.id), eq(SESSIONS.id, CYCLES.executeSessionId))).where(and(eq(CYCLES.hostId, hostId), inArray(CYCLES.state, FINAL_CYCLE_STATES), isNotNull(CYCLES.endedAt), or(and(eq(CYCLES.kind, "review"), eq(SESSIONS.purpose, "review_execute")), and(eq(CYCLES.kind, "qa"), eq(SESSIONS.purpose, "qa_execute"))), inArray(SESSIONS.status, SETTLED_STATES))).orderBy(desc(settledAt));
+    const rows = await this.database.select({ taskId: CYCLES.taskId, projectId: CYCLES.projectId, sessionId: SESSIONS.id, cycleId: CYCLES.id, kind: CYCLES.kind, settledAt }).from(CYCLES).innerJoin(SESSIONS, and(eq(SESSIONS.reviewCycleId, CYCLES.id), eq(SESSIONS.id, CYCLES.executeSessionId))).innerJoin(taskMachines, ownedBy(CYCLES.taskId, hostId)).where(and(eq(CYCLES.hostId, hostId), eq(SESSIONS.hostId, hostId), inArray(CYCLES.state, FINAL_CYCLE_STATES), isNotNull(CYCLES.endedAt), or(and(eq(CYCLES.kind, "review"), eq(SESSIONS.purpose, "review_execute")), and(eq(CYCLES.kind, "qa"), eq(SESSIONS.purpose, "qa_execute"))), inArray(SESSIONS.status, SETTLED_STATES))).orderBy(desc(settledAt));
     return rows.map((row) => ({ ...row, kind: row.kind as "review" | "qa", settledAt: new Date(String(row.settledAt)) }));
   }
 }

@@ -14,7 +14,7 @@ export class RouteSwitchController {
   constructor(private readonly deps: RouteSwitchControllerDeps) {}
 
   async decide(actor: SessionPrincipal, input: DecideRouteSwitchInput) {
-    const session = await this.deps.control.requireOwnActive({ projectId: input.projectId, taskId: input.taskId, sessionId: input.sessionId, actorId: actor.userId });
+    const session = await this.deps.control.requireOwnActive({ projectId: input.projectId, taskId: input.taskId, sessionId: input.sessionId, actorId: actor.userId }, "route_switch.decide");
     const record = await this.deps.routeSwitches.findById(input.proposalId);
     if (!record || record.sessionId !== input.sessionId || record.taskId !== input.taskId || session.projectId !== input.projectId || session.taskId !== record.taskId) throw new TaskError("route_switch_not_found");
     const { proposal, outcome } = await this.deps.service.decide({ record, session, decision: input.decision, choice: input.choice, reviewer: input.reviewer, actorId: actor.userId, requestKey: input.requestKey });

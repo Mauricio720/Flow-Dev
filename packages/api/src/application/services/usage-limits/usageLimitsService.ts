@@ -51,7 +51,7 @@ export class UsageLimitsService {
   private async requireOperator(actorId: string, taskId: string) {
     const projectId = await this.deps.choices.projectIdOf(taskId);
     if (!projectId) throw new WorkAccountError("not_found", "Trabalho não encontrado.");
-    await this.deps.authorization.requireOperate({ projectId, taskId, actorId });
+    await this.deps.authorization.requireOperate({ projectId, taskId, actorId }, { action: "usage_limits.read" });
   }
 
   private async codexInstalled() {

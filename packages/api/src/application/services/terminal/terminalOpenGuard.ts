@@ -4,8 +4,8 @@ import { CLAUDE_BINARY, type ToolLocator } from "../../terminal/toolLocator";
 import type { AgentChoice } from "../../terminal/sessionAgentCatalog";
 import type { CodexCatalogProbe } from "../../terminal/codexCatalogProbe";
 import { DEFAULT_SESSION_CHOICE, modelUnavailableMessage } from "../../terminal/sessionAgentCatalog";
-import { CheckoutValidationError } from "../projects/localCheckoutErrors";
-import type { LocalCheckoutService, VerifiedCheckout } from "../projects/localCheckoutService";
+import type { LocalCheckoutService } from "../projects/localCheckoutService";
+import { VerifiedCheckoutReader, type CheckoutRequest } from "../projects/verifiedCheckoutReader";
 import { TaskError } from "../tasks/taskErrors";
 import type { SessionServiceStatus } from "./sessionServiceStatus";
 import type { TerminalLog } from "./terminalLaunchLog";
@@ -26,7 +26,11 @@ export type TerminalGuardDeps = {
 };
 
 export class TerminalOpenGuard {
-  constructor(private readonly deps: TerminalGuardDeps) {}
+  private readonly checkouts: VerifiedCheckoutReader;
+
+  constructor(private readonly deps: TerminalGuardDeps) {
+    this.checkouts = new VerifiedCheckoutReader(deps);
+  }
 
   assertEnabled() {
     if (this.deps.env[TERMINAL_ENABLED_VARIABLE] !== ENABLED_VALUE) throw new TaskError("terminal_disabled");
@@ -36,24 +40,12 @@ export class TerminalOpenGuard {
     if (promptProblem(prompt)) throw new TaskError("prompt_invalid");
   }
 
-  async requireCheckout(input: { userId: string; projectId: string; repository: string }): Promise<VerifiedCheckout> {
-    const saved = await this.deps.checkouts.find(input.userId, input.projectId);
-    if (!saved) throw new TaskError("checkout_missing");
-    try {
-      return await this.deps.verifier.verify(saved.path, input.repository);
-    } catch (error) {
-      if (error instanceof CheckoutValidationError) throw new TaskError("checkout_invalid", { repository: input.repository }, error);
-      throw error;
-    }
+  requireCheckout(input: CheckoutRequest) {
+    return this.checkouts.require(input);
   }
 
-  async readCheckout(input: { userId: string; projectId: string; repository: string }) {
-    try {
-      return await this.requireCheckout(input);
-    } catch (error) {
-      if (error instanceof TaskError && (error.reason === "checkout_missing" || error.reason === "checkout_invalid")) return null;
-      throw error;
-    }
+  readCheckout(input: CheckoutRequest) {
+    return this.checkouts.read(input);
   }
 
   async assertTools(choice: AgentChoice = DEFAULT_SESSION_CHOICE, taskId?: string) {

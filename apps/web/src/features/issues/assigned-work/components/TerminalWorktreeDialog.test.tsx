@@ -3,11 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
 import { ISSUE_41_BRANCH, approvedDetail } from "@/test/tasks";
-import { CHECKOUT_PATH, preflightOf } from "@/test/terminal";
+import { CHECKOUT_PATH, preflightOf, terminalRejection } from "@/test/terminal";
 import type { WorktreeFolderPreview, WorktreePreview } from "../worktreeContract";
 import { TerminalLaunchAction } from "./TerminalLaunchAction";
 
 const preflight = vi.mocked(trpc.tasks.terminal.preflight.query);
+const open = vi.mocked(trpc.tasks.terminal.open.mutate);
+const ACCEPTANCE = { name: "Aceito criar a branch flow/issue-41 a partir do commit atual da pasta configurada" };
 const ACTION = { name: "Iniciar sessão" };
 const WORKTREE_PATH = "/home/ana/Área de trabalho/shop-worktrees/issue-41";
 const DIRTY_CHECKOUT = { path: CHECKOUT_PATH, branch: "main", detachedSha: null, dirty: true };
@@ -50,6 +52,33 @@ describe("TerminalLaunchDialog with a worktree", () => {
   it("V-W21 blocks the confirmation while the work has no choice", async () => {
     const { dialog, confirm } = await dialogWith({ mode: null });
     expect(within(dialog).getByText("Escolha onde trabalhar, com ou sem worktree, na etapa Planejamento antes de iniciar a primeira sessão.")).toBeTruthy();
+    expect(confirm.disabled).toBe(true);
+  });
+
+  it("V-09g explains that GitHub could not be reached and only starts after the acceptance", async () => {
+    open.mockResolvedValue({ sessionId: "session-1", unavailableIssueImages: 0 } as never);
+    const { dialog, confirm } = await dialogWith(folder({ state: "remote_unavailable" }));
+    expect(within(dialog).getByText("Não foi possível consultar o GitHub para saber se a branch flow/issue-41 já existe lá.")).toBeTruthy();
+    expect(confirm.disabled).toBe(true);
+    await userEvent.click(within(dialog).getByRole("checkbox", ACCEPTANCE));
+    expect(confirm.disabled).toBe(false);
+    await userEvent.click(confirm);
+    expect(open.mock.calls[0]![0]).toMatchObject({ acceptHeadBase: true });
+  });
+
+  it("V-09g says the worktree starts from the branch on GitHub, with nothing to accept", async () => {
+    const { dialog, confirm } = await dialogWith(folder({ state: "from_remote" }));
+    expect(within(dialog).getByText("O worktree será criado agora a partir da branch flow/issue-41, que está no GitHub.")).toBeTruthy();
+    expect(within(dialog).queryByRole("checkbox", ACCEPTANCE)).toBeNull();
+    expect(confirm.disabled).toBe(false);
+  });
+
+  it("asks for the acceptance when GitHub only fails while the session is opening", async () => {
+    open.mockRejectedValueOnce(terminalRejection("machine_remote_unavailable", "Não foi possível consultar a branch no GitHub: tempo esgotado."));
+    const { dialog, confirm } = await dialogWith(folder({ state: "from_remote" }));
+    await userEvent.click(confirm);
+    expect((await within(dialog).findByRole("alert")).textContent).toBe("Não foi possível consultar a branch no GitHub: tempo esgotado.");
+    expect((within(dialog).getByRole("checkbox", ACCEPTANCE) as HTMLInputElement).checked).toBe(false);
     expect(confirm.disabled).toBe(true);
   });
 });

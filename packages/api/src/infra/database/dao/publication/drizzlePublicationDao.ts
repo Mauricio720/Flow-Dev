@@ -3,13 +3,18 @@ import type { NewPublication, PublicationDao, PublicationRecord } from "../../..
 import type { Database } from "../../client";
 import { taskPublications } from "../../schema";
 import { readPublicationRecords, readPublicationRecord } from "./drizzlePublicationReads";
+import { claimOrCheckMachine } from "../machines/claimOrCheckMachine";
 
 export class DrizzlePublicationDao implements PublicationDao {
   constructor(private readonly database: Database) {}
 
   async insertPublishing(input: NewPublication) {
     try {
-      const [row] = await this.database.insert(taskPublications).values(input).returning();
+      const [row] = await this.database.transaction(async (tx) => {
+        const database = tx as unknown as Database;
+        await claimOrCheckMachine(database, { taskId: input.taskId, hostId: input.hostId, actorId: input.startedBy });
+        return database.insert(taskPublications).values(input).returning();
+      });
       return row as PublicationRecord;
     } catch (error) {
       if (isPublishingConflict(error)) return "conflict";

@@ -1,5 +1,6 @@
 import type { TerminalAttachmentService } from "../application/services/terminal/terminalAttachmentService";
 import { TaskError } from "../application/services/tasks/taskErrors";
+import { machineMessage } from "../application/services/machines/machineErrorCatalog";
 import { TerminalAttachmentError, attachmentFailureMessage } from "../application/services/terminal/terminalAttachmentErrors";
 import type { SessionPrincipal } from "../context";
 import { normalizeTaskError } from "./taskErrorMapper";
@@ -9,8 +10,8 @@ export type AttachmentFailure = { reason: string; message?: string };
 
 export function attachmentFailureOf(error: unknown): AttachmentFailure {
   if (error instanceof TerminalAttachmentError) return { reason: error.reason, message: attachmentFailureMessage(error.reason, error.limitKind) };
-  const reason = normalizeTaskError(error).reason;
-  return { reason, message: attachmentFailureMessage(reason) };
+  const { reason, fieldErrors } = normalizeTaskError(error);
+  return { reason, message: machineMessage(reason, fieldErrors) ?? attachmentFailureMessage(reason) };
 }
 
 export class TerminalAttachmentController {

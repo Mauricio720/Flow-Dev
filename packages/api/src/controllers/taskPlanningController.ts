@@ -8,19 +8,19 @@ import { finishPlanningCommand } from "./planningEvents";
 type Scope = { projectId: string; taskId: string };
 type Command = Scope & { requestKey: string; expectedVersion: number };
 type Review = Command & { decisionId: string; expectedDecisionVersion: number };
-const REANALYZE_SOURCE: OperateOptions = { currentSource: true, refreshSource: true };
+const REANALYZE_SOURCE: OperateOptions = { currentSource: true, refreshSource: true, action: "planning.reanalyze" };
 
 export class TaskPlanningController {
-  constructor(private readonly planning: PlanningService, private readonly authorization: WorkAuthorization) {}
+  constructor(private readonly planning: PlanningService, private readonly authorization: Pick<WorkAuthorization, "requireOperate" | "requireRead">) {}
 
   async start(actor: SessionPrincipal, input: Command) {
-    await this.requireOperator(actor, input, REANALYZE_SOURCE);
+    await this.requireOperator(actor, input, { ...REANALYZE_SOURCE, action: "planning.start" });
     const result = await this.planning.start({ ...input, actorUserId: actor.userId, sessionId: requireSession(actor) });
     return finishPlanningCommand("planning.accepted", input.requestKey, result);
   }
 
   async retry(actor: SessionPrincipal, input: Command & { failedOperationId: string }) {
-    await this.requireOperator(actor, input);
+    await this.requireOperator(actor, input, { currentSource: true, action: "planning.retry" });
     const result = await this.planning.retry({ ...input, actorUserId: actor.userId, sessionId: requireSession(actor) });
     return finishPlanningCommand("planning.accepted", input.requestKey, result);
   }
@@ -32,13 +32,13 @@ export class TaskPlanningController {
   }
 
   async selectRoute(actor: SessionPrincipal, input: Review & { selectedRoute: PlanningRoute }) {
-    await this.requireOperator(actor, input);
+    await this.requireOperator(actor, input, { currentSource: true, action: "planning.route.select" });
     const result = await this.planning.selectRoute({ ...input, actorUserId: actor.userId });
     return finishPlanningCommand("planning.route_saved", input.requestKey, result);
   }
 
   async approve(actor: SessionPrincipal, input: Review & { reviewedRoute: PlanningRoute }) {
-    await this.requireOperator(actor, input);
+    await this.requireOperator(actor, input, { currentSource: true, action: "planning.approve" });
     const result = await this.planning.approve({ ...input, actorUserId: actor.userId });
     return finishPlanningCommand("planning.approved", input.requestKey, result);
   }
@@ -48,7 +48,7 @@ export class TaskPlanningController {
     return this.planning.submission({ ...input, actorUserId: actor.userId });
   }
 
-  private requireOperator(actor: SessionPrincipal, scope: Scope, options: OperateOptions = { currentSource: true }) {
+  private requireOperator(actor: SessionPrincipal, scope: Scope, options: OperateOptions) {
     return this.authorization.requireOperate({ projectId: scope.projectId, taskId: scope.taskId, actorId: actor.userId }, options);
   }
 }

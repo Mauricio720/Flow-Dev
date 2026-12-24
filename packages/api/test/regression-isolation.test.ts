@@ -5,6 +5,7 @@ import { DrizzleManualTestTriggerDao } from "../src/infra/database/dao/drizzleMa
 import { lockSessionWithFolder } from "../src/infra/database/dao/terminal/lockedSessionFolder";
 import { DrizzleReviewCycleDao } from "../src/infra/database/dao/review/drizzleReviewCycleDao";
 import { taskReviewCycles, taskTerminalSessions } from "../src/infra/database/schema";
+import { ownTask } from "./manual-test-trigger-test-support";
 import { closeTaskFixture } from "./task-api-support";
 import { sessionValues, world } from "./terminal-tracking-support";
 
@@ -16,13 +17,14 @@ async function addCycle(context: Awaited<ReturnType<typeof world>>, kind: "revie
 }
 
 async function addSession(context: Awaited<ReturnType<typeof world>>, cycleId: string, purpose: "qa_execute" | "regression" | "regression_execute") {
-  const [row] = await context.setup.database.insert(taskTerminalSessions).values(sessionValues(context.setup, context.decisionId, { purpose, reviewCycleId: cycleId, status: "ended", endedAt: new Date("2026-11-29T12:00:00Z") })).returning();
+  const [row] = await context.setup.database.insert(taskTerminalSessions).values(sessionValues(context.setup, context.decisionId, { purpose, reviewCycleId: cycleId, hostId: "regression-isolation", status: "ended", endedAt: new Date("2026-11-29T12:00:00Z") })).returning();
   return row!;
 }
 
 describe("Regression isolation", () => {
   it("V-08a does not request manual test guides for Regression while QA still qualifies", async () => {
     const context = await world();
+    await ownTask(context.setup, "regression-isolation");
     const regression = await addCycle(context, "regression", "approved");
     const qa = await addCycle(context, "qa", "approved");
     const regressionSession = await addSession(context, regression.id, "regression_execute");

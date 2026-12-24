@@ -2,14 +2,22 @@ import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import type { ManualTestGuideDao, ManualTestGuideRecord, NewManualTestGuide } from "../../../application/database/dao/manualTestGuideDao";
 import type { Database } from "../client";
 import { taskManualTestGuides } from "../schema";
+import { claimOrCheckMachine } from "./machines/claimOrCheckMachine";
+import { ConsoleWorkMachineLog } from "../../../application/services/machines/workMachineLog";
 
 export class DrizzleManualTestGuideDao implements ManualTestGuideDao {
   constructor(private readonly database: Database) {}
 
   async insert(input: NewManualTestGuide) {
     try {
-      const [row] = await this.database.insert(taskManualTestGuides).values({ ...input, startedAt: input.state === "generating" ? new Date() : null }).returning();
-      return row as ManualTestGuideRecord;
+      const result = await this.database.transaction(async (tx) => {
+        const database = tx as unknown as Database;
+        const claim = await claimOrCheckMachine(database, { taskId: input.taskId, hostId: input.hostId, actorId: input.actorId });
+        const [row] = await database.insert(taskManualTestGuides).values({ ...input, startedAt: input.state === "generating" ? new Date() : null }).returning();
+        return { row, claimed: claim.claimed };
+      });
+      if (result.claimed) new ConsoleWorkMachineLog().claimed({ taskId: input.taskId, hostId: input.hostId, actorId: input.actorId });
+      return result.row as ManualTestGuideRecord;
     } catch (error) {
       if (isActiveGuideConflict(error)) return null;
       throw error;

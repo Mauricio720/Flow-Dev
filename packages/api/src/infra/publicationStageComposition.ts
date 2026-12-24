@@ -15,13 +15,14 @@ import { GitCheckoutBranchPreparer } from "./worktrees/gitCheckoutBranchPreparer
 import { GitWorktreeManager } from "./worktrees/gitWorktreeManager";
 import { effectiveChoice } from "../application/services/worktrees/worktreeRules";
 import { createWorkCodeService } from "./workCodeComposition";
+import { machineIdentity } from "./terminal/machineIdentity";
 
 type TaskScope = { taskId: string; projectId: string };
 
-export function stageTaskReader(database: Database) {
+export function stageTaskReader(database: Database, hostId = machineIdentity()) {
   const planning = new DrizzleTaskPlanningDao(database);
   const projects = new DrizzleProjectDao(database);
-  const checkouts = new DrizzleLocalCheckoutDao(database);
+  const checkouts = new DrizzleLocalCheckoutDao(database, hostId);
   const choices = new DrizzleWorktreeChoiceDao(database);
   return async ({ taskId, projectId }: TaskScope): Promise<StageTask | null> => {
     const [projection, project, worktree] = await Promise.all([planning.projection(taskId), projects.findById(projectId), choices.state(taskId)]);
@@ -36,6 +37,6 @@ export function createWorktreeRemovalService(database: Database) {
   return new WorktreeRemovalService({ choices: new DrizzleWorktreeChoiceDao(database), publications: new DrizzlePublicationDao(database), reviews: new DrizzleReviewCycleDao(database), sessions: new DrizzleTerminalExecutionDao(database), worktrees: new GitWorktreeManager(new ExecGitCheckoutInspector()) });
 }
 
-export function createPublicationStageLoader(database: Database) {
-  return new PublicationStageLoader({ task: stageTaskReader(database), publications: new DrizzlePublicationDao(database), reviews: new DrizzleReviewCycleDao(database), code: createWorkCodeService(database), executionReviews: new DrizzleExecutionReviewDao(database), sessions: new DrizzleTerminalExecutionDao(database), choices: new DrizzleWorktreeChoiceDao(database), origins: new GitBranchOrigin(), branches: new GitCheckoutBranchPreparer(), removal: createWorktreeRemovalService(database) });
+export function createPublicationStageLoader(database: Database, hostId = machineIdentity()) {
+  return new PublicationStageLoader({ task: stageTaskReader(database, hostId), publications: new DrizzlePublicationDao(database), reviews: new DrizzleReviewCycleDao(database), code: createWorkCodeService(database, hostId), executionReviews: new DrizzleExecutionReviewDao(database), sessions: new DrizzleTerminalExecutionDao(database), choices: new DrizzleWorktreeChoiceDao(database), origins: new GitBranchOrigin(), branches: new GitCheckoutBranchPreparer(), removal: createWorktreeRemovalService(database) });
 }

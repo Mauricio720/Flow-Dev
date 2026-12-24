@@ -18,7 +18,7 @@ describe("session host DAO", () => {
     await hosts.beat({ hostId: HOST_ID, workerId: "w1", heartbeatAt: NOW });
     const later = new Date(NOW.getTime() + 5_000);
     await hosts.beat({ hostId: HOST_ID, workerId: "w2", heartbeatAt: later });
-    expect(await hosts.lastBeat(HOST_ID)).toEqual({ hostId: HOST_ID, workerId: "w2", heartbeatAt: later, codexStatus: null });
+    expect(await hosts.lastBeat(HOST_ID)).toEqual({ hostId: HOST_ID, workerId: "w2", heartbeatAt: later, lastSeenAt: expect.any(Date), codexStatus: null });
   });
 });
 

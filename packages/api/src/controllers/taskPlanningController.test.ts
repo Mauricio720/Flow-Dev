@@ -22,13 +22,13 @@ describe("TaskPlanningController", () => {
     const { controller, planning, authorization } = build();
     expect(await controller.start(operator, command)).toEqual(receipt);
     expect(planning.start).toHaveBeenCalledWith(expect.objectContaining({ actorUserId: "operator", sessionId: "s" }));
-    expect(authorization.requireOperate).toHaveBeenCalledWith({ projectId, taskId, actorId: "operator" }, { currentSource: true, refreshSource: true });
+    expect(authorization.requireOperate).toHaveBeenCalledWith({ projectId, taskId, actorId: "operator" }, { currentSource: true, refreshSource: true, action: "planning.start" });
   });
 
   it("replans against the current GitHub text instead of blocking on a changed Issue", async () => {
     const { controller, authorization } = build();
     await controller.replan(operator, command);
-    expect(authorization.requireOperate).toHaveBeenCalledWith({ projectId, taskId, actorId: "operator" }, { currentSource: true, refreshSource: true });
+    expect(authorization.requireOperate).toHaveBeenCalledWith({ projectId, taskId, actorId: "operator" }, { currentSource: true, refreshSource: true, action: "planning.reanalyze" });
   });
 
   it("UT-035 rejects an observer before any planning write", async () => {
@@ -58,7 +58,23 @@ describe("TaskPlanningController", () => {
     const { controller, planning, authorization } = build();
     expect(await controller.approve(operator, review)).toEqual(receipt);
     expect(planning.approve).toHaveBeenCalledWith(expect.objectContaining({ actorUserId: "operator", decisionId: "d" }));
-    expect(authorization.requireOperate).toHaveBeenCalledWith({ projectId, taskId, actorId: "operator" }, { currentSource: true });
+    expect(authorization.requireOperate).toHaveBeenCalledWith({ projectId, taskId, actorId: "operator" }, { currentSource: true, action: "planning.approve" });
+    vi.restoreAllMocks();
+  });
+
+  it("requires a current source before retrying a failed planning", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    const { controller, authorization } = build();
+    await controller.retry(operator, { ...command, failedOperationId: "f" });
+    expect(authorization.requireOperate).toHaveBeenCalledWith({ projectId, taskId, actorId: "operator" }, { currentSource: true, action: "planning.retry" });
+    vi.restoreAllMocks();
+  });
+
+  it("requires a current source before switching the route", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    const { controller, authorization } = build();
+    await controller.selectRoute(operator, { ...review, selectedRoute: "prd" });
+    expect(authorization.requireOperate).toHaveBeenCalledWith({ projectId, taskId, actorId: "operator" }, { currentSource: true, action: "planning.route.select" });
     vi.restoreAllMocks();
   });
 

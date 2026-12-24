@@ -12,6 +12,11 @@ const LINE_SEPARATOR = "\n";
 type WorktreeEntry = { path: string | null; branch: string | null; prunable: boolean };
 export type AddWorktreeInput = { root: string; path: string; branch: string; branchExists: boolean };
 
+export async function addWorktreeFromRef(input: { root: string; path: string; branch: string; ref: string }) {
+  const result = await runGit(input.root, ["worktree", "add", "--track", "-b", input.branch, input.path, input.ref], WORKTREE_ADD_TIMEOUT_MS);
+  return result.ok;
+}
+
 function parseEntry(block: string): WorktreeEntry {
   const lines = block.split(LINE_SEPARATOR);
   const valueOf = (prefix: string) => lines.find((line) => line.startsWith(prefix))?.slice(prefix.length) ?? null;

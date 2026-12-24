@@ -12,13 +12,13 @@ afterEach(async () => {
 });
 
 describe("tasks.session.timeline access", () => {
-  it("V-23c reports canControl for the person who opened the session and false after they lose the operator role", async () => {
+  it("reports full control for the operator who opened the session and none after they lose the operator role", async () => {
     const world = await openedFlowDevSession();
-    expect((await timeline(world)).canControl).toBe(true);
+    expect((await timeline(world)).control).toBe("full");
     await world.setup.authorize(world.setup.readerId);
     await moveClaimTo(world.setup, world.setup.readerId);
-    expect((await timeline(world)).canControl).toBe(false);
-    expect((await world.harness.callerFor(world.setup.readerId).session.timeline(world.scope)).canControl).toBe(false);
+    expect((await timeline(world)).control).toBe("none");
+    expect((await world.harness.callerFor(world.setup.readerId).session.timeline(world.scope)).control).toBe("none");
   });
 
   it("V-27e shows only events and no control for a session opened in the terminal by the previous version", async () => {
@@ -26,7 +26,7 @@ describe("tasks.session.timeline access", () => {
     await world.setup.client`update task_terminal_sessions set runtime = 'terminal' where id = ${world.sessionId}`;
     await world.setup.database.insert(taskTerminalEvents).values({ sessionId: world.sessionId, kind: "started", summary: "startup", occurredAt: at(1) });
     const page = await timeline(world);
-    expect(page).toMatchObject({ canControl: false, pending: { requestIds: [] } });
+    expect(page).toMatchObject({ control: "none", pending: { requestIds: [] } });
     expect(page.entries.map((entry) => entry.type)).toEqual(["event"]);
   });
 
@@ -43,7 +43,7 @@ describe("tasks.session.timeline access", () => {
     await seedEntries(world, 3);
     await world.setup.authorize(world.setup.readerId);
     const page = await world.harness.callerFor(world.setup.readerId).session.timeline(world.scope);
-    expect(page.canControl).toBe(false);
+    expect(page.control).toBe("none");
     expect(page.entries).toHaveLength(3);
   });
 

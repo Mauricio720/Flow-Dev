@@ -11,7 +11,7 @@ const NOT_WORKING_STATUSES = ["opening", "asking", "waiting", "interrupted", "un
 
 async function show(page: ReturnType<typeof timelineOf>, agent: "claude" | "codex" = "claude") {
   timeline.mockResolvedValue(page);
-  render(<SessionConversation scope={SESSION_SCOPE} session={sessionOf({ runtime: "flow_dev", agent, status: page.status })} reader={!page.canControl} />);
+  render(<SessionConversation scope={SESSION_SCOPE} session={sessionOf({ runtime: "flow_dev", agent, status: page.status })} reader={page.control === "none"} />);
   await act(async () => undefined);
 }
 
@@ -35,7 +35,7 @@ describe("SessionConversation working notice", () => {
   });
 
   it("CA-05 shows the working notice to a reader, without field or controls", async () => {
-    await show(timelineOf({ status: "running", canControl: false }));
+    await show(timelineOf({ status: "running", control: "none" }));
     expect(screen.getByText(CLAUDE_WORKING)).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.queryByRole("button")).toBeNull();

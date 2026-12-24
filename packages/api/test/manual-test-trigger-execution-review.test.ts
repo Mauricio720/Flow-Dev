@@ -5,6 +5,7 @@ import { DrizzleManualTestGuideDao } from "../src/infra/database/dao/drizzleManu
 import { DrizzleManualTestTriggerDao } from "../src/infra/database/dao/drizzleManualTestTriggerDao";
 import { taskManualTestGuides, taskReviewCycles, taskTerminalSessions } from "../src/infra/database/schema";
 import { seedExecutionReview, setReviewState } from "./execution-review-flow-support";
+import { ownTask } from "./manual-test-trigger-test-support";
 import { closeTaskFixture } from "./task-api-support";
 import { sessionValues, world } from "./terminal-tracking-support";
 
@@ -15,6 +16,7 @@ const WAITING_EXECUTION = { hostId: HOST_ID, status: "waiting", endedAt: null, a
 
 async function reviewedWorld(state: Parameters<typeof seedExecutionReview>[0]["state"]) {
   const context = await world();
+  await ownTask(context.setup, HOST_ID);
   const seeded = await seedExecutionReview({ setup: context.setup, decisionId: context.decisionId, state, sessionOverrides: WAITING_EXECUTION });
   const dao = new DrizzleManualTestGuideDao(context.setup.database);
   const request = async (value: { taskId: string; projectId: string; trigger: never; sourceSessionId?: string | null; sourceCycleId?: string | null }) => {

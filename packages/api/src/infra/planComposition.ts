@@ -16,9 +16,10 @@ import { createRepositoryAccessService } from "./repositoryAccessFactory";
 import { HeartbeatSessionServiceStatus } from "../application/services/terminal/sessionServiceStatus";
 import { DrizzleSessionHostDao } from "./database/dao/terminal/drizzleSessionHostDao";
 import { machineIdentity } from "./terminal/machineIdentity";
+import { createMachineBoundAuthorization } from "./machineComposition";
 
 type Database = ReturnType<typeof requireDatabase>;
-export type PlanOverrides = { repositories?: Pick<RepositoryAccessService, "requireRead">; workAuthorization?: Pick<WorkAuthorization, "requireOperate">; agents?: ReadonlySet<SessionAgent>; log?: PlanLog };
+export type PlanOverrides = { repositories?: Pick<RepositoryAccessService, "requireRead">; workAuthorization?: Pick<WorkAuthorization, "requireOperate">; agents?: ReadonlySet<SessionAgent>; log?: PlanLog; hostId?: string };
 
 export function createPlanController(database: Database, overrides: PlanOverrides = {}) {
   const log = overrides.log ?? new ConsolePlanLog();
@@ -29,9 +30,9 @@ export function createPlanController(database: Database, overrides: PlanOverride
     loader: new TaskSetLoader(taskSets, log),
     repositories: overrides.repositories ?? createRepositoryAccessService(database),
     claims: new DrizzleIssueClaimDao(database),
-    authorization: overrides.workAuthorization ?? createWorkAuthorization(database),
+    authorization: createMachineBoundAuthorization(database, { authorization: overrides.workAuthorization ?? createWorkAuthorization(database), hostId: overrides.hostId }),
     agents: overrides.agents ?? REGISTERED_SESSION_AGENTS,
-    catalog: new HeartbeatSessionServiceStatus({ hosts: new DrizzleSessionHostDao(database), hostId: machineIdentity(), now: () => new Date() }),
+    catalog: new HeartbeatSessionServiceStatus({ hosts: new DrizzleSessionHostDao(database), hostId: overrides.hostId ?? machineIdentity(), now: () => new Date() }),
     runs: new DrizzlePlanRunDao(database),
     log,
   });

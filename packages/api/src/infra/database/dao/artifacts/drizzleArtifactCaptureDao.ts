@@ -1,7 +1,7 @@
 import { and, desc, eq, gt, isNotNull, like } from "drizzle-orm";
 import type { ArtifactCaptureDao, ArtifactCaptureStore, CaptureSession, TouchedFile } from "../../../../application/database/dao/artifactCaptureDao";
 import type { Database } from "../../client";
-import { taskTerminalEvents, taskTerminalSessions } from "../../schema";
+import { taskMachines, taskTerminalEvents, taskTerminalSessions } from "../../schema";
 import { lockSessionWithFolder } from "../terminal/lockedSessionFolder";
 import { captureFoldersOf } from "./sessionCaptureFolders";
 import { discoversSpecFiles } from "../../../../application/services/terminal/specArtifactRule";
@@ -41,6 +41,12 @@ class DrizzleArtifactCaptureStore implements ArtifactCaptureStore {
   }
 }
 
+async function ownedElsewhere(database: Database, session: { taskId: string; hostId: string | null }) {
+  if (!session.hostId) return false;
+  const [owner] = await database.select({ hostId: taskMachines.hostId }).from(taskMachines).where(eq(taskMachines.taskId, session.taskId)).limit(1);
+  return owner !== undefined && owner.hostId !== session.hostId;
+}
+
 export class DrizzleArtifactCaptureDao implements ArtifactCaptureDao {
   constructor(private readonly database: Database) {}
 
@@ -48,7 +54,7 @@ export class DrizzleArtifactCaptureDao implements ArtifactCaptureDao {
     return this.database.transaction(async (tx) => {
       const database = tx as unknown as Database;
       const found = await lockSessionWithFolder(database, sessionId);
-      if (!found) return null;
+      if (!found || await ownedElsewhere(database, found.row)) return null;
       const { row } = found;
       const captureFolders = await captureFoldersOf(database, found);
       const specFilesSince = discoversSpecFiles(row) ? row.startedAt ?? row.openedAt : null;

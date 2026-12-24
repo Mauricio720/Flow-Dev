@@ -41,6 +41,10 @@ import { createWorkAccountService } from "./agentAccountComposition";
 import { DrizzleAgentAccountDao } from "./database/dao/agent-accounts/drizzleAgentAccountDao";
 import { DrizzleTaskAgentAccountDao } from "./database/dao/agent-accounts/drizzleTaskAgentAccountDao";
 import { FileAgentAccountHome } from "./agents/fileAgentAccountHome";
+import { WorkMachineClaims } from "../application/services/machines/workMachineClaims";
+import { DrizzleWorkMachineDao } from "./database/dao/machines/drizzleWorkMachineDao";
+import { ConsoleWorkMachineLog } from "../application/services/machines/workMachineLog";
+import { createMachineBoundAuthorization } from "./machineComposition";
 
 type Database = ReturnType<typeof requireDatabase>;
 export type TerminalOverrides = { tools?: ToolLocator; context?: SessionContextBuilder; env?: NodeJS.ProcessEnv; now?: () => Date; hostId?: string; workAuthorization?: ReturnType<typeof createWorkAuthorization>; agents?: ReadonlySet<SessionAgent>; codexProbe?: CodexCatalogProbe; resolveAccount?: (input: { taskId: string; agent: "claude" | "codex"; actorId: string; model?: string | null }) => Promise<string | null> };
@@ -56,12 +60,12 @@ export function createTerminalLauncher(database: Database, overrides: TerminalOv
 function composeTerminal(database: Database, overrides: TerminalOverrides = {}) {
   const env = overrides.env ?? process.env;
   const projects = new DrizzleProjectDao(database);
-  const checkouts = new DrizzleLocalCheckoutDao(database);
+  const hostId = overrides.hostId ?? machineIdentity();
+  const checkouts = new DrizzleLocalCheckoutDao(database, hostId);
   const verifier = new LocalCheckoutService({ checkouts, inspector: new ExecGitCheckoutInspector(), projects, permissions: new DrizzleAccessDao(database) });
   const ports = terminalPorts(env);
   const context = overrides.context ?? new FileSessionContextBuilder(env);
   const log = new ConsoleTerminalLog();
-  const hostId = overrides.hostId ?? machineIdentity();
   const now = overrides.now ?? (() => new Date());
   const service = new HeartbeatSessionServiceStatus({ hosts: new DrizzleSessionHostDao(database), hostId, now, choices: new DrizzleTaskAgentAccountDao(database), accounts: new DrizzleAgentAccountDao(database), home: new FileAgentAccountHome(env) });
   const codexProbe = overrides.codexProbe ?? new PublishedCodexCatalog(service, now);
@@ -71,12 +75,13 @@ function composeTerminal(database: Database, overrides: TerminalOverrides = {}) 
   const files = new DiskAttachmentFileStore(env);
   const delivery = new SessionAttachmentDelivery({ attachments, issueImages, files });
   const sessions = new DrizzleTerminalSessionDao(database, createWorkNotificationRecorderFor(database));
-  const authorization = overrides.workAuthorization ?? createWorkAuthorization(database);
+  const authorization = createMachineBoundAuthorization(database, { hostId, authorization: overrides.workAuthorization ?? createWorkAuthorization(database) });
   const accountResolution = new WorkAccountResolution(createWorkAccountService(database, authorization, { hostId, env, now }));
   const purposes = createPurposeResolver(database, overrides, service);
   const folders = createSessionFolderService(database);
   const launcher = new SessionLauncher({ sessions, projects, guard, delivery, context, hostId, log, purposes, folders, resolveAccount: overrides.resolveAccount ?? ((input) => accountResolution.resolve(input)) });
-  const controller = new TerminalSessionController({ authorization, sessions, purposes, projects, guard, issueImages, delivery, cleanup: new TerminalAttachmentService({ authorization, plannings: sessions, attachments, files, log }), launcher, folders });
+  const machineClaims = new WorkMachineClaims(new DrizzleWorkMachineDao(database, new ConsoleWorkMachineLog()));
+  const controller = new TerminalSessionController({ authorization, hostId, machineClaims, sessions, purposes, projects, guard, issueImages, delivery, cleanup: new TerminalAttachmentService({ authorization, plannings: sessions, attachments, files, log }), launcher, folders });
   return { controller, launcher };
 }
 

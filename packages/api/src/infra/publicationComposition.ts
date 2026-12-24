@@ -12,13 +12,21 @@ import { createPublicationStageLoader } from "./publicationStageComposition";
 import { createTerminalLauncher } from "./terminalComposition";
 import { createWorkNotificationRecorderFor } from "./workNotificationComposition";
 import { machineIdentity } from "./terminal/machineIdentity";
+import { WorkMachineClaims } from "../application/services/machines/workMachineClaims";
+import { DrizzleWorkMachineDao } from "./database/dao/machines/drizzleWorkMachineDao";
+import { ConsoleWorkMachineLog } from "../application/services/machines/workMachineLog";
+import { createMachineBoundAuthorization } from "./machineComposition";
 
-export function createPublicationController(database: Database, now: () => Date = () => new Date()) {
+type PublicationOverrides = { now?: () => Date; hostId?: string; workAuthorization?: ReturnType<typeof createWorkAuthorization> };
+
+export function createPublicationController(database: Database, overrides: PublicationOverrides = {}) {
+  const now = overrides.now ?? (() => new Date());
+  const hostId = overrides.hostId ?? machineIdentity();
   const publications = new DrizzlePublicationDao(database);
   const sessions = new DrizzleTerminalSessionDao(database);
   const log = new ConsolePublicationLog();
-  const service = new PublicationService({ stageLoader: createPublicationStageLoader(database), publications, branches: new GitCheckoutBranchPreparer(), origins: new GitBranchOrigin(), launcher: createTerminalLauncher(database, { now }), hasActiveSessionAtPath: (path) => sessions.hasActiveSessionAtPath(path), logStarted: (event) => log.started(event), logFinished: (event) => log.finished(event), hostId: machineIdentity(), now, notifications: createWorkNotificationRecorderFor(database) });
-  return new PublicationController({ service, authorization: createWorkAuthorization(database) });
+  const service = new PublicationService({ stageLoader: createPublicationStageLoader(database, hostId), publications, branches: new GitCheckoutBranchPreparer(), origins: new GitBranchOrigin(), launcher: createTerminalLauncher(database, { now, hostId }), hasActiveSessionAtPath: (path) => sessions.hasActiveSessionAtPath({ path, hostId }), logStarted: (event) => log.started(event), logFinished: (event) => log.finished(event), hostId, machineClaims: new WorkMachineClaims(new DrizzleWorkMachineDao(database, new ConsoleWorkMachineLog())), now, notifications: createWorkNotificationRecorderFor(database) });
+  return new PublicationController({ service, authorization: createMachineBoundAuthorization(database, { hostId, authorization: overrides.workAuthorization }) });
 }
 
 export function createProductionPublicationController() {

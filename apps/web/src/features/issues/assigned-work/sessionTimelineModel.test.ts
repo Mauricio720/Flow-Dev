@@ -21,8 +21,8 @@ describe("session timeline model", () => {
   });
 
   it("takes status, control and pending requests from the latest page", () => {
-    const merged = mergeTimeline(EMPTY_TIMELINE, timelineOf({ status: "asking", canControl: false, pending: { requestIds: ["q1"] } }));
-    expect(merged).toMatchObject({ status: "asking", canControl: false, pendingIds: ["q1"] });
+    const merged = mergeTimeline(EMPTY_TIMELINE, timelineOf({ status: "asking", control: "none", pending: { requestIds: ["q1"] } }));
+    expect(merged).toMatchObject({ status: "asking", control: "none", pendingIds: ["q1"] });
   });
 
   it("polls every 1.5 seconds while the session is active, refetches once in full when it becomes final and then stops", () => {

@@ -9,8 +9,10 @@ import type { ActiveWorkFilter, ClaimStatus, SourceView } from "./assignedIssueC
 import { claimStatus } from "./claimResults";
 import type { WorkAuthorization } from "./workAuthorization";
 import { workProgressOf } from "./workStageRule";
+import type { WorkMachineDao } from "../../database/dao/workMachineDao";
+import { machineView } from "../machines/machineView";
 
-type Deps = { repositories: RepositoryAccessService; claims: IssueClaimDao; authorization: WorkAuthorization };
+type Deps = { repositories: RepositoryAccessService; claims: IssueClaimDao; authorization: WorkAuthorization; machines: Pick<WorkMachineDao, "find">; hostId: string; worktreeRemoved(taskId: string): Promise<boolean> };
 type ActiveInput = { projectId: string; filter: ActiveWorkFilter; cursor?: string; limit: number };
 type ActiveKey = { activityAt: string; id: string };
 const UNCLAIMED_REASON = "claim_required";
@@ -29,7 +31,9 @@ export class AssignedWorkReader {
   async byTask(actor: SessionPrincipal, scope: { projectId: string; taskId: string }) {
     const assessment = await this.deps.authorization.assess({ ...scope, actorId: actor.userId }, false);
     const status = assessment.claim ? claimStatus(assessment.claim) : { taskId: scope.taskId, state: "unclaimed" as const, operatorId: null, reason: null };
-    return { taskId: scope.taskId, projectId: scope.projectId, sourceSnapshotId: assessment.source.snapshot.id, source: sourceView(assessment.source), claim: status, viewerCanOperate: assessment.reason === null, reason: displayReason(assessment.reason, status), sourceChanged: assessment.contentHash !== null && assessment.contentHash !== assessment.source.snapshot.contentHash };
+    const viewerCanOperate = assessment.reason === null;
+    const [owner, removed] = await Promise.all([this.deps.machines.find(scope.taskId), this.deps.worktreeRemoved(scope.taskId)]);
+    return { taskId: scope.taskId, projectId: scope.projectId, sourceSnapshotId: assessment.source.snapshot.id, source: sourceView(assessment.source), claim: status, viewerCanOperate, reason: displayReason(assessment.reason, status), sourceChanged: assessment.contentHash !== null && assessment.contentHash !== assessment.source.snapshot.contentHash, machine: machineView(owner, this.deps.hostId, viewerCanOperate, removed) };
   }
 
   async active(actor: SessionPrincipal, input: ActiveInput) {

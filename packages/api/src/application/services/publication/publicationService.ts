@@ -13,9 +13,10 @@ import type { PublicationStage, PublicationView } from "./publicationTypes";
 import type { PublicationFinishedEvent } from "./publicationLog";
 import type { PublicationBlockReason } from "./publicationRules";
 import type { WorkNotificationRecorder } from "../notifications/workNotificationRecorder";
+import type { WorkMachineClaims } from "../machines/workMachineClaims";
 
 export type PublicationStartInput = { taskId: string; projectId: string; actorId: string; requestKey: string; baseBranch: string; choice: AgentChoice };
-export type PublicationServiceDeps = { stageLoader: PublicationStageLoader; publications: PublicationDao; branches: CheckoutBranchPreparer; origins: BranchOriginReader; launcher: Pick<SessionLauncher, "launch">; hasActiveSessionAtPath: (path: string) => Promise<boolean>; logStarted: (event: { publicationId: string; taskId: string; sessionId: string | null; agent: string; branchCreated: boolean }) => void; logFinished: (event: PublicationFinishedEvent) => void; hostId: string; now: () => Date; notifications?: WorkNotificationRecorder };
+export type PublicationServiceDeps = { stageLoader: PublicationStageLoader; publications: PublicationDao; branches: CheckoutBranchPreparer; origins: BranchOriginReader; launcher: Pick<SessionLauncher, "launch">; hasActiveSessionAtPath: (path: string) => Promise<boolean>; logStarted: (event: { publicationId: string; taskId: string; sessionId: string | null; agent: string; branchCreated: boolean }) => void; logFinished: (event: PublicationFinishedEvent) => void; hostId: string; machineClaims: WorkMachineClaims; now: () => Date; notifications?: WorkNotificationRecorder };
 
 export class PublicationService {
   constructor(private readonly deps: PublicationServiceDeps) {}
@@ -27,6 +28,10 @@ export class PublicationService {
   async start(input: PublicationStartInput): Promise<PublicationView> {
     const existing = await this.deps.publications.findByRequestKey({ startedBy: input.actorId, requestKey: input.requestKey });
     if (existing) return this.view(existing, input);
+    return this.deps.machineClaims.during({ taskId: input.taskId, hostId: this.deps.hostId, actorId: input.actorId }, () => this.startClaimed(input));
+  }
+
+  private async startClaimed(input: PublicationStartInput): Promise<PublicationView> {
     const task = await this.deps.stageLoader.taskContext(input);
     if (!task?.issueNumber) throw new TaskError("task_unavailable");
     const stage = await this.requireAvailable(input);

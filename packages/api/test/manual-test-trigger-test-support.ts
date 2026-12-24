@@ -1,5 +1,9 @@
-import { taskArtifactVersions, taskArtifacts } from "../src/infra/database/schema";
+import { taskArtifactVersions, taskArtifacts, taskMachines } from "../src/infra/database/schema";
 import { world } from "./terminal-tracking-support";
+
+export async function ownTask(setup: Awaited<ReturnType<typeof world>>["setup"], hostId: string) {
+  await setup.database.insert(taskMachines).values({ taskId: setup.taskId, hostId, assignedBy: setup.ownerId }).onConflictDoNothing();
+}
 
 export async function seedManualTestTaskSet(setup: Awaited<ReturnType<typeof world>>["setup"], complete: boolean, empty: boolean) {
   if (empty) {

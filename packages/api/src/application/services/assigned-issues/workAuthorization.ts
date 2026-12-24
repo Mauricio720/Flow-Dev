@@ -11,7 +11,7 @@ import type { WorkOperability } from "./workOperability";
 export type WorkReadInput = { projectId: string; taskId: string; actorId: string };
 export type WorkScope = { projectId: string; taskId: string; actorId: string; sourceSnapshotId: string; claimRevision: number };
 export type WorkAssessment = { source: SourceRecord; claim: ClaimRecord | null; reason: AssignedIssueReason | null; contentHash: string | null; issue?: VerifiedIssue };
-export type OperateOptions = { currentSource?: boolean; refreshSource?: boolean };
+export type OperateOptions = { currentSource?: boolean; refreshSource?: boolean; action?: string };
 type Deps = { repositories: Pick<RepositoryAccessService, "personalContext">; sources: IssueSourceDao; claims: IssueClaimDao; operability: WorkOperability; refresher?: Pick<IssueSourceService, "resolve"> };
 
 export class WorkAuthorization {
