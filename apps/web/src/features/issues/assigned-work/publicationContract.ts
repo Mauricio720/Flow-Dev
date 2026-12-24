@@ -1,6 +1,7 @@
 import type { RouterInputs, RouterOutputs } from "@flow-dev/api";
 
 export type PublicationStageView = RouterOutputs["tasks"]["publication"]["get"];
+export type ExecutionTimeView = RouterOutputs["tasks"]["publication"]["time"];
 export type PublicationView = NonNullable<PublicationStageView["latest"]>;
 export type PublicationState = PublicationView["state"];
 export type PublicationBlockReason = NonNullable<PublicationStageView["blockReason"]>;

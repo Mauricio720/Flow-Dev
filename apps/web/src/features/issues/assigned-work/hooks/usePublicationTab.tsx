@@ -24,12 +24,13 @@ function publicationBarContent({ view, stage, reader, message, onMessage }: BarI
 }
 
 export function usePublicationTab({ detail, enabled, reader, refresh }: Input): { tab: StageTab | null; closed: boolean; read: () => Promise<void> } {
-  const stage = usePublicationStage({ projectId: detail.task.projectId, taskId: detail.task.id }, { enabled, reader, refresh });
+  const scope = { projectId: detail.task.projectId, taskId: detail.task.id };
+  const stage = usePublicationStage(scope, { enabled, reader, refresh });
   const [message, setMessage] = useState<string | null>(null);
   const view = stage.view;
   const closed = Boolean(view?.worktree?.removedAt);
   const state = enabled && view ? publicationTabState(view) : null;
   if (!state || !view) return { tab: null, closed, read: stage.read };
   const bar = publicationBarContent({ view, stage, reader, message, onMessage: setMessage });
-  return { tab: { id: PUBLICATION_TAB_ID, label: PUBLICATION_TAB_LABEL, state, panel: <PublicationStage stage={stage} />, bar }, closed, read: stage.read };
+  return { tab: { id: PUBLICATION_TAB_ID, label: PUBLICATION_TAB_LABEL, state, panel: <PublicationStage scope={scope} stage={stage} />, bar }, closed, read: stage.read };
 }

@@ -49,6 +49,9 @@ test("V-12 the operator publishes the approved work, sees the PR and removes the
   await expect(page.getByText(PUBLISHED_COMMIT)).toBeVisible();
   await expect(stageBar(page).getByRole("button")).toHaveCount(0);
   await expect(access(worktree.path)).rejects.toThrow();
+  const time = page.getByRole("region", { name: "Tempo de execução" });
+  await expect(time.getByText(/^(\d+ h( \d+ min)?|\d+ min|menos de 1 min)$/).first()).toBeVisible();
+  await expect(time.getByRole("term").filter({ hasText: "Publicação" })).toBeVisible();
   await stageTab(page, /^Planejamento/).click();
   await expect(page.getByRole("button", { name: "Iniciar sessão" })).toHaveCount(0);
   await clone.cleanup();

@@ -7,6 +7,10 @@ export function fetchPublication(scope: TerminalScope) {
   return trpc.tasks.publication.get.query(scope);
 }
 
+export function fetchExecutionTime(scope: TerminalScope) {
+  return trpc.tasks.publication.time.query(scope);
+}
+
 export async function fetchPublicationAgents(scope: TerminalScope) {
   return (await fetchReview(scope)).agents;
 }
