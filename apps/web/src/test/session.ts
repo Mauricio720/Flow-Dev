@@ -18,7 +18,7 @@ export const CHECKS_QUESTION: QuestionItem = {
 };
 
 export function timelineOf(patch: Partial<SessionTimeline> = {}): SessionTimeline {
-  return { status: "running", canControl: true, hiddenEntries: 0, cursor: "cursor-1", pending: { requestIds: [] }, entries: [], ...patch };
+  return { status: "running", control: "full", hiddenEntries: 0, cursor: "cursor-1", pending: { requestIds: [] }, entries: [], ...patch };
 }
 
 export function messageOf(patch: Partial<MessageEntry> = {}): MessageEntry {

@@ -18,7 +18,7 @@ export function TerminalLaunchBody({ launch, projectId, attachments, onClose }: 
       {launch.phase === "loading" && <p role="status" className="text-sm text-ink-2">{LOADING_MESSAGE}</p>}
       {launch.phase === "load_failed" && <p role="alert" className="text-sm text-destructive">{PREFLIGHT_FAILED_MESSAGE}</p>}
       {preflight && !launch.serviceRunning && <p role="alert" className="text-sm text-destructive">{SERVICE_OFFLINE_MESSAGE}</p>}
-      {preflight && <TerminalFolderSummary checkout={checkout} worktree={preflight.worktree} projectId={projectId} />}
+      {preflight && <TerminalFolderSummary checkout={checkout} worktree={preflight.worktree} projectId={projectId} acceptance={launch.headBase} />}
       {preflight && checkout && <LaunchChoiceSection launch={launch} onLeave={onClose} />}
       {preflight && checkout && launch.serviceRunning && <PermissionModeField value={launch.permissionMode} disabled={launch.phase === "sending"} onChange={launch.setPermissionMode} />}
       {preflight && checkout && <TerminalPromptField value={launch.prompt} maxLength={preflight.maxPromptLength} problem={launch.promptProblem} disabled={launch.phase === "sending"} onChange={launch.setPrompt} />}

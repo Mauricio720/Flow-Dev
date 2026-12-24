@@ -1,12 +1,12 @@
 import type { TerminalCheckout } from "../terminalContract";
 import { DIRTY_WARNING, branchLabel } from "../terminalCopy";
-import type { WorktreeFolderPreview } from "../worktreeContract";
-import { BASE_DIRTY_WARNING, WORKTREE_FOLDER_LABEL, worktreeStateNote } from "../worktreeCopy";
+import type { HeadBaseAcceptance, WorktreeFolderPreview } from "../worktreeContract";
+import { BASE_DIRTY_WARNING, WORKTREE_FOLDER_LABEL, headBaseAcceptanceLabel, worktreeStateNote } from "../worktreeCopy";
 import { folderBlocked, startsFromBase } from "../worktreeModel";
 
-type Props = { preview: WorktreeFolderPreview; checkout: TerminalCheckout };
+type Props = { preview: WorktreeFolderPreview; checkout: TerminalCheckout; acceptance: HeadBaseAcceptance };
 
-export function TerminalWorktreeSummary({ preview, checkout }: Props) {
+export function TerminalWorktreeSummary({ preview, checkout, acceptance }: Props) {
   const note = worktreeStateNote(preview, checkout);
   const blocked = folderBlocked(preview);
   return (
@@ -19,6 +19,12 @@ export function TerminalWorktreeSummary({ preview, checkout }: Props) {
       </dl>
       {note && <p role={blocked ? "alert" : "status"} className={`text-sm ${blocked ? "text-destructive" : "text-ink-2"}`}>{note}</p>}
       {startsFromBase(preview) && checkout.dirty && <p role="status" className="text-sm text-ink-2">{BASE_DIRTY_WARNING}</p>}
+      {acceptance.required && (
+        <label className="flex items-start gap-2 text-sm text-ink">
+          <input type="checkbox" checked={acceptance.accepted} disabled={acceptance.disabled} onChange={(event) => acceptance.onChange(event.target.checked)} className="size-4 shrink-0 translate-y-0.5 accent-primary" />
+          <span className="[overflow-wrap:anywhere]">{headBaseAcceptanceLabel(preview.branch)}</span>
+        </label>
+      )}
       {preview.state === "ready" && preview.dirty && <p role="status" className="text-sm text-ink-2">{DIRTY_WARNING}</p>}
     </div>
   );

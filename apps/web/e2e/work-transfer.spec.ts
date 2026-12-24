@@ -1,0 +1,42 @@
+import { access } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { expect, test } from "./fixtures";
+import { linkClone } from "./fixtures/conversationSteps";
+import { commitBase, createGitRepository, publishIssueBranch } from "./fixtures/gitRepository";
+import { WORKTREE_SCRIPT, WORKTREE_SESSION_TEXT, writeSessionScript } from "./fixtures/sessionScript";
+
+const START = { name: "Iniciar sessão" };
+const BRING = { name: "Trazer para esta máquina" };
+const TRANSFER_DIALOG = { name: "Trazer o trabalho para esta máquina" };
+const OTHER_MACHINE = "casa:ana";
+const NOTICE = "Este trabalho está na máquina casa.";
+const PUSHED_FILE = "feito-em-casa.txt";
+const WITHIN_TEN_SECONDS = { timeout: 10_000 };
+
+test("V-12 the operator brings the work of another machine here and the session runs on top of its pushed commit", async ({ page, seed, workSeed, machineSeed, signInAs }) => {
+  const operator = await seed.operator();
+  const project = await seed.project({ label: "Troca de máquina", assignedTo: [operator] });
+  const clone = await createGitRepository(project.repository);
+  commitBase(clone.path);
+  await publishIssueBranch(clone, 42, PUSHED_FILE);
+  const worktree = join(dirname(clone.path), "shop-worktrees", "issue-42");
+  const work = await workSeed.approvedWork(project, operator, { worktree: "worktree" });
+  await machineSeed.ownedBy(work.taskId, OTHER_MACHINE);
+  await writeSessionScript(worktree, WORKTREE_SCRIPT);
+  await signInAs(page, operator);
+  await linkClone(page, project.id, clone.path);
+  await page.goto(`/projects/${project.id}/work/${work.taskId}`);
+  await expect(page.getByText(NOTICE)).toBeVisible();
+  await expect(page.getByRole("button", START)).toHaveCount(0);
+  await page.getByRole("button", BRING).click();
+  const transfer = page.getByRole("dialog", TRANSFER_DIALOG);
+  await expect(transfer.getByText("Alterações sem commit ou sem push em casa não serão trazidas.")).toBeVisible(WITHIN_TEN_SECONDS);
+  await transfer.getByRole("button", { name: "Trazer o trabalho" }).click();
+  await expect(page.getByText(NOTICE)).toHaveCount(0, WITHIN_TEN_SECONDS);
+  await page.getByRole("button", START).click();
+  const dialog = page.getByRole("dialog", START);
+  await dialog.getByRole("button", START).click();
+  await expect(page.getByText(WORKTREE_SESSION_TEXT)).toBeVisible(WITHIN_TEN_SECONDS);
+  await expect(access(join(worktree, PUSHED_FILE))).resolves.toBeUndefined();
+  await clone.cleanup();
+});

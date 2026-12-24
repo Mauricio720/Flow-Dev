@@ -10,7 +10,7 @@ const PURPOSES = ["route", "generate_tasks", "plan_item"] as const;
 
 describe("Codex session access", () => {
   it.each(PURPOSES)("V-51h lets a reader follow an active %s session without actions", async (purpose) => {
-    timeline.mockResolvedValue(timelineOf({ status: "asking", canControl: false, entries: [messageOf(), questionOf(), permissionOf()] }));
+    timeline.mockResolvedValue(timelineOf({ status: "asking", control: "none", entries: [messageOf(), questionOf(), permissionOf()] }));
     render(<SessionConversation scope={SESSION_SCOPE} session={codexSessionOf({ purpose, status: "asking" })} reader />);
     const conversation = await screen.findByRole("list", { name: "Conversa com Codex" });
     expect(within(conversation).getByText("Vou começar pela análise.")).toBeTruthy();
@@ -24,7 +24,7 @@ describe("Codex session access", () => {
   });
 
   it.each(PURPOSES)("V-51h keeps an ended %s session readable without controls", async (purpose) => {
-    timeline.mockResolvedValue(timelineOf({ status: "ended", canControl: true, entries: [messageOf()] }));
+    timeline.mockResolvedValue(timelineOf({ status: "ended", control: "full", entries: [messageOf()] }));
     render(<SessionConversation scope={SESSION_SCOPE} session={codexSessionOf({ purpose, status: "ended" })} reader={false} />);
     const conversation = await screen.findByRole("list", { name: "Conversa com Codex" });
     expect(within(conversation).getByText("Vou começar pela análise.")).toBeTruthy();
@@ -34,7 +34,7 @@ describe("Codex session access", () => {
   });
 
   it("V-51h preserves composer and session controls for the authorized operator", async () => {
-    timeline.mockResolvedValue(timelineOf({ status: "running", canControl: true, entries: [messageOf()] }));
+    timeline.mockResolvedValue(timelineOf({ status: "running", control: "full", entries: [messageOf()] }));
     render(<SessionConversation scope={SESSION_SCOPE} session={codexSessionOf()} reader={false} />);
     expect(await screen.findByRole("textbox", { name: "Mensagem para Codex" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Interromper" })).toBeTruthy();

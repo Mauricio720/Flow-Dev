@@ -72,4 +72,21 @@ describe("SessionControls", () => {
     await userEvent.click(screen.getByRole("button", { name: "Interromper" }));
     expect((await screen.findByRole("alert")).textContent).toBe("Esta sessão não está mais ativa.");
   });
+
+  it("V-11j explains, after ending, that the silent owner machine has not answered", async () => {
+    const readHint = vi.fn().mockResolvedValue("casa não está respondendo.");
+    render(<SessionControls status="waiting" busy={false} onInterrupt={vi.fn()} onEnd={vi.fn().mockResolvedValue(null)} readHint={readHint} />);
+    await userEvent.click(screen.getByRole("button", { name: "Encerrar" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Encerrar sessão" }));
+    expect((await screen.findByRole("status")).textContent).toBe("casa não está respondendo.");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("V-11j does not ask about the owner when the request was refused", async () => {
+    const readHint = vi.fn();
+    render(<SessionControls status="running" busy={false} onInterrupt={vi.fn().mockResolvedValue("Esta sessão não está mais ativa.")} onEnd={vi.fn()} readHint={readHint} />);
+    await userEvent.click(screen.getByRole("button", { name: "Interromper" }));
+    expect(await screen.findByRole("alert")).toBeInstanceOf(HTMLElement);
+    expect(readHint).not.toHaveBeenCalled();
+  });
 });
