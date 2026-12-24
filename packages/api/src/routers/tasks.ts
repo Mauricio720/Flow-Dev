@@ -39,8 +39,11 @@ import { createProductionWorkTimeController } from "../infra/workTimeComposition
 import { createPublicationRouter } from "./publication";
 import type { UsageLimitsController } from "../controllers/usageLimitsController";
 import { createProductionUsageLimitsController } from "../infra/usageLimitsComposition";
+import type { WorkMachineController } from "../controllers/workMachineController";
+import { createProductionWorkMachineController } from "../infra/workTransferComposition";
+import { createMachineRouter } from "./machine";
 
-export type TasksRouterExtras = { planning?: TaskPlanningController; terminal?: TerminalSessionController; artifacts?: TaskArtifactController; session?: SessionControllers; taskSet?: TaskSetController; plan?: ExecutionPlanController; planRun?: PlanRunController; worktree?: WorktreeChoiceController; workAccounts?: WorkAccountController; usageLimits?: UsageLimitsController; publication?: PublicationController; workTime?: WorkTimeController } & StageCycleControllers;
+export type TasksRouterExtras = { planning?: TaskPlanningController; terminal?: TerminalSessionController; artifacts?: TaskArtifactController; session?: SessionControllers; taskSet?: TaskSetController; plan?: ExecutionPlanController; planRun?: PlanRunController; worktree?: WorktreeChoiceController; workAccounts?: WorkAccountController; usageLimits?: UsageLimitsController; publication?: PublicationController; machine?: WorkMachineController; workTime?: WorkTimeController } & StageCycleControllers;
 
 export function createTasksRouter(controller?: TasksController, publicationController?: TaskPublicationController, extras: TasksRouterExtras = {}) {
   const getController = lazyController(controller, createProductionTasksController);
@@ -56,6 +59,7 @@ export function createTasksRouter(controller?: TasksController, publicationContr
   const getWorkAccountController = lazyController(extras.workAccounts, createProductionWorkAccountController);
   const getUsageLimitsController = lazyController(extras.usageLimits, createProductionUsageLimitsController);
   const getWorkPublicationController = lazyController(extras.publication, createProductionPublicationController);
+  const getWorkMachineController = lazyController(extras.machine, createProductionWorkMachineController);
   const getWorkTimeController = lazyController(extras.workTime, createProductionWorkTimeController);
   const call = <T>(operation: () => Promise<T>) => operation().catch(mapTaskError);
   return router({
@@ -81,6 +85,7 @@ export function createTasksRouter(controller?: TasksController, publicationContr
     worktree: createWorktreeRouter(getWorktreeController),
     workAccounts: createWorkAccountsRouter(getWorkAccountController, getUsageLimitsController),
     publication: createPublicationRouter(getWorkPublicationController, getWorkTimeController),
+    machine: createMachineRouter(getWorkMachineController),
     reconcilePublication: protectedProcedure.input(taskReconcilePublicationInputSchema).mutation(({ ctx, input }) => call(() => getPublicationController().reconcilePublication(ctx.principal, input))),
   });
 }

@@ -36,6 +36,7 @@ export type AnswerRequestInput = { requestId: string; answer: unknown; answeredB
 export type HostBeat = { hostId: string; workerId: string; heartbeatAt: Date };
 export type ClaimInput = { hostId: string; workerId: string };
 export type ControlKind = "interrupt" | "end";
+export type HostPresence = { online: boolean; lastSeenAt: Date | null };
 
 export interface SessionMessageDao {
   insertUserMessage(input: InsertUserMessageInput): Promise<InsertedUserMessage>;
@@ -59,6 +60,7 @@ export interface SessionRequestDao {
 export interface SessionHostDao {
   beat(input: HostBeat): Promise<void>;
   lastBeat(hostId: string): Promise<HostBeat | null>;
+  presence(hostId: string): Promise<HostPresence>;
   codexStatus(hostId: string): Promise<CodexStatus | null>;
   publishCodexStatus(input: { hostId: string; status: CodexStatus }): Promise<void>;
 }
