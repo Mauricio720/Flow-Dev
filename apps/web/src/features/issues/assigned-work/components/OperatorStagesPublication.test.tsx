@@ -29,7 +29,7 @@ describe("OperatorStages publication tab", () => {
     reviewedRoute();
     publicationGet.mockResolvedValue(stageOf());
     await mountStages(withSessions([]));
-    expect(tabNames()).toEqual([...REVIEWED_TABS, "PublicaçãoAguardando você"]);
+    expect(tabNames()).toEqual([...REVIEWED_TABS, "RegressãoPendente", "PublicaçãoAguardando você"]);
   });
 
   it("V-09g puts Publicação at the end of a direct route and follows the publication state", async () => {
@@ -53,7 +53,7 @@ describe("OperatorStages publication tab", () => {
     reviewedRoute();
     publicationGet.mockResolvedValue(stageOf({ available: false, blockReason: "review_not_approved" }));
     await mountStages(withSessions([]));
-    expect(tabNames()).toEqual(REVIEWED_TABS);
+    expect(tabNames()).toEqual([...REVIEWED_TABS, "RegressãoPendente"]);
   });
 
   it("V-09e hides Iniciar revisão and Iniciar sessão once the worktree was removed", async () => {

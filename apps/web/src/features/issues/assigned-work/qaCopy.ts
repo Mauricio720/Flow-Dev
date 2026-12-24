@@ -7,6 +7,7 @@ export const QA_ACTION_FAILED = "Não foi possível concluir a ação agora. Ten
 export const QA_CHANGED_MESSAGE = "O QA mudou. Veja o estado atual.";
 export const QA_ACTIVE_MESSAGE = "Há um QA em andamento neste trabalho.";
 export const QA_REVIEW_ACTIVE_MESSAGE = "Há uma revisão em andamento neste trabalho.";
+export const QA_REGRESSION_ACTIVE_MESSAGE = "Há uma Regressão em andamento neste trabalho.";
 export const QA_GATE_CLOSED_MESSAGE = "A revisão deste trabalho não está aprovada.";
 
 export const QA_FIELD_LABEL = "QA";
