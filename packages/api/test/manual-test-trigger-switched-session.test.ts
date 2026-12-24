@@ -5,6 +5,7 @@ import { DrizzleManualTestGuideDao } from "../src/infra/database/dao/drizzleManu
 import { DrizzleManualTestTriggerDao } from "../src/infra/database/dao/drizzleManualTestTriggerDao";
 import { taskManualTestGuides, taskRouteSwitches } from "../src/infra/database/schema";
 import { seedExecutionReview } from "./execution-review-flow-support";
+import { ownTask } from "./manual-test-trigger-test-support";
 import { closeTaskFixture } from "./task-api-support";
 import { world } from "./terminal-tracking-support";
 
@@ -15,6 +16,7 @@ const SWITCHED_SESSION = { hostId: HOST_ID, route: "prd", status: "ended", agent
 
 async function switchedWorld(state: "approved" | "accepted" | "blocked") {
   const context = await world();
+  await ownTask(context.setup, HOST_ID);
   const seeded = await seedExecutionReview({ setup: context.setup, decisionId: context.decisionId, state, sessionOverrides: SWITCHED_SESSION });
   await context.setup.database.insert(taskRouteSwitches).values({ taskId: context.setup.taskId, planningDecisionId: context.decisionId, sessionId: seeded.session.id, fromRoute: "prd", toRoute: "direct_execution", summary: "Mudança simples.", reasons: ["Escopo definido."], status: "confirmed", decidedByUserId: context.setup.ownerId, decidedAt: new Date(), decisionRequestKey: crypto.randomUUID() });
   const request = async () => null;

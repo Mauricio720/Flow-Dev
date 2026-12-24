@@ -13,6 +13,8 @@ import { SessionResumeStep } from "../application/services/terminal/sessionResum
 import { SessionStarter } from "../application/services/terminal/sessionStarter";
 import { SessionSupervisor } from "../application/services/terminal/sessionSupervisor";
 import { runSessionLoop } from "../application/services/terminal/sessionWorkerLoop";
+import { OwnershipFenceStep } from "../application/services/terminal/ownershipFenceStep";
+import { DrizzleOwnedSessionsDao } from "./database/dao/machines/drizzleOwnedSessionsDao";
 import { requireDatabase, requireSql } from "./database/client";
 import { killChildProcesses } from "./terminal/killChildProcesses";
 import { buildReviewStep } from "./reviewStepComposition";
@@ -32,6 +34,7 @@ function buildSteps(parts: WorkerParts) {
   const { identity, log, now, registry, messages, status, cancellation, control, handlers, context, runtimes, recorder, accountGate } = parts;
   const starter = new SessionStarter({ sessions: parts.sessions, context, runtimes, handlers, registry, log, accountGate });
   return [
+    new OwnershipFenceStep({ registry, sessions: new DrizzleOwnedSessionsDao(parts.database), cancellation, hostId: identity.hostId, log }),
     new OrphanRecoveryStep({ control, messages, cancellation, identity, now, log, sessions: parts.sessions, notifications: parts.notifications }),
     new OpeningStep({ control, starter, identity, log }),
     new SessionResumeStep({ status, messages, runtimes, handlers, registry, context, exit: parts.exit, cancellation, identity, now, log, accountGate }),
