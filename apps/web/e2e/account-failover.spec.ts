@@ -1,0 +1,48 @@
+import { expect, test } from "./fixtures";
+import { ASK_THEN_LIMIT, FAILOVER_QUESTION, FAILOVER_SUCCESSOR_TEXT, OLD_SESSION_NOTE, SUCCESSOR_NOTE, SUCCESSOR_HOLD } from "./fixtures/accountFailoverScripts";
+import { linkClone } from "./fixtures/conversationSteps";
+import { createGitRepository } from "./fixtures/gitRepository";
+import { writeSessionScript } from "./fixtures/sessionScript";
+
+const START = { name: "Iniciar sessão" };
+const WITHIN_TEN_SECONDS = { timeout: 10_000 };
+const WITHIN_TWENTY_SECONDS = { timeout: 20_000 };
+const FAILOVER_SWITCH = { name: "Trocar de conta sozinho ao atingir o limite" };
+const CLAUDE_ACCOUNT = { name: "Conta do Claude Code" };
+const DETAILS_TAB = { name: /^Detalhes/ };
+const PLANNING_TAB = { name: /^Planejamento/ };
+
+test("V-12a the operator turns the switch on, the session hits the limit and the work continues in a new session", async ({ page, seed, workSeed, signInAs }) => {
+  const operator = await seed.operator();
+  const project = await seed.project({ label: "Troca", assignedTo: [operator] });
+  await seed.agentAccount(operator, { provider: "claude", label: "Pessoal" });
+  await seed.agentAccount(operator, { provider: "claude", label: "Trabalho" });
+  const clone = await createGitRepository(project.repository);
+  const work = await workSeed.approvedWork(project, operator);
+  await writeSessionScript(clone.path, ASK_THEN_LIMIT);
+  await signInAs(page, operator);
+  await linkClone(page, project.id, clone.path);
+  await page.goto(`/projects/${project.id}/work/${work.taskId}`);
+  await page.getByRole("tab", DETAILS_TAB).click();
+  await page.getByRole("combobox", CLAUDE_ACCOUNT).selectOption({ label: "Pessoal · Logada" });
+  const failover = page.getByRole("switch", FAILOVER_SWITCH);
+  await expect(failover).not.toBeChecked();
+  await failover.check();
+  await expect(page.getByText("Ligada", { exact: true })).toBeVisible(WITHIN_TEN_SECONDS);
+  await page.getByRole("tab", PLANNING_TAB).click();
+  await page.getByRole("button", START).click();
+  await page.getByRole("dialog", START).getByRole("button", START).click();
+  const question = page.getByRole("group", { name: FAILOVER_QUESTION });
+  await expect(question).toBeVisible(WITHIN_TEN_SECONDS);
+  await writeSessionScript(clone.path, SUCCESSOR_HOLD);
+  await question.getByRole("radio", { name: /Sim/ }).click();
+  await page.getByRole("button", { name: "Enviar respostas" }).click();
+  const terminal = page.getByRole("dialog", { name: "Terminal" });
+  await expect(terminal.getByText(OLD_SESSION_NOTE)).toBeVisible(WITHIN_TWENTY_SECONDS);
+  await terminal.getByRole("link", { name: "Continua em uma sessão nova" }).click();
+  await expect(terminal.getByText(SUCCESSOR_NOTE)).toBeVisible(WITHIN_TWENTY_SECONDS);
+  await expect(terminal.getByText("Conta: Trabalho")).toBeVisible();
+  await expect(terminal.getByText(FAILOVER_SUCCESSOR_TEXT)).toBeVisible(WITHIN_TWENTY_SECONDS);
+  await expect(terminal.getByRole("link", { name: "Continuação de uma sessão anterior" })).toBeVisible();
+  await clone.cleanup();
+});
