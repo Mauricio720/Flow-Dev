@@ -17,6 +17,7 @@ export function ReviewSessionButton({ detail, step, onMissing, primary = false }
     requested.current = stepSessionId;
     void onMissing();
   }, [stepSessionId, known, onMissing]);
-  const sessionId = known ? stepSessionId : latestSessionOf(detail.execution.sessions, REVIEW_PURPOSES)?.id;
+  if (stepSessionId && !known) return null;
+  const sessionId = stepSessionId ?? latestSessionOf(detail.execution.sessions, REVIEW_PURPOSES)?.id;
   return <SessionTerminalButton sessionId={sessionId} primary={primary} />;
 }

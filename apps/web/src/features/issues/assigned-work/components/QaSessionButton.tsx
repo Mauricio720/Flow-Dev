@@ -20,6 +20,7 @@ export function QaSessionButton({ detail, cycle, onMissing, primary = false }: P
     requested.current = stepSessionId;
     void onMissing();
   }, [stepSessionId, known, onMissing]);
-  const sessionId = known ? stepSessionId : latestSessionOf(detail.execution.sessions, QA_PURPOSES)?.id;
+  if (stepSessionId && !known) return null;
+  const sessionId = stepSessionId ?? latestSessionOf(detail.execution.sessions, QA_PURPOSES)?.id;
   return <SessionTerminalButton sessionId={sessionId} primary={primary} />;
 }

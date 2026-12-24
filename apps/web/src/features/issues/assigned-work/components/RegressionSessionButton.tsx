@@ -18,6 +18,7 @@ export function RegressionSessionButton({ detail, cycle, onMissing, primary = fa
     requested.current = stepSessionId;
     void onMissing();
   }, [stepSessionId, known, onMissing]);
-  const sessionId = known ? stepSessionId : latestSessionOf(detail.execution.sessions, REGRESSION_PURPOSES)?.id;
+  if (stepSessionId && !known) return null;
+  const sessionId = stepSessionId ?? latestSessionOf(detail.execution.sessions, REGRESSION_PURPOSES)?.id;
   return <SessionTerminalButton sessionId={sessionId} primary={primary} />;
 }
