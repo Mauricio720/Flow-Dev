@@ -1,6 +1,8 @@
 import type { Page } from "@playwright/test";
+import type { Sql } from "postgres";
 import { expect } from "./index";
 import { CHECKS_QUESTION, VISIBILITY_QUESTION } from "./sessionScript";
+import { fiveHourWindow, seedDefaultClaudeLimits, weekWindow } from "./usageLimitsSeed";
 
 const START = { name: "Iniciar sessão" };
 const WITHIN_TEN_SECONDS = { timeout: 10_000 };
@@ -28,4 +30,16 @@ export async function answerQuestions(page: Page) {
   await checks.getByRole("checkbox", { name: /lint/ }).check();
   await checks.getByRole("checkbox", { name: /test/ }).check();
   await page.getByRole("button", { name: "Enviar respostas" }).click();
+}
+
+export const consumption = (page: Page) => page.getByRole("region", { name: "Consumo da sessão" });
+
+export function seedSessionLimits(sql: Sql) {
+  return seedDefaultClaudeLimits(sql, [fiveHourWindow(14), weekWindow(18)]);
+}
+
+export async function expectConsumptionInViewport(page: Page) {
+  await expect(consumption(page).getByText(/^Tokens/)).toBeInViewport();
+  await expect(consumption(page).getByText(/^Janela de 5 h · 14% · reinicia/)).toBeInViewport();
+  await expect(consumption(page).getByText(/^Semana · 18% · reinicia/)).toBeInViewport();
 }

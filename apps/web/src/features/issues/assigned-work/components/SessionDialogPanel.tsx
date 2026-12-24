@@ -11,8 +11,8 @@ import { ExecutionEventList } from "./ExecutionEventList";
 import { ExecutionStatus } from "./ExecutionStatus";
 import { PlanRunPauseNotice } from "./PlanRunPauseNotice";
 import { SessionAttachmentList } from "./SessionAttachmentList";
+import { SessionConsumption } from "./SessionConsumption";
 import { SessionConversation } from "./SessionConversation";
-import { SessionTokenUsage } from "./SessionTokenUsage";
 
 type Props = { scope: TaskScope; session: ExecutionSession; reader: boolean };
 
@@ -37,13 +37,12 @@ function SessionHeading({ scope, session }: Omit<Props, "reader">) {
     <>
       <p className="text-sm text-ink-2 [overflow-wrap:anywhere]">{history}</p>
       <p className="text-xs text-ink-3">{sessionAccountText(historyAccountText(session.account))}</p>
-      <SessionTokenUsage session={session} />
       {session.purpose === PLAN_ITEM_PURPOSE ? <PlanRunPauseNotice scope={scope} sessionId={session.id} /> : null}
     </>
   );
 }
 
-export function SessionDialogPanel({ scope, session, reader }: Props) {
+function SessionBody({ scope, session, reader }: Props) {
   if (session.runtime !== FLOW_DEV_RUNTIME) {
     return (
       <div className="space-y-4">
@@ -59,5 +58,14 @@ export function SessionDialogPanel({ scope, session, reader }: Props) {
       <SessionAttachmentList attachments={session.attachments} />
       <SessionConversation scope={{ ...scope, sessionId: session.id }} session={session} reader={reader} />
     </div>
+  );
+}
+
+export function SessionDialogPanel(props: Props) {
+  return (
+    <>
+      <SessionConsumption taskId={props.scope.taskId} session={props.session} />
+      <div className="min-h-0 flex-1 overflow-y-auto"><SessionBody {...props} /></div>
+    </>
   );
 }

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { sessionOf } from "@/test/execution";
 import { SessionDialogPanel } from "./SessionDialogPanel";
@@ -15,8 +15,15 @@ function showSession(patch: Parameters<typeof sessionOf>[0], reader = false) {
 describe("session token usage in the session dialog", () => {
   it("V-12a shows the total and the breakdown with the cache added up", () => {
     showSession({ tokens: TOKENS });
-    expect(screen.getByText("Tokens · 262.600 no total")).toBeDefined();
+    expect(screen.getByText("262.600").closest("p")!.textContent).toBe("262.600 no total");
     expect(screen.getByText("Entrada 1.200 · Cache 258.000 · Saída 3.400")).toBeDefined();
+  });
+
+  it("CA-07 keeps the tokens in a block outside the area that scrolls, before the conversation", () => {
+    showSession({ tokens: TOKENS });
+    const block = screen.getByRole("region", { name: "Consumo da sessão" });
+    expect(block.parentElement!.firstElementChild).toBe(block);
+    expect(within(block).getByText("262.600")).toBeDefined();
   });
 
   it.each(["opening", "running", "waiting", "asking", "interrupted"] as const)("V-12b waits for the first response of a %s session", (status) => {
@@ -38,13 +45,13 @@ describe("session token usage in the session dialog", () => {
 
   it("V-12d shows a reader the same tokens and no account limit", () => {
     const view = showSession({ tokens: TOKENS }, true);
-    expect(screen.getByText("Tokens · 262.600 no total")).toBeDefined();
+    expect(screen.getByText("262.600").closest("p")!.textContent).toBe("262.600 no total");
     expect(screen.getByText("Entrada 1.200 · Cache 258.000 · Saída 3.400")).toBeDefined();
     expect(view.container.textContent).not.toMatch(/Janela|Semana|%/);
   });
 
   it("V-12e shows totals above two billion", () => {
     showSession({ tokens: { ...TOKENS, total: 3_000_000_000 } });
-    expect(screen.getByText("Tokens · 3.000.000.000 no total")).toBeDefined();
+    expect(screen.getByText("3.000.000.000")).toBeDefined();
   });
 });

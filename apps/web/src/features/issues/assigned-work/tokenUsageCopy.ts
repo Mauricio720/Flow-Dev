@@ -1,5 +1,7 @@
 import type { ExecutionSession } from "./executionContract";
 
+export const SESSION_TOKENS_LABEL = "Tokens da sessão";
+export const TOKENS_TOTAL_SUFFIX = "no total";
 export const AWAITING_TOKENS_NOTE = "Tokens · aguardando a primeira resposta";
 export const UNRECORDED_TOKENS_NOTE = "Tokens · não registrado";
 
@@ -10,7 +12,7 @@ function countText(value: number) {
 }
 
 export function tokenTotalText({ total }: Tokens) {
-  return `Tokens · ${countText(total)} no total`;
+  return countText(total);
 }
 
 export function tokenBreakdownText({ input, cacheRead, cacheWrite, output }: Tokens) {
