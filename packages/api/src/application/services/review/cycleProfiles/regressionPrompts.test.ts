@@ -7,11 +7,13 @@ const report = `${folder}/regressao/2026-12-23-rodada-2.md`;
 const date = new Date("2026-12-23T12:00:00Z");
 
 describe("regression cycle prompts", () => {
-  it("V-06a asks for one full suite run and the ordered BR-02 classifications", () => {
+  it("V-06a asks for one unit and integration run without the full e2e and the ordered BR-02 classifications", () => {
     const prompt = regressionRunPrompt({ folder, round: 1, date });
-    expect(prompt).toContain("suíte automatizada completa do projeto uma vez");
-    expect(prompt.indexOf("instável")).toBeLessThan(prompt.indexOf("base"));
-    expect(prompt.indexOf("base")).toBeLessThan(prompt.lastIndexOf("feature"));
+    expect(prompt).toContain("uma vez a suíte completa de testes unitários e de integração");
+    expect(prompt).toContain("Não rode o e2e completo");
+    expect(prompt).toContain("git merge-base");
+    expect(prompt.indexOf("instável;")).toBeLessThan(prompt.indexOf("base;"));
+    expect(prompt.indexOf("base;")).toBeLessThan(prompt.indexOf("possível, feature."));
     expect(prompt).toContain("cópia temporária fora da pasta do trabalho e remova a cópia");
     expect(prompt).toContain("Espere a suíte terminar");
     const example = prompt.slice(prompt.indexOf("## Falhas"), prompt.indexOf("\n\n## Correções sugeridas") + "\n\n## Correções sugeridas\n### F-01\nCausa, arquivos e mudança sugerida.".length);

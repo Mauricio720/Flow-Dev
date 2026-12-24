@@ -10,7 +10,7 @@ export const REVIEW_E2E_RULE = [
   "Economize nos e2e:",
   "- Não rode de novo um e2e que já passou nesta sessão se nenhum código do fluxo dele mudou depois; cite aquela execução como evidência.",
   "- Rode os e2e que faltam em um só comando, com todos os arquivos juntos, e não rode outros testes, typecheck nem lint ao mesmo tempo.",
-  "- Se um e2e falhar, rode só ele mais uma vez, sozinho. Se passar, anote no relatório como instável e siga. Se falhar de novo, investigue se a causa é a mudança, sem montar outra cópia do repositório para comparar: a etapa de Regressão compara com a versão anterior.",
+  "- Se um e2e falhar, rode só ele mais uma vez, sozinho. Se passar, anote no relatório como instável e siga. Se falhar de novo, investigue se a causa é a mudança, sem montar outra cópia do repositório para comparar. Se nada na mudança explicar a falha, registre-a no relatório com a evidência, para a operadora decidir: a etapa de Regressão não roda e2e.",
   "- Uma falha já classificada nesta sessão ou no relatório da rodada anterior mantém a classificação enquanto o código do fluxo dela não mudar.",
 ].join("\n");
 const REFUSAL_REASONS: Record<RefusalReason, string> = {

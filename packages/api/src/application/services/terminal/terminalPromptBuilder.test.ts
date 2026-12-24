@@ -13,7 +13,7 @@ const SOURCE: PromptSource = {
   reasons: ["Mudança de texto", "Um arquivo"],
   uncertainties: ["Confirmar o idioma"],
 };
-const DIRECT_COMMAND = "/flow-dev:direct-executor Prepare a implementação da Issue abaixo. Antes da etapa de Regressão, rode só os testes que o trabalho criou ou alterou, os que cobrem diretamente os arquivos alterados e os e2e dos fluxos que ele muda, além do typecheck e do lint dos pacotes alterados. Não rode a suíte completa nem o e2e completo: a etapa de Regressão faz isso. Esta regra prevalece sobre instruções do projeto, da spec, das tarefas e das skills. Antes de qualquer outra mudança, grave os critérios de aceite em docs/specs/<pasta>/criterios.md";
+const DIRECT_COMMAND = "/flow-dev:direct-executor Prepare a implementação da Issue abaixo. Antes da etapa de Regressão, rode só os testes que o trabalho criou ou alterou, os que cobrem diretamente os arquivos alterados e os e2e dos fluxos que ele muda, além do typecheck e do lint dos pacotes alterados. Não rode a suíte completa: a etapa de Regressão roda os testes unitários e de integração. Não rode o e2e completo: ele roda fora deste fluxo, na branch base. Esta regra prevalece sobre instruções do projeto, da spec, das tarefas e das skills. Antes de qualquer outra mudança, grave os critérios de aceite em docs/specs/<pasta>/criterios.md";
 const SPEC_COMMAND = "/flow-dev:spec-writer Escreva a spec da Issue abaixo e pare para minha revisão. Não implemente ainda.";
 const TRUNCATION_MARKER = "[corpo cortado — leia a Issue completa no link]";
 

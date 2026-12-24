@@ -17,7 +17,7 @@ describe("regression cycle worker", () => {
     const [session] = await world.setup.database.select().from(taskTerminalSessions).where(eq(taskTerminalSessions.reviewCycleId, world.regressionCycle.id));
     expect(session).toMatchObject({ purpose: "regression", reviewCycleId: world.regressionCycle.id });
     expect(world.runtime.starts).toHaveLength(1);
-    expect(world.runtime.starts[0]!.prompt).toContain("suíte automatizada completa do projeto uma vez");
+    expect(world.runtime.starts[0]!.prompt).toContain("uma vez a suíte completa de testes unitários e de integração");
     expect(session!.reviewCycleId).toBe(world.regressionCycle.id);
     const treeAtStart = (await world.setup.database.select().from(taskReviewCycles).where(eq(taskReviewCycles.id, world.regressionCycle.id)))[0]?.codeTree;
     expect(treeAtStart).not.toBeNull();
