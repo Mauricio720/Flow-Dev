@@ -2,7 +2,8 @@ import { posix } from "node:path";
 import type { SourceBundle, SourceFile, UnreadReference } from "../../comprehension/comprehensionSource";
 import type { GuideEntry, GuideFolderReader } from "./guideTypes";
 import { citedReferences } from "./citedReferences";
-import { maskSecrets } from "./secretMask";
+import { maskSecrets } from "../../comprehension/secretMask";
+import { instructionBundle } from "./instructionBundle";
 
 const MAX_FILE_BYTES = 200 * 1024;
 const MAX_TOTAL_BYTES = 200 * 1024;
@@ -12,6 +13,7 @@ type GuideBundleInput = { reader: GuideFolderReader; folder: string; entry: Guid
 type ReferenceInput = { reader: GuideFolderReader; folder: string; entry: GuideEntry; path: string; projectPath?: string; files: SourceFile[]; unread: UnreadReference[]; seen: Set<string>; nested: UnreadReference[] };
 
 export async function guideBundle({ reader, folder, entry, profile }: GuideBundleInput): Promise<SourceBundle> {
+  if (entry.type === "instruction") return instructionBundle({ reader, folder, entry, profile });
   const primary = await reader.read(folder, entry.path);
   if (primary.kind !== "content") return blockedBundle(entry, profile, primary.kind === "failed" && primary.reason === "too_large" ? "too_large" : "empty");
   const main = maskSecrets(primary.content);
@@ -56,7 +58,7 @@ async function readReference({ reader, folder, entry, path, projectPath, files, 
 }
 
 function blockedBundle(entry: GuideEntry, profile: string, blocked: SourceBundle["blocked"]): SourceBundle { return { title: entry.path, profile, files: [], unread: [], relations: [], blocked }; }
-function isSupportedReference(entry: GuideEntry, path: string) { return entry.type === "instruction" ? path.endsWith(".md") : entry.type === "skill" ? /\.(?:md|txt)$/iu.test(path) : false; }
+function isSupportedReference(entry: GuideEntry, path: string) { return entry.type === "skill" && /\.(?:md|txt)$/iu.test(path); }
 function isAllowedReference(entry: GuideEntry, path: string) { return !path.startsWith("../") && (entry.type !== "skill" || path.startsWith(`${posix.dirname(entry.path)}/`)); }
 type FailedReferenceInput = { reader: GuideFolderReader; folder: string; entry: GuideEntry; path: string; projectPath?: string; reason: string };
 async function failedReference({ reader, folder, entry, path, projectPath, reason }: FailedReferenceInput): Promise<UnreadReference> {

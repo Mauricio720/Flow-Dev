@@ -5,7 +5,9 @@ import { locateExcerpt } from "./locateExcerpt";
 const EVIDENCE_BASES = new Set(["explicit", "interpretation", "inference"]);
 const MAX_DISCARDED_RATIO = 0.2;
 
-export function verifyUnits(units: Unit[], files: SourceFile[]) {
+type VerifiableUnit = Pick<Unit, "id" | "basis" | "evidence"> & { kind?: string };
+
+export function verifyUnits<T extends VerifiableUnit>(units: T[], files: SourceFile[]) {
   const requiredUnits = units.filter((unit) => EVIDENCE_BASES.has(unit.basis)).length;
   const locations: Record<string, { path: string; start: number; end: number }[]> = {};
   const accepted = units.filter((unit) => {

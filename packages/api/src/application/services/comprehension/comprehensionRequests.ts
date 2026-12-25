@@ -1,9 +1,9 @@
 import { ComprehensionError } from "../../comprehension/comprehensionErrors";
 import { CONTRACT_VERSION } from "../../comprehension/experienceContent";
+import { illustrationModules, readableExperience } from "../../comprehension/readableExperience";
 import type { StoredExperience, StoredRequest } from "../../database/dao/comprehensionDao";
 import type { SessionPrincipal } from "../../../context";
 import { resolveSource, type ComprehensionDeps, type ResolvedSource, type SourceInput } from "./comprehensionContext";
-import { illustrationKeys } from "./comprehensionExperienceView";
 import { requestView } from "./comprehensionRequestView";
 
 export type CancelInput = SourceInput & { requestId: string };
@@ -35,7 +35,8 @@ export async function cancelRequest(deps: ComprehensionDeps, actor: SessionPrinc
 export async function redoIllustration(deps: ComprehensionDeps, actor: SessionPrincipal, input: RedoInput) {
   await deps.projects.requireProject(actor, input.projectId);
   const [experience, opening] = await Promise.all([deps.dao.findById(input.experienceId), deps.dao.findOpening(actor.userId, input.experienceId)]);
-  const drawable = experience?.content && experience.projectId === input.projectId && illustrationKeys(experience.content).includes(input.key);
+  const content = experience?.projectId === input.projectId ? readableExperience(experience)?.content : null;
+  const drawable = content && illustrationModules(content).some((module) => module.key === input.key);
   if (!drawable || !opening) throw new ComprehensionError("experience_forbidden");
   const request = await deps.dao.enqueueIllustration({ experienceId: input.experienceId, sourceType: opening.sourceType, sourceRef: opening.sourceRef, illustrationKey: input.key, hostId: deps.hostId, requestedBy: actor.userId });
   return requestView(deps, request);

@@ -14,8 +14,8 @@ export function guideRelations(items: GuideItem[]) {
 }
 
 function outgoingRelations(source: GuideItem, items: GuideItem[]): Relation[] {
-  return source.bundle.files.flatMap((file) => file.text.split("\n").flatMap((line, index) => {
-    const sourcePath = posix.join(posix.dirname(source.paths[0]!), file.path);
+  return source.ownFiles.flatMap((file) => file.text.split("\n").flatMap((line, index) => {
+    const sourcePath = source.type === "instruction" ? file.path : posix.join(posix.dirname(source.paths[0]!), file.path);
     const candidates = items.filter((target) => target.ref !== source.ref && !target.paths.includes(sourcePath));
     const targets = snippets(line).flatMap((snippet) => resolveTargets(snippet, sourcePath, candidates));
     return [...new Map(targets.map((target) => [target.ref, target])).values()].map((target) => ({ direction: "cites" as const, ref: target.ref, type: target.type, title: target.name, path: sourcePath, line: index + 1 }));

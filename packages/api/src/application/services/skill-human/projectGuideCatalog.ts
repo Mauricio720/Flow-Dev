@@ -1,13 +1,15 @@
 import { Buffer } from "node:buffer";
 import { sourceHash } from "../../comprehension/sourceHash";
-import type { SourceBundle } from "../../comprehension/comprehensionSource";
+import type { SourceBundle, SourceFile } from "../../comprehension/comprehensionSource";
 import type { GuideEntry, GuideFolderReader, GuideType } from "./guideTypes";
 import { guideBundle } from "./guideBundle";
 import { guideDescription, guideName } from "./guideIdentity";
 import { guideRelations } from "./guideRelations";
-import { maskSecrets } from "./secretMask";
+import { maskSecrets } from "../../comprehension/secretMask";
+import { citedReferences } from "./citedReferences";
+import { posix } from "node:path";
 
-export type GuideItem = { ref: string; type: GuideType; name: string; description: string; paths: string[]; otherVersions: { ref: string; path: string }[]; bundle: SourceBundle; sourceHash: string | null };
+export type GuideItem = { ref: string; type: GuideType; name: string; description: string; paths: string[]; ownFiles: SourceFile[]; otherVersions: { ref: string; path: string }[]; bundle: SourceBundle; sourceHash: string | null };
 
 export class ProjectGuideCatalog {
   constructor(private readonly reader: GuideFolderReader) {}
@@ -27,7 +29,13 @@ async function buildCandidate(reader: GuideFolderReader, folder: string, entry: 
   const bundle = await guideBundle({ reader, folder, entry, profile: entry.type });
   bundle.title = maskSecrets(bundle.title);
   const hash = bundle.blocked ? null : sourceHash(bundle.files);
-  return { ref: Buffer.from(entry.path).toString("base64url"), type: entry.type, name: guideName(entry, text), description: guideDescription(entry, text), paths: [maskSecrets(entry.path)], otherVersions: [], bundle, sourceHash: hash };
+  return { ref: Buffer.from(entry.path).toString("base64url"), type: entry.type, name: guideName(entry, text), description: guideDescription(entry, text), paths: [maskSecrets(entry.path)], ownFiles: ownFiles(entry, text, bundle.files), otherVersions: [], bundle, sourceHash: hash };
+}
+
+function ownFiles(entry: GuideEntry, source: string, files: SourceFile[]) {
+  const paths = new Set([entry.type === "instruction" ? entry.path : posix.basename(entry.path)]);
+  for (const reference of citedReferences(entry, source)) paths.add(entry.type === "instruction" ? reference.path : posix.relative(posix.dirname(entry.path), reference.path));
+  return files.filter((file) => paths.has(file.path));
 }
 
 function mergeCandidates(items: GuideItem[]) {

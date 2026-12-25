@@ -8,7 +8,7 @@ export function citedReferences(entry: GuideEntry, text: string): CitedReference
   const instructionLines = entry.type === "instruction" ? withoutCode(text).split("\n") : lines;
   lines.forEach((line, index) => {
     const values = entry.type === "instruction" ? atReferences(instructionLines[index] ?? "").map((value) => ({ value })) : skillReferences(line, entry.type);
-    for (const reference of values) references.push({ path: resolveReference(entry.path, reference.value), projectPath: entry.type === "skill" ? projectPath(reference.value) : undefined, line: index + 1 });
+    for (const reference of values) references.push({ path: resolveReference(instructionRoot(entry), reference.value), projectPath: entry.type === "skill" ? projectPath(reference.value) : undefined, line: index + 1 });
   });
   return references;
 }
@@ -38,5 +38,10 @@ function withoutCode(text: string) {
 function resolveReference(sourcePath: string, reference: string) {
   const relativePath = reference.startsWith("/") ? reference.slice(1) : posix.join(posix.dirname(sourcePath), reference);
   return normalize(relativePath).split("\\").join("/");
+}
+function instructionRoot(entry: GuideEntry) {
+  const directory = posix.dirname(entry.path);
+  if (posix.basename(entry.path) !== "CLAUDE.md" || posix.basename(directory) !== ".claude") return entry.path;
+  return posix.join(posix.dirname(directory), "CLAUDE.md");
 }
 function projectPath(reference: string) { return posix.normalize(reference.replace(/^\//u, "").split("#")[0] ?? ""); }

@@ -1,0 +1,10 @@
+import { z } from "zod";
+import { moduleSchema } from "./module";
+import { LIMITS } from "./limits";
+import { planSchema } from "./plan";
+import { textSchema } from "./pieces";
+import { readingUnitSchema } from "./readingSchema";
+export const sectionSchema = z.strictObject({ id: z.string().min(1).max(LIMITS.idLength), title: textSchema.nullable(), opening: z.boolean(), layout: z.enum(["wide", "split", "columns"]), modules: z.array(moduleSchema).max(LIMITS.modulesPerSection) });
+export const contentSchema = z.strictObject({ version: z.literal(2), units: z.array(readingUnitSchema).max(LIMITS.units), plan: planSchema, sections: z.array(sectionSchema).max(LIMITS.sections) });
+export type Section = z.infer<typeof sectionSchema>;
+export type ExperienceContentV2 = z.infer<typeof contentSchema>;
