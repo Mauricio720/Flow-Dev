@@ -1,0 +1,2338 @@
+{
+  "version": 2,
+  "units": [
+    {
+      "id": "u-scope",
+      "role": "scope",
+      "statement": "As regras valem para todo código novo ou modificado no monorepo.",
+      "kind": "rule",
+      "force": null,
+      "conditions": [
+        "Código novo ou modificado",
+        "Dentro do monorepo"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "These rules apply to all new or modified code in the monorepo."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-comments-ban",
+      "role": "prohibitions",
+      "statement": "Não adicionar comentários ao código.",
+      "kind": "rule",
+      "force": "prohibition",
+      "conditions": [],
+      "exceptions": [
+        "Comentários são aceitáveis apenas quando estritamente necessários."
+      ],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "Do not add comments to the code."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-clear-names",
+      "role": "obligations",
+      "statement": "Usar nomes claros para variáveis, funções e constantes.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "Use clear names for variables, functions and constants."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-comments-exc",
+      "role": "exceptions",
+      "statement": "Comentários só são aceitáveis quando estritamente necessários, por exemplo para explicar uma expressão regular complexa, uma regra de negócio incomum ou uma limitação externa.",
+      "kind": "rule",
+      "force": "restriction",
+      "conditions": [
+        "Somente quando estritamente necessário"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "Comments are only acceptable when strictly necessary, for example to explain a complex regular expression, an unusual business rule or an external limitation."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-comments-cmp",
+      "role": "comparison",
+      "statement": "Errado: comentário que apenas repete o que a condição já diz. Certo: o mesmo código sem o comentário.",
+      "kind": "example",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "interpretation",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "// Checks whether the user is active\nif (user.active) {\n  sendWelcomeEmail(user.email);\n}"
+        },
+        {
+          "path": "code-standards.md",
+          "excerpt": "Good:\n\n```ts\nif (user.active) {\n  sendWelcomeEmail(user.email);\n}\n```"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-comments-acc",
+      "role": "comparison",
+      "statement": "Aceitável: comentário que explica que a expressão regular de telefone aceita celulares com ou sem o nono dígito por causa de registros legados.",
+      "kind": "example",
+      "force": null,
+      "conditions": [
+        "Comentário estritamente necessário"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "// Accepts mobile numbers with or without the ninth digit for legacy records.\nconst isValidPhone = BRAZILIAN_PHONE_REGEX.test(phone);"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-file-ban",
+      "role": "prohibitions",
+      "statement": "Nunca criar classes ou arquivos `.ts` com mais de 100 linhas.",
+      "kind": "rule",
+      "force": "prohibition",
+      "conditions": [
+        "Classes ou arquivos `.ts`"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "Never create classes or `.ts` files with more than 100 lines."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-file-split",
+      "role": "obligations",
+      "statement": "Se um arquivo ultrapassar o limite de 100 linhas, dividir suas responsabilidades em arquivos menores.",
+      "kind": "workflow",
+      "force": "obligation",
+      "conditions": [
+        "Arquivo ultrapassa 100 linhas"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "If a file goes past that limit, split its responsibilities into smaller files."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-file-cmp",
+      "role": "comparison",
+      "statement": "Errado: um `OrderService` de 180 linhas reunindo pedido, impostos, confirmação e reembolso. Certo: responsabilidades separadas em `OrderService`, `OrderTaxService` e `OrderNotificationService` (o exemplo correto não mostra onde fica `refundPayment`).",
+      "kind": "example",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "interpretation",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "// order-service.ts with 180 lines"
+        },
+        {
+          "path": "code-standards.md",
+          "excerpt": "// order-tax-service.ts\nexport class OrderTaxService {\n  calculateTaxes() {}\n}"
+        },
+        {
+          "path": "code-standards.md",
+          "excerpt": "// order-notification-service.ts\nexport class OrderNotificationService {\n  sendConfirmation() {}\n}"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-func-max",
+      "role": "obligations",
+      "statement": "Métodos e funções devem ter no máximo 30 linhas.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "Methods and functions must have at most 30 lines."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-func-split",
+      "role": "obligations",
+      "statement": "Se o comportamento implementado for maior que 30 linhas, dividi-lo em funções menores com nomes que expressem cada etapa.",
+      "kind": "workflow",
+      "force": "obligation",
+      "conditions": [
+        "Comportamento maior que 30 linhas"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "If the implemented behavior is larger than that, split it into smaller functions with names that express each step."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-func-cmp",
+      "role": "comparison",
+      "statement": "Errado: `checkout` executa todas as etapas em sequência. Certo: `checkout` delega a funções como `calculateCartTotal` e `finishOrder`. O trecho marcado como errado tem menos de 30 linhas; serve como ilustração da divisão.",
+      "kind": "example",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "inference",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "const subtotal = calculateSubtotal(cart.items);\n  const discount = calculateDiscount(cart.coupon);\n  const shipping = calculateShipping(cart.address);"
+        },
+        {
+          "path": "code-standards.md",
+          "excerpt": "const total = calculateCartTotal(cart);\n  const payment = chargePayment(cart.paymentMethod, total);\n  return finishOrder(cart, payment);"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-cond-ban",
+      "role": "prohibitions",
+      "statement": "Não encadear mais de 3 instruções `if`/`else`.",
+      "kind": "rule",
+      "force": "prohibition",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "Do not chain more than 3 `if`/`else` statements."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-cond-guard",
+      "role": "recommendations",
+      "statement": "Preferir cláusulas de guarda, como `return` antecipado, para evitar o acúmulo de lógica condicional.",
+      "kind": "rule",
+      "force": "recommendation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "Prefer guard clauses, such as early `return`, to avoid piling up conditional logic."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-cond-cmp",
+      "role": "comparison",
+      "statement": "Errado: três `if` aninhados para calcular o desconto. Certo: cláusulas de guarda com `return` antecipado. O exemplo errado tem exatamente 3 `if`, portanto ilustra o aninhamento, não a ultrapassagem do limite.",
+      "kind": "example",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "inference",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "if (user.active) {\n    if (user.hasSubscription) {\n      if (user.ordersCount > 10) {\n        return 20;"
+        },
+        {
+          "path": "code-standards.md",
+          "excerpt": "if (!user.active) return 0;\n  if (!user.hasSubscription) return 0;\n  if (user.ordersCount <= 10) return 0;\n  return 20;"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-param-avoid",
+      "role": "recommendations",
+      "statement": "Evitar usar mais de 3 parâmetros em métodos e funções.",
+      "kind": "rule",
+      "force": "recommendation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "Avoid using more than 3 parameters in methods and functions."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-param-object",
+      "role": "obligations",
+      "statement": "Se for preciso passar mais dados, criar um objeto de parâmetros.",
+      "kind": "workflow",
+      "force": "obligation",
+      "conditions": [
+        "Necessidade de passar mais dados além de 3 parâmetros"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "If more data needs to be passed, create a parameter object."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-param-cmp",
+      "role": "comparison",
+      "statement": "Errado: `createUser` com quatro parâmetros soltos. Certo: `createUser` recebendo um objeto `CreateUserInput`.",
+      "kind": "example",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "function createUser(name: string, email: string, phone: string, role: Role) {"
+        },
+        {
+          "path": "code-standards.md",
+          "excerpt": "function createUser(input: CreateUserInput) {\n  return users.create(input);\n}"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-blank-avoid",
+      "role": "recommendations",
+      "statement": "Evitar linhas em branco dentro de métodos e funções.",
+      "kind": "rule",
+      "force": "recommendation",
+      "conditions": [
+        "Dentro de métodos e funções"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "Avoid blank lines inside methods and functions."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-blank-allowed",
+      "role": "exceptions",
+      "statement": "Linhas em branco entre membros de classe ou entre funções de um arquivo são permitidas.",
+      "kind": "rule",
+      "force": null,
+      "conditions": [
+        "Entre membros de classe ou entre funções em um arquivo"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "Blank lines between class members or between functions in a file are allowed."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-blank-cmp",
+      "role": "comparison",
+      "statement": "Errado: linhas em branco separando instruções dentro de `calculateTotal`. Certo: instruções contíguas; também é correto separar funções distintas com linha em branco.",
+      "kind": "example",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "const subtotal = calculateSubtotal(items);\n\n  const taxes = calculateTaxes(subtotal);\n\n  return subtotal + taxes;"
+        },
+        {
+          "path": "code-standards.md",
+          "excerpt": "const subtotal = calculateSubtotal(items);\n  const taxes = calculateTaxes(subtotal);\n  return subtotal + taxes;"
+        },
+        {
+          "path": "code-standards.md",
+          "excerpt": "Also good:"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-magic",
+      "role": "obligations",
+      "statement": "Extrair números e strings mágicos para constantes com nomes que deixem o conceito claro.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "Extract magic numbers and strings into constants with names that make the concept clear."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-magic-num-cmp",
+      "role": "comparison",
+      "statement": "Errado: comparar o total do pedido com `150` literal. Certo: usar a constante `FREE_SHIPPING_MINIMUM`.",
+      "kind": "example",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "return orderTotal >= 150;"
+        },
+        {
+          "path": "code-standards.md",
+          "excerpt": "const FREE_SHIPPING_MINIMUM = 150;"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-magic-str-cmp",
+      "role": "comparison",
+      "statement": "Errado: comparar o status com a string `\"paid\"` literal. Certo: usar a constante `PAID_ORDER_STATUS`.",
+      "kind": "example",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "if (order.status === \"paid\") {"
+        },
+        {
+          "path": "code-standards.md",
+          "excerpt": "const PAID_ORDER_STATUS = \"paid\";"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-var",
+      "role": "obligations",
+      "statement": "Declarar variáveis perto de onde são de fato usadas.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "Declare variables close to where they are actually used."
+        },
+        {
+          "path": "code-standards.md",
+          "excerpt": "This reduces unnecessary reading and avoids variables staying alive for too long."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-var-cmp",
+      "role": "comparison",
+      "statement": "Errado: `formattedTotal` declarado antes de validar e salvar o pedido. Certo: declarado logo antes do envio do e-mail.",
+      "kind": "example",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "const formattedTotal = formatCurrency(order.total);\n  validateOrder(order);\n  saveOrder(order);"
+        },
+        {
+          "path": "code-standards.md",
+          "excerpt": "saveOrder(order);\n  const formattedTotal = formatCurrency(order.total);\n  emailClient.send(`Total: ${formattedTotal}`);"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-secret-ban",
+      "role": "prohibitions",
+      "statement": "Nunca colocar dados sensíveis no código, como chaves de API, tokens, senhas ou segredos.",
+      "kind": "rule",
+      "force": "prohibition",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "Never put sensitive data inside the code, such as API keys, tokens, passwords or secrets."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-secret-env",
+      "role": "obligations",
+      "statement": "Sempre usar variáveis de ambiente carregadas de um arquivo `.env` externo.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Dados sensíveis"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "Always use environment variables loaded from an external `.env` file."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u-secret-cmp",
+      "role": "comparison",
+      "statement": "Errado: chave de API escrita diretamente no código (valor removido na fonte). Certo: ler de `process.env.PAYMENT_API_KEY`.",
+      "kind": "example",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "code-standards.md",
+          "excerpt": "apiKey: [segredo removido],"
+        },
+        {
+          "path": "code-standards.md",
+          "excerpt": "apiKey: process.env.PAYMENT_API_KEY,"
+        }
+      ],
+      "severity": null,
+      "state": null
+    }
+  ],
+  "plan": {
+    "mentalModel": "Todas as regras valem para código novo ou modificado no monorepo. O que muda de uma para outra é a força (proibição, obrigação ou recomendação) e, em poucas, uma permissão explícita.",
+    "typicalMistake": {
+      "text": "Ler todas as regras com o mesmo peso: os limites de parâmetros e de linhas em branco dentro de funções são formulados com “evitar”, enquanto outros usam “nunca” ou “não”. A permissão para comentários também é restrita ao estritamente necessário.",
+      "unitIds": [
+        "u-param-avoid",
+        "u-blank-avoid",
+        "u-file-ban",
+        "u-secret-ban",
+        "u-comments-exc"
+      ]
+    },
+    "questions": [
+      {
+        "id": "q-scope",
+        "text": "Onde cada regra vale e com que força?",
+        "priority": 1,
+        "difficulty": "São nove temas com forças diferentes e ações complementares.",
+        "representation": "table",
+        "why": "A tabela alinha alcance, força e saída de cada regra para comparação rápida.",
+        "learns": null,
+        "unitIds": [
+          "u-scope",
+          "u-comments-ban",
+          "u-file-ban",
+          "u-func-max",
+          "u-cond-ban",
+          "u-param-avoid",
+          "u-blank-avoid",
+          "u-magic",
+          "u-var",
+          "u-secret-ban"
+        ],
+        "assumptions": []
+      },
+      {
+        "id": "q-cmp",
+        "text": "Como é o código certo e o errado em cada regra?",
+        "priority": 1,
+        "difficulty": "A diferença entre os exemplos está em poucas linhas, e alguns não chegam a ultrapassar o limite citado.",
+        "representation": "comparison",
+        "why": "Os dois lados juntos, com linhas marcadas, mostram exatamente o que muda.",
+        "learns": null,
+        "unitIds": [
+          "u-comments-cmp",
+          "u-file-cmp",
+          "u-func-cmp",
+          "u-cond-cmp",
+          "u-param-cmp",
+          "u-blank-cmp",
+          "u-magic-num-cmp",
+          "u-var-cmp",
+          "u-secret-cmp"
+        ],
+        "assumptions": []
+      },
+      {
+        "id": "q-exc",
+        "text": "Que permissões alteram a aplicação das regras?",
+        "priority": 2,
+        "difficulty": "A permissão depende do tipo de comentário ou de onde está a linha em branco.",
+        "representation": "simulation",
+        "why": "Escolher uma situação mostra o resultado e a regra que o sustenta.",
+        "learns": "Distinguir o que é proibido, o que se deve evitar e o que é permitido.",
+        "unitIds": [
+          "u-comments-ban",
+          "u-comments-exc",
+          "u-blank-avoid",
+          "u-blank-allowed"
+        ],
+        "assumptions": [
+          "As situações da simulação são hipotéticas."
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "s-scope",
+      "title": "Onde vale e com que força",
+      "opening": true,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m-table",
+          "questionId": "q-scope",
+          "title": "Regras para todo código novo ou modificado no monorepo",
+          "unitIds": [
+            "u-scope"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "table",
+          "columns": [
+            "Tema",
+            "Regra",
+            "Força",
+            "Saída, permissão ou complemento"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "Comentários",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Não adicionar comentários ao código; usar nomes claros para variáveis, funções e constantes.",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Proibição (comentários); obrigação (nomes)",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Aceitáveis só quando estritamente necessários: regex complexa, regra de negócio incomum ou limitação externa, por exemplo.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u-comments-ban",
+                "u-comments-exc",
+                "u-clear-names"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Tamanho de arquivo",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Nunca criar classes ou arquivos `.ts` com mais de 100 linhas.",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Proibição",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Se um arquivo passar do limite, dividir responsabilidades em arquivos menores.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u-file-ban",
+                "u-file-split"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Funções e métodos",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "No máximo 30 linhas.",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Obrigação",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Comportamento maior: dividir em funções menores, com nomes que expressem cada etapa.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u-func-max",
+                "u-func-split"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Condicionais",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Não encadear mais de 3 `if`/`else`.",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Proibição",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Recomendação: preferir cláusulas de guarda, como `return` antecipado.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u-cond-ban",
+                "u-cond-guard"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Parâmetros",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Evitar mais de 3 em métodos e funções.",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Recomendação",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Se for preciso passar mais dados, criar um objeto de parâmetros.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u-param-avoid",
+                "u-param-object"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Linhas em branco",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Evitar dentro de métodos e funções.",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Recomendação",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Permitidas entre membros de classe ou entre funções de um arquivo.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u-blank-avoid",
+                "u-blank-allowed"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Números e strings mágicos",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Extrair para constantes com nomes que deixem o conceito claro.",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Obrigação",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "—",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u-magic"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Variáveis",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Declarar perto de onde são usadas.",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Obrigação",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Reduz leitura desnecessária e evita variáveis vivas por tempo demais.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u-var"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Dados sensíveis",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Nunca colocar no código chaves de API, tokens, senhas ou segredos.",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Proibição",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Obrigação: sempre usar variáveis de ambiente carregadas de um arquivo `.env` externo.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u-secret-ban",
+                "u-secret-env"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s-comments",
+      "title": "Comentários e permissões",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m-comments",
+          "questionId": "q-cmp",
+          "title": "Comentário que repete o código",
+          "unitIds": [
+            "u-comments-cmp",
+            "u-comments-ban"
+          ],
+          "emphasis": "lead",
+          "depth": "essential",
+          "type": "comparison",
+          "axis": "right_wrong",
+          "panes": [
+            {
+              "title": "Errado",
+              "verdict": "wrong",
+              "body": null,
+              "unitIds": [
+                "u-comments-cmp"
+              ],
+              "code": {
+                "language": "ts",
+                "lines": [
+                  {
+                    "text": "// Checks whether the user is active",
+                    "change": "removed",
+                    "note": null
+                  },
+                  {
+                    "text": "if (user.active) {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  sendWelcomeEmail(user.email);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "}",
+                    "change": null,
+                    "note": null
+                  }
+                ]
+              }
+            },
+            {
+              "title": "Certo",
+              "verdict": "right",
+              "body": "Aceitável, em outro caso: `// Accepts mobile numbers with or without the ninth digit for legacy records.` explica por que a regex de telefone aceita os dois formatos.",
+              "unitIds": [
+                "u-comments-cmp",
+                "u-comments-acc"
+              ],
+              "code": {
+                "language": "ts",
+                "lines": [
+                  {
+                    "text": "if (user.active) {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  sendWelcomeEmail(user.email);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "}",
+                    "change": null,
+                    "note": null
+                  }
+                ]
+              }
+            }
+          ],
+          "aspects": [
+            {
+              "id": "a-com",
+              "label": "O comentário redundante",
+              "explanation": "Ele só repete o que a condição já diz; sem ele o código continua claro.",
+              "unitIds": [
+                "u-comments-cmp"
+              ],
+              "marks": [
+                {
+                  "pane": 0,
+                  "lines": [
+                    1,
+                    2
+                  ]
+                },
+                {
+                  "pane": 1,
+                  "lines": [
+                    1
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m-sim",
+          "questionId": "q-exc",
+          "title": "Cenários hipotéticos: é permitido?",
+          "unitIds": [
+            "u-comments-exc",
+            "u-blank-allowed"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "simulation",
+          "mapId": null,
+          "match": "first",
+          "conditions": [
+            {
+              "id": "c-sit",
+              "label": "Situação hipotética",
+              "multiple": false,
+              "options": [
+                {
+                  "id": "o-rep",
+                  "label": "Comentário que repete o que o código diz"
+                },
+                {
+                  "id": "o-nec",
+                  "label": "Comentário estritamente necessário sobre uma limitação externa"
+                },
+                {
+                  "id": "o-in",
+                  "label": "Linha em branco dentro de uma função"
+                },
+                {
+                  "id": "o-out",
+                  "label": "Linha em branco entre duas funções ou membros de classe"
+                }
+              ]
+            }
+          ],
+          "rules": [
+            {
+              "id": "r-rep",
+              "when": [
+                {
+                  "conditionId": "c-sit",
+                  "optionId": "o-rep"
+                }
+              ],
+              "outcome": {
+                "title": "Não adicionar",
+                "detail": "A proibição de comentários se aplica: ele não é estritamente necessário.",
+                "highlights": [],
+                "unitIds": [
+                  "u-comments-ban",
+                  "u-comments-exc"
+                ]
+              },
+              "unitIds": [
+                "u-comments-ban",
+                "u-comments-exc"
+              ]
+            },
+            {
+              "id": "r-nec",
+              "when": [
+                {
+                  "conditionId": "c-sit",
+                  "optionId": "o-nec"
+                }
+              ],
+              "outcome": {
+                "title": "Aceitável",
+                "detail": "Comentários só são aceitáveis quando estritamente necessários; uma limitação externa é um dos exemplos.",
+                "highlights": [],
+                "unitIds": [
+                  "u-comments-exc"
+                ]
+              },
+              "unitIds": [
+                "u-comments-exc"
+              ]
+            },
+            {
+              "id": "r-in",
+              "when": [
+                {
+                  "conditionId": "c-sit",
+                  "optionId": "o-in"
+                }
+              ],
+              "outcome": {
+                "title": "Evitar",
+                "detail": "É uma recomendação: evitar linhas em branco dentro de métodos e funções.",
+                "highlights": [],
+                "unitIds": [
+                  "u-blank-avoid"
+                ]
+              },
+              "unitIds": [
+                "u-blank-avoid"
+              ]
+            },
+            {
+              "id": "r-out",
+              "when": [
+                {
+                  "conditionId": "c-sit",
+                  "optionId": "o-out"
+                }
+              ],
+              "outcome": {
+                "title": "Permitido",
+                "detail": "Linhas em branco entre membros de classe ou entre funções de um arquivo são permitidas.",
+                "highlights": [],
+                "unitIds": [
+                  "u-blank-allowed"
+                ]
+              },
+              "unitIds": [
+                "u-blank-allowed"
+              ]
+            }
+          ],
+          "fallback": null
+        }
+      ]
+    },
+    {
+      "id": "s-size",
+      "title": "Tamanho de arquivos e funções",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m-file",
+          "questionId": "q-cmp",
+          "title": "Arquivo: separar responsabilidades",
+          "unitIds": [
+            "u-file-cmp",
+            "u-file-ban",
+            "u-file-split"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "comparison",
+          "axis": "right_wrong",
+          "panes": [
+            {
+              "title": "Errado",
+              "verdict": "wrong",
+              "body": null,
+              "unitIds": [
+                "u-file-cmp"
+              ],
+              "code": {
+                "language": "ts",
+                "lines": [
+                  {
+                    "text": "// order-service.ts with 180 lines",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "export class OrderService {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  createOrder() {}",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  cancelOrder() {}",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  calculateTaxes() {}",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  sendConfirmation() {}",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  refundPayment() {}",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "}",
+                    "change": null,
+                    "note": null
+                  }
+                ]
+              }
+            },
+            {
+              "title": "Certo (três arquivos)",
+              "verdict": "right",
+              "body": "O exemplo correto não mostra onde fica `refundPayment`.",
+              "unitIds": [
+                "u-file-cmp"
+              ],
+              "code": {
+                "language": "ts",
+                "lines": [
+                  {
+                    "text": "// order-service.ts",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "export class OrderService {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  createOrder() {}",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  cancelOrder() {}",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "}",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "// order-tax-service.ts",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "export class OrderTaxService {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  calculateTaxes() {}",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "}",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "// order-notification-service.ts",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "export class OrderNotificationService {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  sendConfirmation() {}",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "}",
+                    "change": null,
+                    "note": null
+                  }
+                ]
+              }
+            }
+          ],
+          "aspects": [
+            {
+              "id": "a-file",
+              "label": "Onde fica cada responsabilidade",
+              "explanation": "Impostos e confirmação saem de `OrderService` para classes próprias.",
+              "unitIds": [
+                "u-file-cmp"
+              ],
+              "marks": [
+                {
+                  "pane": 0,
+                  "lines": [
+                    5,
+                    6
+                  ]
+                },
+                {
+                  "pane": 1,
+                  "lines": [
+                    8,
+                    12
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m-func",
+          "questionId": "q-cmp",
+          "title": "Função: nomear etapas",
+          "unitIds": [
+            "u-func-cmp",
+            "u-func-max",
+            "u-func-split"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "comparison",
+          "axis": "right_wrong",
+          "panes": [
+            {
+              "title": "Errado",
+              "verdict": "wrong",
+              "body": "Este trecho tem menos de 30 linhas; serve só para ilustrar a divisão.",
+              "unitIds": [
+                "u-func-cmp"
+              ],
+              "code": {
+                "language": "ts",
+                "lines": [
+                  {
+                    "text": "function checkout(cart: Cart) {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  validateCart(cart);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  const subtotal = calculateSubtotal(cart.items);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  const discount = calculateDiscount(cart.coupon);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  const shipping = calculateShipping(cart.address);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  const total = subtotal - discount + shipping;",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  const payment = chargePayment(cart.paymentMethod, total);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  const order = saveOrder(cart, payment);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  sendOrderConfirmation(order);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  return order;",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "}",
+                    "change": null,
+                    "note": null
+                  }
+                ]
+              }
+            },
+            {
+              "title": "Certo",
+              "verdict": "right",
+              "body": null,
+              "unitIds": [
+                "u-func-cmp"
+              ],
+              "code": {
+                "language": "ts",
+                "lines": [
+                  {
+                    "text": "function checkout(cart: Cart) {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  validateCart(cart);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  const total = calculateCartTotal(cart);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  const payment = chargePayment(cart.paymentMethod, total);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  return finishOrder(cart, payment);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "}",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "function finishOrder(cart: Cart, payment: Payment) {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  const order = saveOrder(cart, payment);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  sendOrderConfirmation(order);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  return order;",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "}",
+                    "change": null,
+                    "note": null
+                  }
+                ]
+              }
+            }
+          ],
+          "aspects": [
+            {
+              "id": "a-func",
+              "label": "Etapas delegadas",
+              "explanation": "O cálculo do total e a finalização viram funções com nomes próprios.",
+              "unitIds": [
+                "u-func-cmp",
+                "u-func-split"
+              ],
+              "marks": [
+                {
+                  "pane": 0,
+                  "lines": [
+                    3,
+                    4,
+                    5,
+                    6,
+                    8,
+                    9
+                  ]
+                },
+                {
+                  "pane": 1,
+                  "lines": [
+                    3,
+                    5,
+                    7
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s-cond",
+      "title": "Condicionais e parâmetros",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m-cond",
+          "questionId": "q-cmp",
+          "title": "Condicionais: cláusulas de guarda",
+          "unitIds": [
+            "u-cond-cmp",
+            "u-cond-ban",
+            "u-cond-guard"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "comparison",
+          "axis": "right_wrong",
+          "panes": [
+            {
+              "title": "Errado",
+              "verdict": "wrong",
+              "body": "Há exatamente 3 `if`: ilustra o aninhamento, não a ultrapassagem do limite.",
+              "unitIds": [
+                "u-cond-cmp"
+              ],
+              "code": {
+                "language": "ts",
+                "lines": [
+                  {
+                    "text": "function getDiscount(user: User) {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  if (user.active) {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "    if (user.hasSubscription) {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "      if (user.ordersCount > 10) {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "        return 20;",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "      }",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "    }",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  }",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  return 0;",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "}",
+                    "change": null,
+                    "note": null
+                  }
+                ]
+              }
+            },
+            {
+              "title": "Certo",
+              "verdict": "right",
+              "body": null,
+              "unitIds": [
+                "u-cond-cmp"
+              ],
+              "code": {
+                "language": "ts",
+                "lines": [
+                  {
+                    "text": "function getDiscount(user: User) {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  if (!user.active) return 0;",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  if (!user.hasSubscription) return 0;",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  if (user.ordersCount <= 10) return 0;",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  return 20;",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "}",
+                    "change": null,
+                    "note": null
+                  }
+                ]
+              }
+            }
+          ],
+          "aspects": [
+            {
+              "id": "a-cond",
+              "label": "Aninhamento contra saída antecipada",
+              "explanation": "Cada condição que falha retorna logo, sem novo nível de bloco.",
+              "unitIds": [
+                "u-cond-cmp",
+                "u-cond-guard"
+              ],
+              "marks": [
+                {
+                  "pane": 0,
+                  "lines": [
+                    2,
+                    3,
+                    4
+                  ]
+                },
+                {
+                  "pane": 1,
+                  "lines": [
+                    2,
+                    3,
+                    4
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m-param",
+          "questionId": "q-cmp",
+          "title": "Parâmetros: usar um objeto",
+          "unitIds": [
+            "u-param-cmp",
+            "u-param-avoid",
+            "u-param-object"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "comparison",
+          "axis": "right_wrong",
+          "panes": [
+            {
+              "title": "Errado",
+              "verdict": "wrong",
+              "body": null,
+              "unitIds": [
+                "u-param-cmp"
+              ],
+              "code": {
+                "language": "ts",
+                "lines": [
+                  {
+                    "text": "function createUser(name: string, email: string, phone: string, role: Role) {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  return users.create({ name, email, phone, role });",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "}",
+                    "change": null,
+                    "note": null
+                  }
+                ]
+              }
+            },
+            {
+              "title": "Certo",
+              "verdict": "right",
+              "body": null,
+              "unitIds": [
+                "u-param-cmp"
+              ],
+              "code": {
+                "language": "ts",
+                "lines": [
+                  {
+                    "text": "type CreateUserInput = {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  name: string;",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  email: string;",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  phone: string;",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  role: Role;",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "};",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "function createUser(input: CreateUserInput) {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  return users.create(input);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "}",
+                    "change": null,
+                    "note": null
+                  }
+                ]
+              }
+            }
+          ],
+          "aspects": [
+            {
+              "id": "a-param",
+              "label": "Assinatura da função",
+              "explanation": "Quatro parâmetros soltos passam a ser um único objeto tipado.",
+              "unitIds": [
+                "u-param-cmp"
+              ],
+              "marks": [
+                {
+                  "pane": 0,
+                  "lines": [
+                    1
+                  ]
+                },
+                {
+                  "pane": 1,
+                  "lines": [
+                    7
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s-layout",
+      "title": "Linhas em branco e variáveis",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m-blank",
+          "questionId": "q-cmp",
+          "title": "Linhas em branco dentro da função",
+          "unitIds": [
+            "u-blank-cmp",
+            "u-blank-avoid",
+            "u-blank-allowed"
+          ],
+          "emphasis": "standard",
+          "depth": "detail",
+          "type": "comparison",
+          "axis": "right_wrong",
+          "panes": [
+            {
+              "title": "Errado",
+              "verdict": "wrong",
+              "body": null,
+              "unitIds": [
+                "u-blank-cmp"
+              ],
+              "code": {
+                "language": "ts",
+                "lines": [
+                  {
+                    "text": "function calculateTotal(items: Item[]) {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  const subtotal = calculateSubtotal(items);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "",
+                    "change": "removed",
+                    "note": null
+                  },
+                  {
+                    "text": "  const taxes = calculateTaxes(subtotal);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "",
+                    "change": "removed",
+                    "note": null
+                  },
+                  {
+                    "text": "  return subtotal + taxes;",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "}",
+                    "change": null,
+                    "note": null
+                  }
+                ]
+              }
+            },
+            {
+              "title": "Certo",
+              "verdict": "right",
+              "body": "Também é permitido separar funções distintas de um arquivo com linha em branco.",
+              "unitIds": [
+                "u-blank-cmp",
+                "u-blank-allowed"
+              ],
+              "code": {
+                "language": "ts",
+                "lines": [
+                  {
+                    "text": "function calculateTotal(items: Item[]) {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  const subtotal = calculateSubtotal(items);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  const taxes = calculateTaxes(subtotal);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  return subtotal + taxes;",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "}",
+                    "change": null,
+                    "note": null
+                  }
+                ]
+              }
+            }
+          ],
+          "aspects": [
+            {
+              "id": "a-blank",
+              "label": "Instruções contíguas",
+              "explanation": "Dentro da função, as linhas vazias saem.",
+              "unitIds": [
+                "u-blank-cmp"
+              ],
+              "marks": [
+                {
+                  "pane": 0,
+                  "lines": [
+                    3,
+                    5
+                  ]
+                },
+                {
+                  "pane": 1,
+                  "lines": [
+                    2,
+                    3,
+                    4
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m-var",
+          "questionId": "q-cmp",
+          "title": "Variável perto do uso",
+          "unitIds": [
+            "u-var-cmp",
+            "u-var"
+          ],
+          "emphasis": "standard",
+          "depth": "detail",
+          "type": "comparison",
+          "axis": "right_wrong",
+          "panes": [
+            {
+              "title": "Errado",
+              "verdict": "wrong",
+              "body": null,
+              "unitIds": [
+                "u-var-cmp"
+              ],
+              "code": {
+                "language": "ts",
+                "lines": [
+                  {
+                    "text": "function sendReceipt(order: Order) {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  const formattedTotal = formatCurrency(order.total);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  validateOrder(order);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  saveOrder(order);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  emailClient.send(`Total: ${formattedTotal}`);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "}",
+                    "change": null,
+                    "note": null
+                  }
+                ]
+              }
+            },
+            {
+              "title": "Certo",
+              "verdict": "right",
+              "body": null,
+              "unitIds": [
+                "u-var-cmp"
+              ],
+              "code": {
+                "language": "ts",
+                "lines": [
+                  {
+                    "text": "function sendReceipt(order: Order) {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  validateOrder(order);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  saveOrder(order);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  const formattedTotal = formatCurrency(order.total);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  emailClient.send(`Total: ${formattedTotal}`);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "}",
+                    "change": null,
+                    "note": null
+                  }
+                ]
+              }
+            }
+          ],
+          "aspects": [
+            {
+              "id": "a-var",
+              "label": "Posição da declaração",
+              "explanation": "`formattedTotal` passa para logo antes do envio do e-mail.",
+              "unitIds": [
+                "u-var-cmp"
+              ],
+              "marks": [
+                {
+                  "pane": 0,
+                  "lines": [
+                    2,
+                    5
+                  ]
+                },
+                {
+                  "pane": 1,
+                  "lines": [
+                    4,
+                    5
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s-values",
+      "title": "Valores literais e dados sensíveis",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m-magic",
+          "questionId": "q-cmp",
+          "title": "Constantes no lugar de valores mágicos",
+          "unitIds": [
+            "u-magic",
+            "u-magic-num-cmp",
+            "u-magic-str-cmp"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "comparison",
+          "axis": "right_wrong",
+          "panes": [
+            {
+              "title": "Errado",
+              "verdict": "wrong",
+              "body": null,
+              "unitIds": [
+                "u-magic-num-cmp",
+                "u-magic-str-cmp"
+              ],
+              "code": {
+                "language": "ts",
+                "lines": [
+                  {
+                    "text": "function canReceiveFreeShipping(orderTotal: number) {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  return orderTotal >= 150;",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "}",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "if (order.status === \"paid\") {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  releaseOrder(order.id);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "}",
+                    "change": null,
+                    "note": null
+                  }
+                ]
+              }
+            },
+            {
+              "title": "Certo",
+              "verdict": "right",
+              "body": null,
+              "unitIds": [
+                "u-magic-num-cmp",
+                "u-magic-str-cmp"
+              ],
+              "code": {
+                "language": "ts",
+                "lines": [
+                  {
+                    "text": "const FREE_SHIPPING_MINIMUM = 150;",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "function canReceiveFreeShipping(orderTotal: number) {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  return orderTotal >= FREE_SHIPPING_MINIMUM;",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "}",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "const PAID_ORDER_STATUS = \"paid\";",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "if (order.status === PAID_ORDER_STATUS) {",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  releaseOrder(order.id);",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "}",
+                    "change": null,
+                    "note": null
+                  }
+                ]
+              }
+            }
+          ],
+          "aspects": [
+            {
+              "id": "a-num",
+              "label": "Número",
+              "explanation": "O `150` ganha um nome que diz o que ele representa.",
+              "unitIds": [
+                "u-magic-num-cmp"
+              ],
+              "marks": [
+                {
+                  "pane": 0,
+                  "lines": [
+                    2
+                  ]
+                },
+                {
+                  "pane": 1,
+                  "lines": [
+                    1,
+                    3
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "a-str",
+              "label": "String",
+              "explanation": "O `\"paid\"` passa a ser uma constante nomeada.",
+              "unitIds": [
+                "u-magic-str-cmp"
+              ],
+              "marks": [
+                {
+                  "pane": 0,
+                  "lines": [
+                    4
+                  ]
+                },
+                {
+                  "pane": 1,
+                  "lines": [
+                    5,
+                    6
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m-secret",
+          "questionId": "q-cmp",
+          "title": "Segredos fora do código",
+          "unitIds": [
+            "u-secret-cmp",
+            "u-secret-ban",
+            "u-secret-env"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "comparison",
+          "axis": "right_wrong",
+          "panes": [
+            {
+              "title": "Errado",
+              "verdict": "wrong",
+              "body": "O valor da chave foi removido na fonte.",
+              "unitIds": [
+                "u-secret-cmp"
+              ],
+              "code": {
+                "language": "ts",
+                "lines": [
+                  {
+                    "text": "const paymentClient = new PaymentClient({",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  apiKey: [segredo removido],",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "});",
+                    "change": null,
+                    "note": null
+                  }
+                ]
+              }
+            },
+            {
+              "title": "Certo",
+              "verdict": "right",
+              "body": "A variável de ambiente deve ser carregada de um arquivo `.env` externo.",
+              "unitIds": [
+                "u-secret-cmp",
+                "u-secret-env"
+              ],
+              "code": {
+                "language": "ts",
+                "lines": [
+                  {
+                    "text": "const paymentClient = new PaymentClient({",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "  apiKey: process.env.PAYMENT_API_KEY,",
+                    "change": null,
+                    "note": null
+                  },
+                  {
+                    "text": "});",
+                    "change": null,
+                    "note": null
+                  }
+                ]
+              }
+            }
+          ],
+          "aspects": [
+            {
+              "id": "a-sec",
+              "label": "Origem da chave",
+              "explanation": "A chave deixa de estar escrita no código e passa a vir do ambiente.",
+              "unitIds": [
+                "u-secret-cmp"
+              ],
+              "marks": [
+                {
+                  "pane": 0,
+                  "lines": [
+                    2
+                  ]
+                },
+                {
+                  "pane": 1,
+                  "lines": [
+                    2
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

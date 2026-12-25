@@ -1,0 +1,16 @@
+{
+  "id": "spec-session-task-selection",
+  "document": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+  "commit": "84bc26899d83febb150bdf480411c97dea9bfd33",
+  "agent": "claude",
+  "model": "sonnet",
+  "effort": "low",
+  "generatedAt": "2026-12-25T18:02:56.266Z",
+  "hasProductEntry": false,
+  "attempts": 1,
+  "modulesByType": {
+    "storyboard": 1,
+    "table": 2,
+    "simulation": 1
+  }
+}

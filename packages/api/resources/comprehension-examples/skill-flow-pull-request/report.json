@@ -1,0 +1,397 @@
+{
+  "requiredUnits": 39,
+  "discardedUnits": 0,
+  "missingRoles": [],
+  "uncovered": [
+    {
+      "path": "SKILL.md",
+      "heading": "(arquivo)",
+      "start": 0,
+      "end": 4
+    }
+  ],
+  "unread": [
+    {
+      "path": "AGENTS.md",
+      "reason": "outside_skill"
+    },
+    {
+      "path": "CLAUDE.md",
+      "reason": "outside_skill"
+    }
+  ],
+  "locations": {
+    "u01": [
+      {
+        "path": "SKILL.md",
+        "start": 502,
+        "end": 580
+      }
+    ],
+    "u02": [
+      {
+        "path": "SKILL.md",
+        "start": 46,
+        "end": 294
+      }
+    ],
+    "u03": [
+      {
+        "path": "SKILL.md",
+        "start": 387,
+        "end": 475
+      }
+    ],
+    "u04": [
+      {
+        "path": "SKILL.md",
+        "start": 605,
+        "end": 864
+      }
+    ],
+    "u05": [
+      {
+        "path": "SKILL.md",
+        "start": 866,
+        "end": 1008
+      }
+    ],
+    "u06": [
+      {
+        "path": "SKILL.md",
+        "start": 1098,
+        "end": 1177
+      }
+    ],
+    "u07": [
+      {
+        "path": "SKILL.md",
+        "start": 1178,
+        "end": 1333
+      }
+    ],
+    "u08": [
+      {
+        "path": "SKILL.md",
+        "start": 1353,
+        "end": 1391
+      },
+      {
+        "path": "SKILL.md",
+        "start": 1395,
+        "end": 1491
+      },
+      {
+        "path": "SKILL.md",
+        "start": 1494,
+        "end": 1602
+      }
+    ],
+    "u09": [
+      {
+        "path": "SKILL.md",
+        "start": 1604,
+        "end": 1703
+      }
+    ],
+    "u10": [
+      {
+        "path": "SKILL.md",
+        "start": 1722,
+        "end": 1844
+      }
+    ],
+    "u11": [
+      {
+        "path": "SKILL.md",
+        "start": 1847,
+        "end": 1994
+      }
+    ],
+    "u12": [
+      {
+        "path": "SKILL.md",
+        "start": 1997,
+        "end": 2098
+      }
+    ],
+    "u13": [
+      {
+        "path": "SKILL.md",
+        "start": 2101,
+        "end": 2211
+      }
+    ],
+    "u14": [
+      {
+        "path": "SKILL.md",
+        "start": 2214,
+        "end": 2313
+      }
+    ],
+    "u15": [
+      {
+        "path": "SKILL.md",
+        "start": 2316,
+        "end": 2384
+      }
+    ],
+    "u16": [
+      {
+        "path": "SKILL.md",
+        "start": 2386,
+        "end": 2418
+      },
+      {
+        "path": "SKILL.md",
+        "start": 2428,
+        "end": 2587
+      }
+    ],
+    "u17": [
+      {
+        "path": "SKILL.md",
+        "start": 2629,
+        "end": 2875
+      }
+    ],
+    "u18": [
+      {
+        "path": "SKILL.md",
+        "start": 2877,
+        "end": 3109
+      }
+    ],
+    "u19": [
+      {
+        "path": "SKILL.md",
+        "start": 3111,
+        "end": 3136
+      },
+      {
+        "path": "SKILL.md",
+        "start": 3140,
+        "end": 3203
+      },
+      {
+        "path": "SKILL.md",
+        "start": 3206,
+        "end": 3248
+      },
+      {
+        "path": "SKILL.md",
+        "start": 3251,
+        "end": 3279
+      },
+      {
+        "path": "SKILL.md",
+        "start": 3282,
+        "end": 3329
+      },
+      {
+        "path": "SKILL.md",
+        "start": 3332,
+        "end": 3433
+      }
+    ],
+    "u20": [
+      {
+        "path": "SKILL.md",
+        "start": 3469,
+        "end": 3559
+      },
+      {
+        "path": "SKILL.md",
+        "start": 3827,
+        "end": 3941
+      }
+    ],
+    "u21": [
+      {
+        "path": "SKILL.md",
+        "start": 3943,
+        "end": 4179
+      }
+    ],
+    "u22": [
+      {
+        "path": "SKILL.md",
+        "start": 4180,
+        "end": 4301
+      }
+    ],
+    "u23": [
+      {
+        "path": "SKILL.md",
+        "start": 4333,
+        "end": 4487
+      }
+    ],
+    "u24": [
+      {
+        "path": "SKILL.md",
+        "start": 4789,
+        "end": 4999
+      },
+      {
+        "path": "SKILL.md",
+        "start": 5067,
+        "end": 5118
+      },
+      {
+        "path": "SKILL.md",
+        "start": 3064,
+        "end": 3109
+      }
+    ],
+    "u25": [
+      {
+        "path": "SKILL.md",
+        "start": 5120,
+        "end": 5407
+      }
+    ],
+    "u26": [
+      {
+        "path": "SKILL.md",
+        "start": 5429,
+        "end": 5492
+      },
+      {
+        "path": "SKILL.md",
+        "start": 5552,
+        "end": 5602
+      },
+      {
+        "path": "SKILL.md",
+        "start": 5606,
+        "end": 5692
+      }
+    ],
+    "u27": [
+      {
+        "path": "SKILL.md",
+        "start": 5815,
+        "end": 5909
+      }
+    ],
+    "u28": [
+      {
+        "path": "SKILL.md",
+        "start": 5911,
+        "end": 6111
+      }
+    ],
+    "u29": [
+      {
+        "path": "SKILL.md",
+        "start": 6139,
+        "end": 6166
+      }
+    ],
+    "u30": [
+      {
+        "path": "SKILL.md",
+        "start": 6172,
+        "end": 6323
+      }
+    ],
+    "u31": [
+      {
+        "path": "SKILL.md",
+        "start": 6444,
+        "end": 6535
+      }
+    ],
+    "u32": [
+      {
+        "path": "SKILL.md",
+        "start": 6537,
+        "end": 6750
+      }
+    ],
+    "u33": [
+      {
+        "path": "SKILL.md",
+        "start": 6786,
+        "end": 6862
+      },
+      {
+        "path": "SKILL.md",
+        "start": 7001,
+        "end": 7055
+      }
+    ],
+    "u34": [
+      {
+        "path": "SKILL.md",
+        "start": 7167,
+        "end": 7176
+      },
+      {
+        "path": "SKILL.md",
+        "start": 7255,
+        "end": 7276
+      },
+      {
+        "path": "SKILL.md",
+        "start": 7554,
+        "end": 7574
+      },
+      {
+        "path": "SKILL.md",
+        "start": 7689,
+        "end": 7704
+      },
+      {
+        "path": "SKILL.md",
+        "start": 8079,
+        "end": 8144
+      }
+    ],
+    "u35": [
+      {
+        "path": "SKILL.md",
+        "start": 7917,
+        "end": 8078
+      }
+    ],
+    "u36": [
+      {
+        "path": "SKILL.md",
+        "start": 8145,
+        "end": 8281
+      }
+    ],
+    "u37": [
+      {
+        "path": "SKILL.md",
+        "start": 8303,
+        "end": 8360
+      },
+      {
+        "path": "SKILL.md",
+        "start": 8466,
+        "end": 8495
+      }
+    ],
+    "u38": [
+      {
+        "path": "SKILL.md",
+        "start": 8501,
+        "end": 8667
+      }
+    ],
+    "u39": [
+      {
+        "path": "SKILL.md",
+        "start": 8669,
+        "end": 8729
+      }
+    ]
+  },
+  "uncoveredRules": [],
+  "doubtfulForce": [],
+  "discardedModules": [],
+  "unansweredQuestions": []
+}

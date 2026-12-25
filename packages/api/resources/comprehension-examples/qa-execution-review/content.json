@@ -1,0 +1,1449 @@
+{
+  "version": 2,
+  "units": [
+    {
+      "id": "u01",
+      "role": "journey",
+      "statement": "A rodada testou pela tela, como a operadora, a nova revisão da execução direta: escolha do revisor, rodadas de correção, bloqueio com decisões, Publicação sem a etapa Revisão, QA opcional, instruções de teste manual e avisos do sino.",
+      "kind": "objective",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "Testamos a nova revisão da execução direta pela tela, como a operadora: a escolha do revisor ao abrir a sessão, as rodadas que corrigem sozinhas até aprovar"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u02",
+      "role": "journey",
+      "statement": "Três jornadas em escopo: revisão própria na execução direta, decisão de bloqueio da revisão e, só no ramo da rota direta, localizar instruções de teste manual.",
+      "kind": "reference",
+      "force": null,
+      "conditions": [],
+      "exceptions": [
+        "De J-find-manual-test-instructions, só o ramo da rota direta."
+      ],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "- `J-find-manual-test-instructions`, só o ramo da rota direta (`../journeys/J-find-manual-test-instructions.md`)"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "- `J-execution-review-blocked-decision` (`../journeys/J-execution-review-blocked-decision.md`)"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u03",
+      "role": null,
+      "statement": "Ambiente: next dev local com banco descartável, GitHub e Resend falsos e worker com agente roteirizado; sem revisor real.",
+      "kind": "reference",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "Ambiente: next dev com agente roteirizado e GitHub/Resend falsos, sem revisor real."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u04",
+      "role": "passed",
+      "statement": "EXEC-reviewer-field-default-same passou: o diálogo da rota direta mostra \"Mesmo modelo da execução\" marcado; com \"Outro modelo\" aparecem Agente, Modelo e Esforço.",
+      "kind": "result",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "| 1 | CH-direct-review-money-path | J-direct-execution-self-review / EXEC-reviewer-field-default-same | Marina | Money Tour | Pass |  | |"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "O diálogo \"Iniciar sessão\" da rota direta mostra o grupo \"Revisão da execução\" com \"Mesmo modelo da execução\" marcado."
+        }
+      ],
+      "severity": null,
+      "state": "passed"
+    },
+    {
+      "id": "u05",
+      "role": "passed",
+      "statement": "EXEC-other-reviewer-fixes-then-approves passou: com outro modelo, o cartão foi da rodada 1 pendente à rodada 2 aprovada sem cliques após aprovar os critérios.",
+      "kind": "result",
+      "force": null,
+      "conditions": [
+        "Outro modelo"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "| 2 | CH-direct-review-money-path | J-direct-execution-self-review / EXEC-other-reviewer-fixes-then-approves | Marina | Money Tour | Pass |  | |"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "\"rodada 2 · Aprovada · 4 de 4 critérios cumpridos\""
+        }
+      ],
+      "severity": null,
+      "state": "passed"
+    },
+    {
+      "id": "u06",
+      "role": "passed",
+      "statement": "EXEC-same-model-review-approves passou: o pedido de revisão chegou à própria conversa e a rodada 1 aprovou.",
+      "kind": "result",
+      "force": null,
+      "conditions": [
+        "Mesmo modelo"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "| 3 | CH-direct-review-money-path | J-direct-execution-self-review / EXEC-same-model-review-approves | Marina | Money Tour | Pass |  | |"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "A rodada 1 aprovou, a sessão encerrou e o trabalho continuou com um único \"Ver terminal\"."
+        }
+      ],
+      "severity": null,
+      "state": "passed"
+    },
+    {
+      "id": "u07",
+      "role": "passed",
+      "statement": "EXEC-publication-waits-for-review passou: após recarregar, sem aba Revisão e Publicação com \"Publicar\" sem \"Aceitar\".",
+      "kind": "result",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "| 4 | CH-direct-review-money-path | J-direct-execution-self-review / EXEC-publication-waits-for-review | Marina | Money Tour | Pass |  | |"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "Depois de recarregar: sem aba Revisão. A Publicação mostra \"Publicar\" sem \"Aceitar\"."
+        }
+      ],
+      "severity": null,
+      "state": "passed"
+    },
+    {
+      "id": "u08",
+      "role": "passed",
+      "statement": "EXEC-qa-optional-after-review passou: a QA fica \"Pendente\" e \"Iniciar QA\" abre o formulário.",
+      "kind": "result",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "| 5 | CH-direct-review-money-path | J-direct-execution-self-review / EXEC-qa-optional-after-review | Marina | Money Tour | Pass |  | |"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "A QA fica \"Pendente\" (sem \"Aguardando você\"), e \"Iniciar QA\" abre o formulário"
+        }
+      ],
+      "severity": null,
+      "state": "passed"
+    },
+    {
+      "id": "u09",
+      "role": "passed",
+      "statement": "TEST-guide-after-direct-execution passou: o Teste manual fica \"Concluída\" com as instruções prontas.",
+      "kind": "result",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "| 6 | CH-direct-review-money-path | J-find-manual-test-instructions / TEST-guide-after-direct-execution | Marina | Money Tour | Pass |  | |"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "O Teste manual fica \"Concluída\" com as instruções prontas."
+        }
+      ],
+      "severity": null,
+      "state": "passed"
+    },
+    {
+      "id": "u10",
+      "role": "passed",
+      "statement": "EXEC-blocked-accept-pendencies passou: aceitar registra quem e quando, encerra as sessões e libera a Publicação; o aviso de bloqueio fica \"Resolvido\" sem aviso de aprovação.",
+      "kind": "result",
+      "force": null,
+      "conditions": [
+        "Rodada bloqueada"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "| 7 | CH-blocked-review-decisions | J-execution-review-blocked-decision / EXEC-blocked-accept-pendencies | Caio | Feature Tour | Pass |  | |"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "O aviso de bloqueio passou a \"Resolvido\", e não veio aviso de aprovação."
+        }
+      ],
+      "severity": null,
+      "state": "passed"
+    },
+    {
+      "id": "u11",
+      "role": "passed",
+      "statement": "EXEC-blocked-guide-fix passou: a orientação chegou à conversa e a rodada 2 aprovou.",
+      "kind": "result",
+      "force": null,
+      "conditions": [
+        "Rodada bloqueada"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "| 8 | CH-blocked-review-decisions | J-execution-review-blocked-decision / EXEC-blocked-guide-fix | Caio | Feature Tour | Pass |  | |"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "a conversa recebeu \"Orientação da operadora:\" seguido do texto antes do pedido de correção"
+        }
+      ],
+      "severity": null,
+      "state": "passed"
+    },
+    {
+      "id": "u12",
+      "role": "passed",
+      "statement": "EXEC-bell-notices-review-outcome passou: o sino trouxe o aviso de bloqueio não lido.",
+      "kind": "result",
+      "force": null,
+      "conditions": [],
+      "exceptions": [
+        "E-mail e Telegram ainda dependem de verificação humana."
+      ],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "| 9 | CH-blocked-review-decisions | J-direct-execution-self-review / EXEC-bell-notices-review-outcome | Bruno | Feature Tour | Pass |  | |"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "O sino trouxe \"a revisão da execução encontrou bloqueio · Não lida\"."
+        }
+      ],
+      "severity": null,
+      "state": "passed"
+    },
+    {
+      "id": "u13",
+      "role": "passed",
+      "statement": "EXEC-review-runs-while-away passou: ao voltar, o trabalho mostrava o estado atual e a Publicação seguia bloqueada até a revisão.",
+      "kind": "result",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "| 10 | CH-direct-review-interruptions | J-direct-execution-self-review / EXEC-review-runs-while-away | Caio | Interrupt Tour | Pass |  | |"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "voltei depois de 1 min: o trabalho mostrava o estado atual sem pedir nada"
+        }
+      ],
+      "severity": null,
+      "state": "passed"
+    },
+    {
+      "id": "u14",
+      "role": "failed",
+      "statement": "EXEC-execution-ended-mid-review falhou: ao encerrar a execução no meio da revisão, o revisor continua aberto pedindo resposta (BUG-20261217-ended-execution-leaves-reviewer-asking, aberto). Na matriz consta como Blocked (human decision), à espera da correção.",
+      "kind": "result",
+      "force": null,
+      "conditions": [
+        "Sessão de execução encerrada no meio da revisão"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "EXEC-execution-ended-mid-review → fail"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "a sessão do revisor continuou aberta com \"Precisa de você\", o sino manteve \"o agente fez uma pergunta\""
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "| 11 | CH-direct-review-interruptions | J-direct-execution-self-review / EXEC-execution-ended-mid-review | Caio | Interrupt Tour | Blocked (human decision) | BUG-20261217-ended-execution-leaves-reviewer-asking (open) | |"
+        }
+      ],
+      "severity": null,
+      "state": "failed"
+    },
+    {
+      "id": "u15",
+      "role": "passed",
+      "statement": "EXEC-reviewer-turn-without-block passou: o relatório fora do formato é recusado; com outro modelo o cartão chegou a aprovado, com o mesmo modelo continuou \"Revisando\".",
+      "kind": "result",
+      "force": null,
+      "conditions": [
+        "Revisor termina o turno sem o bloco"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "| 12 | CH-direct-review-interruptions | J-direct-execution-self-review / EXEC-reviewer-turn-without-block | Caio | Interrupt Tour | Pass |  | |"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "Com outro modelo, a recusa levou o revisor a mandar o bloco e o cartão chegou a \"rodada 1 · Aprovada\"."
+        }
+      ],
+      "severity": null,
+      "state": "passed"
+    },
+    {
+      "id": "u16",
+      "role": "passed",
+      "statement": "EXEC-guidance-input-limits passou: envio desabilitado com campo vazio, só espaços ou 2.001 caracteres; habilitado com 2.000.",
+      "kind": "result",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "| 13 | CH-review-decision-garbage-input | J-execution-review-blocked-decision / EXEC-guidance-input-limits | Caio | Garbage Tour | Pass |  | |"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "Com 2.001 fica desabilitado e mostra \"A orientação pode ter até 2.000 caracteres.\"."
+        }
+      ],
+      "severity": null,
+      "state": "passed"
+    },
+    {
+      "id": "u17",
+      "role": "passed",
+      "statement": "EXEC-blocked-decision-twice passou: duplo clique gravou uma decisão; a mensagem \"Essa revisão já foi decidida.\" não chegou a aparecer pela tela.",
+      "kind": "result",
+      "force": null,
+      "conditions": [],
+      "exceptions": [
+        "A segunda aba se atualizou sozinha antes do clique."
+      ],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "| 14 | CH-review-decision-garbage-input | J-execution-review-blocked-decision / EXEC-blocked-decision-twice | Caio | Garbage Tour | Pass |  | |"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "então a mensagem \"Essa revisão já foi decidida.\" não chegou a aparecer pela tela"
+        }
+      ],
+      "severity": null,
+      "state": "passed"
+    },
+    {
+      "id": "u18",
+      "role": "failed",
+      "statement": "EXEC-route-switch-keeps-reviewer falhou: a escolha do revisor vale, mas o cartão não aparece durante a revisão (só após recarregar e reabrir) e a aba Teste manual nunca aparece. Dois bugs abertos; matriz: Blocked (human decision).",
+      "kind": "result",
+      "force": null,
+      "conditions": [
+        "Trabalho começa em PRD e troca para Execução direta"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "EXEC-route-switch-keeps-reviewer → fail"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "o cartão \"Revisão da execução\" não aparece na conversa durante o laço nem depois de tudo encerrado; só aparece depois de recarregar e reabrir"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "Depois da aprovação, a aba \"Teste manual\" nunca apareceu, nem 45 s depois, em duas execuções"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "| 15 | CH-route-switch-reviewer-choice | J-direct-execution-self-review / EXEC-route-switch-keeps-reviewer | Marina | Feature Tour | Blocked (human decision) | BUG-20261217-switched-session-hides-review-card (open); BUG-20261217-no-test-guide-after-switched-review (open) | |"
+        }
+      ],
+      "severity": null,
+      "state": "failed"
+    },
+    {
+      "id": "u19",
+      "role": "not_run",
+      "statement": "EXEC-reviewer-model-left-catalog foi pulado (Skipped): não há caminho pela tela neste ambiente para tirar um modelo do catálogo.",
+      "kind": "result",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "| 16 | CH-route-switch-reviewer-choice | J-direct-execution-self-review / EXEC-reviewer-model-left-catalog | Marina | Feature Tour | Skipped | sem caminho pela tela para tirar um modelo do catálogo | |"
+        }
+      ],
+      "severity": null,
+      "state": "not_run"
+    },
+    {
+      "id": "u20",
+      "role": "failed",
+      "statement": "EXEC-review-card-keyboard-reader falhou: o teclado percorre as opções, mas o cartão não tem região viva e a mudança para \"Bloqueada\" não é anunciada. Bug aberto; matriz: Blocked (human decision).",
+      "kind": "result",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "EXEC-review-card-keyboard-reader → fail"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "A mudança para \"Bloqueada\" não é anunciada (BUG-20261217-review-status-change-not-announced)."
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "| 17 | CH-execution-review-keyboard-reader | J-direct-execution-self-review / EXEC-review-card-keyboard-reader | Lia | Feature Tour | Blocked (human decision) | BUG-20261217-review-status-change-not-announced (open) | |"
+        }
+      ],
+      "severity": null,
+      "state": "failed"
+    },
+    {
+      "id": "u21",
+      "role": "passed",
+      "statement": "EXEC-reader-sees-card-only passou: a leitora vê o cartão, motivos e relatório, sem ações de decisão nem \"Iniciar sessão\".",
+      "kind": "result",
+      "force": null,
+      "conditions": [
+        "Membro com acesso ao repositório"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "| 18 | CH-execution-review-keyboard-reader | J-execution-review-blocked-decision / EXEC-reader-sees-card-only | Bruno | Feature Tour | Pass |  | |"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "sem \"Aceitar pendências\" nem \"Orientar correção\""
+        }
+      ],
+      "severity": null,
+      "state": "passed"
+    },
+    {
+      "id": "u22",
+      "role": "passed",
+      "statement": "EXEC-legacy-direct-work-keeps-review passou: trabalho antigo segue o fluxo antigo; sessão nova segue o novo.",
+      "kind": "result",
+      "force": null,
+      "conditions": [
+        "Trabalho direto sem escolha de revisor (registro removido no banco E2E)"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "| 19 | CH-legacy-direct-work-canary | J-direct-execution-self-review / EXEC-legacy-direct-work-keeps-review | Caio | Back-Button Tour | Pass |  | |"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "Uma sessão nova no mesmo trabalho seguiu o fluxo novo: a aba Revisão sumiu e a Publicação apareceu \"Pendente\"."
+        }
+      ],
+      "severity": null,
+      "state": "passed"
+    },
+    {
+      "id": "u23",
+      "role": "not_run",
+      "statement": "Verificações humanas pendentes: revisor com agente real; e-mail e Telegram dos avisos; leitor de tela real no cartão.",
+      "kind": "task",
+      "force": null,
+      "conditions": [
+        "Conta própria, e-mail e Telegram confirmados, NVDA ou Orca"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "Aqui só rodou o agente roteirizado."
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "- [ ] E-mail e Telegram dos avisos de bloqueio e de aprovação com endereço e chat confirmados (linha 9)."
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "- [ ] Leitor de tela real sobre o cartão nas mudanças para \"Bloqueada\" e \"Aprovada\" (linha 17)."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u24",
+      "role": "not_run",
+      "statement": "Não foi possível confirmar pela tela que o diálogo de sessão PRD não mostra o campo do revisor: o diálogo ainda estava em \"Preparando a abertura…\".",
+      "kind": "finding",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "Não consegui confirmar pela tela que o diálogo de uma sessão PRD não mostra o campo do revisor"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u25",
+      "role": null,
+      "statement": "Atritos leves observados: cartão fora da vista ao abrir o terminal, duas abas dizendo \"Aguardando você\", foco que não vai ao campo de orientação e cartão que fala em revisão antes da aprovação dos critérios.",
+      "kind": "finding",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "| Caio | J-execution-review-blocked-decision passo 1 | \"Abri o terminal e não vi o que decidir; o cartão estava lá embaixo.\" | dull | watching |"
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "| Lia | J-execution-review-blocked-decision passo 2a | \"Abri Orientar correção e o foco ficou no botão.\" | dull | watching |"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u26",
+      "role": null,
+      "statement": "\"Sua sessão expirou\" apareceu em duas sessões; causa provável é o limite de autenticação (não alterado pela branch), por isso não virou bug.",
+      "kind": "finding",
+      "force": null,
+      "conditions": [
+        "Muitas leituras e navegações em pouco tempo"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "A causa provável é o limite de 10 chamadas por minuto das rotas de autenticação"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u27",
+      "role": null,
+      "statement": "Suíte automática: web e api passaram; na integração houve 1 falha de latência que passou isolada e foi tratada como preexistente, sem reprodução na main. Os specs e2e da branch não foram reexecutados como suíte; a V-12 passou no início.",
+      "kind": "result",
+      "force": null,
+      "conditions": [],
+      "exceptions": [
+        "test/session-latency.test.ts falhou sob carga na suíte completa."
+      ],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "`pnpm --dir packages/api test:integration` → \"Test Files 1 failed | 400 passed | 2 skipped (403) · Tests 1 failed | 1630 passed | 5 skipped (1636)\""
+        },
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "Os specs e2e da branch não foram reexecutados como suíte"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u28",
+      "role": null,
+      "statement": "Veredito: não está pronto; corrigir primeiro os dois bugs da troca de PRD para Execução direta. O caminho principal da rota direta está pronto.",
+      "kind": "decision",
+      "force": "recommendation",
+      "conditions": [
+        "Bugs só aparecem quando o trabalho troca de PRD para Execução direta"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+          "excerpt": "**Verdict:** not ready — corrija primeiro BUG-20261217-no-test-guide-after-switched-review e BUG-20261217-switched-session-hides-review-card"
+        }
+      ],
+      "severity": null,
+      "state": null
+    }
+  ],
+  "plan": {
+    "mentalModel": "A rodada percorreu pela tela a revisão dentro da Execução direta, com agente roteirizado. O caminho principal funcionou; as falhas aparecem em situações específicas (troca de PRD para Execução direta, encerramento no meio da revisão, leitor de tela). Há ainda pontos que a rodada não exercitou ou não confirmou.",
+    "typicalMistake": {
+      "text": "Ler \"Blocked (human decision)\" como uma decisão de produto pendente. Nesta rodada, essas linhas são falhas que esperam a correção dos bugs abertos.",
+      "unitIds": [
+        "u14",
+        "u18",
+        "u20"
+      ]
+    },
+    "questions": [
+      {
+        "id": "q-casos",
+        "text": "O que passou, falhou e não rodou em cada cenário?",
+        "priority": 1,
+        "difficulty": "São 19 cenários com condições diferentes, e a matriz usa um rótulo que não diz diretamente que houve falha.",
+        "representation": "cases",
+        "why": "Um caso por cenário separa os resultados e liga cada um à sua evidência.",
+        "learns": "Qual foi o resultado de cada cenário e o que foi observado nele.",
+        "unitIds": [
+          "u04",
+          "u05",
+          "u06",
+          "u07",
+          "u08",
+          "u09",
+          "u10",
+          "u11",
+          "u12",
+          "u13",
+          "u14",
+          "u15",
+          "u16",
+          "u17",
+          "u18",
+          "u19",
+          "u20",
+          "u21",
+          "u22"
+        ],
+        "assumptions": []
+      },
+      {
+        "id": "q-veredito",
+        "text": "A mudança está pronta e o que corrigir primeiro?",
+        "priority": 1,
+        "difficulty": "O caminho principal funciona, mas o veredito geral é negativo.",
+        "representation": "text",
+        "why": "Um texto curto reúne o veredito, sua condição e a suíte automática.",
+        "learns": null,
+        "unitIds": [
+          "u28",
+          "u27",
+          "u03"
+        ],
+        "assumptions": []
+      },
+      {
+        "id": "q-jornada",
+        "text": "Que parte da jornada foi exercitada?",
+        "priority": 1,
+        "difficulty": "A cobertura se espalha por três jornadas e várias sessões.",
+        "representation": "journey",
+        "why": "A sequência mostra onde cada verificação se encaixa no fluxo.",
+        "learns": "Em que etapa do fluxo ficam os pontos observados.",
+        "unitIds": [
+          "u01",
+          "u02"
+        ],
+        "assumptions": [
+          "A ordem das etapas resume o fluxo descrito; nem toda sessão passou por todas."
+        ]
+      },
+      {
+        "id": "q-pendente",
+        "text": "O que ficou sem rodar ou sem confirmar?",
+        "priority": 2,
+        "difficulty": "As lacunas aparecem em partes diferentes do relatório.",
+        "representation": "table",
+        "why": "A tabela junta cada lacuna ao seu motivo ou ao que falta fazer.",
+        "learns": null,
+        "unitIds": [
+          "u19",
+          "u23",
+          "u24",
+          "u27"
+        ],
+        "assumptions": []
+      },
+      {
+        "id": "q-situacao",
+        "text": "O que muda conforme a situação do trabalho?",
+        "priority": 2,
+        "difficulty": "As falhas dependem de condições específicas.",
+        "representation": "simulation",
+        "why": "Escolher a situação isola o que foi observado nela.",
+        "learns": "Quais condições levaram aos problemas e quais seguiram como descrito.",
+        "unitIds": [
+          "u05",
+          "u10",
+          "u11",
+          "u14",
+          "u18",
+          "u22"
+        ],
+        "assumptions": [
+          "Só há situações que a rodada exercitou."
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "s-abertura",
+      "title": "Veredito",
+      "opening": true,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m-veredito",
+          "questionId": "q-veredito",
+          "title": "Prontidão da mudança",
+          "unitIds": [
+            "u28",
+            "u27",
+            "u03",
+            "u26"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "text",
+          "body": "**Veredito: não está pronto.** A recomendação é corrigir primeiro os dois bugs que só aparecem quando o trabalho troca de PRD para Execução direta. O caminho principal da rota direta está pronto.\n\n**Ambiente:** next dev local, GitHub e Resend falsos e agente roteirizado, sem revisor real.\n\n**Suíte automática:** web e api passaram. Na integração houve 1 falha de latência, que passou quando rodada isolada e foi tratada como preexistente, sem reprodução na main. Os specs e2e da branch não foram reexecutados como suíte; a V-12 passou no início da rodada.\n\n**À parte:** \"Sua sessão expirou\" apareceu em duas sessões. A causa provável é o limite de autenticação, que a branch não altera; por isso não virou bug."
+        }
+      ]
+    },
+    {
+      "id": "s-casos",
+      "title": "Cenários",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m-casos",
+          "questionId": "q-casos",
+          "title": "Resultado por cenário",
+          "unitIds": [
+            "u04",
+            "u05",
+            "u06",
+            "u07",
+            "u08",
+            "u09",
+            "u10",
+            "u11",
+            "u12",
+            "u13",
+            "u14",
+            "u15",
+            "u16",
+            "u17",
+            "u18",
+            "u19",
+            "u20",
+            "u21",
+            "u22"
+          ],
+          "emphasis": "lead",
+          "depth": "essential",
+          "type": "cases",
+          "items": [
+            {
+              "id": "c14",
+              "title": "EXEC-execution-ended-mid-review",
+              "mainUnitId": "u14",
+              "expected": null,
+              "observed": "Com a execução encerrada no meio da revisão, o revisor continuou aberto com \"Precisa de você\". BUG-20261217-ended-execution-leaves-reviewer-asking (aberto).",
+              "impact": "Espera a correção do bug.",
+              "unitIds": [
+                "u14"
+              ]
+            },
+            {
+              "id": "c18",
+              "title": "EXEC-route-switch-keeps-reviewer",
+              "mainUnitId": "u18",
+              "expected": null,
+              "observed": "Na troca de PRD para Execução direta, o cartão só aparece após recarregar e reabrir, e a aba \"Teste manual\" nunca apareceu. Dois bugs abertos.",
+              "impact": "São os dois bugs a corrigir primeiro.",
+              "unitIds": [
+                "u18",
+                "u28"
+              ]
+            },
+            {
+              "id": "c20",
+              "title": "EXEC-review-card-keyboard-reader",
+              "mainUnitId": "u20",
+              "expected": null,
+              "observed": "O teclado percorre as opções, mas o cartão não tem região viva e a mudança para \"Bloqueada\" não é anunciada. BUG-20261217-review-status-change-not-announced (aberto).",
+              "impact": "Espera a correção do bug.",
+              "unitIds": [
+                "u20"
+              ]
+            },
+            {
+              "id": "c19",
+              "title": "EXEC-reviewer-model-left-catalog",
+              "mainUnitId": "u19",
+              "expected": null,
+              "observed": "Não há caminho pela tela neste ambiente para tirar um modelo do catálogo.",
+              "impact": null,
+              "unitIds": [
+                "u19"
+              ]
+            },
+            {
+              "id": "c04",
+              "title": "EXEC-reviewer-field-default-same",
+              "mainUnitId": "u04",
+              "expected": null,
+              "observed": "\"Mesmo modelo da execução\" vem marcado; com \"Outro modelo\" aparecem Agente, Modelo e Esforço.",
+              "impact": null,
+              "unitIds": [
+                "u04"
+              ]
+            },
+            {
+              "id": "c05",
+              "title": "EXEC-other-reviewer-fixes-then-approves",
+              "mainUnitId": "u05",
+              "expected": null,
+              "observed": "Com outro modelo, o cartão foi da rodada 1 pendente à rodada 2 aprovada, sem cliques após aprovar os critérios.",
+              "impact": null,
+              "unitIds": [
+                "u05"
+              ]
+            },
+            {
+              "id": "c06",
+              "title": "EXEC-same-model-review-approves",
+              "mainUnitId": "u06",
+              "expected": null,
+              "observed": "O pedido de revisão chegou à própria conversa; a rodada 1 aprovou.",
+              "impact": null,
+              "unitIds": [
+                "u06"
+              ]
+            },
+            {
+              "id": "c07",
+              "title": "EXEC-publication-waits-for-review",
+              "mainUnitId": "u07",
+              "expected": null,
+              "observed": "Após recarregar: sem aba Revisão, e a Publicação mostra \"Publicar\" sem \"Aceitar\".",
+              "impact": null,
+              "unitIds": [
+                "u07"
+              ]
+            },
+            {
+              "id": "c08",
+              "title": "EXEC-qa-optional-after-review",
+              "mainUnitId": "u08",
+              "expected": null,
+              "observed": "A QA fica \"Pendente\" e \"Iniciar QA\" abre o formulário.",
+              "impact": null,
+              "unitIds": [
+                "u08"
+              ]
+            },
+            {
+              "id": "c09",
+              "title": "TEST-guide-after-direct-execution",
+              "mainUnitId": "u09",
+              "expected": null,
+              "observed": "O Teste manual fica \"Concluída\" com as instruções prontas.",
+              "impact": null,
+              "unitIds": [
+                "u09"
+              ]
+            },
+            {
+              "id": "c10",
+              "title": "EXEC-blocked-accept-pendencies",
+              "mainUnitId": "u10",
+              "expected": null,
+              "observed": "Aceitar registra quem e quando, encerra as sessões e libera a Publicação; o aviso de bloqueio fica \"Resolvido\", sem aviso de aprovação.",
+              "impact": null,
+              "unitIds": [
+                "u10"
+              ]
+            },
+            {
+              "id": "c11",
+              "title": "EXEC-blocked-guide-fix",
+              "mainUnitId": "u11",
+              "expected": null,
+              "observed": "A orientação chegou à conversa e a rodada 2 aprovou.",
+              "impact": null,
+              "unitIds": [
+                "u11"
+              ]
+            },
+            {
+              "id": "c12",
+              "title": "EXEC-bell-notices-review-outcome",
+              "mainUnitId": "u12",
+              "expected": null,
+              "observed": "O sino trouxe o aviso de bloqueio não lido. E-mail e Telegram ainda dependem de verificação humana.",
+              "impact": null,
+              "unitIds": [
+                "u12"
+              ]
+            },
+            {
+              "id": "c13",
+              "title": "EXEC-review-runs-while-away",
+              "mainUnitId": "u13",
+              "expected": null,
+              "observed": "Ao voltar, o trabalho mostrava o estado atual; a Publicação seguia bloqueada até a revisão.",
+              "impact": null,
+              "unitIds": [
+                "u13"
+              ]
+            },
+            {
+              "id": "c15",
+              "title": "EXEC-reviewer-turn-without-block",
+              "mainUnitId": "u15",
+              "expected": null,
+              "observed": "O relatório fora do formato é recusado. Com outro modelo o cartão chegou a aprovado; com o mesmo modelo continuou \"Revisando\".",
+              "impact": null,
+              "unitIds": [
+                "u15"
+              ]
+            },
+            {
+              "id": "c16",
+              "title": "EXEC-guidance-input-limits",
+              "mainUnitId": "u16",
+              "expected": null,
+              "observed": "Envio desabilitado com campo vazio, só espaços ou 2.001 caracteres; habilitado com 2.000.",
+              "impact": null,
+              "unitIds": [
+                "u16"
+              ]
+            },
+            {
+              "id": "c17",
+              "title": "EXEC-blocked-decision-twice",
+              "mainUnitId": "u17",
+              "expected": null,
+              "observed": "O duplo clique gravou uma decisão só. A mensagem \"Essa revisão já foi decidida.\" não chegou a aparecer, pois a segunda aba se atualizou antes do clique.",
+              "impact": null,
+              "unitIds": [
+                "u17"
+              ]
+            },
+            {
+              "id": "c21",
+              "title": "EXEC-reader-sees-card-only",
+              "mainUnitId": "u21",
+              "expected": null,
+              "observed": "A leitora vê cartão, motivos e relatório, sem ações de decisão nem \"Iniciar sessão\".",
+              "impact": null,
+              "unitIds": [
+                "u21"
+              ]
+            },
+            {
+              "id": "c22",
+              "title": "EXEC-legacy-direct-work-keeps-review",
+              "mainUnitId": "u22",
+              "expected": null,
+              "observed": "O trabalho antigo segue o fluxo antigo; uma sessão nova segue o novo.",
+              "impact": null,
+              "unitIds": [
+                "u22"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s-jornada",
+      "title": "Cobertura",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m-jornada",
+          "questionId": "q-jornada",
+          "title": "Etapas percorridas pela tela",
+          "unitIds": [
+            "u01",
+            "u02",
+            "u04",
+            "u05",
+            "u06",
+            "u07",
+            "u08",
+            "u09",
+            "u10",
+            "u11",
+            "u12",
+            "u25"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "journey",
+          "variant": "process",
+          "steps": [
+            {
+              "id": "p1",
+              "label": "Escolha do revisor",
+              "detail": "Ao abrir a sessão direta: mesmo modelo ou outro modelo.",
+              "sense": "decision",
+              "inputs": [],
+              "outputs": [
+                "Revisor escolhido"
+              ],
+              "unitIds": [
+                "u01",
+                "u04"
+              ]
+            },
+            {
+              "id": "p2",
+              "label": "Rodadas de revisão",
+              "detail": "A revisão corrige e repete até aprovar ou bloquear.",
+              "sense": "behavior",
+              "inputs": [
+                "Critérios aprovados"
+              ],
+              "outputs": [
+                "Cartão com o resultado"
+              ],
+              "unitIds": [
+                "u05",
+                "u06"
+              ]
+            },
+            {
+              "id": "p3",
+              "label": "Decisão no bloqueio",
+              "detail": "\"Aceitar pendências\" ou \"Orientar correção\". Atrito observado: o cartão fica fora da vista ao abrir o terminal.",
+              "sense": "decision",
+              "inputs": [
+                "Rodada bloqueada"
+              ],
+              "outputs": [
+                "Pendências aceitas ou nova rodada"
+              ],
+              "unitIds": [
+                "u10",
+                "u11",
+                "u25"
+              ]
+            },
+            {
+              "id": "p4",
+              "label": "Depois da revisão",
+              "detail": "Publicação sem a etapa Revisão, QA opcional e instruções de teste manual.",
+              "sense": "behavior",
+              "inputs": [
+                "Aprovação ou pendências aceitas"
+              ],
+              "outputs": [
+                "Publicação",
+                "QA",
+                "Teste manual"
+              ],
+              "unitIds": [
+                "u07",
+                "u08",
+                "u09"
+              ]
+            },
+            {
+              "id": "p5",
+              "label": "Avisos do sino",
+              "detail": "O sino informa o resultado da revisão; e-mail e Telegram dependem de verificação humana.",
+              "sense": "attention",
+              "inputs": [],
+              "outputs": [
+                "Aviso"
+              ],
+              "unitIds": [
+                "u12"
+              ]
+            }
+          ],
+          "edges": [
+            {
+              "from": "p1",
+              "to": "p2",
+              "label": null
+            },
+            {
+              "from": "p2",
+              "to": "p3",
+              "label": "bloqueio"
+            },
+            {
+              "from": "p3",
+              "to": "p2",
+              "label": "orientar correção"
+            },
+            {
+              "from": "p3",
+              "to": "p4",
+              "label": "aceitar pendências"
+            },
+            {
+              "from": "p2",
+              "to": "p4",
+              "label": "aprovação"
+            },
+            {
+              "from": "p2",
+              "to": "p5",
+              "label": "resultado"
+            }
+          ],
+          "scenarios": []
+        }
+      ]
+    },
+    {
+      "id": "s-lacunas",
+      "title": "Lacunas e condições",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m-lacunas",
+          "questionId": "q-pendente",
+          "title": "Sem exercício ou sem confirmação",
+          "unitIds": [
+            "u19",
+            "u23",
+            "u24",
+            "u27"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "table",
+          "columns": [
+            "Item",
+            "Motivo ou o que falta"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "Revisor com agente real",
+                  "stateUnitId": "u23"
+                },
+                {
+                  "text": "Verificação humana: só rodou o agente roteirizado.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u23"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "E-mail e Telegram dos avisos",
+                  "stateUnitId": "u23"
+                },
+                {
+                  "text": "Conferir bloqueio e aprovação com endereço e chat confirmados.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u23"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Leitor de tela real no cartão",
+                  "stateUnitId": "u23"
+                },
+                {
+                  "text": "Conferir com NVDA ou Orca as mudanças para \"Bloqueada\" e \"Aprovada\".",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u23"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Modelo do revisor fora do catálogo",
+                  "stateUnitId": "u19"
+                },
+                {
+                  "text": "Sem caminho pela tela neste ambiente.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u19"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Diálogo de sessão PRD sem o campo do revisor",
+                  "stateUnitId": "u24"
+                },
+                {
+                  "text": "Não confirmado: o diálogo ainda estava em \"Preparando a abertura…\".",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u24"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Specs e2e da branch como suíte",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Não foram reexecutados; a V-12 passou no início da rodada.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u27"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m-situacao",
+          "questionId": "q-situacao",
+          "title": "Explore as situações exercitadas",
+          "unitIds": [
+            "u05",
+            "u10",
+            "u11",
+            "u14",
+            "u18",
+            "u22"
+          ],
+          "emphasis": "standard",
+          "depth": "detail",
+          "type": "simulation",
+          "mapId": null,
+          "match": "first",
+          "conditions": [
+            {
+              "id": "sit",
+              "label": "Situação do trabalho",
+              "multiple": false,
+              "options": [
+                {
+                  "id": "outro",
+                  "label": "Direto, com outro modelo revisando"
+                },
+                {
+                  "id": "bloq",
+                  "label": "Rodada bloqueada"
+                },
+                {
+                  "id": "fim",
+                  "label": "Execução encerrada no meio da revisão"
+                },
+                {
+                  "id": "troca",
+                  "label": "Começa em PRD e troca para Execução direta"
+                },
+                {
+                  "id": "antigo",
+                  "label": "Trabalho direto anterior à mudança (simulado no banco E2E)"
+                }
+              ]
+            }
+          ],
+          "rules": [
+            {
+              "id": "r1",
+              "when": [
+                {
+                  "conditionId": "sit",
+                  "optionId": "outro"
+                }
+              ],
+              "outcome": {
+                "title": "Correção e nova rodada",
+                "detail": "O cartão foi da rodada 1 pendente à rodada 2 aprovada, sem cliques após aprovar os critérios.",
+                "highlights": [],
+                "unitIds": [
+                  "u05"
+                ]
+              },
+              "unitIds": [
+                "u05"
+              ]
+            },
+            {
+              "id": "r2",
+              "when": [
+                {
+                  "conditionId": "sit",
+                  "optionId": "bloq"
+                }
+              ],
+              "outcome": {
+                "title": "A operadora decide",
+                "detail": "Aceitar pendências libera a Publicação. Orientar correção leva o texto à conversa, e a rodada 2 aprovou.",
+                "highlights": [],
+                "unitIds": [
+                  "u10",
+                  "u11"
+                ]
+              },
+              "unitIds": [
+                "u10",
+                "u11"
+              ]
+            },
+            {
+              "id": "r3",
+              "when": [
+                {
+                  "conditionId": "sit",
+                  "optionId": "fim"
+                }
+              ],
+              "outcome": {
+                "title": "Revisor segue aberto",
+                "detail": "O revisor continua pedindo resposta. Há um bug aberto.",
+                "highlights": [],
+                "unitIds": [
+                  "u14"
+                ]
+              },
+              "unitIds": [
+                "u14"
+              ]
+            },
+            {
+              "id": "r4",
+              "when": [
+                {
+                  "conditionId": "sit",
+                  "optionId": "troca"
+                }
+              ],
+              "outcome": {
+                "title": "Cartão e instruções ausentes",
+                "detail": "O cartão não aparece durante a revisão e a aba Teste manual nunca aparece. Há dois bugs abertos.",
+                "highlights": [],
+                "unitIds": [
+                  "u18"
+                ]
+              },
+              "unitIds": [
+                "u18"
+              ]
+            },
+            {
+              "id": "r5",
+              "when": [
+                {
+                  "conditionId": "sit",
+                  "optionId": "antigo"
+                }
+              ],
+              "outcome": {
+                "title": "Fluxo antigo preservado",
+                "detail": "O trabalho antigo segue o fluxo antigo; uma sessão nova no mesmo trabalho segue o novo.",
+                "highlights": [],
+                "unitIds": [
+                  "u22"
+                ]
+              },
+              "unitIds": [
+                "u22"
+              ]
+            }
+          ],
+          "fallback": null
+        }
+      ]
+    }
+  ]
+}

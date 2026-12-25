@@ -1,0 +1,1080 @@
+{
+  "version": 2,
+  "units": [
+    {
+      "id": "veredito",
+      "role": "observed",
+      "statement": "A revisão de conformidade 002 tem veredito REPROVADO: o comportamento está certo nos 12 achados da review-001 e nenhum requisito está ausente, mas resta um achado importante (a trava do envio de anexos não é provada por teste).",
+      "kind": "result",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "## Veredito: REPROVADO"
+        },
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "O comportamento está certo em todos os 12 achados da review-001, e nenhum requisito está ausente. Resta um achado importante: a trava do envio de anexos funciona, mas nenhum teste a prova."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "contagem",
+      "role": "observed",
+      "statement": "Contagem: 0 bloqueantes, 1 importante, 3 menores e 2 itens que dependem da pessoa usuária.",
+      "kind": "result",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "| Bloqueante | Importante | Menor | Depende de você |\n|---|---|---|---|\n| 0 | 1 | 3 | 2 |"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "correcoes-001",
+      "role": "evidence",
+      "statement": "Os achados B-1 a B-5, I-2, I-3 e M-1 a M-4 da review-001 aparecem como corrigidos; B-5 tem exceção no anexo e I-3 tem efeito colateral descrito em M-1.",
+      "kind": "result",
+      "force": null,
+      "conditions": [],
+      "exceptions": [
+        "I-1 da review-001: código corrigido, teste parcial"
+      ],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "| B-5 Testes ausentes ou ocos | ✅ Corrigido | Os 17 casos existem, com routers e composições reais, duas conexões na corrida e git real; exceção no anexo (I-1) |"
+        },
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "| I-1 Anexo recusado sem o nome | 🟡 Código corrigido, teste parcial | 412 com o nome da dona; o teste finge o envio (I-1 abaixo) |"
+        },
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "| I-3 Logs incompletos | ✅ Corrigido | Ações reais em `refused`; um `claimed` depois da transação; efeito colateral em M-1 |"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "verif-testes",
+      "role": "evidence",
+      "statement": "Typecheck, lint (0 erros, 1 aviso em arquivo não alterado), testes de integração e de unidade e e2e selecionados passaram.",
+      "kind": "result",
+      "force": null,
+      "conditions": [
+        "work-transfer.spec.ts falhou na 1ª vez por estourar 30 s com outras suítes simultâneas; sem a carga, 3 de 3 passaram"
+      ],
+      "exceptions": [
+        "A suíte completa e o e2e completo não rodaram"
+      ],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "| API integração, 47 arquivos criados ou alterados | exit 0 · 192 passed | ✅ |"
+        },
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "1ª vez falhou por estourar 30 s, com outras suítes rodando ao mesmo tempo; sem essa carga, 3 de 3 passaram (16 a 19 s)"
+        },
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "A suíte completa e o e2e completo não rodaram: ficam para a Regressão."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "verif-remocao",
+      "role": "evidence",
+      "statement": "Ao remover 6 correções numa cópia em /tmp, 5 foram detectadas por 7 testes que falham; a remoção da trava do anexo não foi detectada.",
+      "kind": "result",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "| Remoção de 6 correções numa cópia em `/tmp`, depois apagada | 5 detectadas por 7 testes que falham; a trava do anexo não é detectada | ❌ (I-1) |"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "conformidade-parcial",
+      "role": "observed",
+      "statement": "Na conformidade com a spec, ficam parciais REQ-004 (falta a prova do anexo), US-01 (só pelo anexo) e §19 logs (leitura também gera refused); os demais itens listados estão conformes.",
+      "kind": "finding",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "| REQ-004 | 🟡 | V-02a a V-02i pelos routers; falta a prova do anexo (I-1) |"
+        },
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "| US-01 | 🟡 | Só pelo anexo (I-1) |"
+        },
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "| §19 logs | 🟡 | Leitura também gera `refused` (M-1) |"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "regras-parciais",
+      "role": "observed",
+      "statement": "Nas regras do projeto, ficam parciais as camadas de backend (regra da posse repetida, M-2) e a regra de que testes provam o efeito (I-1).",
+      "kind": "finding",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "| Camadas de backend (`layered-backend`) | 🟡 | Regra da posse repetida na composição (M-2) |"
+        },
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "| Testes provam o efeito (`software-testing`) | 🟡 | I-1 |"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "i1-observado",
+      "role": "observed",
+      "statement": "I-1: o teste substitui o envio inteiro por um erro pronto; prova a tradução para 412, mas não a recusa. Sem a trava na composição, os testes continuaram passando.",
+      "kind": "finding",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "### I-1 (Importante) — Nenhum teste prova a trava do envio de anexos"
+        },
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "o caso substitui o envio inteiro por um erro pronto. Ele prova a tradução para 412, mas não que o envio é recusado; \"nenhum anexo gravado\" é sempre verdade, porque o serviço nunca roda."
+        },
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "`packages/api/test/terminal-attachment-routes.test.ts:95`"
+        }
+      ],
+      "severity": "Importante",
+      "state": null
+    },
+    {
+      "id": "i1-esperado",
+      "role": "expected",
+      "statement": "I-1: o caso deve usar createTerminalAttachmentService com hostId de notebook e posse para casa; resposta 412 com motivo e nome e nenhum anexo no banco. O teste deve falhar se a composição usar createWorkAuthorization. O código de produção não precisa mudar.",
+      "kind": "requirement",
+      "force": "obligation",
+      "conditions": [
+        "REQ-004, V-02a e matriz da seção 23"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "**Correção esperada:** o caso usa `createTerminalAttachmentService` com `hostId` de `notebook` e a posse gravada para `casa`. A resposta da rota é 412, com motivo e nome, e nenhum anexo existe no banco. O código de produção não precisa mudar."
+        },
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "**Teste de regressão:** o próprio caso, que deve falhar quando a composição usa `createWorkAuthorization` no lugar de `createMachineBoundAuthorization`."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "m1-observado",
+      "role": "observed",
+      "statement": "M-1: ler a troca automática de conta usa a autorização com trava (account_failover.read_check) e grava uma recusa que ninguém tentou.",
+      "kind": "finding",
+      "force": null,
+      "conditions": [
+        "Abrir o trabalho em outra máquina"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "### M-1 (Menor) — Ler a troca automática de conta registra uma recusa"
+        },
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "abrir o trabalho em outra máquina grava uma recusa que ninguém tentou."
+        },
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "`packages/api/src/application/services/agent-accounts/accountFailoverService.ts:56`"
+        }
+      ],
+      "severity": "Menor",
+      "state": null
+    },
+    {
+      "id": "m1-esperado",
+      "role": "expected",
+      "statement": "M-1: fora da dona, a leitura responde canEdit: false sem gerar refused; set continua recusando e registrando.",
+      "kind": "requirement",
+      "force": "obligation",
+      "conditions": [
+        "Em notebook, com dona casa: set registra account_failover.set"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "**Correção esperada:** a leitura responde `canEdit: false` fora da dona sem gerar `refused`; `set` continua recusando e registrando."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "m2-observado",
+      "role": "observed",
+      "statement": "M-2: createExecutionReviewReadAuthorization, em infra, compara machine.hostId e lança work_on_other_machine, criando uma segunda versão da regra de posse que pode divergir.",
+      "kind": "finding",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "### M-2 (Menor) — Regra da posse repetida na composição da revisão da execução"
+        },
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "existe só para evitar o log na leitura, mas cria uma segunda versão da regra. Se a trava mudar, a leitura pode divergir."
+        }
+      ],
+      "severity": "Menor",
+      "state": null
+    },
+    {
+      "id": "m2-esperado",
+      "role": "expected",
+      "statement": "M-2: uma só regra em application/services/machines, com forma de conferir sem registrar recusa, usada por esta leitura e pela de M-1; V-03a continua passando.",
+      "kind": "requirement",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [
+        "Teste de regressão não se aplica"
+      ],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "**Correção esperada:** uma só regra em `application/services/machines`, com uma forma de conferir sem registrar recusa, usada por esta leitura e pela de M-1."
+        },
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "**Teste de regressão:** não se aplica; V-03a em `execution-review-router.test.ts` continua passando."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "m3-observado",
+      "role": "observed",
+      "statement": "M-3: a mesma recusa tem dois textos; no anexo a mensagem não diz o que fazer e \"em andamento\" sugere algo rodando.",
+      "kind": "finding",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "### M-3 (Menor) — A mesma recusa tem dois textos"
+        },
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "`packages/api/src/controllers/terminalAttachmentController.ts:14` — \"Este trabalho está em andamento em casa.\""
+        },
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "`packages/api/src/application/services/machines/machineErrorCatalog.ts:18` — \"Este trabalho está em casa. Traga-o para esta máquina antes de agir.\""
+        }
+      ],
+      "severity": "Menor",
+      "state": null
+    },
+    {
+      "id": "m3-esperado",
+      "role": "expected",
+      "statement": "M-3: o anexo usa a mensagem do catálogo, e o caso de I-1 espera esse texto.",
+      "kind": "requirement",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "**Correção esperada:** o anexo usa a mensagem do catálogo."
+        },
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "**Teste de regressão:** o caso de I-1 espera o texto do catálogo."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "manual",
+      "role": "expected",
+      "statement": "Depois das correções, fica com a pessoa a verificação manual em duas máquinas físicas no mesmo banco, com credencial real do GitHub, incluindo troca forçada após 2 minutos sem rede.",
+      "kind": "task",
+      "force": null,
+      "conditions": [
+        "Depois das correções",
+        "Vem da review-001"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "**Verificação manual, depois das correções:** duas máquinas físicas no mesmo banco, com credencial real do GitHub: trazer um trabalho com commits enviados; depois, desligar a rede da dona com um agente rodando, forçar a troca após 2 minutos e conferir que o agente antigo para quando a rede volta."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "premissas",
+      "role": "expected",
+      "statement": "A pessoa precisa conferir duas premissas de _tasks.md: revisão da execução encerrada na troca forçada, com nova sessão na nova dona; e planejamento, plano e contas bloqueados fora da dona (P-02). O código segue as duas.",
+      "kind": "decision",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "**Conferir as duas premissas de `_tasks.md`:** revisão da execução encerrada na troca forçada, com nova sessão na nova dona; planejamento, plano e contas bloqueados fora da dona (P-02). O código segue as duas."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "preexistente",
+      "role": "observed",
+      "statement": "Falha preexistente: session-conversation.spec.ts com 4 testes em paralelo estoura 30 s (não repetido em paralelo); a main corrige em c069e63. Recomenda-se integrar a main antes da Regressão.",
+      "kind": "finding",
+      "force": "recommendation",
+      "conditions": [
+        "Antes da Regressão"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "A `main` corrige a causa em `c069e63`, ainda fora desta branch. Integre a `main` antes da Regressão"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "divergencias",
+      "role": "evidence",
+      "statement": "O relatório correcoes-001.md diverge da evidência em I-1 (a verificação de \"nenhum anexo gravado\" não pode falhar) e em B-5 (a falha sem a trava não vale para o anexo).",
+      "kind": "finding",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "`correcoes-001.md`, I-1, diz que o teste verifica \"nenhum anexo gravado\" → o envio é fingido, então a verificação não pode falhar (I-1)."
+        },
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "`correcoes-001.md`, B-5, diz que sem a trava da autorização os casos de recusa falham → vale para os demais casos, não para o anexo."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "lotes",
+      "role": "expected",
+      "statement": "As correções se dividem em dois lotes paralelos (arquivos disjuntos): lote 1 (test, medium) com I-1 e M-3; lote 2 (backend, low) com M-1 e M-2.",
+      "kind": "workflow",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "| 1 | test | medium | I-1, M-3 | task_03 | — |\n| 2 | backend | low | M-1, M-2 | task_03 | — |"
+        },
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "**Podem rodar em paralelo:** 1 e 2 (arquivos disjuntos)."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "restricoes",
+      "role": "expected",
+      "statement": "Restrições dos lotes: não alterar nada fora do listado; sem comentários; arquivos ≤ 100 linhas; no lote 1, sem TEST_DATABASE_URL e sem suíte completa; no lote 2, funções ≤ 30 e nenhuma ação bloqueada perde a trava nem o registro.",
+      "kind": "rule",
+      "force": "restriction",
+      "conditions": [],
+      "exceptions": [
+        "No lote 1, o arquivo de teste pode ser dividido se preciso"
+      ],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "Restrições: arquivos ≤ 100 linhas (o de teste já está no limite; divida se preciso), sem comentários, sem `TEST_DATABASE_URL`, sem suíte completa."
+        },
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "Restrições: arquivos ≤ 100 linhas, funções ≤ 30, sem comentários; nenhuma ação bloqueada perde a trava nem o registro."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "prova-defeito",
+      "role": "expected",
+      "statement": "No lote 1, é preciso provar que o caso detecta o defeito: trocar temporariamente a autorização na composição por createWorkAuthorization, mostrar a falha e desfazer.",
+      "kind": "task",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+          "excerpt": "Prove que o caso detecta o defeito: troque temporariamente a autorização de `packages/api/src/infra/terminalAttachmentComposition.ts` por `createWorkAuthorization`, mostre a falha e desfaça."
+        }
+      ],
+      "severity": null,
+      "state": null
+    }
+  ],
+  "plan": {
+    "mentalModel": "Há duas coisas distintas: o código se comportar certo e um teste provar esse comportamento. A review-002 reprova porque a trava do envio de anexos funciona, mas pode ser removida sem que nenhum teste falhe.",
+    "typicalMistake": {
+      "text": "Tomar testes que passam como prova de que a trava está protegida. No anexo, o envio é fingido: a verificação de \"nenhum anexo gravado\" não pode falhar.",
+      "unitIds": [
+        "i1-observado",
+        "verif-remocao",
+        "divergencias"
+      ]
+    },
+    "questions": [
+      {
+        "id": "q-achados",
+        "text": "O que divergiu do esperado?",
+        "priority": 1,
+        "difficulty": "São quatro achados com severidades diferentes, e cada um opõe um comportamento observado a um esperado.",
+        "representation": "cases",
+        "why": "Cada caso reúne esperado, observado e impacto no mesmo lugar.",
+        "learns": "Qual achado é importante, quais são menores e o que cada correção precisa mudar.",
+        "unitIds": [
+          "i1-observado",
+          "i1-esperado",
+          "m1-observado",
+          "m1-esperado",
+          "m2-observado",
+          "m2-esperado",
+          "m3-observado",
+          "m3-esperado"
+        ],
+        "assumptions": []
+      },
+      {
+        "id": "q-evidencia",
+        "text": "Que evidência sustenta a severidade?",
+        "priority": 1,
+        "difficulty": "A evidência está espalhada entre arquivos, verificações executadas e a tabela de conformidade.",
+        "representation": "table",
+        "why": "Uma linha por achado permite comparar o peso das evidências.",
+        "learns": null,
+        "unitIds": [
+          "i1-observado",
+          "verif-remocao",
+          "m1-observado",
+          "m2-observado",
+          "m3-observado",
+          "conformidade-parcial",
+          "regras-parciais"
+        ],
+        "assumptions": [
+          "A fonte atribui as severidades, mas não define os critérios da escala."
+        ]
+      },
+      {
+        "id": "q-trava",
+        "text": "Por que o teste atual não detecta a remoção da trava do anexo?",
+        "priority": 1,
+        "difficulty": "O teste passa e o código funciona, então a lacuna não aparece na execução normal.",
+        "representation": "simulation",
+        "why": "Combinar o tipo de teste com a presença da trava mostra quando o defeito seria percebido.",
+        "learns": "Só um teste que roda o serviço real pode falhar quando a trava é retirada.",
+        "unitIds": [
+          "i1-observado",
+          "i1-esperado",
+          "verif-remocao",
+          "prova-defeito"
+        ],
+        "assumptions": [
+          "Os resultados com o serviço real são o esperado pela revisão, ainda não executados."
+        ]
+      },
+      {
+        "id": "q-estado",
+        "text": "O que foi verificado e o que continua conforme?",
+        "priority": 2,
+        "difficulty": "A reprovação convive com 12 achados anteriores de comportamento certo e verificações aprovadas.",
+        "representation": "text",
+        "why": "Um resumo curto separa o que passou do que ficou de fora.",
+        "learns": null,
+        "unitIds": [
+          "veredito",
+          "contagem",
+          "correcoes-001",
+          "verif-testes",
+          "preexistente"
+        ],
+        "assumptions": []
+      },
+      {
+        "id": "q-passos",
+        "text": "Como corrigir e o que depende de você?",
+        "priority": 3,
+        "difficulty": "Há dois lotes com restrições próprias, além de verificações que são da pessoa.",
+        "representation": "journey",
+        "why": "A sequência mostra a ordem das correções e o que vem depois.",
+        "learns": "O que pode rodar em paralelo e o que só acontece depois das correções.",
+        "unitIds": [
+          "lotes",
+          "restricoes",
+          "prova-defeito",
+          "manual",
+          "premissas",
+          "preexistente"
+        ],
+        "assumptions": []
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "s-achados",
+      "title": "Achados: esperado × observado",
+      "opening": true,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m-casos",
+          "questionId": "q-achados",
+          "title": "REPROVADO: 0 bloqueantes, 1 importante, 3 menores",
+          "unitIds": [
+            "veredito",
+            "contagem",
+            "i1-observado",
+            "i1-esperado",
+            "m1-observado",
+            "m1-esperado",
+            "m2-observado",
+            "m2-esperado",
+            "m3-observado",
+            "m3-esperado"
+          ],
+          "emphasis": "lead",
+          "depth": "essential",
+          "type": "cases",
+          "items": [
+            {
+              "id": "c-i1",
+              "title": "I-1 · Importante — nenhum teste prova a trava do envio de anexos",
+              "mainUnitId": "i1-observado",
+              "expected": "O caso usa `createTerminalAttachmentService` com `hostId` de `notebook` e posse gravada para `casa`; a rota responde 412, com motivo e nome, e nenhum anexo existe no banco. O código de produção não precisa mudar.",
+              "observed": "O teste (`terminal-attachment-routes.test.ts:95`) substitui o envio inteiro por um erro pronto. Sem a trava na composição, os testes continuaram passando.",
+              "impact": "Prova a tradução para 412, mas não que o envio é recusado. REQ-004 e US-01 ficam parciais.",
+              "unitIds": [
+                "i1-observado",
+                "i1-esperado",
+                "conformidade-parcial"
+              ]
+            },
+            {
+              "id": "c-m1",
+              "title": "M-1 · Menor — ler a troca automática de conta registra uma recusa",
+              "mainUnitId": "m1-observado",
+              "expected": "Fora da dona, a leitura responde `canEdit: false` sem gerar `refused`; `set` continua recusando e registrando.",
+              "observed": "`canOperate` (`accountFailoverService.ts:56`) chama a autorização com trava, com a ação `account_failover.read_check`.",
+              "impact": "Abrir o trabalho em outra máquina grava uma recusa que ninguém tentou, o que confunde quem procura no log uma ação barrada.",
+              "unitIds": [
+                "m1-observado",
+                "m1-esperado"
+              ]
+            },
+            {
+              "id": "c-m2",
+              "title": "M-2 · Menor — regra da posse repetida na composição",
+              "mainUnitId": "m2-observado",
+              "expected": "Uma só regra em `application/services/machines`, com forma de conferir sem registrar recusa, usada por esta leitura e pela de M-1; V-03a continua passando.",
+              "observed": "`createExecutionReviewReadAuthorization`, em `infra`, compara `machine.hostId` e lança `work_on_other_machine`.",
+              "impact": "Cria uma segunda versão da regra: se a trava mudar, a leitura pode divergir.",
+              "unitIds": [
+                "m2-observado",
+                "m2-esperado"
+              ]
+            },
+            {
+              "id": "c-m3",
+              "title": "M-3 · Menor — a mesma recusa tem dois textos",
+              "mainUnitId": "m3-observado",
+              "expected": "O anexo usa a mensagem do catálogo, e o caso de I-1 espera esse texto.",
+              "observed": "Anexo: \"Este trabalho está em andamento em casa.\" Catálogo: \"Este trabalho está em casa. Traga-o para esta máquina antes de agir.\"",
+              "impact": "No anexo, a mensagem não diz o que fazer, e \"em andamento\" sugere algo rodando.",
+              "unitIds": [
+                "m3-observado",
+                "m3-esperado"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s-evidencia",
+      "title": "O que sustenta a severidade",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m-evid",
+          "questionId": "q-evidencia",
+          "title": "Evidência por achado",
+          "unitIds": [
+            "i1-observado",
+            "verif-remocao",
+            "m1-observado",
+            "m2-observado",
+            "m3-observado",
+            "conformidade-parcial",
+            "regras-parciais"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "table",
+          "columns": [
+            "Achado",
+            "Severidade",
+            "Evidência",
+            "Afeta"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "I-1",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Importante",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "\"5 detectadas por 7 testes que falham; a trava do anexo não é detectada\"",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "REQ-004, US-01, regra \"Testes provam o efeito\"",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "i1-observado",
+                "verif-remocao",
+                "conformidade-parcial",
+                "regras-parciais"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "M-1",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Menor",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "\"abrir o trabalho em outra máquina grava uma recusa que ninguém tentou.\"",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "§19 logs",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "m1-observado",
+                "conformidade-parcial"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "M-2",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Menor",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "\"existe só para evitar o log na leitura, mas cria uma segunda versão da regra. Se a trava mudar, a leitura pode divergir.\"",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Camadas de backend",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "m2-observado",
+                "regras-parciais"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "M-3",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Menor",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "\"Este trabalho está em andamento em casa.\" × \"Este trabalho está em casa. Traga-o para esta máquina antes de agir.\"",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Consistência do contrato de erro (seção 15)",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "m3-observado"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m-sim",
+          "questionId": "q-trava",
+          "title": "O teste percebe a falta da trava?",
+          "unitIds": [
+            "i1-observado",
+            "i1-esperado",
+            "verif-remocao",
+            "prova-defeito"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "simulation",
+          "mapId": null,
+          "match": "first",
+          "conditions": [
+            {
+              "id": "teste",
+              "label": "Como o teste do anexo envia",
+              "multiple": false,
+              "options": [
+                {
+                  "id": "fingido",
+                  "label": "Envio fingido (atual)"
+                },
+                {
+                  "id": "real",
+                  "label": "Serviço real (correção esperada)"
+                }
+              ]
+            },
+            {
+              "id": "trava",
+              "label": "Autorização na composição",
+              "multiple": false,
+              "options": [
+                {
+                  "id": "com",
+                  "label": "createMachineBoundAuthorization (com trava)"
+                },
+                {
+                  "id": "sem",
+                  "label": "createWorkAuthorization (sem trava)"
+                }
+              ]
+            }
+          ],
+          "rules": [
+            {
+              "id": "r1",
+              "when": [
+                {
+                  "conditionId": "teste",
+                  "optionId": "fingido"
+                },
+                {
+                  "conditionId": "trava",
+                  "optionId": "com"
+                }
+              ],
+              "outcome": {
+                "title": "Passa, mas não prova a recusa",
+                "detail": "Observado: o erro pronto é traduzido para 412. O serviço nunca roda, então \"nenhum anexo gravado\" é sempre verdade.",
+                "highlights": [],
+                "unitIds": [
+                  "i1-observado"
+                ]
+              },
+              "unitIds": [
+                "i1-observado"
+              ]
+            },
+            {
+              "id": "r2",
+              "when": [
+                {
+                  "conditionId": "teste",
+                  "optionId": "fingido"
+                },
+                {
+                  "conditionId": "trava",
+                  "optionId": "sem"
+                }
+              ],
+              "outcome": {
+                "title": "Continua passando: defeito não detectado",
+                "detail": "Observado na cópia do projeto: sem a trava, os testes de anexo, de ações da sessão e de ciclos continuaram passando.",
+                "highlights": [],
+                "unitIds": [
+                  "i1-observado",
+                  "verif-remocao"
+                ]
+              },
+              "unitIds": [
+                "i1-observado",
+                "verif-remocao"
+              ]
+            },
+            {
+              "id": "r3",
+              "when": [
+                {
+                  "conditionId": "teste",
+                  "optionId": "real"
+                },
+                {
+                  "conditionId": "trava",
+                  "optionId": "com"
+                }
+              ],
+              "outcome": {
+                "title": "Cenário esperado (ainda não executado): passa",
+                "detail": "Com `hostId` de `notebook` e posse para `casa`, a rota deve responder 412, com motivo e nome, sem anexo no banco.",
+                "highlights": [],
+                "unitIds": [
+                  "i1-esperado"
+                ]
+              },
+              "unitIds": [
+                "i1-esperado"
+              ]
+            },
+            {
+              "id": "r4",
+              "when": [
+                {
+                  "conditionId": "teste",
+                  "optionId": "real"
+                },
+                {
+                  "conditionId": "trava",
+                  "optionId": "sem"
+                }
+              ],
+              "outcome": {
+                "title": "Cenário esperado (ainda não executado): deve falhar",
+                "detail": "O próprio caso é o teste de regressão. No lote 1, é preciso trocar temporariamente a autorização, mostrar a falha e desfazer.",
+                "highlights": [],
+                "unitIds": [
+                  "i1-esperado",
+                  "prova-defeito"
+                ]
+              },
+              "unitIds": [
+                "i1-esperado",
+                "prova-defeito"
+              ]
+            }
+          ],
+          "fallback": null
+        }
+      ]
+    },
+    {
+      "id": "s-estado",
+      "title": "Contexto da reprovação e próximos passos",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m-estado",
+          "questionId": "q-estado",
+          "title": "O que passou e o que ficou de fora",
+          "unitIds": [
+            "veredito",
+            "correcoes-001",
+            "verif-testes",
+            "preexistente"
+          ],
+          "emphasis": "compact",
+          "depth": "detail",
+          "type": "text",
+          "body": "O comportamento está certo nos 12 achados da review-001 e nenhum requisito está ausente. Na tabela de correções, a exceção é o anexo: código corrigido, teste parcial.\n\nTypecheck, lint (0 erros, 1 aviso em arquivo não alterado), integração, unidade e e2e selecionados passaram. `work-transfer.spec.ts` estourou 30 s na 1ª vez, com outras suítes simultâneas; sem essa carga, 3 de 3 passaram. A suíte completa e o e2e completo não rodaram: ficam para a Regressão.\n\nFalha preexistente: `session-conversation.spec.ts` com 4 testes em paralelo estoura 30 s, como registrado na review-001 (não repetido em paralelo). A recomendação é integrar a `main`, que corrige a causa em `c069e63`, antes da Regressão."
+        },
+        {
+          "id": "m-passos",
+          "questionId": "q-passos",
+          "title": "Da correção à Regressão",
+          "unitIds": [
+            "lotes",
+            "restricoes",
+            "prova-defeito",
+            "manual",
+            "premissas",
+            "preexistente"
+          ],
+          "emphasis": "standard",
+          "depth": "detail",
+          "type": "journey",
+          "variant": "process",
+          "steps": [
+            {
+              "id": "l1",
+              "label": "Lote 1: M-3 e depois I-1 (test, medium)",
+              "detail": "Usar o texto do catálogo, trocar o envio fingido pelo serviço real e provar que o caso detecta o defeito. Não alterar nada fora do listado; arquivos ≤ 100 linhas, sem comentários, sem `TEST_DATABASE_URL`, sem suíte completa.",
+              "sense": "behavior",
+              "inputs": [
+                "I-1",
+                "M-3"
+              ],
+              "outputs": [
+                "Trava do anexo provada por teste"
+              ],
+              "unitIds": [
+                "lotes",
+                "restricoes",
+                "prova-defeito"
+              ]
+            },
+            {
+              "id": "l2",
+              "label": "Lote 2: M-2 e depois M-1 (backend, low)",
+              "detail": "Uma só regra de posse, com conferência sem registro. Não alterar nada fora do listado; arquivos ≤ 100 linhas, funções ≤ 30, sem comentários; nenhuma ação bloqueada perde a trava nem o registro.",
+              "sense": "behavior",
+              "inputs": [
+                "M-1",
+                "M-2"
+              ],
+              "outputs": [
+                "Leitura sem `refused`"
+              ],
+              "unitIds": [
+                "lotes",
+                "restricoes"
+              ]
+            },
+            {
+              "id": "manual",
+              "label": "Com você: verificação em duas máquinas",
+              "detail": "Depois das correções: duas máquinas físicas no mesmo banco, credencial real do GitHub; trazer um trabalho com commits enviados; desligar a rede da dona com um agente rodando, forçar a troca após 2 minutos e conferir que o agente antigo para quando a rede volta.",
+              "sense": "attention",
+              "inputs": [
+                "Os dois lotes concluídos"
+              ],
+              "outputs": [
+                "Comportamento conferido em máquinas reais"
+              ],
+              "unitIds": [
+                "manual"
+              ]
+            }
+          ],
+          "edges": [
+            {
+              "from": "l1",
+              "to": "manual",
+              "label": "depois das correções"
+            },
+            {
+              "from": "l2",
+              "to": "manual",
+              "label": "depois das correções"
+            }
+          ],
+          "scenarios": []
+        }
+      ]
+    }
+  ]
+}

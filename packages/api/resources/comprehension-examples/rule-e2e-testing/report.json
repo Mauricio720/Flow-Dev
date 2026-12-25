@@ -1,0 +1,156 @@
+{
+  "requiredUnits": 17,
+  "discardedUnits": 0,
+  "missingRoles": [
+    "exceptions",
+    "comparison"
+  ],
+  "uncovered": [],
+  "unread": [],
+  "locations": {
+    "u1": [
+      {
+        "path": "e2e-testing.md",
+        "start": 40,
+        "end": 152
+      }
+    ],
+    "u2": [
+      {
+        "path": "e2e-testing.md",
+        "start": 154,
+        "end": 231
+      }
+    ],
+    "u3": [
+      {
+        "path": "e2e-testing.md",
+        "start": 233,
+        "end": 290
+      }
+    ],
+    "u4": [
+      {
+        "path": "e2e-testing.md",
+        "start": 344,
+        "end": 401
+      }
+    ],
+    "u5": [
+      {
+        "path": "e2e-testing.md",
+        "start": 403,
+        "end": 615
+      }
+    ],
+    "u6": [
+      {
+        "path": "e2e-testing.md",
+        "start": 617,
+        "end": 663
+      }
+    ],
+    "u7": [
+      {
+        "path": "e2e-testing.md",
+        "start": 665,
+        "end": 803
+      }
+    ],
+    "u8": [
+      {
+        "path": "e2e-testing.md",
+        "start": 843,
+        "end": 891
+      }
+    ],
+    "u9": [
+      {
+        "path": "e2e-testing.md",
+        "start": 893,
+        "end": 1037
+      }
+    ],
+    "u10": [
+      {
+        "path": "e2e-testing.md",
+        "start": 1039,
+        "end": 1088
+      }
+    ],
+    "u11": [
+      {
+        "path": "e2e-testing.md",
+        "start": 1090,
+        "end": 1150
+      }
+    ],
+    "u12": [
+      {
+        "path": "e2e-testing.md",
+        "start": 1185,
+        "end": 1371
+      }
+    ],
+    "u13": [
+      {
+        "path": "e2e-testing.md",
+        "start": 1373,
+        "end": 1420
+      }
+    ],
+    "u14": [
+      {
+        "path": "e2e-testing.md",
+        "start": 1422,
+        "end": 1496
+      },
+      {
+        "path": "e2e-testing.md",
+        "start": 1509,
+        "end": 1551
+      }
+    ],
+    "u15": [
+      {
+        "path": "e2e-testing.md",
+        "start": 1553,
+        "end": 1598
+      }
+    ],
+    "u16": [
+      {
+        "path": "e2e-testing.md",
+        "start": 1639,
+        "end": 1783
+      }
+    ],
+    "u17": [
+      {
+        "path": "e2e-testing.md",
+        "start": 1801,
+        "end": 1960
+      }
+    ]
+  },
+  "uncoveredRules": [
+    {
+      "path": "e2e-testing.md",
+      "start": 810,
+      "end": 842
+    },
+    {
+      "path": "e2e-testing.md",
+      "start": 1157,
+      "end": 1184
+    },
+    {
+      "path": "e2e-testing.md",
+      "start": 1605,
+      "end": 1638
+    }
+  ],
+  "doubtfulForce": [],
+  "discardedModules": [],
+  "unansweredQuestions": []
+}

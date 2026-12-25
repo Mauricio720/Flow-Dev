@@ -1,0 +1,281 @@
+{
+  "requiredUnits": 29,
+  "discardedUnits": 0,
+  "missingRoles": [],
+  "uncovered": [],
+  "unread": [],
+  "locations": {
+    "u-scope": [
+      {
+        "path": "code-standards.md",
+        "start": 20,
+        "end": 82
+      }
+    ],
+    "u-comments-ban": [
+      {
+        "path": "code-standards.md",
+        "start": 97,
+        "end": 129
+      }
+    ],
+    "u-clear-names": [
+      {
+        "path": "code-standards.md",
+        "start": 130,
+        "end": 185
+      }
+    ],
+    "u-comments-exc": [
+      {
+        "path": "code-standards.md",
+        "start": 187,
+        "end": 345
+      }
+    ],
+    "u-comments-cmp": [
+      {
+        "path": "code-standards.md",
+        "start": 359,
+        "end": 448
+      },
+      {
+        "path": "code-standards.md",
+        "start": 454,
+        "end": 523
+      }
+    ],
+    "u-comments-acc": [
+      {
+        "path": "code-standards.md",
+        "start": 597,
+        "end": 730
+      }
+    ],
+    "u-file-ban": [
+      {
+        "path": "code-standards.md",
+        "start": 750,
+        "end": 811
+      }
+    ],
+    "u-file-split": [
+      {
+        "path": "code-standards.md",
+        "start": 813,
+        "end": 891
+      }
+    ],
+    "u-file-cmp": [
+      {
+        "path": "code-standards.md",
+        "start": 905,
+        "end": 939
+      },
+      {
+        "path": "code-standards.md",
+        "start": 1192,
+        "end": 1270
+      },
+      {
+        "path": "code-standards.md",
+        "start": 1282,
+        "end": 1380
+      }
+    ],
+    "u-func-max": [
+      {
+        "path": "code-standards.md",
+        "start": 1415,
+        "end": 1464
+      }
+    ],
+    "u-func-split": [
+      {
+        "path": "code-standards.md",
+        "start": 1466,
+        "end": 1581
+      }
+    ],
+    "u-func-cmp": [
+      {
+        "path": "code-standards.md",
+        "start": 1651,
+        "end": 1801
+      },
+      {
+        "path": "code-standards.md",
+        "start": 2076,
+        "end": 2212
+      }
+    ],
+    "u-cond-ban": [
+      {
+        "path": "code-standards.md",
+        "start": 2383,
+        "end": 2431
+      }
+    ],
+    "u-cond-guard": [
+      {
+        "path": "code-standards.md",
+        "start": 2433,
+        "end": 2516
+      }
+    ],
+    "u-cond-cmp": [
+      {
+        "path": "code-standards.md",
+        "start": 2567,
+        "end": 2671
+      },
+      {
+        "path": "code-standards.md",
+        "start": 2760,
+        "end": 2879
+      }
+    ],
+    "u-param-avoid": [
+      {
+        "path": "code-standards.md",
+        "start": 2902,
+        "end": 2962
+      }
+    ],
+    "u-param-object": [
+      {
+        "path": "code-standards.md",
+        "start": 2964,
+        "end": 3023
+      }
+    ],
+    "u-param-cmp": [
+      {
+        "path": "code-standards.md",
+        "start": 3037,
+        "end": 3114
+      },
+      {
+        "path": "code-standards.md",
+        "start": 3281,
+        "end": 3358
+      }
+    ],
+    "u-blank-avoid": [
+      {
+        "path": "code-standards.md",
+        "start": 3380,
+        "end": 3427
+      }
+    ],
+    "u-blank-allowed": [
+      {
+        "path": "code-standards.md",
+        "start": 3429,
+        "end": 3506
+      }
+    ],
+    "u-blank-cmp": [
+      {
+        "path": "code-standards.md",
+        "start": 3563,
+        "end": 3676
+      },
+      {
+        "path": "code-standards.md",
+        "start": 3563,
+        "end": 3676
+      },
+      {
+        "path": "code-standards.md",
+        "start": 3859,
+        "end": 3869
+      }
+    ],
+    "u-magic": [
+      {
+        "path": "code-standards.md",
+        "start": 4098,
+        "end": 4186
+      }
+    ],
+    "u-magic-num-cmp": [
+      {
+        "path": "code-standards.md",
+        "start": 4256,
+        "end": 4281
+      },
+      {
+        "path": "code-standards.md",
+        "start": 4302,
+        "end": 4336
+      }
+    ],
+    "u-magic-str-cmp": [
+      {
+        "path": "code-standards.md",
+        "start": 4457,
+        "end": 4487
+      },
+      {
+        "path": "code-standards.md",
+        "start": 4534,
+        "end": 4567
+      }
+    ],
+    "u-var": [
+      {
+        "path": "code-standards.md",
+        "start": 4669,
+        "end": 4725
+      },
+      {
+        "path": "code-standards.md",
+        "start": 4727,
+        "end": 4808
+      }
+    ],
+    "u-var-cmp": [
+      {
+        "path": "code-standards.md",
+        "start": 4861,
+        "end": 4956
+      },
+      {
+        "path": "code-standards.md",
+        "start": 5088,
+        "end": 5207
+      }
+    ],
+    "u-secret-ban": [
+      {
+        "path": "code-standards.md",
+        "start": 5234,
+        "end": 5323
+      }
+    ],
+    "u-secret-env": [
+      {
+        "path": "code-standards.md",
+        "start": 5325,
+        "end": 5394
+      }
+    ],
+    "u-secret-cmp": [
+      {
+        "path": "code-standards.md",
+        "start": 5452,
+        "end": 5479
+      },
+      {
+        "path": "code-standards.md",
+        "start": 5546,
+        "end": 5582
+      }
+    ]
+  },
+  "uncoveredRules": [],
+  "doubtfulForce": [],
+  "discardedModules": [],
+  "unansweredQuestions": []
+}

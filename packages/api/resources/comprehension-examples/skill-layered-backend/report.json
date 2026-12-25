@@ -1,0 +1,330 @@
+{
+  "requiredUnits": 24,
+  "discardedUnits": 0,
+  "missingRoles": [],
+  "uncovered": [
+    {
+      "path": "SKILL.md",
+      "heading": "(arquivo)",
+      "start": 0,
+      "end": 4
+    },
+    {
+      "path": "references/layer-examples.md",
+      "heading": "Input schema: `schemas/orders.ts`",
+      "start": 326,
+      "end": 670
+    },
+    {
+      "path": "references/layer-examples.md",
+      "heading": "Entrypoint (tRPC): `routers/orders.ts`",
+      "start": 670,
+      "end": 1369
+    },
+    {
+      "path": "references/layer-examples.md",
+      "heading": "DAO contract: `application/database/dao/orderDao.ts`",
+      "start": 2161,
+      "end": 2500
+    },
+    {
+      "path": "references/layer-examples.md",
+      "heading": "DAO implementation: `infra/database/dao/orders/drizzleOrderDao.ts`",
+      "start": 2500,
+      "end": 3351
+    }
+  ],
+  "unread": [
+    {
+      "path": "AGENTS.md",
+      "reason": "outside_skill"
+    },
+    {
+      "path": "CLAUDE.md",
+      "reason": "outside_skill"
+    },
+    {
+      "path": ".agents/skills/layered-backend/references/schemas/orders.ts",
+      "reason": "second_level"
+    },
+    {
+      "path": ".agents/skills/layered-backend/references/routers/orders.ts",
+      "reason": "second_level"
+    },
+    {
+      "path": ".agents/skills/layered-backend/references/app/api/orders/[orderId]/cancel/route.ts",
+      "reason": "second_level"
+    },
+    {
+      "path": ".agents/skills/layered-backend/references/application/database/dao/orderDao.ts",
+      "reason": "second_level"
+    },
+    {
+      "path": ".agents/skills/layered-backend/references/infra/database/dao/orders/drizzleOrderDao.ts",
+      "reason": "second_level"
+    },
+    {
+      "path": ".agents/skills/layered-backend/references/application/services/orders/orderLifecycleService.ts",
+      "reason": "second_level"
+    },
+    {
+      "path": ".agents/skills/layered-backend/references/controllers/ordersController.ts",
+      "reason": "second_level"
+    }
+  ],
+  "locations": {
+    "u1": [
+      {
+        "path": "SKILL.md",
+        "start": 926,
+        "end": 1060
+      },
+      {
+        "path": "SKILL.md",
+        "start": 1077,
+        "end": 1186
+      }
+    ],
+    "u2": [
+      {
+        "path": "SKILL.md",
+        "start": 439,
+        "end": 682
+      }
+    ],
+    "u3": [
+      {
+        "path": "SKILL.md",
+        "start": 683,
+        "end": 784
+      }
+    ],
+    "u4": [
+      {
+        "path": "SKILL.md",
+        "start": 1282,
+        "end": 1401
+      }
+    ],
+    "u5": [
+      {
+        "path": "SKILL.md",
+        "start": 1405,
+        "end": 1541
+      },
+      {
+        "path": "SKILL.md",
+        "start": 1739,
+        "end": 1794
+      },
+      {
+        "path": "SKILL.md",
+        "start": 1798,
+        "end": 1878
+      }
+    ],
+    "u6": [
+      {
+        "path": "SKILL.md",
+        "start": 1973,
+        "end": 2022
+      },
+      {
+        "path": "SKILL.md",
+        "start": 2234,
+        "end": 2320
+      }
+    ],
+    "u7": [
+      {
+        "path": "SKILL.md",
+        "start": 2454,
+        "end": 2606
+      }
+    ],
+    "u8": [
+      {
+        "path": "SKILL.md",
+        "start": 2826,
+        "end": 2880
+      }
+    ],
+    "u9": [
+      {
+        "path": "SKILL.md",
+        "start": 3072,
+        "end": 3144
+      }
+    ],
+    "u10": [
+      {
+        "path": "SKILL.md",
+        "start": 3265,
+        "end": 3306
+      },
+      {
+        "path": "SKILL.md",
+        "start": 3365,
+        "end": 3466
+      },
+      {
+        "path": "SKILL.md",
+        "start": 3635,
+        "end": 3662
+      }
+    ],
+    "u11": [
+      {
+        "path": "SKILL.md",
+        "start": 3686,
+        "end": 3898
+      }
+    ],
+    "u12": [
+      {
+        "path": "SKILL.md",
+        "start": 3899,
+        "end": 4034
+      }
+    ],
+    "u13": [
+      {
+        "path": "SKILL.md",
+        "start": 4173,
+        "end": 4321
+      },
+      {
+        "path": "SKILL.md",
+        "start": 4495,
+        "end": 4565
+      }
+    ],
+    "u14": [
+      {
+        "path": "SKILL.md",
+        "start": 4680,
+        "end": 4871
+      },
+      {
+        "path": "SKILL.md",
+        "start": 5056,
+        "end": 5106
+      }
+    ],
+    "u15": [
+      {
+        "path": "SKILL.md",
+        "start": 5109,
+        "end": 5223
+      }
+    ],
+    "u16": [
+      {
+        "path": "SKILL.md",
+        "start": 5307,
+        "end": 5463
+      }
+    ],
+    "u17": [
+      {
+        "path": "SKILL.md",
+        "start": 5521,
+        "end": 5592
+      },
+      {
+        "path": "SKILL.md",
+        "start": 5834,
+        "end": 5905
+      }
+    ],
+    "u18": [
+      {
+        "path": "SKILL.md",
+        "start": 6013,
+        "end": 6168
+      }
+    ],
+    "u19": [
+      {
+        "path": "SKILL.md",
+        "start": 6171,
+        "end": 6324
+      },
+      {
+        "path": "SKILL.md",
+        "start": 6327,
+        "end": 6446
+      }
+    ],
+    "u20": [
+      {
+        "path": "SKILL.md",
+        "start": 6512,
+        "end": 6658
+      },
+      {
+        "path": "SKILL.md",
+        "start": 6799,
+        "end": 6907
+      }
+    ],
+    "u21": [
+      {
+        "path": "SKILL.md",
+        "start": 6991,
+        "end": 7084
+      },
+      {
+        "path": "SKILL.md",
+        "start": 7235,
+        "end": 7328
+      }
+    ],
+    "u22": [
+      {
+        "path": "SKILL.md",
+        "start": 7332,
+        "end": 7477
+      }
+    ],
+    "u23": [
+      {
+        "path": "references/layer-examples.md",
+        "start": 7069,
+        "end": 7154
+      },
+      {
+        "path": "references/layer-examples.md",
+        "start": 3694,
+        "end": 3740
+      },
+      {
+        "path": "references/layer-examples.md",
+        "start": 230,
+        "end": 324
+      }
+    ],
+    "u24": [
+      {
+        "path": "references/layer-examples.md",
+        "start": 1983,
+        "end": 2159
+      }
+    ]
+  },
+  "uncoveredRules": [
+    {
+      "path": "SKILL.md",
+      "start": 2326,
+      "end": 2373
+    },
+    {
+      "path": "references/layer-examples.md",
+      "start": 7374,
+      "end": 7460
+    }
+  ],
+  "doubtfulForce": [],
+  "discardedModules": [],
+  "unansweredQuestions": []
+}

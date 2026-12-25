@@ -1,0 +1,285 @@
+{
+  "requiredUnits": 22,
+  "discardedUnits": 0,
+  "missingRoles": [],
+  "uncovered": [
+    {
+      "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+      "heading": "(arquivo)",
+      "start": 0,
+      "end": 4
+    },
+    {
+      "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+      "heading": "Revisão de conformidade 002: Um trabalho por máquina, com troca explícita",
+      "start": 150,
+      "end": 705
+    }
+  ],
+  "unread": [],
+  "locations": {
+    "veredito": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 705,
+        "end": 727
+      },
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 729,
+        "end": 917
+      }
+    ],
+    "contagem": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 1020,
+        "end": 1109
+      }
+    ],
+    "correcoes-001": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 1722,
+        "end": 1883
+      },
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 1884,
+        "end": 2015
+      },
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 2136,
+        "end": 2260
+      }
+    ],
+    "verif-testes": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 2844,
+        "end": 2922
+      },
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 3166,
+        "end": 3284
+      },
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 3782,
+        "end": 3852
+      }
+    ],
+    "verif-remocao": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 3634,
+        "end": 3780
+      }
+    ],
+    "conformidade-parcial": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 4057,
+        "end": 4133
+      },
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 4663,
+        "end": 4699
+      },
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 4947,
+        "end": 5002
+      }
+    ],
+    "regras-parciais": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 5288,
+        "end": 5381
+      },
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 5427,
+        "end": 5485
+      }
+    ],
+    "i1-observado": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 5554,
+        "end": 5622
+      },
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 5954,
+        "end": 6139
+      },
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 5639,
+        "end": 5696
+      }
+    ],
+    "i1-esperado": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 6271,
+        "end": 6513
+      },
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 6516,
+        "end": 6668
+      }
+    ],
+    "m1-observado": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 6936,
+        "end": 7005
+      },
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 7306,
+        "end": 7376
+      },
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 7022,
+        "end": 7105
+      }
+    ],
+    "m1-esperado": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 7431,
+        "end": 7563
+      }
+    ],
+    "m2-observado": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 7931,
+        "end": 8009
+      },
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 8331,
+        "end": 8451
+      }
+    ],
+    "m2-esperado": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 8454,
+        "end": 8611
+      },
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 8614,
+        "end": 8714
+      }
+    ],
+    "m3-observado": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 8950,
+        "end": 8998
+      },
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 9015,
+        "end": 9125
+      },
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 9130,
+        "end": 9277
+      }
+    ],
+    "m3-esperado": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 9480,
+        "end": 9538
+      },
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 9541,
+        "end": 9606
+      }
+    ],
+    "manual": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 9736,
+        "end": 10033
+      }
+    ],
+    "premissas": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 10052,
+        "end": 10261
+      }
+    ],
+    "preexistente": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 10433,
+        "end": 10532
+      }
+    ],
+    "divergencias": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 10692,
+        "end": 10828
+      },
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 10831,
+        "end": 10963
+      }
+    ],
+    "lotes": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 11078,
+        "end": 11171
+      },
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 11173,
+        "end": 11229
+      }
+    ],
+    "restricoes": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 12539,
+        "end": 12685
+      },
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 13957,
+        "end": 14075
+      }
+    ],
+    "prova-defeito": [
+      {
+        "path": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+        "start": 12344,
+        "end": 12534
+      }
+    ]
+  },
+  "uncoveredRules": [],
+  "doubtfulForce": [],
+  "discardedModules": [],
+  "unansweredQuestions": []
+}

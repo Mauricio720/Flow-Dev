@@ -1,0 +1,1705 @@
+{
+  "version": 2,
+  "units": [
+    {
+      "id": "obj",
+      "role": "goal",
+      "statement": "Objetivo: \"Contas de IA\" e \"Contas deste trabalho\" mostram os limites das assinaturas (lidos a cada 2 min pelos CLIs), e o diálogo de cada sessão mostra os tokens gastos.",
+      "kind": "objective",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "\"Contas de IA\" e \"Contas deste trabalho\" mostram os limites das assinaturas (lidos a cada 2 min pelos CLIs), e o diálogo de cada sessão mostra os tokens gastos."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "total",
+      "role": "steps",
+      "statement": "O plano tem 6 tarefas e 18 mini-tarefas, ligado à spec.md, datado de 2026-12-16.",
+      "kind": "reference",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "> **Spec:** [spec.md](spec.md) · **Data:** 2026-12-16 · **Total:** 6 tarefas, 18 mini-tarefas"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "sem-aprovacao",
+      "role": null,
+      "statement": "O plano foi gerado sem aprovação prévia, a pedido do usuário; a revisão destes arquivos substitui essa aprovação.",
+      "kind": "reference",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "Gerado sem aprovação prévia do plano, a pedido do usuário (\"salve os arquivos e pare para minha revisão\"). A revisão destes arquivos substitui essa aprovação."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "t01",
+      "role": "steps",
+      "statement": "Tarefa 01 (task_01.md): Dados de limites e tokens (migration 0069); backend, complexidade medium, sem dependências, 2/2 mini-tarefas, completed.",
+      "kind": "task",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| [01 — Dados de limites e tokens (migration 0069)](task_01.md) | backend | medium | — | 2/2 | completed |"
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "t02",
+      "role": "steps",
+      "statement": "Tarefa 02 (task_02.md): Leitura dos limites no serviço de sessões; backend, high, depende de 01, 4/4, completed.",
+      "kind": "task",
+      "force": null,
+      "conditions": [
+        "Depende da tarefa 01"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| [02 — Leitura dos limites no serviço de sessões](task_02.md) | backend | high | 01 | 4/4 | completed |"
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "t03",
+      "role": "steps",
+      "statement": "Tarefa 03 (task_03.md): API de limites com visibilidade; backend, high, depende de 01, 2/2, completed.",
+      "kind": "task",
+      "force": null,
+      "conditions": [
+        "Depende da tarefa 01"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| [03 — API de limites com visibilidade](task_03.md) | backend | high | 01 | 2/2 | completed |"
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "t04",
+      "role": "steps",
+      "statement": "Tarefa 04 (task_04.md): Tokens por sessão no runtime e no worker; backend, high, depende de 01, 4/4, completed.",
+      "kind": "task",
+      "force": null,
+      "conditions": [
+        "Depende da tarefa 01"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| [04 — Tokens por sessão no runtime e no worker](task_04.md) | backend | high | 01 | 4/4 | completed |"
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "t05",
+      "role": "steps",
+      "statement": "Tarefa 05 (task_05.md): Telas de limites; frontend, medium, depende de 03, 4/4, completed.",
+      "kind": "task",
+      "force": null,
+      "conditions": [
+        "Depende da tarefa 03"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| [05 — Telas de limites](task_05.md) | frontend | medium | 03 | 4/4 | completed |"
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "t06",
+      "role": "steps",
+      "statement": "Tarefa 06 (task_06.md): Tokens no diálogo da sessão; frontend, medium, depende de 04, 2/2, completed.",
+      "kind": "task",
+      "force": null,
+      "conditions": [
+        "Depende da tarefa 04"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| [06 — Tokens no diálogo da sessão](task_06.md) | frontend | medium | 04 | 2/2 | completed |"
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "ondas",
+      "role": "dependencies",
+      "statement": "Ondas: primeiro 01; depois 02, 03 e 04 em paralelo; por fim 05 (depois de 03) e 06 (depois de 04) em paralelo.",
+      "kind": "relationship",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "**Ondas:** 1) 01 · 2) 02, 03 e 04 em paralelo · 3) 05 (depois de 03) e 06 (depois de 04) em paralelo."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "pastas",
+      "role": "dependencies",
+      "statement": "02 e 04 mexem em pastas diferentes (usage-limits/ × infra/terminal/ e sessionHandlers); só a 02 altera infra/sessionWorkerParts.ts.",
+      "kind": "relationship",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "02 e 04 mexem em pastas diferentes (`usage-limits/` × `infra/terminal/` e `sessionHandlers`); só 02 altera `infra/sessionWorkerParts.ts`."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "status-cmd",
+      "role": "evidence",
+      "statement": "Progresso e próxima mini-tarefa liberada podem ser vistos a qualquer momento com o comando tasks_status.py.",
+      "kind": "reference",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "`python3 -I .claude/skills/spec-to-tasks/scripts/tasks_status.py docs/specs/consumo-de-tokens`"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "escolha",
+      "role": "steps",
+      "statement": "Escolher a próxima tarefa liberada: pending, com todas as dependências completed.",
+      "kind": "workflow",
+      "force": "obligation",
+      "conditions": [
+        "status pending",
+        "todas as tarefas de que depende estão completed"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "**Escolha** a próxima tarefa liberada: `pending`, e todas as de que ela depende estão `completed`."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "implementa",
+      "role": "steps",
+      "statement": "Implementar numa sessão nova (uma mini-tarefa ou a tarefa inteira); o implementador muda o status para in_progress, marca [x] só depois de rodar o \"Pronto quando\" e anota comandos e resultado no \"Registro de execução\".",
+      "kind": "workflow",
+      "force": "obligation",
+      "conditions": [
+        "marcar [x] só depois de rodar o \"Pronto quando\" da mini-tarefa"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "marca `[x]` em cada mini-tarefa só depois de rodar o \"Pronto quando\" dela;"
+        },
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "anota no \"Registro de execução\" os comandos e o resultado."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "fecha",
+      "role": "goal",
+      "statement": "Uma tarefa passa a completed quando todas as mini-tarefas estão marcadas e os critérios de sucesso foram comprovados por comando.",
+      "kind": "criterion",
+      "force": "obligation",
+      "conditions": [
+        "todas as mini-tarefas marcadas",
+        "critérios de sucesso comprovados por comando"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "ela passa a `completed` quando todas as mini-tarefas estão marcadas e os critérios de sucesso foram comprovados por comando."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "revisao",
+      "role": "evidence",
+      "statement": "Revisão final, uma vez, depois de todas as tarefas, com spec-conformance; o veredito vai para reviews/ e para a seção \"Revisão final\".",
+      "kind": "workflow",
+      "force": "obligation",
+      "conditions": [
+        "depois de todas as tarefas"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "**Revisão final, uma vez, depois de todas as tarefas:** \"revise a feature contra a spec\" com **spec-conformance**."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "reprovado",
+      "role": "steps",
+      "statement": "Se reprovado, o prompt de correção do relatório vira uma rodada de correções, seguida de nova revisão final.",
+      "kind": "decision",
+      "force": "obligation",
+      "conditions": [
+        "veredito REPROVADO"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "**Se REPROVADO:** o prompt de correção do relatório vira uma rodada de correções; depois, nova revisão final."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "rev001",
+      "role": "evidence",
+      "statement": "review-001 (2026-12-16): APROVADO COM RESSALVAS, 3 menores (reviews/review-001.md).",
+      "kind": "result",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "2026-12-16 · review-001 · APROVADO COM RESSALVAS (3 menores) · low · 2 lotes · reviews/review-001.md"
+        }
+      ],
+      "severity": "low",
+      "state": "passed"
+    },
+    {
+      "id": "rev002",
+      "role": "evidence",
+      "statement": "review-002 (2026-12-16): APROVADO, 0 lotes (reviews/review-002.md).",
+      "kind": "result",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "2026-12-16 · review-002 · APROVADO · low · 0 lotes · reviews/review-002.md"
+        }
+      ],
+      "severity": "low",
+      "state": "passed"
+    },
+    {
+      "id": "code-std",
+      "role": null,
+      "statement": "Seguir .agents/rules/code-standards.md: sem comentários, .ts ≤ 100 linhas, funções ≤ 30 linhas, ≤ 3 parâmetros, sem linhas em branco dentro de funções, constantes para números e textos mágicos.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "Seguir `.agents/rules/code-standards.md`: sem comentários, `.ts` ≤ 100 linhas, funções ≤ 30 linhas, ≤ 3 parâmetros, sem linhas em branco dentro de funções, constantes para números e textos mágicos."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "skills",
+      "role": null,
+      "statement": "Skills: layered-backend (01–04), trpc-nextjs (03), nextjs-folder-structure (05, 06), e2e-environment (05.4, 06.2), software-testing (todas).",
+      "kind": "requirement",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "Skills: `layered-backend` (tarefas 01–04), `trpc-nextjs` (03), `nextjs-folder-structure` (05, 06), `e2e-environment` (05.4, 06.2), `software-testing` (todas)."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "textos",
+      "role": null,
+      "statement": "Textos de tela em pt-BR, exatamente como na spec; a janela de 5 h nunca se chama \"sessão\" (RN-01).",
+      "kind": "rule",
+      "force": "prohibition",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "Textos de tela em pt-BR, exatamente como na spec. A janela de 5 h nunca se chama \"sessão\" (RN-01)."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "privacidade",
+      "role": null,
+      "statement": "Nenhuma credencial lida ou guardada; nada de identidade, e-mail, accountId do provedor ou plano gravado (NFR-01).",
+      "kind": "rule",
+      "force": "prohibition",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "Nenhuma credencial lida ou guardada; nada de identidade, e-mail, `accountId` do provedor ou plano gravado (NFR-01)."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "verif",
+      "role": "evidence",
+      "statement": "Verificação proporcional: durante a tarefa, só os testes afetados e o typecheck do pacote; suíte completa do pacote uma vez no fim da tarefa.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "durante a tarefa: só testes afetados e typecheck",
+        "fim da tarefa: suíte completa uma vez"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "Verificação proporcional (AGENTS.md): durante a tarefa, só os arquivos de teste afetados e o typecheck do pacote; suíte completa do pacote uma vez no fim da tarefa."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "integ",
+      "role": "evidence",
+      "statement": "Rodar test:integration sem TEST_DATABASE_URL.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "`test:integration` sem `TEST_DATABASE_URL`."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "e2e-prep",
+      "role": "evidence",
+      "statement": "Antes do primeiro Playwright e depois da migration, rodar pnpm --dir apps/web e2e:prepare.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "antes do primeiro Playwright",
+        "depois da migration"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "Antes do primeiro Playwright e depois da migration: `pnpm --dir apps/web e2e:prepare`."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "sem-manual",
+      "role": "evidence",
+      "statement": "Sem testes manuais nas tarefas: a consulta real às contas e o peso dos processos (§22, sem prova automática) ficam para o teste manual do usuário depois de todas as tarefas.",
+      "kind": "rule",
+      "force": "restriction",
+      "conditions": [
+        "depois de todas as tarefas"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "Sem testes manuais: a consulta real às contas fica para o teste manual do usuário depois de todas as tarefas."
+        },
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "o item \"Sem prova automática\" da §22 (consulta real com as contas reais e peso dos processos) fica para o teste manual do usuário."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "q01",
+      "role": null,
+      "statement": "Q-01 (aberta, não bloqueia): usa-se \"Semana · Opus\" e \"Semana · Sonnet\"; quando model_scoped[].display_name existir, \"Semana · <display_name>\". Afeta 02.1 e 05.1.",
+      "kind": "decision",
+      "force": null,
+      "conditions": [
+        "quando model_scoped[].display_name existir, usar \"Semana · <display_name>\""
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "**Q-01 (aberta, não bloqueia):** seguimos a sugestão da spec: \"Semana · Opus\" e \"Semana · Sonnet\"; quando `model_scoped[].display_name` existir, \"Semana · <display_name>\"."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "m01",
+      "role": "steps",
+      "statement": "Mini-tarefas da 01: 01.1 migration 0069 (tabela + colunas); 01.2 guardar leitura, DAO de limites (V-04a–f), versão que não muda (V-16a).",
+      "kind": "task",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "interpretation",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| §14 / DEC-04 | migration 0069, tabela + colunas | 01 · 01.1 |"
+        },
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| V-04a–V-04f | DAO de limites | 01 · 01.2 |"
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "m02",
+      "role": "steps",
+      "statement": "Mini-tarefas da 02: 02.1 mapeadores de janelas e uso adicional, privacidade; 02.2 probes (leitura sem gastar tokens); 02.3 refresher, falha mantém números, quem é lido, logs; 02.4 ciclo de 2 min.",
+      "kind": "task",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "interpretation",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| V-01a–V-01h | mapeadores de janelas | 02 · 02.1 |"
+        },
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| V-06a–V-06e | probes | 02 · 02.2 |"
+        },
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| V-03a–V-03f, V-03g | refresher e step | 02 · 02.3 (a–f), 02.4 (g) |"
+        },
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| REQ-001 | ciclo de 2 min | 02 · 02.4 |"
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "m03",
+      "role": "steps",
+      "statement": "Mini-tarefas da 03: 03.1 serviço e router com visibilidade (contas deslogadas/removidas); 03.2 desempenho da leitura (≤ 300 ms).",
+      "kind": "task",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "interpretation",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| V-05a–V-05f | serviço e router | 03 · 03.1 |"
+        },
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| NFR-03 | leitura ≤ 300 ms | 03 · 03.2 |"
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "m04",
+      "role": "steps",
+      "statement": "Mini-tarefas da 04: 04.1 mapeadores e totais de tokens; 04.2 handler no runtime (V-09a–c); 04.3 handler + DAO de sessões, retomada não diminui; 04.4 roteiro (V-09d).",
+      "kind": "task",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "interpretation",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| V-07a–V-07e | mapeadores de tokens | 04 · 04.1 |"
+        },
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| V-09a–V-09c, V-09d | handler no runtime e roteiro | 04 · 04.2 (a–c), 04.4 (d) |"
+        },
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| V-08a–V-08f | handler + DAO de sessões | 04 · 04.3 |"
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "m05",
+      "role": "steps",
+      "statement": "Mini-tarefas da 05: 05.1 painel de limites e acessibilidade; 05.2 cartão do login padrão; 05.3 resumo no trabalho com busca a cada 30 s; 05.4 e2e Contas de IA.",
+      "kind": "task",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "interpretation",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| V-10a–V-10j | painel de limites | 05 · 05.1 (a–h), 05.2 (i–j) |"
+        },
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| REQ-014, REQ-015 | resumo no trabalho + busca a cada 30 s | 05 · 05.3 |"
+        },
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| V-13a–V-13c | e2e Contas de IA | 05 · 05.4 |"
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "m06",
+      "role": "steps",
+      "statement": "Mini-tarefas da 06: 06.1 linha de tokens; 06.2 atualização em até 5 s, e2e de tokens, PRODUCT.md e spec atualizados.",
+      "kind": "task",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "interpretation",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| REQ-017, REQ-019, REQ-021 | linha de tokens | 06 · 06.1 |"
+        },
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "| §20 / §24 | PRODUCT.md e spec atualizados | 06 · 06.2 |"
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "f1",
+      "role": "evidence",
+      "statement": "Foco de revisão: Codex com entrada informada menor que o cache mostra \"Entrada\" 0 e gera log, nunca negativo (V-07d, 04.1).",
+      "kind": "criterion",
+      "force": "obligation",
+      "conditions": [
+        "Codex com cache dentro da entrada e entrada menor que o cache"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "Codex com cache dentro da entrada e entrada informada menor que o cache → \"Entrada\" 0 e log, nunca negativo → V-07d em 04.1."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "f2",
+      "role": "evidence",
+      "statement": "Foco de revisão: na retomada com primeiro total menor que o guardado, seguido de outro da mesma execução, a base é aplicada uma vez só (V-08b/V-08c, 04.3).",
+      "kind": "criterion",
+      "force": "obligation",
+      "conditions": [
+        "retomada com primeiro total menor que o guardado"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "Retomada em que o primeiro total vem menor que o guardado, seguida de outro total da mesma execução → base aplicada uma vez só → V-08b/V-08c em 04.3."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "f3",
+      "role": "evidence",
+      "statement": "Foco de revisão: falha depois de leitura boa mantém limits e read_at; a tela mostra números + aviso (V-04c em 01.2, V-10e em 05.1).",
+      "kind": "criterion",
+      "force": "obligation",
+      "conditions": [
+        "falha depois de uma leitura boa"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "Falha depois de uma leitura boa → `limits` e `read_at` mantidos, tela mostra números + aviso → V-04c em 01.2 e V-10e em 05.1."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "f4",
+      "role": "evidence",
+      "statement": "Foco de revisão: pessoa sem contas, numa máquina com contas de Ana, vê só o login padrão (V-05b em 03.1, V-13c em 05.4).",
+      "kind": "criterion",
+      "force": "restriction",
+      "conditions": [
+        "pessoa sem contas abre \"Contas de IA\""
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "Pessoa sem contas abrindo \"Contas de IA\" com contas de Ana na mesma máquina → só o login padrão → V-05b em 03.1 e V-13c em 05.4."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "f5",
+      "role": "evidence",
+      "statement": "Foco de revisão: se o ciclo ainda roda quando chega o próximo disparo, este sai sem abrir CLI (V-03e, 02.3).",
+      "kind": "criterion",
+      "force": "obligation",
+      "conditions": [
+        "ciclo anterior ainda rodando"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/consumo-de-tokens/_tasks.md",
+          "excerpt": "Ciclo ainda rodando quando o próximo disparo chega → sai sem abrir CLI → V-03e em 02.3."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    }
+  ],
+  "plan": {
+    "mentalModel": "A tarefa 01 é a base: ela libera 02, 03 e 04. Depois, 03 libera 05 e 04 libera 06. Uma mini-tarefa só é marcada depois do seu \"Pronto quando\"; uma tarefa só fecha com todas marcadas e os critérios comprovados por comando.",
+    "typicalMistake": {
+      "text": "Marcar [x] ou completed sem ter rodado a verificação: a mini-tarefa exige o \"Pronto quando\" executado, e a tarefa exige critérios comprovados por comando.",
+      "unitIds": [
+        "implementa",
+        "fecha"
+      ]
+    },
+    "questions": [
+      {
+        "id": "q-jornada",
+        "text": "Em que ordem andam as mini-tarefas e o que libera cada tarefa?",
+        "priority": 1,
+        "difficulty": "Dependências, ondas paralelas e 18 mini-tarefas aparecem em partes separadas do documento.",
+        "representation": "journey",
+        "why": "A jornada junta ordem, ramos paralelos e mini-tarefas num só caminho.",
+        "learns": "Como cada cadeia sai da tarefa 01 e chega à revisão final.",
+        "unitIds": [
+          "ondas",
+          "t01",
+          "t02",
+          "t03",
+          "t04",
+          "t05",
+          "t06",
+          "revisao"
+        ],
+        "assumptions": [
+          "O documento define dependências entre tarefas, não entre mini-tarefas; por isso cada passo é uma tarefa.",
+          "O conteúdo de cada mini-tarefa foi interpretado a partir da matriz de cobertura."
+        ]
+      },
+      {
+        "id": "q-libera",
+        "text": "O que libera esta tarefa?",
+        "priority": 1,
+        "difficulty": "A liberação depende do status da própria tarefa e de todas as suas dependências.",
+        "representation": "simulation",
+        "why": "Marcar conclusões hipotéticas mostra o efeito de cada dependência.",
+        "learns": "Quais tarefas passam a ficar liberadas quando outras estão completed.",
+        "unitIds": [
+          "escolha",
+          "ondas"
+        ],
+        "assumptions": [
+          "Cenário hipotético: o documento registra as seis tarefas como completed.",
+          "As tarefas liberadas são consideradas ainda pending."
+        ]
+      },
+      {
+        "id": "q-prova",
+        "text": "Que comando ou verificação prova que a etapa terminou?",
+        "priority": 1,
+        "difficulty": "Há verificações diferentes para mini-tarefa, tarefa e feature.",
+        "representation": "table",
+        "why": "A tabela liga cada momento à evidência exigida.",
+        "learns": null,
+        "unitIds": [
+          "implementa",
+          "fecha",
+          "verif",
+          "revisao"
+        ],
+        "assumptions": [
+          "Os comandos de cada \"Pronto quando\" estão nos arquivos task_NN.md, que não foram fornecidos."
+        ]
+      },
+      {
+        "id": "q-foco",
+        "text": "Que comportamentos a revisão deve olhar com mais atenção?",
+        "priority": 2,
+        "difficulty": "São casos de borda espalhados por várias mini-tarefas.",
+        "representation": "table",
+        "why": "Cada caso fica ao lado do resultado esperado e da verificação.",
+        "learns": null,
+        "unitIds": [
+          "f1",
+          "f2",
+          "f3",
+          "f4",
+          "f5"
+        ],
+        "assumptions": []
+      },
+      {
+        "id": "q-regras",
+        "text": "Que restrições valem durante a execução?",
+        "priority": 2,
+        "difficulty": "Obrigações e proibições valem para várias tarefas ao mesmo tempo.",
+        "representation": "table",
+        "why": "A tabela separa a regra do seu alcance.",
+        "learns": null,
+        "unitIds": [
+          "code-std",
+          "skills",
+          "textos",
+          "privacidade",
+          "sem-manual",
+          "q01"
+        ],
+        "assumptions": []
+      },
+      {
+        "id": "q-fim",
+        "text": "Qual é o objetivo e como terminou a revisão final?",
+        "priority": 3,
+        "difficulty": "O resultado aparece em dois registros de revisão.",
+        "representation": "text",
+        "why": "Um resumo curto basta.",
+        "learns": null,
+        "unitIds": [
+          "obj",
+          "rev001",
+          "rev002"
+        ],
+        "assumptions": []
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "s-jornada",
+      "title": "Jornada das mini-tarefas",
+      "opening": true,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m-jornada",
+          "questionId": "q-jornada",
+          "title": "Da base de dados à revisão final",
+          "unitIds": [
+            "ondas",
+            "t01",
+            "t02",
+            "t03",
+            "t04",
+            "t05",
+            "t06",
+            "revisao",
+            "total"
+          ],
+          "emphasis": "lead",
+          "depth": "essential",
+          "type": "journey",
+          "variant": "process",
+          "steps": [
+            {
+              "id": "p01",
+              "label": "01 · Dados de limites e tokens (2/2)",
+              "detail": "01.1: migration 0069 (tabela + colunas). 01.2: guardar leitura, DAO de limites e a versão que não muda. Backend, medium; sem dependências. Status no documento: completed.",
+              "sense": "structure",
+              "inputs": [],
+              "outputs": [
+                "Libera 02, 03 e 04"
+              ],
+              "unitIds": [
+                "t01",
+                "m01"
+              ]
+            },
+            {
+              "id": "p02",
+              "label": "02 · Leitura dos limites (4/4)",
+              "detail": "02.1: mapeadores de janelas e uso adicional, privacidade. 02.2: probes que leem sem gastar tokens. 02.3: refresher; falha mantém os números, quem é lido, logs. 02.4: ciclo de 2 min. Backend, high; completed.",
+              "sense": "behavior",
+              "inputs": [
+                "01 completed"
+              ],
+              "outputs": [
+                "Entra na revisão final"
+              ],
+              "unitIds": [
+                "t02",
+                "m02"
+              ]
+            },
+            {
+              "id": "p03",
+              "label": "03 · API de limites com visibilidade (2/2)",
+              "detail": "03.1: serviço e router com visibilidade, incluindo contas deslogadas ou removidas. 03.2: desempenho da leitura (≤ 300 ms). Backend, high; completed.",
+              "sense": "behavior",
+              "inputs": [
+                "01 completed"
+              ],
+              "outputs": [
+                "Libera 05"
+              ],
+              "unitIds": [
+                "t03",
+                "m03"
+              ]
+            },
+            {
+              "id": "p04",
+              "label": "04 · Tokens no runtime e no worker (4/4)",
+              "detail": "04.1: mapeadores e totais de tokens. 04.2: handler no runtime. 04.3: handler + DAO de sessões; a retomada não diminui o total. 04.4: roteiro (V-09d). Backend, high; completed.",
+              "sense": "behavior",
+              "inputs": [
+                "01 completed"
+              ],
+              "outputs": [
+                "Libera 06"
+              ],
+              "unitIds": [
+                "t04",
+                "m04"
+              ]
+            },
+            {
+              "id": "p05",
+              "label": "05 · Telas de limites (4/4)",
+              "detail": "05.1: painel de limites e acessibilidade. 05.2: cartão do login padrão. 05.3: resumo no trabalho, com busca a cada 30 s. 05.4: e2e de \"Contas de IA\". Frontend, medium; completed.",
+              "sense": "structure",
+              "inputs": [
+                "03 completed"
+              ],
+              "outputs": [
+                "Entra na revisão final"
+              ],
+              "unitIds": [
+                "t05",
+                "m05"
+              ]
+            },
+            {
+              "id": "p06",
+              "label": "06 · Tokens no diálogo da sessão (2/2)",
+              "detail": "06.1: linha de tokens. 06.2: atualização em até 5 s, e2e de tokens, PRODUCT.md e spec atualizados. Frontend, medium; completed.",
+              "sense": "structure",
+              "inputs": [
+                "04 completed"
+              ],
+              "outputs": [
+                "Entra na revisão final"
+              ],
+              "unitIds": [
+                "t06",
+                "m06"
+              ]
+            },
+            {
+              "id": "rev",
+              "label": "Revisão final",
+              "detail": "Uma vez, depois de todas as tarefas, com spec-conformance. Se REPROVADO, o prompt de correção vira uma rodada de correções e há nova revisão final.",
+              "sense": "decision",
+              "inputs": [
+                "Todas as tarefas completed"
+              ],
+              "outputs": [
+                "Veredito em reviews/ e na seção \"Revisão final\""
+              ],
+              "unitIds": [
+                "revisao",
+                "reprovado"
+              ]
+            }
+          ],
+          "edges": [
+            {
+              "from": "p01",
+              "to": "p02",
+              "label": "libera"
+            },
+            {
+              "from": "p01",
+              "to": "p03",
+              "label": "libera"
+            },
+            {
+              "from": "p01",
+              "to": "p04",
+              "label": "libera"
+            },
+            {
+              "from": "p03",
+              "to": "p05",
+              "label": "libera"
+            },
+            {
+              "from": "p04",
+              "to": "p06",
+              "label": "libera"
+            },
+            {
+              "from": "p02",
+              "to": "rev",
+              "label": "após todas"
+            },
+            {
+              "from": "p05",
+              "to": "rev",
+              "label": "após todas"
+            },
+            {
+              "from": "p06",
+              "to": "rev",
+              "label": "após todas"
+            }
+          ],
+          "scenarios": [
+            {
+              "id": "c-telas",
+              "label": "Caminho até as telas de limites",
+              "stepIds": [
+                "p01",
+                "p03",
+                "p05",
+                "rev"
+              ],
+              "unitIds": [
+                "ondas"
+              ]
+            },
+            {
+              "id": "c-tokens",
+              "label": "Caminho até os tokens no diálogo",
+              "stepIds": [
+                "p01",
+                "p04",
+                "p06",
+                "rev"
+              ],
+              "unitIds": [
+                "ondas"
+              ]
+            },
+            {
+              "id": "c-leitura",
+              "label": "Caminho da leitura dos limites",
+              "stepIds": [
+                "p01",
+                "p02",
+                "rev"
+              ],
+              "unitIds": [
+                "ondas"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s-libera",
+      "title": "O que libera cada tarefa",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m-sim",
+          "questionId": "q-libera",
+          "title": "Cenário hipotético: marque o que já está completed",
+          "unitIds": [
+            "escolha",
+            "ondas",
+            "revisao"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "simulation",
+          "mapId": null,
+          "match": "all",
+          "conditions": [
+            {
+              "id": "feitas",
+              "label": "Tarefas completed (hipótese; as demais seguem pending)",
+              "multiple": true,
+              "options": [
+                {
+                  "id": "o1",
+                  "label": "01"
+                },
+                {
+                  "id": "o2",
+                  "label": "02"
+                },
+                {
+                  "id": "o3",
+                  "label": "03"
+                },
+                {
+                  "id": "o4",
+                  "label": "04"
+                },
+                {
+                  "id": "o5",
+                  "label": "05"
+                },
+                {
+                  "id": "o6",
+                  "label": "06"
+                }
+              ]
+            }
+          ],
+          "rules": [
+            {
+              "id": "r1",
+              "when": [
+                {
+                  "conditionId": "feitas",
+                  "optionId": "o1"
+                }
+              ],
+              "outcome": {
+                "title": "01 completed: 02, 03 e 04 liberadas",
+                "detail": "Valem para as que ainda estiverem pending; podem andar em paralelo.",
+                "highlights": [],
+                "unitIds": [
+                  "escolha",
+                  "ondas"
+                ]
+              },
+              "unitIds": [
+                "ondas"
+              ]
+            },
+            {
+              "id": "r3",
+              "when": [
+                {
+                  "conditionId": "feitas",
+                  "optionId": "o3"
+                }
+              ],
+              "outcome": {
+                "title": "03 completed: 05 liberada",
+                "detail": "Vale se a 05 ainda estiver pending.",
+                "highlights": [],
+                "unitIds": [
+                  "t05"
+                ]
+              },
+              "unitIds": [
+                "t05"
+              ]
+            },
+            {
+              "id": "r4",
+              "when": [
+                {
+                  "conditionId": "feitas",
+                  "optionId": "o4"
+                }
+              ],
+              "outcome": {
+                "title": "04 completed: 06 liberada",
+                "detail": "Vale se a 06 ainda estiver pending.",
+                "highlights": [],
+                "unitIds": [
+                  "t06"
+                ]
+              },
+              "unitIds": [
+                "t06"
+              ]
+            },
+            {
+              "id": "rf",
+              "when": [
+                {
+                  "conditionId": "feitas",
+                  "optionId": "o2"
+                },
+                {
+                  "conditionId": "feitas",
+                  "optionId": "o3"
+                },
+                {
+                  "conditionId": "feitas",
+                  "optionId": "o4"
+                },
+                {
+                  "conditionId": "feitas",
+                  "optionId": "o5"
+                },
+                {
+                  "conditionId": "feitas",
+                  "optionId": "o6"
+                }
+              ],
+              "outcome": {
+                "title": "Revisão final",
+                "detail": "Com as tarefas 02 a 06 completed (e a 01, da qual dependem), faz-se a revisão final, uma vez.",
+                "highlights": [],
+                "unitIds": [
+                  "revisao"
+                ]
+              },
+              "unitIds": [
+                "revisao"
+              ]
+            }
+          ],
+          "fallback": {
+            "title": "Comece pela 01",
+            "detail": "A 01 não tem dependências. Se ela estiver pending, é a tarefa liberada.",
+            "highlights": [],
+            "unitIds": [
+              "t01",
+              "escolha"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "s-prova",
+      "title": "Pronto quando e evidência",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m-prova",
+          "questionId": "q-prova",
+          "title": "O que comprova cada momento",
+          "unitIds": [
+            "status-cmd",
+            "implementa",
+            "fecha",
+            "verif",
+            "integ",
+            "e2e-prep",
+            "revisao"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "table",
+          "columns": [
+            "Momento",
+            "Verificação exigida"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "Ver progresso e próxima mini-tarefa liberada",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "python3 -I .claude/skills/spec-to-tasks/scripts/tasks_status.py docs/specs/consumo-de-tokens (mostra o andamento; sozinho não comprova os critérios)",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "status-cmd"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Marcar [x] numa mini-tarefa",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Só depois de rodar o \"Pronto quando\" dela; anotar comandos e resultado no \"Registro de execução\". Os comandos não constam neste arquivo.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "implementa"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Durante a tarefa",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Só os arquivos de teste afetados e o typecheck do pacote; test:integration sem TEST_DATABASE_URL.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "verif",
+                "integ"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Antes do primeiro Playwright e depois da migration",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "pnpm --dir apps/web e2e:prepare",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "e2e-prep"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Passar a tarefa a completed",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Todas as mini-tarefas marcadas, critérios de sucesso comprovados por comando e suíte completa do pacote uma vez no fim.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "fecha",
+                "verif"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Fechar a feature",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "\"revise a feature contra a spec\" com spec-conformance, uma vez, depois de todas as tarefas.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "revisao"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s-foco",
+      "title": "Foco de revisão",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m-foco",
+          "questionId": "q-foco",
+          "title": "Casos de borda e onde são verificados",
+          "unitIds": [
+            "f1",
+            "f2",
+            "f3",
+            "f4",
+            "f5"
+          ],
+          "emphasis": "standard",
+          "depth": "detail",
+          "type": "table",
+          "columns": [
+            "Situação",
+            "Esperado",
+            "Verificação"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "Codex: entrada informada menor que o cache",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "\"Entrada\" 0 e log, nunca negativo",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "V-07d em 04.1",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "f1"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Retomada com primeiro total menor que o guardado, seguido de outro da mesma execução",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Base aplicada uma vez só",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "V-08b/V-08c em 04.3",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "f2"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Falha depois de uma leitura boa",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "limits e read_at mantidos; tela mostra números + aviso",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "V-04c em 01.2 e V-10e em 05.1",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "f3"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Pessoa sem contas abre \"Contas de IA\" numa máquina com contas de Ana",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Só o login padrão",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "V-05b em 03.1 e V-13c em 05.4",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "f4"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Próximo disparo chega com o ciclo ainda rodando",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Sai sem abrir CLI",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "V-03e em 02.3",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "f5"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s-regras",
+      "title": "Restrições e fechamento",
+      "opening": false,
+      "layout": "split",
+      "modules": [
+        {
+          "id": "m-regras",
+          "questionId": "q-regras",
+          "title": "Restrições e premissas",
+          "unitIds": [
+            "code-std",
+            "skills",
+            "textos",
+            "privacidade",
+            "sem-manual",
+            "q01",
+            "pastas"
+          ],
+          "emphasis": "compact",
+          "depth": "detail",
+          "type": "table",
+          "columns": [
+            "Tema",
+            "Regra"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "Código",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Seguir .agents/rules/code-standards.md: sem comentários, .ts ≤ 100 linhas, funções ≤ 30 linhas, ≤ 3 parâmetros, sem linhas em branco dentro de funções, constantes para números e textos mágicos.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "code-std"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Skills",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "layered-backend (01–04), trpc-nextjs (03), nextjs-folder-structure (05, 06), e2e-environment (05.4, 06.2), software-testing (todas).",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "skills"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Telas",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Textos em pt-BR, exatamente como na spec. A janela de 5 h nunca se chama \"sessão\" (RN-01).",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "textos"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Privacidade",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Nenhuma credencial lida ou guardada; nada de identidade, e-mail, accountId do provedor ou plano gravado (NFR-01).",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "privacidade"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Testes manuais",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Nenhum nas tarefas. Consulta real às contas e peso dos processos ficam para o teste manual do usuário, depois de todas.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "sem-manual"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Q-01 (aberta, não bloqueia)",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "\"Semana · Opus\" e \"Semana · Sonnet\"; quando model_scoped[].display_name existir, \"Semana · <display_name>\". Afeta 02.1 e 05.1.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "q01"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Paralelismo 02 × 04",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Pastas diferentes; só a 02 altera infra/sessionWorkerParts.ts.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "pastas"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m-fim",
+          "questionId": "q-fim",
+          "title": "Objetivo e resultado registrado",
+          "unitIds": [
+            "obj",
+            "total",
+            "sem-aprovacao",
+            "rev001",
+            "rev002"
+          ],
+          "emphasis": "compact",
+          "depth": "essential",
+          "type": "text",
+          "body": "Objetivo: \"Contas de IA\" e \"Contas deste trabalho\" mostram os limites das assinaturas (lidos a cada 2 min pelos CLIs), e o diálogo de cada sessão mostra os tokens gastos.\n\nRegistro de 2026-12-16: review-001 APROVADO COM RESSALVAS (3 menores); review-002 APROVADO, 0 lotes.\n\nO plano (6 tarefas, 18 mini-tarefas) foi gerado sem aprovação prévia, a pedido do usuário; a revisão dos arquivos substitui essa aprovação."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "task-token-usage",
+  "document": "docs/specs/consumo-de-tokens/_tasks.md",
+  "commit": "84bc26899d83febb150bdf480411c97dea9bfd33",
+  "agent": "claude",
+  "model": "sonnet",
+  "effort": "low",
+  "generatedAt": "2026-12-25T18:03:07.547Z",
+  "hasProductEntry": false,
+  "attempts": 1,
+  "modulesByType": {
+    "journey": 1,
+    "simulation": 1,
+    "table": 3,
+    "text": 1
+  }
+}

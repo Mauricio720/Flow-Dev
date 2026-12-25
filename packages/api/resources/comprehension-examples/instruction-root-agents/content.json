@@ -1,0 +1,1896 @@
+{
+  "version": 2,
+  "units": [
+    {
+      "id": "u01",
+      "role": "context",
+      "statement": "As instruções da raiz valem para todo o monorepo Flow Dev.",
+      "kind": "reference",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Estas instruções valem para todo o monorepo."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u02",
+      "role": "context",
+      "statement": "`apps/web` é uma aplicação Next.js com App Router, React e Tailwind.",
+      "kind": "reference",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "`apps/web`: aplicação Next.js com App Router, React e Tailwind."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u03",
+      "role": "context",
+      "statement": "`packages/api` reúne contratos, procedimentos tRPC e camadas de backend.",
+      "kind": "reference",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "`packages/api`: contratos, procedimentos tRPC e camadas de backend."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u04",
+      "role": "context",
+      "statement": "`PRODUCT.md` de `apps/web` descreve o produto e `DESIGN.md` orienta mudanças visuais.",
+      "kind": "reference",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "`apps/web/PRODUCT.md` descreve o produto; `apps/web/DESIGN.md` orienta mudanças visuais."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u05",
+      "role": "general",
+      "statement": "Confirme no código antes de tratar como implementada uma integração descrita no produto.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Integração descrita no documento de produto"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Confirme no código antes de tratar uma integração descrita no produto como implementada."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u06",
+      "role": "scope",
+      "statement": "Ao trabalhar em `apps/web`, leia também `apps/web/AGENTS.md`, que complementa o da raiz.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Trabalho em `apps/web`"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Ao trabalhar em `apps/web`, leia também `apps/web/AGENTS.md`."
+        },
+        {
+          "path": "apps/web/AGENTS.md",
+          "excerpt": "Estas orientações complementam o `AGENTS.md` da raiz."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u07",
+      "role": "scope",
+      "statement": "Em `apps/web`, leia `PRODUCT.md` antes de alterar fluxos, textos ou comportamento do produto.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Alteração de fluxos, textos ou comportamento do produto"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "apps/web/AGENTS.md",
+          "excerpt": "Leia `PRODUCT.md` antes de alterar fluxos, textos ou comportamento do produto."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u08",
+      "role": "scope",
+      "statement": "Em `apps/web`, leia `DESIGN.md` antes de alterar interface, estilos, componentes visuais ou responsividade.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Alteração de interface, estilos, componentes visuais ou responsividade"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "apps/web/AGENTS.md",
+          "excerpt": "Leia `DESIGN.md` antes de alterar interface, estilos, componentes visuais ou responsividade."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u09",
+      "role": "skills",
+      "statement": "Leia e aplique `.agents/rules/code-standards.md` em todo código novo ou alterado.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Código novo ou alterado"
+      ],
+      "exceptions": [
+        "`src/components/ui/` fica fora do limite de 100 linhas do `code-standards.md`"
+      ],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Leia e aplique `.agents/rules/code-standards.md` em todo código novo ou alterado."
+        },
+        {
+          "path": "apps/web/AGENTS.md",
+          "excerpt": "`src/components/ui/` é código de terceiros versionado: fica fora do limite de 100 linhas do `code-standards.md`, para continuar atualizável pela CLI."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u10",
+      "role": "skills",
+      "statement": "Ao criar ou revisar testes end-to-end, leia e aplique `.agents/rules/e2e-testing.md`.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Criação ou revisão de testes end-to-end"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Ao criar ou revisar testes end-to-end, leia e aplique `.agents/rules/e2e-testing.md`."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u11",
+      "role": "general",
+      "statement": "As cópias em `.claude/rules/` atendem ao Claude e devem permanecer iguais às de `.agents/rules/`.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "As cópias em `.claude/rules/` atendem ao Claude e devem permanecer iguais às de `.agents/rules/`."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u12",
+      "role": "skills",
+      "statement": "Leia a skill aplicável antes de implementar; use mais de uma quando a tarefa atravessar camadas. Elas ficam em `.agents/skills/<nome>/SKILL.md` (e em `.claude/skills/` para o Claude).",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Antes de implementar"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Leia a skill aplicável antes de implementar. Use mais de uma quando a tarefa atravessar camadas."
+        },
+        {
+          "path": "AGENTS.md",
+          "excerpt": "As skills locais ficam em `.agents/skills/<nome>/SKILL.md`; o Claude encontra as mesmas skills em `.claude/skills/<nome>/SKILL.md`."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u13",
+      "role": "skills",
+      "statement": "Skill obrigatória `nextjs-folder-structure` para criar, mover ou revisar arquivos de frontend no Next.js ou decidir onde ficam páginas, componentes, hooks ou providers.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Trabalho em arquivos de frontend Next.js"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "| Criar, mover ou revisar arquivos de frontend no Next.js; decidir onde ficam páginas, componentes, hooks ou providers | `nextjs-folder-structure` |"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u14",
+      "role": "scope",
+      "statement": "Em `apps/web`, mantenha as entradas de rota enxutas e coloque fluxos de produto em `src/features/`, conforme a skill `nextjs-folder-structure`.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Criar, mover ou revisar arquivos de frontend"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "apps/web/AGENTS.md",
+          "excerpt": "Mantenha as entradas de rota enxutas e coloque fluxos de produto em `src/features/` conforme a skill."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u15",
+      "role": "skills",
+      "statement": "Skill obrigatória `layered-backend` para operações de backend, controllers, serviços, DAOs, repositórios ou integrações, inclusive lógica ou persistência em `packages/api`.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Criar ou alterar backend, lógica ou persistência"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "| Criar ou alterar operações de backend, controllers, serviços, DAOs, repositórios ou integrações | `layered-backend` |"
+        },
+        {
+          "path": "apps/web/AGENTS.md",
+          "excerpt": "Se a mudança incluir lógica ou persistência em `packages/api`, use também `layered-backend`."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u16",
+      "role": "skills",
+      "statement": "Skill obrigatória `trpc-nextjs` para criar, alterar ou consumir procedimentos tRPC, routers, contexto, middleware ou erros; em `apps/web`, inclui o cliente tRPC e a rota `src/app/api/trpc/[trpc]/route.ts`.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Mudança que toca tRPC"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "| Criar, alterar ou consumir procedimentos tRPC, routers, contexto, middleware ou tratamento de erros tRPC | `trpc-nextjs` |"
+        },
+        {
+          "path": "apps/web/AGENTS.md",
+          "excerpt": "Use também `trpc-nextjs` quando a mudança tocar o cliente tRPC, uma chamada de procedimento ou a rota `src/app/api/trpc/[trpc]/route.ts`."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u17",
+      "role": "skills",
+      "statement": "Skill obrigatória `e2e-environment` para criar, rodar, depurar ou destravar testes Playwright em `apps/web/e2e`, inclusive jornadas da operadora e specs que pulam ou caem no login.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Trabalho com testes Playwright"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "| Criar, rodar, depurar ou destravar testes Playwright (`apps/web/e2e`), inclusive jornadas da operadora e specs que pulam ou caem no login | `e2e-environment` |"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u18",
+      "role": "skills",
+      "statement": "Skill obrigatória `skill-creator` para criar, modificar, avaliar ou otimizar uma skill.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Trabalho sobre uma skill"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "| Criar, modificar, avaliar ou otimizar uma skill | `skill-creator` |"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u19",
+      "role": "skills",
+      "statement": "Em funcionalidade tRPC ponta a ponta, combine `nextjs-folder-structure` (frontend), `trpc-nextjs` (transporte) e `layered-backend` (lógica e dados).",
+      "kind": "workflow",
+      "force": "obligation",
+      "conditions": [
+        "Funcionalidade tRPC ponta a ponta"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Em uma funcionalidade tRPC ponta a ponta, combine `nextjs-folder-structure` para o frontend, `trpc-nextjs` para a fronteira de transporte e `layered-backend` para a lógica e os dados."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u20",
+      "role": "commands",
+      "statement": "Execute as verificações pertinentes à mudança, confira os scripts de cada pacote antes de escolher entre os comandos do monorepo (`pnpm lint`, `pnpm typecheck`, `pnpm build`) e reporte o que foi executado e as limitações.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Execute as verificações pertinentes à mudança. Os comandos do monorepo são `pnpm lint`, `pnpm typecheck` e `pnpm build`; confira os scripts de cada pacote antes de escolher. Reporte o que foi executado e qualquer limitação."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u21",
+      "role": "general",
+      "statement": "Se o pedido reservar a suíte completa para a Regressão, essa divisão prevalece sobre specs, tarefas e skills que peçam a suíte completa.",
+      "kind": "decision",
+      "force": "obligation",
+      "conditions": [
+        "Pedido reserva a suíte completa para a Regressão"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Se o pedido reservar a suíte completa para a Regressão, essa divisão prevalece sobre specs, tarefas e skills que peçam a suíte completa."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u22",
+      "role": "commands",
+      "statement": "Durante o trabalho, rode só os testes da feature: os criados ou alterados, os que cobrem diretamente os arquivos alterados e os e2e dos fluxos mudados.",
+      "kind": "rule",
+      "force": "restriction",
+      "conditions": [
+        "Implementação, revisão, QA e correções"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Durante o trabalho (implementação, revisão, QA e correções):"
+        },
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Rode só os testes da feature: os que o trabalho criou ou alterou, os que cobrem diretamente os arquivos alterados (`pnpm --dir <pacote> exec vitest run <arquivo>`) e os e2e dos fluxos que ele muda."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u23",
+      "role": "commands",
+      "statement": "Rode `typecheck` e `lint` dos pacotes alterados, agrupando edições em vez de rodar o typecheck a cada uma.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Durante o trabalho"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Rode o `typecheck` e o `lint` dos pacotes alterados. Não rode typecheck a cada edição; agrupe as edições e verifique uma vez."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u24",
+      "role": "commands",
+      "statement": "Deixe os e2e para o fim, após typecheck, lint e outros testes passarem; rode todos em um só comando, sem outros testes simultâneos, e não repita um que passou se o código do fluxo não mudou.",
+      "kind": "workflow",
+      "force": "obligation",
+      "conditions": [
+        "Durante o trabalho"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Deixe os e2e para o fim, depois que o typecheck, o lint e os outros testes passarem. Rode todos em um só comando, sem outros testes ao mesmo tempo, e não repita um que já passou se o código do fluxo dele não mudou."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u25",
+      "role": "commands",
+      "statement": "Se um e2e falhar, repita só ele, uma vez e sozinho: se passar, registre como instável e siga; se falhar de novo, leia o `error-context.md` antes de mudar algo.",
+      "kind": "decision",
+      "force": "obligation",
+      "conditions": [
+        "Um teste e2e falha durante o trabalho"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Se um e2e falhar, repita só ele, uma vez e sozinho. Se passar, registre como instável e siga; se falhar de novo, leia o `error-context.md` antes de mudar algo."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u26",
+      "role": "commands",
+      "statement": "Durante o trabalho, não rode a suíte completa de nenhum pacote nem o e2e completo.",
+      "kind": "rule",
+      "force": "prohibition",
+      "conditions": [
+        "Durante o trabalho"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Não rode a suíte completa de nenhum pacote nem o e2e completo."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u27",
+      "role": "commands",
+      "statement": "Durante o trabalho, `pnpm build` só entra quando a tarefa altera rotas ou configuração de build.",
+      "kind": "rule",
+      "force": "restriction",
+      "conditions": [
+        "Tarefa altera rotas ou configuração de build"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "`pnpm build` só entra quando a tarefa altera rotas ou configuração de build."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u28",
+      "role": "commands",
+      "statement": "Na Regressão, antes da publicação, rode a suíte completa de cada pacote (`test`, e `test:integration` em `packages/api`), repetindo só o que falhou até corrigir.",
+      "kind": "workflow",
+      "force": "obligation",
+      "conditions": [
+        "Regressão, antes da publicação"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Na Regressão, antes da publicação:"
+        },
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Rode a suíte completa de cada pacote: `test`, e `test:integration` em `packages/api`. Repita só o que falhou até corrigir."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u29",
+      "role": "commands",
+      "statement": "Na Regressão, não rode o e2e completo; os e2e da feature já rodaram durante o trabalho.",
+      "kind": "rule",
+      "force": "prohibition",
+      "conditions": [
+        "Regressão"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Não rode o e2e completo. Os e2e da feature já rodaram durante o trabalho."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u30",
+      "role": "commands",
+      "statement": "Fora do fluxo das issues, na `main`, o e2e completo (`e2e:prepare` e depois `test:e2e`) roda uma vez por dia ou antes de uma entrega maior, sem outro Playwright em andamento; falha que se repete com o teste sozinho vira correção própria.",
+      "kind": "workflow",
+      "force": "obligation",
+      "conditions": [
+        "Fora do fluxo das issues, na `main`"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Fora do fluxo das issues, na `main`:"
+        },
+        {
+          "path": "AGENTS.md",
+          "excerpt": "O e2e completo (`pnpm --dir apps/web e2e:prepare` e depois `pnpm --dir apps/web test:e2e`) roda uma vez por dia ou antes de uma entrega maior, com nenhum outro Playwright em andamento. Uma falha que se repete com o teste sozinho vira correção própria."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u31",
+      "role": "commands",
+      "statement": "Antes do primeiro Playwright da sessão, e após cada migration nova, rode `pnpm --dir apps/web e2e:prepare`. Spec pulado não conta como verificado.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Primeiro Playwright da sessão ou nova migration"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Antes do primeiro Playwright da sessão (e depois de cada migration nova), rode `pnpm --dir apps/web e2e:prepare`; detalhes na skill `e2e-environment`. Spec pulado não conta como verificado."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u32",
+      "role": "general",
+      "statement": "Não aumente `testTimeout` nem reduza workers para contornar lentidão; investigue a causa.",
+      "kind": "rule",
+      "force": "prohibition",
+      "conditions": [
+        "Lentidão nos testes"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Não aumente `testTimeout` nem reduza workers para contornar lentidão; investigue a causa."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u33",
+      "role": "commands",
+      "statement": "`pnpm --dir packages/api test:integration` sobe um PostgreSQL descartável em memória (exige `pg_config`, `initdb` e `pg_ctl`) e leva cerca de um minuto.",
+      "kind": "reference",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "`pnpm --dir packages/api test:integration` sobe sozinho um PostgreSQL descartável em memória (precisa de `pg_config`, `initdb` e `pg_ctl` instalados) e leva cerca de um minuto."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u34",
+      "role": "commands",
+      "statement": "Não defina `TEST_DATABASE_URL` localmente: com ela a suíte usa o servidor indicado e fica várias vezes mais lenta.",
+      "kind": "rule",
+      "force": "prohibition",
+      "conditions": [
+        "Execução local"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Não defina `TEST_DATABASE_URL` localmente: com ela a suíte usa o servidor indicado e fica várias vezes mais lenta."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u35",
+      "role": "general",
+      "statement": "Antes de escrever código, leia o guia relevante em `node_modules/next/dist/docs/` (resolvido a partir do diretório do arquivo) e respeite avisos de depreciação, pois esta versão do Next.js tem mudanças incompatíveis.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Antes de escrever qualquer código"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices."
+        },
+        {
+          "path": "apps/web/AGENTS.md",
+          "excerpt": "This version has breaking changes — APIs, conventions, and file structure may all differ from your training data."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u36",
+      "role": "general",
+      "statement": "O bloco de regras do Next.js é reescrito pelo `next dev`; removê-lo do diff só recria a mudança, e commitá-lo com o trabalho mantém a árvore limpa.",
+      "kind": "reference",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "AGENTS.md",
+          "excerpt": "Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u37",
+      "role": "scope",
+      "statement": "Os primitivos visuais shadcn/ui ficam em `src/components/ui/` e são instalados com `pnpm dlx shadcn@latest add <componente>`.",
+      "kind": "reference",
+      "force": null,
+      "conditions": [
+        "Em `apps/web`"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "apps/web/AGENTS.md",
+          "excerpt": "Os primitivos visuais ficam em `src/components/ui/` e são instalados com `pnpm dlx shadcn@latest add <componente>` (config em `components.json`)."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u38",
+      "role": "scope",
+      "statement": "Nunca instale a paleta padrão do shadcn; um token novo aponta para um existente, e não se cria cor nova sem antes atualizar o `DESIGN.md`.",
+      "kind": "rule",
+      "force": "prohibition",
+      "conditions": [
+        "Uso do shadcn em `apps/web`"
+      ],
+      "exceptions": [
+        "Cor nova somente após atualizar o `DESIGN.md`"
+      ],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "apps/web/AGENTS.md",
+          "excerpt": "**Nunca instale a paleta padrão do shadcn.**"
+        },
+        {
+          "path": "apps/web/AGENTS.md",
+          "excerpt": "Um token novo do shadcn entra apontando para um token existente; não crie cor nova sem antes atualizar o `DESIGN.md`."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u39",
+      "role": "scope",
+      "statement": "O tema segue a media query `prefers-color-scheme`, não a classe `.dark`; o `@custom-variant dark` no `globals.css` alinha o variant `dark:`.",
+      "kind": "reference",
+      "force": null,
+      "conditions": [
+        "Em `apps/web`"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "apps/web/AGENTS.md",
+          "excerpt": "O tema vem da media query `prefers-color-scheme`, não de uma classe `.dark`. O `@custom-variant dark` no topo do `globals.css` mantém o variant `dark:` do shadcn alinhado a isso."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u40",
+      "role": "scope",
+      "statement": "Use os ícones de `src/components/icons.tsx`; se um componente adicionado importar `lucide-react`, troque pelo ícone do projeto e remova a dependência.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Componente adicionado importa `lucide-react`"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "apps/web/AGENTS.md",
+          "excerpt": "Ícones vêm de `src/components/icons.tsx` (traço 1.75, viewBox 24). Ao adicionar um componente que importa `lucide-react`, troque pelo ícone equivalente do projeto e remova a dependência."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u41",
+      "role": "scope",
+      "statement": "Depois de `shadcn add`, confira o import do `cn`, que às vezes sai como `from \"cn\"` em vez de `@/lib/utils`.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Depois de `shadcn add`"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "apps/web/AGENTS.md",
+          "excerpt": "Depois de `shadcn add`, confira o import do `cn`: a CLI às vezes escreve `from \"cn\"` em vez de `@/lib/utils`."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u42",
+      "role": "scope",
+      "statement": "As medidas dos variants vêm do `DESIGN.md`; `variant=\"publish\"` (verde) vale só para draft, aprovação e publicação.",
+      "kind": "rule",
+      "force": "restriction",
+      "conditions": [
+        "Uso de variants em `apps/web`"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "apps/web/AGENTS.md",
+          "excerpt": "As medidas dos variants saem do `DESIGN.md`: ação 40px, fantasma 36px, login 48px, raio 8px. `variant=\"publish\"` é o verde de publicação e só vale para draft, aprovação e publicação (The Green Is Publication Rule)."
+        }
+      ],
+      "severity": null,
+      "state": null
+    }
+  ],
+  "plan": {
+    "mentalModel": "As instruções se somam por escopo. A raiz vale em todo o monorepo, e `apps/web` acrescenta as próprias orientações. O local do trabalho diz o que ler, e o tipo de tarefa diz quais skills e rules aplicar.",
+    "typicalMistake": {
+      "text": "Ler `apps/web/AGENTS.md` como substituto do arquivo da raiz. Ele complementa: as instruções da raiz continuam valendo em `apps/web`.",
+      "unitIds": [
+        "u01",
+        "u06"
+      ]
+    },
+    "questions": [
+      {
+        "id": "q_escopo",
+        "text": "Qual instrução vale em cada pasta?",
+        "priority": 1,
+        "difficulty": "As orientações estão em dois arquivos que se somam e citam rules e skills em outros caminhos.",
+        "representation": "map",
+        "why": "O mapa mostra lado a lado o que é da raiz e o que só existe em `apps/web`.",
+        "learns": "Onde cada instrução vive e até onde ela alcança.",
+        "unitIds": [
+          "u01",
+          "u06"
+        ],
+        "assumptions": []
+      },
+      {
+        "id": "q_tarefa",
+        "text": "Que skill ou regra se aplica a esta tarefa?",
+        "priority": 1,
+        "difficulty": "Uma tarefa pode atravessar camadas e exigir várias skills e rules ao mesmo tempo.",
+        "representation": "simulation",
+        "why": "Escolher o local e o que a tarefa toca revela só o que se aplica.",
+        "learns": "Como as obrigações se acumulam conforme a tarefa cresce.",
+        "unitIds": [
+          "u12",
+          "u19"
+        ],
+        "assumptions": [
+          "Os cenários são hipotéticos e usam apenas as condições declaradas nas instruções."
+        ]
+      },
+      {
+        "id": "q_verifica",
+        "text": "O que verificar em cada momento?",
+        "priority": 1,
+        "difficulty": "A suíte completa é proibida em um momento e obrigatória em outro.",
+        "representation": "table",
+        "why": "A tabela compara os momentos, o que rodar e o que evitar.",
+        "learns": null,
+        "unitIds": [
+          "u22",
+          "u26",
+          "u28",
+          "u29",
+          "u30"
+        ],
+        "assumptions": []
+      },
+      {
+        "id": "q_decide",
+        "text": "Qual regra decide quando há conflito sobre a suíte completa?",
+        "priority": 2,
+        "difficulty": "Specs, tarefas e skills podem pedir a suíte completa fora de hora.",
+        "representation": "text",
+        "why": "É uma única regra condicional.",
+        "learns": null,
+        "unitIds": [
+          "u21"
+        ],
+        "assumptions": []
+      },
+      {
+        "id": "q_falha",
+        "text": "O que fazer quando um e2e falha durante o trabalho?",
+        "priority": 3,
+        "difficulty": "O próximo passo depende do resultado de uma única repetição.",
+        "representation": "journey",
+        "why": "O fluxo mostra a bifurcação.",
+        "learns": "Quando registrar instabilidade e quando investigar.",
+        "unitIds": [
+          "u25"
+        ],
+        "assumptions": []
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "s_escopos",
+      "title": "Escopos e o que se aplica",
+      "opening": true,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m_mapa",
+          "questionId": "q_escopo",
+          "title": "Mapa dos escopos",
+          "unitIds": [
+            "u01",
+            "u06",
+            "u09",
+            "u10",
+            "u12"
+          ],
+          "emphasis": "lead",
+          "depth": "essential",
+          "type": "map",
+          "arrangement": "scopes",
+          "regions": [
+            {
+              "id": "r_raiz",
+              "label": "Raiz: todo o monorepo",
+              "sense": "structure"
+            },
+            {
+              "id": "r_web",
+              "label": "Só em apps/web",
+              "sense": "constraint"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "n_raiz",
+              "label": "AGENTS.md",
+              "detail": "Vale para todo o monorepo Flow Dev.",
+              "sense": "source",
+              "regionId": "r_raiz",
+              "unitIds": [
+                "u01"
+              ]
+            },
+            {
+              "id": "n_api",
+              "label": "packages/api",
+              "detail": "Contratos, procedimentos tRPC e camadas de backend. Lógica ou persistência aqui pede `layered-backend`.",
+              "sense": "structure",
+              "regionId": "r_raiz",
+              "unitIds": [
+                "u03",
+                "u15"
+              ]
+            },
+            {
+              "id": "n_code",
+              "label": "code-standards.md",
+              "detail": "Leia e aplique em todo código novo ou alterado. `src/components/ui/` fica fora do limite de 100 linhas.",
+              "sense": "constraint",
+              "regionId": "r_raiz",
+              "unitIds": [
+                "u09"
+              ]
+            },
+            {
+              "id": "n_e2erule",
+              "label": "e2e-testing.md",
+              "detail": "Leia e aplique ao criar ou revisar testes end-to-end.",
+              "sense": "constraint",
+              "regionId": "r_raiz",
+              "unitIds": [
+                "u10"
+              ]
+            },
+            {
+              "id": "n_front",
+              "label": "nextjs-folder-structure",
+              "detail": "Obrigatória para criar, mover ou revisar frontend Next.js ou decidir onde ficam páginas, componentes, hooks ou providers.",
+              "sense": "behavior",
+              "regionId": "r_raiz",
+              "unitIds": [
+                "u13"
+              ]
+            },
+            {
+              "id": "n_back",
+              "label": "layered-backend",
+              "detail": "Obrigatória para backend, controllers, serviços, DAOs, repositórios ou integrações.",
+              "sense": "behavior",
+              "regionId": "r_raiz",
+              "unitIds": [
+                "u15"
+              ]
+            },
+            {
+              "id": "n_trpc",
+              "label": "trpc-nextjs",
+              "detail": "Obrigatória para procedimentos tRPC, routers, contexto, middleware ou erros.",
+              "sense": "behavior",
+              "regionId": "r_raiz",
+              "unitIds": [
+                "u16"
+              ]
+            },
+            {
+              "id": "n_pw",
+              "label": "e2e-environment",
+              "detail": "Obrigatória para criar, rodar, depurar ou destravar testes Playwright em `apps/web/e2e`.",
+              "sense": "behavior",
+              "regionId": "r_raiz",
+              "unitIds": [
+                "u17"
+              ]
+            },
+            {
+              "id": "n_skill",
+              "label": "skill-creator",
+              "detail": "Obrigatória para criar, modificar, avaliar ou otimizar uma skill.",
+              "sense": "behavior",
+              "regionId": "r_raiz",
+              "unitIds": [
+                "u18"
+              ]
+            },
+            {
+              "id": "n_web",
+              "label": "apps/web/AGENTS.md",
+              "detail": "Leia também ao trabalhar em `apps/web`; complementa o da raiz.",
+              "sense": "source",
+              "regionId": "r_web",
+              "unitIds": [
+                "u06"
+              ]
+            },
+            {
+              "id": "n_docs",
+              "label": "PRODUCT.md e DESIGN.md",
+              "detail": "Leia `PRODUCT.md` antes de alterar fluxos, textos ou comportamento; leia `DESIGN.md` antes de alterar interface, estilos, componentes visuais ou responsividade.",
+              "sense": "attention",
+              "regionId": "r_web",
+              "unitIds": [
+                "u04",
+                "u07",
+                "u08"
+              ]
+            }
+          ],
+          "edges": [
+            {
+              "from": "n_raiz",
+              "to": "n_web",
+              "label": "em apps/web, leia também",
+              "conditional": true,
+              "unitIds": [
+                "u06"
+              ]
+            },
+            {
+              "from": "n_raiz",
+              "to": "n_code",
+              "label": "código novo ou alterado",
+              "conditional": true,
+              "unitIds": [
+                "u09"
+              ]
+            },
+            {
+              "from": "n_raiz",
+              "to": "n_e2erule",
+              "label": "testes end-to-end",
+              "conditional": true,
+              "unitIds": [
+                "u10"
+              ]
+            },
+            {
+              "from": "n_web",
+              "to": "n_docs",
+              "label": "antes de alterar",
+              "conditional": true,
+              "unitIds": [
+                "u07",
+                "u08"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m_sim",
+          "questionId": "q_tarefa",
+          "title": "Cenário hipotético: onde você está e o que a tarefa toca",
+          "unitIds": [
+            "u06",
+            "u09",
+            "u12",
+            "u13",
+            "u15",
+            "u16",
+            "u17",
+            "u18",
+            "u19"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "simulation",
+          "mapId": "m_mapa",
+          "match": "all",
+          "conditions": [
+            {
+              "id": "c_local",
+              "label": "Onde está o trabalho?",
+              "multiple": false,
+              "options": [
+                {
+                  "id": "web",
+                  "label": "apps/web"
+                },
+                {
+                  "id": "api",
+                  "label": "packages/api"
+                },
+                {
+                  "id": "outro",
+                  "label": "Outro ponto do monorepo"
+                }
+              ]
+            },
+            {
+              "id": "c_toca",
+              "label": "O que a tarefa toca?",
+              "multiple": true,
+              "options": [
+                {
+                  "id": "front",
+                  "label": "Arquivos de frontend Next.js"
+                },
+                {
+                  "id": "back",
+                  "label": "Backend, lógica ou persistência"
+                },
+                {
+                  "id": "trpc",
+                  "label": "tRPC"
+                },
+                {
+                  "id": "pw",
+                  "label": "Criar ou revisar testes e2e Playwright"
+                },
+                {
+                  "id": "skill",
+                  "label": "Uma skill"
+                },
+                {
+                  "id": "visual",
+                  "label": "Interface ou estilos"
+                }
+              ]
+            }
+          ],
+          "rules": [
+            {
+              "id": "r_web",
+              "when": [
+                {
+                  "conditionId": "c_local",
+                  "optionId": "web"
+                }
+              ],
+              "outcome": {
+                "title": "Raiz e apps/web/AGENTS.md",
+                "detail": "Leia também `apps/web/AGENTS.md`, que complementa a raiz. Em código novo ou alterado, leia e aplique `code-standards.md`.",
+                "highlights": [
+                  "n_raiz",
+                  "n_web",
+                  "n_code"
+                ],
+                "unitIds": [
+                  "u06",
+                  "u09"
+                ]
+              },
+              "unitIds": [
+                "u06",
+                "u09"
+              ]
+            },
+            {
+              "id": "r_api",
+              "when": [
+                {
+                  "conditionId": "c_local",
+                  "optionId": "api"
+                }
+              ],
+              "outcome": {
+                "title": "Instruções da raiz em packages/api",
+                "detail": "Valem as instruções da raiz. Em código novo ou alterado, leia e aplique `code-standards.md`.",
+                "highlights": [
+                  "n_raiz",
+                  "n_api",
+                  "n_code"
+                ],
+                "unitIds": [
+                  "u01",
+                  "u09"
+                ]
+              },
+              "unitIds": [
+                "u01",
+                "u09"
+              ]
+            },
+            {
+              "id": "r_outro",
+              "when": [
+                {
+                  "conditionId": "c_local",
+                  "optionId": "outro"
+                }
+              ],
+              "outcome": {
+                "title": "Instruções da raiz",
+                "detail": "Valem as instruções da raiz. Em código novo ou alterado, leia e aplique `code-standards.md`.",
+                "highlights": [
+                  "n_raiz",
+                  "n_code"
+                ],
+                "unitIds": [
+                  "u01",
+                  "u09"
+                ]
+              },
+              "unitIds": [
+                "u01",
+                "u09"
+              ]
+            },
+            {
+              "id": "r_front",
+              "when": [
+                {
+                  "conditionId": "c_toca",
+                  "optionId": "front"
+                }
+              ],
+              "outcome": {
+                "title": "Skill nextjs-folder-structure",
+                "detail": "Leia antes de implementar. Em `apps/web`, mantenha as entradas de rota enxutas e coloque fluxos de produto em `src/features/`.",
+                "highlights": [
+                  "n_front"
+                ],
+                "unitIds": [
+                  "u12",
+                  "u13",
+                  "u14"
+                ]
+              },
+              "unitIds": [
+                "u13",
+                "u14"
+              ]
+            },
+            {
+              "id": "r_back",
+              "when": [
+                {
+                  "conditionId": "c_toca",
+                  "optionId": "back"
+                }
+              ],
+              "outcome": {
+                "title": "Skill layered-backend",
+                "detail": "Obrigatória para backend, lógica ou persistência; leia antes de implementar.",
+                "highlights": [
+                  "n_back"
+                ],
+                "unitIds": [
+                  "u12",
+                  "u15"
+                ]
+              },
+              "unitIds": [
+                "u15"
+              ]
+            },
+            {
+              "id": "r_trpc",
+              "when": [
+                {
+                  "conditionId": "c_toca",
+                  "optionId": "trpc"
+                }
+              ],
+              "outcome": {
+                "title": "Skill trpc-nextjs",
+                "detail": "Obrigatória para a mudança que toca tRPC. Numa funcionalidade ponta a ponta, combine-a com `nextjs-folder-structure` e `layered-backend`.",
+                "highlights": [
+                  "n_trpc"
+                ],
+                "unitIds": [
+                  "u16",
+                  "u19"
+                ]
+              },
+              "unitIds": [
+                "u16",
+                "u19"
+              ]
+            },
+            {
+              "id": "r_pw",
+              "when": [
+                {
+                  "conditionId": "c_toca",
+                  "optionId": "pw"
+                }
+              ],
+              "outcome": {
+                "title": "e2e-environment e e2e-testing.md",
+                "detail": "Use a skill `e2e-environment` e leia e aplique `.agents/rules/e2e-testing.md`.",
+                "highlights": [
+                  "n_pw",
+                  "n_e2erule"
+                ],
+                "unitIds": [
+                  "u10",
+                  "u17"
+                ]
+              },
+              "unitIds": [
+                "u10",
+                "u17"
+              ]
+            },
+            {
+              "id": "r_skill",
+              "when": [
+                {
+                  "conditionId": "c_toca",
+                  "optionId": "skill"
+                }
+              ],
+              "outcome": {
+                "title": "Skill skill-creator",
+                "detail": "Obrigatória para criar, modificar, avaliar ou otimizar uma skill.",
+                "highlights": [
+                  "n_skill"
+                ],
+                "unitIds": [
+                  "u18"
+                ]
+              },
+              "unitIds": [
+                "u18"
+              ]
+            },
+            {
+              "id": "r_visual",
+              "when": [
+                {
+                  "conditionId": "c_local",
+                  "optionId": "web"
+                },
+                {
+                  "conditionId": "c_toca",
+                  "optionId": "visual"
+                }
+              ],
+              "outcome": {
+                "title": "Leia DESIGN.md antes de alterar",
+                "detail": "Em `apps/web`, leia `DESIGN.md` antes de alterar interface, estilos, componentes visuais ou responsividade.",
+                "highlights": [
+                  "n_docs"
+                ],
+                "unitIds": [
+                  "u08"
+                ]
+              },
+              "unitIds": [
+                "u08"
+              ]
+            }
+          ],
+          "fallback": {
+            "title": "Comece pela raiz",
+            "detail": "As instruções da raiz valem para todo o monorepo.",
+            "highlights": [
+              "n_raiz"
+            ],
+            "unitIds": [
+              "u01"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_verifica",
+      "title": "Verificação: o que decide e quando",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m_decide",
+          "questionId": "q_decide",
+          "title": "A regra que prevalece",
+          "unitIds": [
+            "u21",
+            "u06"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "text",
+          "body": "**Se o pedido reservar a suíte completa para a Regressão**, essa divisão prevalece sobre specs, tarefas e skills que peçam a suíte completa.\n\nEssa é uma precedência específica sobre verificação. Entre a raiz e `apps/web/AGENTS.md`, as afirmações falam em complemento e não definem qual vence num conflito."
+        },
+        {
+          "id": "m_momentos",
+          "questionId": "q_verifica",
+          "title": "Verificações por momento",
+          "unitIds": [
+            "u20",
+            "u22",
+            "u23",
+            "u24",
+            "u26",
+            "u27",
+            "u28",
+            "u29",
+            "u30",
+            "u31"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "table",
+          "columns": [
+            "Momento",
+            "Fazer",
+            "Não fazer / limite"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "Durante o trabalho (implementação, revisão, QA, correções)",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Só os testes da feature; `typecheck` e `lint` dos pacotes alterados, agrupando edições. E2e por último, num só comando, sem outros testes; não repetir o que passou se o fluxo não mudou.",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Não rode a suíte completa de nenhum pacote nem o e2e completo. `pnpm build` só se a tarefa altera rotas ou configuração de build.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u22",
+                "u23",
+                "u24",
+                "u26",
+                "u27"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Regressão, antes da publicação",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Suíte completa de cada pacote: `test`, e `test:integration` em `packages/api`. Repetir só o que falhou até corrigir.",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Não rode o e2e completo.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u28",
+                "u29"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Fora do fluxo das issues, na `main`",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "E2e completo (`e2e:prepare`, depois `test:e2e`) uma vez por dia ou antes de uma entrega maior. Falha que se repete sozinha vira correção própria.",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Nenhum outro Playwright em andamento.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u30"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Qualquer mudança e Playwright",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Verificações pertinentes, conferindo os scripts de cada pacote; reportar o executado e as limitações. Rodar `pnpm --dir apps/web e2e:prepare` antes do primeiro Playwright da sessão e após cada migration nova.",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Spec pulado não conta como verificado.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u20",
+                "u31"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m_falha",
+          "questionId": "q_falha",
+          "title": "E2e falhou durante o trabalho",
+          "unitIds": [
+            "u25"
+          ],
+          "emphasis": "compact",
+          "depth": "detail",
+          "type": "journey",
+          "variant": "process",
+          "steps": [
+            {
+              "id": "p1",
+              "label": "Repetir só ele",
+              "detail": "Uma vez e sozinho.",
+              "sense": "behavior",
+              "inputs": [
+                "Um e2e falhou"
+              ],
+              "outputs": [
+                "Resultado da repetição"
+              ],
+              "unitIds": [
+                "u25"
+              ]
+            },
+            {
+              "id": "p2",
+              "label": "Passou: registrar como instável",
+              "detail": "Registre como instável e siga.",
+              "sense": "decision",
+              "inputs": [],
+              "outputs": [],
+              "unitIds": [
+                "u25"
+              ]
+            },
+            {
+              "id": "p3",
+              "label": "Falhou de novo: ler error-context.md",
+              "detail": "Leia o `error-context.md` antes de mudar algo.",
+              "sense": "attention",
+              "inputs": [],
+              "outputs": [],
+              "unitIds": [
+                "u25"
+              ]
+            }
+          ],
+          "edges": [
+            {
+              "from": "p1",
+              "to": "p2",
+              "label": "passou"
+            },
+            {
+              "from": "p1",
+              "to": "p3",
+              "label": "falhou"
+            }
+          ],
+          "scenarios": [
+            {
+              "id": "sc_ok",
+              "label": "Hipótese: passa na repetição",
+              "stepIds": [
+                "p1",
+                "p2"
+              ],
+              "unitIds": [
+                "u25"
+              ]
+            },
+            {
+              "id": "sc_falha",
+              "label": "Hipótese: falha de novo",
+              "stepIds": [
+                "p1",
+                "p3"
+              ],
+              "unitIds": [
+                "u25"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s_detalhes",
+      "title": "Regras de detalhe",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m_gerais",
+          "questionId": "q_verifica",
+          "title": "Regras gerais e de testes",
+          "unitIds": [
+            "u05",
+            "u11",
+            "u12",
+            "u32",
+            "u33",
+            "u34",
+            "u35",
+            "u36"
+          ],
+          "emphasis": "compact",
+          "depth": "detail",
+          "type": "table",
+          "columns": [
+            "Quando",
+            "Regra"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "Integração descrita no produto",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Confirme no código antes de tratá-la como implementada.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u05"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Rules e skills para o Claude",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "`.claude/rules/` deve permanecer igual a `.agents/rules/`. As skills ficam em `.agents/skills/` e em `.claude/skills/`.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u11",
+                "u12"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Antes de escrever código",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Leia o guia relevante em `node_modules/next/dist/docs/` e respeite avisos de depreciação.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u35"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Bloco de regras do Next.js no diff",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "O `next dev` o reescreve; commitá-lo com o trabalho mantém a árvore limpa.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u36"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Testes lentos",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Não aumente `testTimeout` nem reduza workers; investigue a causa.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u32"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "`test:integration` em `packages/api`",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Sobe um PostgreSQL descartável (exige `pg_config`, `initdb`, `pg_ctl`), cerca de um minuto. Não defina `TEST_DATABASE_URL` localmente.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u33",
+                "u34"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m_shadcn",
+          "questionId": "q_verifica",
+          "title": "shadcn/ui em apps/web",
+          "unitIds": [
+            "u37",
+            "u38",
+            "u39",
+            "u40",
+            "u41",
+            "u42"
+          ],
+          "emphasis": "compact",
+          "depth": "detail",
+          "type": "table",
+          "columns": [
+            "Assunto",
+            "Regra"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "Instalação",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Primitivos em `src/components/ui/`, via `pnpm dlx shadcn@latest add <componente>`. Depois, confira o import do `cn`.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u37",
+                "u41"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Cores e tokens",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Nunca instale a paleta padrão. Token novo aponta para um existente; não crie cor nova sem antes atualizar o `DESIGN.md`.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u38"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Tema",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Segue `prefers-color-scheme`, não a classe `.dark`.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u39"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Ícones",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Use `src/components/icons.tsx`; se o componente importar `lucide-react`, troque o ícone e remova a dependência.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u40"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Variants",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Medidas vêm do `DESIGN.md`; `variant=\"publish\"` só para draft, aprovação e publicação.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u42"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "review-work-machines",
+  "document": "docs/specs/trabalho-por-maquina/reviews/review-002.md",
+  "commit": "84bc26899d83febb150bdf480411c97dea9bfd33",
+  "agent": "claude",
+  "model": "sonnet",
+  "effort": "low",
+  "generatedAt": "2026-12-25T18:15:23.387Z",
+  "hasProductEntry": false,
+  "attempts": 1,
+  "modulesByType": {
+    "cases": 1,
+    "table": 1,
+    "simulation": 1,
+    "text": 1,
+    "journey": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "rule-code-standards",
+  "document": ".agents/rules/code-standards.md",
+  "commit": "84bc26899d83febb150bdf480411c97dea9bfd33",
+  "agent": "claude",
+  "model": "sonnet",
+  "effort": "low",
+  "generatedAt": "2026-12-25T18:06:23.233Z",
+  "hasProductEntry": true,
+  "attempts": 1,
+  "modulesByType": {
+    "table": 1,
+    "comparison": 9,
+    "simulation": 1
+  }
+}
