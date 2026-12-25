@@ -24,9 +24,9 @@ export function SkillHumanItem({ projectId, itemKey, initial }: Props) {
   const leave = () => router.replace(`${projectSkillHumanPath(projectId)}?ausente=1`);
   return (
     <main className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8 sm:px-8 sm:py-10">
+      <div className="mx-auto w-full max-w-[1440px] space-y-6 px-4 py-8 sm:px-8 sm:py-10">
         <Link href={projectSkillHumanPath(projectId)} className="text-sm text-ink-2 underline">{BACK_TO_LIST}</Link>
-        <header className="space-y-2">
+        <header className="max-w-3xl space-y-2">
           <h1 className="text-xl font-semibold text-ink [overflow-wrap:anywhere]">{item?.name ?? TITLE}</h1>
           {item ? <GuideItemDetails projectId={projectId} item={item} /> : null}
         </header>

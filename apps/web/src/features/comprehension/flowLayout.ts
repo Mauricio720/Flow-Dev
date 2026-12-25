@@ -1,8 +1,9 @@
-import type { FlowEdgeData, FlowNodeData } from "./experienceContract";
+type Node = { id: string };
+type Edge = { from: string; to: string };
 
-export type PlacedNode = { node: FlowNodeData; level: number; column: number; columns: number };
+export type PlacedNode<T extends Node = Node> = { node: T; level: number; column: number; columns: number };
 
-function spread(levels: Map<string, number>, edges: FlowEdgeData[], start: string[]) {
+function spread(levels: Map<string, number>, edges: Edge[], start: string[]) {
   const queue = [...start];
   for (let index = 0; index < queue.length; index += 1) {
     const from = queue[index]!;
@@ -14,7 +15,7 @@ function spread(levels: Map<string, number>, edges: FlowEdgeData[], start: strin
   }
 }
 
-export function flowLevels(nodes: FlowNodeData[], edges: FlowEdgeData[]) {
+export function flowLevels(nodes: Node[], edges: Edge[]) {
   const targets = new Set(edges.map((edge) => edge.to));
   const roots = nodes.filter((node) => !targets.has(node.id)).map((node) => node.id);
   const levels = new Map(roots.map((id) => [id, 0]));
@@ -27,7 +28,7 @@ export function flowLevels(nodes: FlowNodeData[], edges: FlowEdgeData[]) {
   return levels;
 }
 
-export function flowLayout(nodes: FlowNodeData[], edges: FlowEdgeData[]): PlacedNode[][] {
+export function flowLayout<T extends Node>(nodes: T[], edges: Edge[]): PlacedNode<T>[][] {
   const levels = flowLevels(nodes, edges);
   const depth = Math.max(...levels.values()) + 1;
   return Array.from({ length: depth }, (_value, level) => {

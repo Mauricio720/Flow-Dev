@@ -64,9 +64,9 @@ describe("ComprehensionPanel", () => {
     expect(actions().getByRole("button", { name: "Tentar de novo" }).textContent).toBe("Tentar de novo");
   });
 
-  it("V-11e offers Gerar de novo for an experience of an older version", () => {
+  it("V-11e offers Gerar de novo for an experience of an unknown version", () => {
     render(panel(comprehensionView({ state: "ready", experience: experienceView({ readable: false, content: null, report: null }) })));
-    expect(actions().getByText("Gerada em uma versão anterior do Skill Human").tagName).toBe("P");
+    expect(actions().getByText("Gerada em uma versão mais nova do Flow Dev").tagName).toBe("P");
     expect(actions().getByRole("button", { name: "Gerar de novo" }).textContent).toBe("Gerar de novo");
     expect(screen.queryByRole("region", { name: "Experiência" })).toBeNull();
   });

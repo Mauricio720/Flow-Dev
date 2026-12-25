@@ -30,6 +30,21 @@ colors:
   label-infra-wash: "#fbe1eb"
   label-docs-ink: "#55610a"
   label-docs-wash: "#eef1d0"
+  sense-structure: "#2f7fc4"
+  sense-structure-ink: "#1a5688"
+  sense-structure-wash: "#e0edf8"
+  sense-decision: "#8a55c9"
+  sense-decision-ink: "#643399"
+  sense-decision-wash: "#efe6f9"
+  sense-behavior: "#138a9c"
+  sense-behavior-ink: "#0b5c69"
+  sense-behavior-wash: "#d8f0f3"
+  sense-attention: "#b3790f"
+  sense-attention-ink: "#7a5104"
+  sense-attention-wash: "#f8edd3"
+  sense-constraint: "#d0504a"
+  sense-constraint-ink: "#a02f2a"
+  sense-constraint-wash: "#fbe4e2"
 typography:
   display:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
@@ -210,6 +225,8 @@ Quatro pares `-ink` / `-wash` que só existem nos chips de label de uma tarefa. 
 
 **The One Voice of Neutrals Rule.** Fora das lanes, a interface é tinta sobre papel. Hierarquia vem de ink / ink-2 / ink-3 e de peso, não de cor nova.
 
+**The Sense Hue Is Meaning Rule.** As cinco cores `sense-*` dizem o que um elemento significa dentro da experiência de compreensão: estrutura, decisão, comportamento, atenção e restrição. Cada uma tem traço (linhas e bordas), tinta (texto) e wash (preenchimento), nos dois temas, e vem sempre com ícone ou texto, nunca sozinha. Fonte usa os neutros. Não valem fora da experiência e não substituem lanes nem labels; "Certo" usa comportamento e "Errado" usa restrição, e o verde de publicação não aparece ali.
+
 ## Typography
 
 **Display Font:** Geist (com ui-sans-serif, system-ui)
@@ -291,8 +308,10 @@ Cantos suaves e progressivos por escala: 4px para código inline e nós quadrado
 - **Pergunta da sessão:** cartão raised com borda âmbar de 2px, `fieldset` e `legend` para cada pergunta, escolhas em linhas rotuladas e ação de envio depois de todas as respostas válidas. O grupo de rádio e o campo “Outra” são únicos por pergunta e por cartão.
 - **Aprovação da sessão:** cartão raised com a cor da lane de permissão, resumo da ferramenta e ações explícitas para permitir, permitir sempre quando houver regra sugerida, ou recusar com motivo opcional. Leitores veem o mesmo registro sem controles.
 - **Skill Human (lista):** coluna de até 768px com os grupos Instruções, Rules e Skills e a contagem de cada um. Cada item é um cartão surface de 12px: nome como link, estado em texto à direita (Sem experiência, Em geração, Pronta, A fonte mudou, Falhou), motivo quando o arquivo não pode ser gerado, descrição, caminhos em mono e o aviso "Existe outra versão em <caminho>" como link. Grupo vazio é um bloco de borda tracejada que diz onde o Flow Dev procura.
-- **Skill Human (experiência):** o painel abre com a barra "Estado e ações da experiência" (estado, motivo e uma ação: Gerar, Atualizar, Gerar de novo, Tentar de novo ou Cancelar), seguida dos blocos, do relatório de fidelidade, das relações "Cita" e "Citado por" com caminho e linha em mono, e da fonte. A visão rápida vem primeiro; cada bloco tem título e as afirmações que o sustentam, com a natureza, a força e "Ver na fonte".
-- **Blocos da experiência:** texto em coluna de até 65ch; tabela com cabeçalho em surface; **simulação** com um `fieldset` de rádios por condição e a consequência numa região viva, sempre com "Nada é executado"; **fluxo** com passos em botões ligados por conectores e o detalhe (entradas, saídas, desvios, evidência) abaixo; **comparação** em duas colunas a partir de md, com o veredito em texto e o código anotado linha a linha; **ilustração** com a legenda "Ilustração gerada por IA. Não é fonte.", descrição em texto enquanto não há imagem e "Gerar outra". Só tinta e superfícies neutras: estado e veredito nunca dependem de cor.
+- **Skill Human (experiência):** ocupa a largura da área, não uma coluna de leitura. O painel abre com a barra "Estado e ações da experiência" (estado, etapa em andamento — "Lendo a fonte" ou "Montando a explicação" —, motivo e uma ação: Gerar, Atualizar, Gerar de novo, Tentar de novo ou Cancelar), seguida do aviso de leitura parcial ou de versão anterior, da abertura quando há (modelo mental, erro típico e perguntas), das seções, de "Tudo o que a fonte diz", de "Limites da leitura", das relações "Cita" e "Citado por" e da fonte.
+- **Seções e módulos:** a seção tem arranjo largo, dividido ou em colunas; abaixo de lg tudo vira uma coluna. O destaque do módulo é de estrutura: principal (raised, borda ink-3), padrão (raised, borda line) e compacto (filete à esquerda). Cada módulo mostra o título, o ícone de evidências, a pergunta que responde e, nos interativos, o que se aprende; o de aprofundamento vem fechado num `details`.
+- **Representações:** texto em coluna de até 65ch; tabela com cabeçalho em surface; **mapa** com nós ligados por traços `sense-structure` e, abaixo de 768px, lista por região com as ligações em texto; **jornada** em passos com desvios e cenários; **simulação** com um `fieldset` por condição e o resultado numa região viva, sempre com "Nada é executado", destacando o mapa ligado; **comparação** e **código anotado** com aspectos que marcam as linhas dos dois lados; **storyboard** com quadros e "Protótipo ilustrativo"; **casos** com filtro por severidade e situação; **gráfico** com valor, unidade, total e origem em texto; **ilustração** com as correspondências em texto e a legenda "Ilustração gerada por IA. Não é fonte.". Seleção, foco e estado sempre têm texto, ícone ou forma junto da cor, e as transições duram até 200 ms e somem com movimento reduzido.
+- **Evidências:** o ícone de cada elemento abre um painel lateral com natureza, força, condições, exceções e o trecho em `<mark>` no arquivo que gerou a experiência; o foco volta ao ícone ao fechar. Interpretação, inferência e exemplo hipotético são marcados no próprio módulo.
 - **Fonte:** sempre texto com número de linha, sem renderizar Markdown nem HTML. "Ver na fonte" e "Não coberto" abrem um painel lateral com o texto que gerou a experiência, o trecho em `<mark>`, rolado até ele e com o foco no painel.
 
 ### Inputs / Fields
