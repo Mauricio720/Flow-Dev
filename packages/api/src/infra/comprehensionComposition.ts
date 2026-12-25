@@ -9,6 +9,7 @@ import { VerifiedCheckoutReader } from "../application/services/projects/verifie
 import { ProjectGuideCatalog } from "../application/services/skill-human/projectGuideCatalog";
 import { ProjectGuideSource } from "../application/services/skill-human/projectGuideSource";
 import { SKILL_HUMAN_PROFILES } from "../application/services/skill-human/skillHumanProfiles";
+import { DOCUMENT_PROFILES } from "../application/comprehension/profiles";
 import { createAgentSettingsService } from "./agentComposition";
 import { requireDatabase } from "./database/client";
 import { DrizzleComprehensionDao } from "./database/dao/comprehension/drizzleComprehensionDao";
@@ -34,7 +35,7 @@ export function createProjectGuideSource(database: Database, hostId = machineIde
 }
 
 export function createComprehensionRegistry(database: Database, hostId = machineIdentity()) {
-  return new ComprehensionRegistry([createProjectGuideSource(database, hostId)], SKILL_HUMAN_PROFILES);
+  return new ComprehensionRegistry([createProjectGuideSource(database, hostId)], [...DOCUMENT_PROFILES, ...SKILL_HUMAN_PROFILES]);
 }
 
 export function createComprehensionService(database: Database, options: ComprehensionOptions = {}) {

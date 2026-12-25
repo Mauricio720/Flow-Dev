@@ -2,6 +2,7 @@ import type { AgentChoice } from "../../application/agents/agentTypes";
 
 export const CLAUDE_TOOL_PATTERN = "mcp__flow__*";
 export const CLAUDE_MCP_SERVER = "flow";
+const CLAUDE_SETTING_SOURCE = "user";
 
 type ClaudeArgumentInput = { choice: AgentChoice; instructions: string; schema: object; mcpConfigPath?: string; withImages: boolean };
 
@@ -18,7 +19,7 @@ export function claudeArguments(input: ClaudeArgumentInput) {
     "--tools", "",
     "--strict-mcp-config",
     ...mcpArguments,
-    "--setting-sources", "",
+    "--setting-sources", CLAUDE_SETTING_SOURCE,
     "--no-session-persistence",
     "--system-prompt", input.instructions,
     "--model", input.choice.model,

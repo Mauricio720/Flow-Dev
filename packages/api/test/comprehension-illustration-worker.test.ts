@@ -2,17 +2,17 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { comprehensionImages, comprehensionRequests } from "../src/infra/database/schema";
-import { closeComprehensionWorld, experienceContent, type ComprehensionWorld } from "./comprehension-service-support";
-import { agentHome, answer, cleanAgentHomes, drawing, illustrationWorker, requestedWorld, script, textWorker } from "./comprehension-worker-support";
+import { closeComprehensionWorld, type ComprehensionWorld } from "./comprehension-service-support";
+import { agentHome, cleanAgentHomes, drawing, illustrationWorker, requestedWorld, script, staged, textWorker } from "./comprehension-worker-support";
 
 afterEach(async () => { await closeComprehensionWorld(); await cleanAgentHomes(); });
 
-const content = experienceContent("Rode os testes.", ["mapa", "fluxo"]);
+const content = staged("Rode os testes.", ["mapa", "fluxo"]);
 const illustrations = async (world: ComprehensionWorld) => (await world.service.view(world.ana, world.input)).experience!.illustrations;
 const imageRequests = async (world: ComprehensionWorld) => (await world.database.select().from(comprehensionRequests)).filter((request) => request.kind === "illustration");
 
 async function textReady() {
-  const setup = await requestedWorld({ claude: answer(content), codex: drawing("Mapa das etapas") });
+  const setup = await requestedWorld({ claude: content, codex: drawing("Mapa das etapas") });
   await textWorker(setup.world, setup.home).tick();
   return setup;
 }
@@ -29,7 +29,7 @@ describe("ComprehensionIllustrationWorker", () => {
   });
 
   it("asks for at most two illustrations even when three are suggested", async () => {
-    const setup = await requestedWorld({ claude: answer(experienceContent("Rode os testes.", ["um", "dois", "tres"])) });
+    const setup = await requestedWorld({ claude: staged("Rode os testes.", ["um", "dois", "tres"]) });
     await textWorker(setup.world, setup.home).tick();
     expect((await illustrations(setup.world)).map((item) => item.key)).toEqual(["um", "dois"]);
     expect(await imageRequests(setup.world)).toHaveLength(2);
@@ -47,7 +47,7 @@ describe("ComprehensionIllustrationWorker", () => {
   it("V-07l discards an image drawn for a text that was regenerated meanwhile", async () => {
     const { world, home } = await textReady();
     const pidFile = join(home, "pid.json");
-    await script(home, { claude: answer(experienceContent("Versão nova.", ["novo"])), codex: { mode: "hang", value: { altText: "Antiga" }, pidFile } });
+    await script(home, { claude: staged("Versão nova.", ["novo"]), codex: { mode: "hang", value: { altText: "Antiga" }, pidFile } });
     const drawingOld = illustrationWorker(world, home, { heartbeatMs: 100 }).tick();
     await expect.poll(() => readFile(pidFile, "utf8").catch(() => ""), { timeout: 5000 }).toContain("pid");
     await world.service.generate(world.ana, world.input);

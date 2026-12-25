@@ -55,7 +55,17 @@ function dump() {
 function readHomeScenario() {
   try {
     const parsed = JSON.parse(readFileSync(join(process.env.HOME ?? "", "fake-scenario.json"), "utf8"));
-    return parsed[isCodex ? "codex" : "claude"] ?? null;
+    const configured = parsed[isCodex ? "codex" : "claude"] ?? null;
+    const prompt = JSON.stringify(message) + stdin;
+    const stage = prompt.includes("Etapa: leitura") ? "reading" : prompt.includes("Etapa: composição") ? "composing" : null;
+    if (!stage || !configured || !Object.hasOwn(configured, stage)) return configured;
+    const response = configured[stage];
+    if (!Array.isArray(response)) return { ...response, recordFile: response.recordFile ?? configured.recordFile };
+    const counterPath = join(process.env.HOME ?? "", `fake-${stage}-index`);
+    let index = 0;
+    try { index = Number(readFileSync(counterPath, "utf8")); } catch {}
+    writeFileSync(counterPath, String(index + 1));
+    return { ...response[Math.min(index, response.length - 1)], recordFile: configured.recordFile };
   } catch { return null; }
 }
 
@@ -86,4 +96,5 @@ const modes = {
   version: () => process.stdout.write("fake 1.0.0\n"),
 };
 
+if (scenario.delayMs) await new Promise((resolve) => setTimeout(resolve, scenario.delayMs));
 modes[scenario.mode]();

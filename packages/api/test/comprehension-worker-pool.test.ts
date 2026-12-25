@@ -3,12 +3,19 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ComprehensionWorkerPool } from "../src/controllers/comprehensionWorkerPool";
 import { closeComprehensionWorld, type ComprehensionWorld } from "./comprehension-service-support";
 import { comprehensionPool, queuedWork, started, taskPool } from "./comprehension-worker-pool-support";
-import { agentHome, answer, cleanAgentHomes, requestedWorld, script, textWorker } from "./comprehension-worker-support";
+import { agentHome, answer, cleanAgentHomes, readingOf, requestedWorld, script, staged, textWorker } from "./comprehension-worker-support";
+import { compositionOf } from "./comprehension-knowledge-support";
 import { closeTaskFixture } from "./task-api-support";
 
 afterEach(async () => { vi.restoreAllMocks(); await closeComprehensionWorld(); await closeTaskFixture(); await cleanAgentHomes(); });
 
 const SERVED = ["awaiting_clarification", "review"];
+
+function refusedComposition() {
+  const { plan, sections } = compositionOf("Rode os testes.");
+  const modules = sections[0]!.modules.map((module) => ({ ...module, title: "Módulo recusado", questionId: "outra" }));
+  return answer({ plan, sections: [{ ...sections[0]!, modules }] });
+}
 
 describe("ComprehensionWorkerPool", () => {
   it("V-09i serves Issue Author and Planning while a Skill Human text is running", async () => {
@@ -30,7 +37,7 @@ describe("ComprehensionWorkerPool", () => {
   it("V-09j keeps the text loop and the task pool working when the illustration loop throws", async () => {
     const logged = vi.spyOn(console, "error").mockImplementation(() => {});
     vi.spyOn(console, "info").mockImplementation(() => {});
-    const home = await agentHome({ claude: answer() });
+    const home = await agentHome({ claude: staged() });
     const work = await queuedWork();
     let failures = 0;
     const broken = { tick: async () => { failures += 1; throw new Error("boom"); } };
@@ -46,20 +53,26 @@ describe("ComprehensionWorkerPool", () => {
     expect(logged.mock.calls[0]![0]).toContain("comprehension.loop_error");
   });
 
-  it("V-09k logs one line per finished request without any text from the source", async () => {
+  it("V-09k e MC V-05v registram uma linha por pedido, sem texto da fonte, do pedido ou da recusa", async () => {
     const lines: string[] = [];
     vi.spyOn(console, "info").mockImplementation((line: string) => void lines.push(line));
     vi.spyOn(console, "error").mockImplementation((line: string) => void lines.push(line));
     const { world, home, request } = await requestedWorld();
     await textWorker(world, home, { log: undefined }).tick();
     const failed = await world.service.generate(world.ana, world.input);
-    await script(home, { claude: answer({ version: 2 }) });
+    await script(home, { claude: { reading: [readingOf()], composing: [refusedComposition()] } });
+    await textWorker(world, home, { log: undefined }).tick();
+    const retried = await world.service.generate(world.ana, world.input);
+    await script(home, { claude: staged() });
     await textWorker(world, home, { log: undefined }).tick();
     const events = lines.filter((line) => line.includes("comprehension.request")).map((line) => JSON.parse(line) as Record<string, unknown>);
+    const timed = { reading: expect.any(Number), composing: expect.any(Number) };
+    const ready = { kind: "text", agent: "claude", model: "sonnet", result: "ready", reason: null, units: 1, discarded: 0, uncovered: expect.any(Number), durationMs: expect.any(Number), stage: "composing", compositions: 1, modules: { text: 1 }, discardedModules: {}, keptImages: 0 };
     expect(events).toEqual([
-      expect.objectContaining({ requestId: request.id, profile: "skill", kind: "text", agent: "claude", model: "sonnet", result: "ready", reason: null, units: 1, discarded: 0, uncovered: expect.any(Number), durationMs: expect.any(Number) }),
-      expect.objectContaining({ requestId: failed.id, result: "failed", reason: "invalid_output", units: null }),
+      expect.objectContaining({ ...ready, requestId: request.id, profile: "skill", stageMs: timed, reusedReading: false }),
+      expect.objectContaining({ requestId: failed.id, result: "failed", reason: "composition_invalid", units: 1, stage: "composing", stageMs: timed, reusedReading: false, compositions: 2, modules: {}, discardedModules: { no_question: 1 }, keptImages: 0 }),
+      expect.objectContaining({ ...ready, requestId: retried.id, stageMs: { composing: expect.any(Number) }, reusedReading: true }),
     ]);
-    expect(lines.join("\n")).not.toMatch(/Sempre rode os testes|Rode os testes/u);
+    expect(lines.join("\n")).not.toMatch(/Sempre rode os testes|Rode os testes|Módulo recusado|Pergunta q1|Uma regra simples|não passou na conferência/u);
   });
 });

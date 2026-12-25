@@ -1,12 +1,12 @@
 import type { ComprehensionImageGateway } from "../../application/comprehension/comprehensionGateways";
 import { ComprehensionRunError } from "../../application/comprehension/comprehensionGateways";
+import { ILLUSTRATION_CHOICE } from "../../application/comprehension/composition/illustrationIdentity";
 import type { LocalAgentRunner } from "../../application/agents/localAgentRunner";
 import { comprehensionFailure } from "./comprehensionFailure";
 
 const IMAGE_TIMEOUT_MS = 4 * 60 * 1000;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const PNG_SIGNATURE = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
-const ILLUSTRATION_CHOICE = { provider: "codex" as const, model: "gpt-6.1-sol", effort: "low" as const };
 const OUTPUT_SCHEMA = { type: "object", properties: { altText: { type: "string" } }, required: ["altText"], additionalProperties: false };
 
 export class CodexComprehensionImageGateway implements ComprehensionImageGateway {

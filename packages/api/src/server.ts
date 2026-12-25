@@ -10,6 +10,7 @@ export { createProductionTasksController, createProductionTranscriptionControlle
 export { createProductionTaskImageController } from "./infra/taskImageComposition";
 export { createProductionQaImageController } from "./infra/qaImageComposition";
 export { createProductionComprehensionImageController } from "./infra/comprehensionComposition";
+export { listComprehensionExamples, readComprehensionExample } from "./infra/comprehension/exampleReader";
 export { createProductionTerminalAttachmentController } from "./infra/terminalAttachmentComposition";
 export { createProductionTerminalEventController } from "./infra/terminalEventComposition";
 export { attachmentFailureOf } from "./controllers/terminalAttachmentController";

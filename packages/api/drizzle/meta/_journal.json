@@ -519,6 +519,13 @@
       "when": 1795800000017,
       "tag": "0076_comprehension",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1795800000018,
+      "tag": "0077_comprehension_stages",
+      "breakpoints": true
     }
   ]
 }

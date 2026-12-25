@@ -1,10 +1,12 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { CURRENT_VERSION } from "../../../../application/comprehension/readableExperience";
 import type { CatalogStatesQuery, StoredItemState } from "../../../../application/database/dao/comprehensionDao";
 import { comprehensionExperiences, comprehensionOpenings, comprehensionRequests } from "../../schema/comprehension";
 import type { Database } from "../../client";
 import { toStoredRequest } from "./comprehensionMapping";
 
-const generated = sql<boolean>`${comprehensionExperiences.content} is not null`;
+const partialReading = sql`(${comprehensionExperiences.contractVersion} = ${CURRENT_VERSION} and ${comprehensionExperiences.content}->>'plan' is null)`;
+const generated = sql<boolean>`${comprehensionExperiences.content} is not null and not ${partialReading}`;
 
 export async function readCatalogStates(database: Database, input: CatalogStatesQuery): Promise<StoredItemState[]> {
   if (!input.items.length) return [];

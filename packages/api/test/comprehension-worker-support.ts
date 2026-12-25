@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ComprehensionIllustrationWorker } from "../src/controllers/comprehensionIllustrationWorker";
@@ -11,7 +11,8 @@ import { ProviderRunner } from "../src/infra/agents/providerRunner";
 import { LocalComprehensionTextGateway } from "../src/infra/comprehension/localComprehensionTextGateway";
 import { createComprehensionRegistry } from "../src/infra/comprehensionComposition";
 import { DrizzleComprehensionWorkerDao } from "../src/infra/database/dao/comprehension/drizzleComprehensionWorkerDao";
-import { comprehensionWorld, experienceContent, HOST_ID, linkFolder, type ComprehensionWorld } from "./comprehension-service-support";
+import { comprehensionWorld, HOST_ID, linkFolder, type ComprehensionWorld } from "./comprehension-service-support";
+import { compositionOf, readingUnit, type Drawing } from "./comprehension-knowledge-support";
 import { FAKE_CLI } from "./fixtures/agents/fakeCliPath";
 
 const homes: string[] = [];
@@ -20,7 +21,15 @@ export async function cleanAgentHomes() {
   await Promise.all(homes.splice(0).map((home) => rm(home, { recursive: true, force: true })));
 }
 
-export const answer = (value: unknown = experienceContent()) => ({ mode: "answer", value });
+export const answer = (value: unknown) => ({ mode: "answer", value });
+
+export const readingOf = (statement = "Rode os testes.") => answer({ units: [readingUnit(statement, "Sempre rode os testes.")] });
+
+export const composedOf = (statement = "Rode os testes.", drawings: (string | Drawing)[] = []) => answer(compositionOf(statement, drawings));
+
+export const staged = (statement = "Rode os testes.", drawings: (string | Drawing)[] = []) => ({ reading: [readingOf(statement)], composing: [composedOf(statement, drawings)] });
+
+export const stageCalls = (home: string, stage: "reading" | "composing") => readFile(join(home, `fake-${stage}-index`), "utf8").then(Number, () => 0);
 
 export async function agentHome(scenario: { claude?: unknown; codex?: unknown }, signedIn = true) {
   const home = await mkdtemp(join(tmpdir(), "comprehension-agent-"));
@@ -43,7 +52,7 @@ export function providerRunner(home: string) {
   return new ProviderRunner({ claudeBin: FAKE_CLI, codexBin: FAKE_CLI, env: agentEnv(home), log: () => {} });
 }
 
-type TextWorkerOptions = Partial<Pick<TextWorkerDeps, "log" | "heartbeatMs" | "hostId" | "registry">> & { now?: () => Date; timeoutMs?: number };
+type TextWorkerOptions = Partial<Pick<TextWorkerDeps, "log" | "heartbeatMs" | "hostId" | "registry" | "gateway">> & { now?: () => Date; timeoutMs?: number };
 
 export function textWorker(world: ComprehensionWorld, home: string, options: TextWorkerOptions = {}) {
   const { now, timeoutMs, ...deps } = options;
@@ -51,7 +60,7 @@ export function textWorker(world: ComprehensionWorld, home: string, options: Tex
   return new ComprehensionTextWorker({ claims: new DrizzleComprehensionWorkerDao(world.database, now), registry: createComprehensionRegistry(world.database, HOST_ID), agents: createAgentSettingsService(world.database), gateway, hostId: HOST_ID, log: () => {}, ...deps });
 }
 
-export async function requestedWorld(scenario: { claude?: unknown; codex?: unknown } = { claude: answer() }) {
+export async function requestedWorld(scenario: { claude?: unknown; codex?: unknown } = { claude: staged() }) {
   const world = await comprehensionWorld();
   const folder = await linkFolder(world, world.ana.userId);
   const home = await agentHome(scenario);
