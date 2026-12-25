@@ -1,9 +1,12 @@
-import { and, eq, gt } from "drizzle-orm";
-import type { ComprehensionClaim, ComprehensionWorkerDao, IllustrationSettlement, TextSettlement } from "../../../../application/database/dao/comprehensionWorkerDao";
+import type { ComprehensionClaim, ComprehensionWorkerDao, IllustrationSettlement, StoredKnowledge, TextSettlement } from "../../../../application/database/dao/comprehensionWorkerDao";
 import { COMPREHENSION_LEASE_MS, COMPREHENSION_MAX_ATTEMPTS } from "../../../../application/comprehension/comprehensionWorkerRules";
 import type { Database } from "../../client";
 import { comprehensionRequests } from "../../schema/comprehension";
+import type { ComprehensionFailure } from "../../../../application/comprehension/comprehensionErrors";
+import type { RequestStage } from "../../../../application/comprehension/comprehensionViews";
 import { claimComprehension, sweepComprehension } from "./comprehensionClaim";
+import { activeClaim } from "./comprehensionClaimGuard";
+import { failComposition } from "./comprehensionStageSettlement";
 import { completeIllustration, completeText } from "./comprehensionSettlement";
 
 export class DrizzleComprehensionWorkerDao implements ComprehensionWorkerDao {
@@ -11,26 +14,27 @@ export class DrizzleComprehensionWorkerDao implements ComprehensionWorkerDao {
 
   claim(input: { hostId: string; kind: ComprehensionClaim["kind"] }) { return claimComprehension(this.database, input, this.now()); }
 
-  async heartbeat(claim: ComprehensionClaim) {
-    const now = this.now();
-    const [updated] = await this.database.update(comprehensionRequests).set({ leaseUntil: new Date(now.getTime() + COMPREHENSION_LEASE_MS) }).where(this.activeClaim(claim, now)).returning({ id: comprehensionRequests.id });
-    return Boolean(updated);
+  heartbeat(claim: ComprehensionClaim) {
+    return this.updateClaim(claim, { leaseUntil: new Date(this.now().getTime() + COMPREHENSION_LEASE_MS) });
   }
 
-  async fail(claim: ComprehensionClaim, reason: Parameters<ComprehensionWorkerDao["fail"]>[1]) {
-    const [updated] = await this.database.update(comprehensionRequests).set({ state: "failed", reason, finishedAt: this.now(), leaseUntil: null }).where(this.activeClaim(claim, this.now())).returning({ id: comprehensionRequests.id });
-    return Boolean(updated);
+  beginStage(claim: ComprehensionClaim, stage: RequestStage) { return this.updateClaim(claim, { stage }); }
+
+  saveKnowledge(claim: ComprehensionClaim, knowledge: StoredKnowledge) { return this.updateClaim(claim, { knowledge, stage: "composing" }); }
+
+  failComposition(claim: ComprehensionClaim, reason: ComprehensionFailure, partial: StoredKnowledge) { return failComposition(this.database, claim, { reason, partial, now: this.now() }); }
+
+  fail(claim: ComprehensionClaim, reason: ComprehensionFailure) {
+    return this.updateClaim(claim, { state: "failed", reason, finishedAt: this.now(), leaseUntil: null });
   }
 
-  async requeue(claim: ComprehensionClaim) {
+  requeue(claim: ComprehensionClaim) {
     const retry = claim.attempts < COMPREHENSION_MAX_ATTEMPTS;
-    const [updated] = await this.database.update(comprehensionRequests).set(retry ? { state: "queued", leaseUntil: null } : { state: "failed", reason: "interrupted", finishedAt: this.now(), leaseUntil: null }).where(this.activeClaim(claim, this.now())).returning({ id: comprehensionRequests.id });
-    return Boolean(updated);
+    return this.updateClaim(claim, retry ? { state: "queued", leaseUntil: null } : { state: "failed", reason: "interrupted", finishedAt: this.now(), leaseUntil: null });
   }
 
-  async discard(claim: ComprehensionClaim) {
-    const [updated] = await this.database.update(comprehensionRequests).set({ state: "cancelled", finishedAt: this.now(), leaseUntil: null }).where(this.activeClaim(claim, this.now())).returning({ id: comprehensionRequests.id });
-    return Boolean(updated);
+  discard(claim: ComprehensionClaim) {
+    return this.updateClaim(claim, { state: "cancelled", finishedAt: this.now(), leaseUntil: null });
   }
 
   completeText(claim: ComprehensionClaim, result: TextSettlement) { return completeText(this.database, claim, result, this.now()); }
@@ -38,7 +42,8 @@ export class DrizzleComprehensionWorkerDao implements ComprehensionWorkerDao {
 
   sweep() { return sweepComprehension(this.database, this.now()); }
 
-  private activeClaim(claim: ComprehensionClaim, now: Date) {
-    return and(eq(comprehensionRequests.id, claim.requestId), eq(comprehensionRequests.state, "running"), eq(comprehensionRequests.fence, claim.fence), gt(comprehensionRequests.leaseUntil, now));
+  private async updateClaim(claim: ComprehensionClaim, values: Partial<typeof comprehensionRequests.$inferInsert>) {
+    const [updated] = await this.database.update(comprehensionRequests).set(values).where(activeClaim(claim, this.now())).returning({ id: comprehensionRequests.id });
+    return Boolean(updated);
   }
 }

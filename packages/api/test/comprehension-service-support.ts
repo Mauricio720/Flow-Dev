@@ -3,10 +3,12 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { and, eq } from "drizzle-orm";
 import type { ExperienceContent } from "../src/application/comprehension/experienceContent";
+import type { ComprehensionClaim } from "../src/application/database/dao/comprehensionWorkerDao";
+import { DrizzleComprehensionDao } from "../src/infra/database/dao/comprehension/drizzleComprehensionDao";
 import { DrizzleComprehensionWorkerDao } from "../src/infra/database/dao/comprehension/drizzleComprehensionWorkerDao";
 import { DrizzleLocalCheckoutDao } from "../src/infra/database/dao/projects/drizzleLocalCheckoutDao";
 import { createComprehensionService, type ComprehensionOptions } from "../src/infra/comprehensionComposition";
-import { comprehensionImages, comprehensionRequests, users } from "../src/infra/database/schema";
+import { comprehensionExperiences, comprehensionImages, comprehensionRequests, users } from "../src/infra/database/schema";
 import { fixture, type Fixture } from "./fixture";
 import { cleanGuideFolders, guideFolder } from "./skill-human-support";
 
@@ -60,11 +62,19 @@ export function experienceContent(statement = "Rode os testes.", illustrations: 
 }
 
 export async function completeQueuedText(world: ComprehensionWorld, content = experienceContent()) {
-  const dao = new DrizzleComprehensionWorkerDao(world.database);
-  const claim = (await dao.claim({ hostId: HOST_ID, kind: "text" }))!;
-  const report = { requiredUnits: 1, discardedUnits: 0, missingRoles: [], uncovered: [], unread: [], locations: {} };
-  await dao.completeText(claim, { content, report, agent: "claude", model: "sonnet", effort: "low" });
+  const claim = (await new DrizzleComprehensionWorkerDao(world.database).claim({ hostId: HOST_ID, kind: "text" }))!;
+  await seedLegacyExperience(world, claim, content);
   return claim;
+}
+
+async function seedLegacyExperience(world: ComprehensionWorld, claim: ComprehensionClaim, content: ExperienceContent) {
+  const { experienceId, projectId, sourceType, sourceRef, requestedBy } = claim;
+  const report = { requiredUnits: 1, discardedUnits: 0, missingRoles: [], uncovered: [], unread: [], locations: {} };
+  await world.database.update(comprehensionExperiences).set({ content, report, contractVersion: 1, agent: "claude", model: "sonnet", effort: "low", generatedAt: new Date() }).where(eq(comprehensionExperiences.id, experienceId));
+  const drawings = content.blocks.flatMap((block) => block.type === "illustration" ? [{ experienceId, sourceType, sourceRef, kind: "illustration", illustrationKey: block.key, hostId: HOST_ID, requestedBy }] : []);
+  if (drawings.length) await world.database.insert(comprehensionRequests).values(drawings);
+  await new DrizzleComprehensionDao(world.database).recordOpening({ userId: requestedBy!, projectId, sourceType, sourceRef }, experienceId);
+  await world.database.update(comprehensionRequests).set({ state: "ready", finishedAt: new Date(), leaseUntil: null }).where(eq(comprehensionRequests.id, claim.requestId));
 }
 
 export async function dropIllustrationRequests(world: ComprehensionWorld, experienceId: string) {

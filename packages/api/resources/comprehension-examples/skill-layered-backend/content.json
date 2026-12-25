@@ -1,0 +1,1423 @@
+{
+  "version": 2,
+  "units": [
+    {
+      "id": "u1",
+      "role": "objective",
+      "statement": "Organizar o backend de serviços TypeScript em camadas, separando transporte, orquestração, regras de negócio, persistência e sistemas externos, sem separar além disso. A estrutura é rasa (sem camada de domínio, pacote de casos de uso ou contêiner de DI), para que cada operação seja lida de cima a baixo em três ou quatro arquivos e as regras sejam testáveis sem banco ou HTTP.",
+      "kind": "objective",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "Separate those reasons and nothing more. The structure stays deliberately shallow: no domain layer, use-case package, or DI container."
+        },
+        {
+          "path": "SKILL.md",
+          "excerpt": "any operation reads top-down in three or four files, and that rules can be tested without a database or HTTP."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u2",
+      "role": "triggers",
+      "statement": "Usar sempre que se adicionar ou alterar operações de backend, controllers, serviços, DAOs ou repositórios, integrações com provedores externos, ou ao decidir onde a lógica de backend pertence, mesmo que a pessoa só diga \"create an endpoint\" ou \"add this rule\".",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Adicionar ou alterar backend em serviços TypeScript"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "Use whenever adding or changing backend operations, controllers, services, DAOs or repositories, integrations with external providers, or deciding where backend logic belongs, even if the user just says \"create an endpoint\" or \"add this rule\"."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u3",
+      "role": "limits",
+      "statement": "A skill é agnóstica de transporte: especificidades de tRPC ficam em trpc-nextjs e a organização do frontend em nextjs-folder-structure.",
+      "kind": "reference",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "Transport-agnostic: tRPC specifics are in trpc-nextjs, frontend placement in nextjs-folder-structure."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u4",
+      "role": "flow",
+      "statement": "Ler primeiro as instruções do projeto (AGENTS.md, CLAUDE.md, regras); elas podem fixar nomes, ORM, limites e comandos de verificação e prevalecem sobre os padrões da skill.",
+      "kind": "workflow",
+      "force": "obligation",
+      "conditions": [
+        "Antes de implementar"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "They may fix folder names, file case, size limits, ORM, and verification commands, and they win over the defaults here."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u5",
+      "role": "flow",
+      "statement": "Rastrear uma operação existente da entrada até a infra e copiar sua forma, não só as pastas; identificar como se abre a transação ou sessão autenticada e se ela embrulha erros; qual pacote possui schemas e migrações (mudanças de persistência vão lá, nunca na camada de API); e procurar testes de guarda que fixam operações, formatos ou contratos de erro.",
+      "kind": "workflow",
+      "force": "obligation",
+      "conditions": [
+        "Antes de implementar"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "Trace one existing operation end to end, from entrypoint to controller to DAO or service to infra. Copy its shape, not just its folders."
+        },
+        {
+          "path": "SKILL.md",
+          "excerpt": "Persistence changes go there, never into the API layer."
+        },
+        {
+          "path": "SKILL.md",
+          "excerpt": "Look for guard tests that pin registered operations, shapes, or error contracts."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u6",
+      "role": "flow",
+      "statement": "Fluxo das camadas: o ponto de entrada faz autenticação, validação e uma única chamada ao controller; o controller vai direto ao DAO (leitura simples ou escrita única) ou a um serviço contextual que usa DAOs; os contratos em application/ são implementados em infra/.",
+      "kind": "relationship",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "│   auth + input validation + ONE controller call"
+        },
+        {
+          "path": "SKILL.md",
+          "excerpt": "application/ contracts   ◄── implemented by ──   infra/ (ORM, HTTP clients, providers)"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u7",
+      "role": "rules",
+      "statement": "O ponto de entrada cuida de guarda de autenticação, schema de entrada e uma chamada ao controller com a identidade do contexto; não deve construir dependências, abrir transações, mapear erros nem moldar a saída.",
+      "kind": "rule",
+      "force": "prohibition",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "Auth guard, input schema, one controller call with identity from the request context. | Build dependencies, open transactions, map errors, shape output."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u8",
+      "role": "rules",
+      "statement": "O controller cuida de orquestração, escopo de transação, composição de DAOs e serviços concretos, tradução de erros conhecidos, mapeamento para DTOs e observabilidade; não deve conter regras que pertencem a um serviço nem escrever consultas.",
+      "kind": "rule",
+      "force": "prohibition",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "Hold rules that belong in a service, or write queries."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u9",
+      "role": "rules",
+      "statement": "O serviço contextual contém regras de negócio e trabalho de várias etapas (um serviço por contexto, com vários métodos); não deve conhecer o transporte, lançar erros de transporte nem ler o contexto da requisição.",
+      "kind": "rule",
+      "force": "prohibition",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "Know the transport, throw transport errors, or read the request context."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u10",
+      "role": "rules",
+      "statement": "O contrato de DAO é uma interface da persistência que a aplicação precisa e evita vazar tipos do ORM quando possível; a implementação faz consultas ORM com predicado explícito de dono em dados do usuário e não retorna erros de transporte nem DTOs. Outros contratos (pagamento, e-mail, relógio, armazenamento) têm implementação concreta em infra e não devem ser importados por pontos de entrada.",
+      "kind": "rule",
+      "force": "prohibition",
+      "conditions": [],
+      "exceptions": [
+        "Tipos do ORM: evitar vazá-los quando possível"
+      ],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "Leak ORM types to callers when avoidable."
+        },
+        {
+          "path": "SKILL.md",
+          "excerpt": "ORM queries, with an explicit owner predicate on user-scoped data. | Return transport errors or DTOs."
+        },
+        {
+          "path": "SKILL.md",
+          "excerpt": "Be imported by entrypoints."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u11",
+      "role": "decisions",
+      "statement": "DAO ou serviço? Leitura simples ou escrita em uma tabela vai do controller direto ao DAO. Só introduzir ou estender um serviço contextual quando a operação tiver regras, abranger uma transação ou precisar de mais de uma dependência.",
+      "kind": "decision",
+      "force": "restriction",
+      "conditions": [
+        "Serviço apenas se houver regras, transação ou mais de uma dependência"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "A plain read or single-table write goes from the controller straight to the DAO. Introduce or extend a contextual service only when the operation has rules, spans a transaction, or needs more than one dependency."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u12",
+      "role": "decisions",
+      "statement": "Não criar um serviço por operação; adicionar um método ao serviço do contexto e manter funções puras de regra em um arquivo irmão <context>Rules.ts.",
+      "kind": "rule",
+      "force": "prohibition",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "Don't create one service per operation (`PauseSubscriptionService`, `ResumeSubscriptionService`). Add a method to the context's service"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u13",
+      "role": "decisions",
+      "statement": "Abstração proporcional: um contrato em application/ vale para sistemas externos reais e para o relógio quando regras dependem do tempo; chamada trivial da biblioteca padrão não precisa de interface e classe de infra. Evitar pastas genéricas como application/ports/ e infra/adapters/; contratos ficam junto ao assunto e implementações espelham o caminho.",
+      "kind": "decision",
+      "force": "recommendation",
+      "conditions": [
+        "Relógio: quando regras dependem do tempo"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "A contract in `application/` is worth it for real external systems (database, payment provider, mailer) and for the clock when rules depend on time."
+        },
+        {
+          "path": "SKILL.md",
+          "excerpt": "Avoid generic buckets like `application/ports/` and `infra/adapters/`."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u14",
+      "role": "rules",
+      "statement": "Construir dependências compartilhadas sem estado no módulo do controller, passá-las ao construtor e exportar a classe e uma instância pronta (testes usam a classe com fakes; pontos de entrada usam a instância). Valores da requisição chegam como argumentos; controllers não leem globais nem objetos de requisição.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "Construct stateless shared dependencies (clock, gateways, logger, DB runner) in the controller module, pass them to the controller constructor, and export both the class and a ready instance."
+        },
+        {
+          "path": "SKILL.md",
+          "excerpt": "Controllers don't read globals or request objects."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u15",
+      "role": "flow",
+      "statement": "O controller abre a transação, constrói nela os DAOs transacionais (geralmente por uma pequena fábrica) e os entrega ao serviço naquela chamada.",
+      "kind": "workflow",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "The controller opens the transaction and builds transaction-scoped DAOs inside it, usually through a small factory"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u16",
+      "role": "rules",
+      "statement": "Identidade e propriedade vêm do contexto autenticado, nunca da entrada; consultas com dados do usuário filtram por dono mesmo com segurança em nível de linha.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Dados do usuário"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "Identity and ownership come from the authenticated context, never from input. User-scoped queries filter by owner even when row-level security also applies."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u17",
+      "role": "rules",
+      "statement": "Serviços e DAOs lançam erros nomeados simples; o controller mapeia cada erro conhecido ao tipo de erro do transporte, com mensagem segura e o original como cause; erros desconhecidos viram erro interno genérico sem vazar detalhes.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "Services and DAOs throw plain named errors (`OrderNotCancellableError`)"
+        },
+        {
+          "path": "SKILL.md",
+          "excerpt": "Unknown errors become a generic internal error without leaking details."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u18",
+      "role": "decisions",
+      "statement": "Verificar se o executor de transação embrulha erros; se sim, novos erros nomeados precisam passar por ele (por exemplo, pela lista de permissões), senão toda violação de regra chega ao cliente como 500 genérico.",
+      "kind": "decision",
+      "force": "obligation",
+      "conditions": [
+        "O executor de transação embrulha erros lançados dentro dele"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "If it does, your new named errors must pass through it, for example via its allow-list. Otherwise every rule violation reaches the client as a generic 500."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u19",
+      "role": "rules",
+      "statement": "O controller mapeia linhas ou resultados para um DTO de saída só com os campos necessários, com datas como strings ISO salvo se o transporte as serializar; quando o controller crescer, mover auxiliares para controllers/mappers/, dto/ e observability/.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [
+        "Datas: o transporte já as serializa"
+      ],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "The controller maps rows or service results to an outward DTO with only the needed fields, and dates as ISO strings unless the transport serializes them."
+        },
+        {
+          "path": "SKILL.md",
+          "excerpt": "When a controller grows, move helpers into `controllers/mappers/`, `controllers/dto/`, and `controllers/observability/`"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u20",
+      "role": "rules",
+      "statement": "Schema, migrações, seeds e políticas de acesso pertencem ao pacote dono do banco, gerados com a ferramenta de migração do projeto; se uma regra precisa de histórico, preferir tabela de histórico somente de inserção a sobrescrever colunas que outros fluxos também escrevem.",
+      "kind": "rule",
+      "force": "recommendation",
+      "conditions": [
+        "Regra que precisa de histórico (preferência pela tabela append-only)"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "Schema changes, migrations, seeds, and access policies belong to whichever package owns the database, generated with the project's migration tool."
+        },
+        {
+          "path": "SKILL.md",
+          "excerpt": "prefer an append-only history table over overwriting columns that other flows, such as webhooks, also write."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u21",
+      "role": "result",
+      "statement": "Verificação final: entrada só com auth, input e uma chamada; nada construído na entrada e nenhum erro de transporte abaixo do controller; consultas filtram pelo dono; novos erros passam pelo executor de transação e mapeiam corretamente; abstrações proporcionais.",
+      "kind": "criterion",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "Nothing is constructed in entrypoints, and no transport error is thrown below the controller."
+        },
+        {
+          "path": "SKILL.md",
+          "excerpt": "Abstractions are proportional: no one-procedure services, no interfaces around trivial calls."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u22",
+      "role": "result",
+      "statement": "Rodar typecheck e testes do backend, verificações do pacote de banco se o schema mudou e typecheck dos consumidores se um contrato de saída mudou, com comandos tirados do package.json ou das instruções do projeto.",
+      "kind": "task",
+      "force": "obligation",
+      "conditions": [
+        "Pacote de banco: se o schema mudou",
+        "Consumidores: se um contrato de saída mudou"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "SKILL.md",
+          "excerpt": "Run the backend's typecheck and tests, the DB package's checks if the schema changed, and the consumers' typecheck if an output contract changed."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u23",
+      "role": "flow",
+      "statement": "Exemplo ilustrativo de pedidos: byId (leitura simples) vai do controller ao DAO; cancel (com regras) abre o escopo, constrói o DAO transacional e o entrega ao OrderLifecycleService. O pedido é cancelável se estiver pendente e dentro de 30 minutos da criação (regra do exemplo, não da skill). Nomes, ORM e executor são ilustrativos.",
+      "kind": "example",
+      "force": null,
+      "conditions": [
+        "Exemplo ilustrativo; espelhar os nomes reais do projeto"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "references/layer-examples.md",
+          "excerpt": "`byId` is a plain read, so the controller calls the DAO directly and adds no service."
+        },
+        {
+          "path": "references/layer-examples.md",
+          "excerpt": "const CANCELLATION_WINDOW_MS = 30 * 60 * 1000;"
+        },
+        {
+          "path": "references/layer-examples.md",
+          "excerpt": "Names, file case, the ORM, and the DB runner are illustrative. Mirror the project's real ones."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u24",
+      "role": "decisions",
+      "statement": "Com outro transporte (ex.: REST Route Handler), o controller é o mesmo; só muda a tradução de erros para status HTTP, idealmente com um pequeno mapeador por transporte.",
+      "kind": "example",
+      "force": "recommendation",
+      "conditions": [
+        "Mesmo controller atrás de outro transporte"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "references/layer-examples.md",
+          "excerpt": "The controller is identical. Only the error translation changes: map application errors to HTTP statuses instead of `TRPCError`, ideally through one small mapper per transport."
+        }
+      ],
+      "severity": null,
+      "state": null
+    }
+  ],
+  "plan": {
+    "mentalModel": "Cada camada muda por um motivo diferente. A entrada recebe e faz uma chamada, o controller orquestra, o serviço contextual decide regras, o DAO persiste e a infra implementa os contratos. Separe esses motivos e nada além disso.",
+    "typicalMistake": {
+      "text": "Criar um serviço por operação ou uma interface para uma chamada trivial. O esperado é ir direto ao DAO nos casos simples e, quando houver regras, adicionar um método ao serviço do contexto.",
+      "unitIds": [
+        "u11",
+        "u12",
+        "u13",
+        "u21"
+      ]
+    },
+    "questions": [
+      {
+        "id": "q-quando",
+        "text": "Quando esta skill se aplica e onde ela para?",
+        "priority": 2,
+        "difficulty": "O pedido pode ser curto e não citar camadas.",
+        "representation": "text",
+        "why": "São poucos gatilhos e limites, que um texto curto resolve.",
+        "learns": null,
+        "unitIds": [
+          "u1",
+          "u2",
+          "u3",
+          "u4"
+        ],
+        "assumptions": []
+      },
+      {
+        "id": "q-escolha",
+        "text": "A operação vai direto ao DAO ou precisa de um serviço contextual?",
+        "priority": 1,
+        "difficulty": "Vários critérios independentes podem exigir um serviço.",
+        "representation": "simulation",
+        "why": "Alternar as condições mostra qual delas muda o caminho.",
+        "learns": "Que basta uma das três condições para usar um serviço, e que o serviço é do contexto, não da operação.",
+        "unitIds": [
+          "u11",
+          "u12"
+        ],
+        "assumptions": [
+          "Os cenários são hipotéticos; a existência prévia do serviço só decide entre introduzir e estender."
+        ]
+      },
+      {
+        "id": "q-camadas",
+        "text": "O que cada camada faz e o que não deve fazer?",
+        "priority": 1,
+        "difficulty": "Há muitas responsabilidades e proibições parecidas.",
+        "representation": "table",
+        "why": "Colunas lado a lado separam dever e proibição.",
+        "learns": null,
+        "unitIds": [
+          "u7",
+          "u8",
+          "u9",
+          "u10"
+        ],
+        "assumptions": []
+      },
+      {
+        "id": "q-fluxo",
+        "text": "Como uma chamada atravessa as camadas?",
+        "priority": 2,
+        "difficulty": "A direção da chamada difere da direção da implementação dos contratos.",
+        "representation": "map",
+        "why": "As ligações mostram os dois caminhos do controller.",
+        "learns": "Que o controller escolhe entre DAO e serviço e que a infra implementa os contratos.",
+        "unitIds": [
+          "u6"
+        ],
+        "assumptions": []
+      },
+      {
+        "id": "q-erros",
+        "text": "O que acontece com um erro até chegar ao cliente?",
+        "priority": 2,
+        "difficulty": "O executor de transação pode embrulhar o erro e escondê-lo.",
+        "representation": "journey",
+        "why": "Os cenários mostram onde o erro se perde.",
+        "learns": "Por que um erro nomeado precisa passar pelo executor de transação.",
+        "unitIds": [
+          "u17",
+          "u18"
+        ],
+        "assumptions": [
+          "Os cenários são hipotéticos e derivados das regras."
+        ]
+      },
+      {
+        "id": "q-ordem",
+        "text": "Qual é a ordem do trabalho, do preparo à verificação?",
+        "priority": 3,
+        "difficulty": "É fácil pular a leitura do projeto ou a verificação.",
+        "representation": "journey",
+        "why": "Uma sequência deixa claro o que vem antes e depois.",
+        "learns": "Que o projeto é lido antes de implementar e verificado ao final.",
+        "unitIds": [
+          "u4",
+          "u5",
+          "u21",
+          "u22"
+        ],
+        "assumptions": []
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "s1",
+      "title": "Quando usar",
+      "opening": true,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m-quando",
+          "questionId": "q-quando",
+          "title": "Gatilhos, limites e objetivo",
+          "unitIds": [
+            "u1",
+            "u2",
+            "u3",
+            "u4"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "text",
+          "body": "Use sempre que adicionar ou alterar, em serviços TypeScript, operações de backend, controllers, serviços, DAOs ou repositórios e integrações com provedores externos, ou ao decidir onde a lógica pertence. Vale mesmo que o pedido seja só \"create an endpoint\" ou \"add this rule\".\n\nLimites: a skill é agnóstica de transporte. Especificidades de tRPC ficam em trpc-nextjs e a organização do frontend em nextjs-folder-structure. As instruções do projeto prevalecem sobre os padrões da skill.\n\nResultado esperado: cada operação lida de cima a baixo em três ou quatro arquivos e regras testáveis sem banco ou HTTP. A estrutura é rasa: sem camada de domínio, pacote de casos de uso ou contêiner de DI."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "Escolher o caminho",
+      "opening": false,
+      "layout": "split",
+      "modules": [
+        {
+          "id": "m-mapa",
+          "questionId": "q-fluxo",
+          "title": "Caminho de uma chamada",
+          "unitIds": [
+            "u6"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "map",
+          "arrangement": "layers",
+          "regions": [],
+          "nodes": [
+            {
+              "id": "n-entry",
+              "label": "Ponto de entrada",
+              "detail": "Autenticação, validação e uma única chamada ao controller.",
+              "sense": "behavior",
+              "regionId": null,
+              "unitIds": [
+                "u6",
+                "u7"
+              ]
+            },
+            {
+              "id": "n-ctrl",
+              "label": "Controller",
+              "detail": "Orquestra e escolhe entre DAO e serviço.",
+              "sense": "decision",
+              "regionId": null,
+              "unitIds": [
+                "u6",
+                "u8"
+              ]
+            },
+            {
+              "id": "n-serv",
+              "label": "Serviço contextual",
+              "detail": "Regras e trabalho de várias etapas.",
+              "sense": "behavior",
+              "regionId": null,
+              "unitIds": [
+                "u9",
+                "u11"
+              ]
+            },
+            {
+              "id": "n-dao",
+              "label": "DAO",
+              "detail": "Persistência de que a aplicação precisa.",
+              "sense": "structure",
+              "regionId": null,
+              "unitIds": [
+                "u10"
+              ]
+            },
+            {
+              "id": "n-app",
+              "label": "Contratos em application/",
+              "detail": "Interfaces do que a aplicação precisa.",
+              "sense": "structure",
+              "regionId": null,
+              "unitIds": [
+                "u6"
+              ]
+            },
+            {
+              "id": "n-infra",
+              "label": "infra/",
+              "detail": "Implementações: ORM, clientes HTTP, provedores.",
+              "sense": "structure",
+              "regionId": null,
+              "unitIds": [
+                "u6"
+              ]
+            }
+          ],
+          "edges": [
+            {
+              "from": "n-entry",
+              "to": "n-ctrl",
+              "label": "uma chamada",
+              "conditional": false,
+              "unitIds": [
+                "u6"
+              ]
+            },
+            {
+              "from": "n-ctrl",
+              "to": "n-dao",
+              "label": "leitura simples ou escrita única",
+              "conditional": true,
+              "unitIds": [
+                "u11"
+              ]
+            },
+            {
+              "from": "n-ctrl",
+              "to": "n-serv",
+              "label": "regras, transação ou várias dependências",
+              "conditional": true,
+              "unitIds": [
+                "u11"
+              ]
+            },
+            {
+              "from": "n-serv",
+              "to": "n-dao",
+              "label": "usa",
+              "conditional": false,
+              "unitIds": [
+                "u6"
+              ]
+            },
+            {
+              "from": "n-dao",
+              "to": "n-app",
+              "label": "é um contrato",
+              "conditional": false,
+              "unitIds": [
+                "u10"
+              ]
+            },
+            {
+              "from": "n-infra",
+              "to": "n-app",
+              "label": "implementa",
+              "conditional": false,
+              "unitIds": [
+                "u6"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m-sim",
+          "questionId": "q-escolha",
+          "title": "DAO ou serviço? (cenários hipotéticos)",
+          "unitIds": [
+            "u11",
+            "u12"
+          ],
+          "emphasis": "lead",
+          "depth": "essential",
+          "type": "simulation",
+          "mapId": "m-mapa",
+          "match": "first",
+          "conditions": [
+            {
+              "id": "c-regra",
+              "label": "A operação tem regras?",
+              "multiple": false,
+              "options": [
+                {
+                  "id": "nao",
+                  "label": "Não"
+                },
+                {
+                  "id": "sim",
+                  "label": "Sim"
+                }
+              ]
+            },
+            {
+              "id": "c-tx",
+              "label": "Abrange uma transação?",
+              "multiple": false,
+              "options": [
+                {
+                  "id": "nao",
+                  "label": "Não"
+                },
+                {
+                  "id": "sim",
+                  "label": "Sim"
+                }
+              ]
+            },
+            {
+              "id": "c-dep",
+              "label": "Precisa de mais de uma dependência?",
+              "multiple": false,
+              "options": [
+                {
+                  "id": "nao",
+                  "label": "Não"
+                },
+                {
+                  "id": "sim",
+                  "label": "Sim"
+                }
+              ]
+            },
+            {
+              "id": "c-ctx",
+              "label": "Já existe serviço para o contexto?",
+              "multiple": false,
+              "options": [
+                {
+                  "id": "sim",
+                  "label": "Sim"
+                },
+                {
+                  "id": "nao",
+                  "label": "Não"
+                }
+              ]
+            }
+          ],
+          "rules": [
+            {
+              "id": "r1",
+              "when": [
+                {
+                  "conditionId": "c-regra",
+                  "optionId": "sim"
+                },
+                {
+                  "conditionId": "c-ctx",
+                  "optionId": "sim"
+                }
+              ],
+              "outcome": {
+                "title": "Estender o serviço do contexto",
+                "detail": "Adicione um método; não crie um serviço por operação. Funções puras de regra ficam em <context>Rules.ts.",
+                "highlights": [
+                  "n-ctrl",
+                  "n-serv",
+                  "n-dao"
+                ],
+                "unitIds": [
+                  "u11",
+                  "u12"
+                ]
+              },
+              "unitIds": [
+                "u11",
+                "u12"
+              ]
+            },
+            {
+              "id": "r2",
+              "when": [
+                {
+                  "conditionId": "c-tx",
+                  "optionId": "sim"
+                },
+                {
+                  "conditionId": "c-ctx",
+                  "optionId": "sim"
+                }
+              ],
+              "outcome": {
+                "title": "Estender o serviço do contexto",
+                "detail": "A transação justifica o serviço. Adicione um método ao que já existe.",
+                "highlights": [
+                  "n-ctrl",
+                  "n-serv",
+                  "n-dao"
+                ],
+                "unitIds": [
+                  "u11",
+                  "u12"
+                ]
+              },
+              "unitIds": [
+                "u11",
+                "u12"
+              ]
+            },
+            {
+              "id": "r3",
+              "when": [
+                {
+                  "conditionId": "c-dep",
+                  "optionId": "sim"
+                },
+                {
+                  "conditionId": "c-ctx",
+                  "optionId": "sim"
+                }
+              ],
+              "outcome": {
+                "title": "Estender o serviço do contexto",
+                "detail": "Mais de uma dependência justifica o serviço. Adicione um método ao que já existe.",
+                "highlights": [
+                  "n-ctrl",
+                  "n-serv",
+                  "n-dao"
+                ],
+                "unitIds": [
+                  "u11",
+                  "u12"
+                ]
+              },
+              "unitIds": [
+                "u11",
+                "u12"
+              ]
+            },
+            {
+              "id": "r4",
+              "when": [
+                {
+                  "conditionId": "c-regra",
+                  "optionId": "sim"
+                }
+              ],
+              "outcome": {
+                "title": "Introduzir um serviço contextual",
+                "detail": "Nomeie-o pelo contexto, não pela operação.",
+                "highlights": [
+                  "n-ctrl",
+                  "n-serv",
+                  "n-dao"
+                ],
+                "unitIds": [
+                  "u11",
+                  "u12"
+                ]
+              },
+              "unitIds": [
+                "u11",
+                "u12"
+              ]
+            },
+            {
+              "id": "r5",
+              "when": [
+                {
+                  "conditionId": "c-tx",
+                  "optionId": "sim"
+                }
+              ],
+              "outcome": {
+                "title": "Introduzir um serviço contextual",
+                "detail": "A transação justifica o serviço, nomeado pelo contexto.",
+                "highlights": [
+                  "n-ctrl",
+                  "n-serv",
+                  "n-dao"
+                ],
+                "unitIds": [
+                  "u11",
+                  "u12"
+                ]
+              },
+              "unitIds": [
+                "u11",
+                "u12"
+              ]
+            },
+            {
+              "id": "r6",
+              "when": [
+                {
+                  "conditionId": "c-dep",
+                  "optionId": "sim"
+                }
+              ],
+              "outcome": {
+                "title": "Introduzir um serviço contextual",
+                "detail": "Mais de uma dependência justifica o serviço, nomeado pelo contexto.",
+                "highlights": [
+                  "n-ctrl",
+                  "n-serv",
+                  "n-dao"
+                ],
+                "unitIds": [
+                  "u11",
+                  "u12"
+                ]
+              },
+              "unitIds": [
+                "u11",
+                "u12"
+              ]
+            }
+          ],
+          "fallback": {
+            "title": "Controller direto ao DAO",
+            "detail": "Leitura simples ou escrita em uma tabela não passa por serviço.",
+            "highlights": [
+              "n-ctrl",
+              "n-dao"
+            ],
+            "unitIds": [
+              "u11"
+            ]
+          }
+        },
+        {
+          "id": "m-exemplo",
+          "questionId": "q-quando",
+          "title": "Exemplo ilustrativo: pedidos",
+          "unitIds": [
+            "u23",
+            "u24"
+          ],
+          "emphasis": "compact",
+          "depth": "detail",
+          "type": "text",
+          "body": "byId é leitura simples: o controller chama o DAO, sem serviço. cancel tem regras: o controller abre o escopo, constrói o DAO transacional e o entrega ao OrderLifecycleService. No exemplo, o pedido é cancelável se estiver pendente e dentro de 30 minutos da criação; essa regra é do exemplo, não da skill.\n\nAtrás de um REST Route Handler, o controller é o mesmo. Só muda a tradução de erros para status HTTP, idealmente com um pequeno mapeador por transporte. Nomes, ORM e executor são ilustrativos: espelhe os do projeto."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "Responsabilidades e regras",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m-tabela",
+          "questionId": "q-camadas",
+          "title": "Dever e proibição por camada",
+          "unitIds": [
+            "u7",
+            "u8",
+            "u9",
+            "u10"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "table",
+          "columns": [
+            "Camada",
+            "Cuida de",
+            "Não deve"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "Ponto de entrada",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Guarda de autenticação, schema de entrada, uma chamada ao controller com a identidade do contexto",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Construir dependências, abrir transações, mapear erros, moldar a saída",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u7"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Controller",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Orquestração, escopo de transação, composição de DAOs e serviços, tradução de erros, DTOs, observabilidade",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Conter regras que pertencem a um serviço; escrever consultas",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u8"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Serviço contextual",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Regras de negócio e várias etapas; um por contexto, com vários métodos",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Conhecer o transporte, lançar erros de transporte, ler o contexto da requisição",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u9"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Contrato de DAO",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Interface da persistência de que a aplicação precisa",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Vazar tipos do ORM, quando for possível evitar",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u10"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Implementação de DAO",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Consultas ORM com predicado explícito de dono em dados do usuário",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Retornar erros de transporte ou DTOs",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u10"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Outros contratos e infra",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Pagamento, e-mail, relógio, armazenamento: contrato mais implementação concreta",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Ser importados por pontos de entrada",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u10"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m-regras",
+          "questionId": "q-quando",
+          "title": "Composição, saída, abstração e persistência",
+          "unitIds": [
+            "u13",
+            "u14",
+            "u15",
+            "u16",
+            "u19",
+            "u20"
+          ],
+          "emphasis": "compact",
+          "depth": "detail",
+          "type": "text",
+          "body": "Composição: dependências compartilhadas sem estado são construídas no módulo do controller e passadas ao construtor; exporte a classe (para testes com fakes) e uma instância (para as entradas). Valores da requisição chegam como argumentos; controllers não leem globais nem objetos de requisição. O controller abre a transação, constrói nela os DAOs e os entrega ao serviço.\n\nIdentidade e propriedade vêm do contexto autenticado, nunca da entrada. Dados do usuário são filtrados por dono mesmo com segurança em nível de linha.\n\nSaída: DTO só com os campos necessários, datas como strings ISO salvo se o transporte as serializar. Controller grande: mova auxiliares para controllers/mappers/, dto/ e observability/.\n\nAbstração proporcional (recomendação): contratos valem para sistemas externos reais e para o relógio quando regras dependem do tempo; chamada trivial da biblioteca padrão dispensa interface. Evite pastas genéricas como application/ports/ e infra/adapters/.\n\nPersistência: schema, migrações, seeds e políticas de acesso pertencem ao pacote dono do banco e usam a ferramenta de migração do projeto. Se uma regra precisa de histórico, prefira uma tabela somente de inserção."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "Erros e ordem de trabalho",
+      "opening": false,
+      "layout": "split",
+      "modules": [
+        {
+          "id": "m-erros",
+          "questionId": "q-erros",
+          "title": "Do erro ao cliente (cenários hipotéticos)",
+          "unitIds": [
+            "u17",
+            "u18"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "journey",
+          "variant": "process",
+          "steps": [
+            {
+              "id": "e1",
+              "label": "Lançar erro",
+              "detail": "Serviços e DAOs lançam erros nomeados simples.",
+              "sense": "behavior",
+              "inputs": [],
+              "outputs": [
+                "Erro nomeado"
+              ],
+              "unitIds": [
+                "u17"
+              ]
+            },
+            {
+              "id": "e2",
+              "label": "Atravessar o executor",
+              "detail": "Verifique se ele embrulha erros. Se sim, o novo erro precisa passar por ele, por exemplo pela lista de permissões.",
+              "sense": "attention",
+              "inputs": [
+                "Erro nomeado"
+              ],
+              "outputs": [],
+              "unitIds": [
+                "u18"
+              ]
+            },
+            {
+              "id": "e3",
+              "label": "Traduzir no controller",
+              "detail": "Erro conhecido vira erro do transporte, com mensagem segura e o original como cause.",
+              "sense": "decision",
+              "inputs": [],
+              "outputs": [
+                "Erro de transporte"
+              ],
+              "unitIds": [
+                "u17"
+              ]
+            },
+            {
+              "id": "e4",
+              "label": "Erro genérico",
+              "detail": "Erro desconhecido vira erro interno genérico, sem vazar detalhes. Uma violação de regra embrulhada chega assim, como 500.",
+              "sense": "attention",
+              "inputs": [],
+              "outputs": [
+                "500 genérico"
+              ],
+              "unitIds": [
+                "u17",
+                "u18"
+              ]
+            }
+          ],
+          "edges": [
+            {
+              "from": "e1",
+              "to": "e2",
+              "label": null
+            },
+            {
+              "from": "e2",
+              "to": "e3",
+              "label": "erro preservado"
+            },
+            {
+              "from": "e2",
+              "to": "e4",
+              "label": "erro embrulhado ou desconhecido"
+            }
+          ],
+          "scenarios": [
+            {
+              "id": "ok",
+              "label": "Erro passa pelo executor",
+              "stepIds": [
+                "e1",
+                "e2",
+                "e3"
+              ],
+              "unitIds": [
+                "u17",
+                "u18"
+              ]
+            },
+            {
+              "id": "wrap",
+              "label": "Executor embrulha o erro",
+              "stepIds": [
+                "e1",
+                "e2",
+                "e4"
+              ],
+              "unitIds": [
+                "u18"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m-ordem",
+          "questionId": "q-ordem",
+          "title": "Antes, durante e depois",
+          "unitIds": [
+            "u4",
+            "u5",
+            "u21",
+            "u22"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "journey",
+          "variant": "process",
+          "steps": [
+            {
+              "id": "p1",
+              "label": "Ler as instruções do projeto",
+              "detail": "AGENTS.md, CLAUDE.md e regras; prevalecem sobre os padrões da skill.",
+              "sense": "source",
+              "inputs": [],
+              "outputs": [],
+              "unitIds": [
+                "u4"
+              ]
+            },
+            {
+              "id": "p2",
+              "label": "Rastrear uma operação existente",
+              "detail": "Copie a forma, não só as pastas. Identifique a transação ou sessão e se embrulha erros, o pacote dono de schemas (persistência vai lá, nunca na camada de API) e os testes de guarda.",
+              "sense": "source",
+              "inputs": [],
+              "outputs": [],
+              "unitIds": [
+                "u5"
+              ]
+            },
+            {
+              "id": "p3",
+              "label": "Conferir o desenho",
+              "detail": "Entrada só com auth, input e uma chamada; nada construído nela; nenhum erro de transporte abaixo do controller; filtro por dono; novos erros passam pelo executor e mapeiam corretamente; abstrações proporcionais.",
+              "sense": "constraint",
+              "inputs": [],
+              "outputs": [],
+              "unitIds": [
+                "u21"
+              ]
+            },
+            {
+              "id": "p4",
+              "label": "Rodar verificações",
+              "detail": "Typecheck e testes do backend; checagens do pacote de banco se o schema mudou; typecheck dos consumidores se um contrato de saída mudou. Comandos vêm do package.json ou das instruções.",
+              "sense": "behavior",
+              "inputs": [],
+              "outputs": [],
+              "unitIds": [
+                "u22"
+              ]
+            }
+          ],
+          "edges": [
+            {
+              "from": "p1",
+              "to": "p2",
+              "label": null
+            },
+            {
+              "from": "p2",
+              "to": "p3",
+              "label": "depois de implementar"
+            },
+            {
+              "from": "p3",
+              "to": "p4",
+              "label": null
+            }
+          ],
+          "scenarios": []
+        }
+      ]
+    }
+  ]
+}

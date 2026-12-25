@@ -6,7 +6,7 @@ export function storedExperience(row: ComprehensionExperience): StoredExperience
 }
 
 export function toStoredRequest(row: ComprehensionRequest): StoredRequest {
-  return { ...row, kind: row.kind as StoredRequest["kind"], state: row.state as StoredRequest["state"], reason: row.reason as StoredRequest["reason"] };
+  return { ...row, kind: row.kind as StoredRequest["kind"], state: row.state as StoredRequest["state"], reason: row.reason as StoredRequest["reason"], stage: row.stage as StoredRequest["stage"] };
 }
 
 export function imageBytes(row: ComprehensionImage) {

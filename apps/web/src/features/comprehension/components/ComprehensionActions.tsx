@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ACTIONS_LABEL, BLOCKED_TEXT, CANCEL, GENERATE, NO_EXPERIENCE, OLD_VERSION, READY, REGENERATE, RETRY, SOURCE_CHANGED, UPDATE } from "../comprehensionCopy";
+import { ACTIONS_LABEL, BLOCKED_TEXT, CANCEL, GENERATE, NEWER_VERSION, NO_EXPERIENCE, READY, REGENERATE, RETRY, SOURCE_CHANGED, UPDATE } from "../comprehensionCopy";
 import { isActive, type ComprehensionView } from "../comprehensionModel";
 import { RequestNotice } from "./RequestNotice";
 
@@ -7,8 +7,8 @@ type Props = { view: ComprehensionView; busy: boolean; onGenerate: () => void; o
 
 function stateText({ experience, request }: ComprehensionView) {
   if (experience?.outdated) return SOURCE_CHANGED;
-  if (experience && !experience.readable) return OLD_VERSION;
-  if (experience) return READY;
+  if (experience && !experience.readable) return NEWER_VERSION;
+  if (experience) return experience.origin === "partial" ? null : READY;
   return request ? null : NO_EXPERIENCE;
 }
 

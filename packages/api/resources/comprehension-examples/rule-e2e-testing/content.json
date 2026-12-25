@@ -1,0 +1,1028 @@
+{
+  "version": 2,
+  "units": [
+    {
+      "id": "u1",
+      "role": "scope",
+      "statement": "A regra define como os testes E2E devem ser projetados, implementados, organizados e mantidos neste projeto.",
+      "kind": "objective",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "e2e-testing.md",
+          "excerpt": "This rule defines how end-to-end tests must be designed, implemented,\norganized, and maintained in this project."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u2",
+      "role": "obligations",
+      "statement": "Os testes E2E devem validar o comportamento real do usuário pela interface da aplicação.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "e2e-testing.md",
+          "excerpt": "End-to-end tests must validate real user behavior through the application UI."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u3",
+      "role": "scope",
+      "statement": "O framework E2E padrão do projeto é o Playwright.",
+      "kind": "reference",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "e2e-testing.md",
+          "excerpt": "The default E2E framework for this project is Playwright."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u4",
+      "role": "obligations",
+      "statement": "Os testes devem descrever o comportamento da perspectiva do usuário.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "e2e-testing.md",
+          "excerpt": "Tests must describe behavior from the user's perspective."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u5",
+      "role": "recommendations",
+      "statement": "Prefira abrir páginas, clicar em botões, preencher e enviar formulários, navegar entre páginas, e validar feedback visível, redirecionamentos e estados autenticados e não autenticados.",
+      "kind": "rule",
+      "force": "recommendation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "e2e-testing.md",
+          "excerpt": "Prefer:\n\n- opening pages\n- clicking buttons\n- filling forms\n- submitting forms\n- navigating between pages\n- validating visible feedback\n- validating redirects\n- validating authenticated and unauthenticated states"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u6",
+      "role": "recommendations",
+      "statement": "Evite testar detalhes internos de implementação.",
+      "kind": "rule",
+      "force": "recommendation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "e2e-testing.md",
+          "excerpt": "Avoid testing internal implementation details."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u7",
+      "role": "prohibitions",
+      "statement": "Não faça asserções sobre componentes internos do React, estado interno, funções privadas, nomes de classes CSS ou estrutura de DOM específica da implementação.",
+      "kind": "rule",
+      "force": "prohibition",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "e2e-testing.md",
+          "excerpt": "Do not assert:\n\n- React component internals\n- internal state\n- private functions\n- CSS class names\n- implementation-specific DOM structure"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u8",
+      "role": "obligations",
+      "statement": "Todo teste E2E deve poder ser executado de forma independente.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "e2e-testing.md",
+          "excerpt": "Every E2E test must be executable independently."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u9",
+      "role": "prohibitions",
+      "statement": "Um teste nunca pode depender de outro ter rodado antes, de dados criados por outro, da ordem de execução ou de estado do navegador deixado por outro.",
+      "kind": "rule",
+      "force": "prohibition",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "e2e-testing.md",
+          "excerpt": "A test must never depend on:\n\n- another test running first\n- data created by another test\n- execution order\n- browser state left by another test"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u10",
+      "role": "obligations",
+      "statement": "Os testes devem criar ou preparar o estado de que precisam.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "e2e-testing.md",
+          "excerpt": "Tests must create or prepare the state they need."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u11",
+      "role": "recommendations",
+      "statement": "Quando dados de teste forem criados, limpe-os sempre que apropriado.",
+      "kind": "rule",
+      "force": "recommendation",
+      "conditions": [
+        "Quando dados de teste forem criados",
+        "Sempre que apropriado"
+      ],
+      "exceptions": [],
+      "basis": "interpretation",
+      "evidence": [
+        {
+          "path": "e2e-testing.md",
+          "excerpt": "When test data is created, clean it up whenever appropriate."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u12",
+      "role": "prohibitions",
+      "statement": "Testes E2E nunca devem ser executados intencionalmente contra banco de dados, serviços de dados ou contas de autenticação de produção, nem contra APIs de produção quando puderem modificar dados.",
+      "kind": "rule",
+      "force": "prohibition",
+      "conditions": [
+        "Para APIs de produção: quando os testes podem modificar dados"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "e2e-testing.md",
+          "excerpt": "E2E tests must never intentionally execute against:\n\n- the production database\n- production data services\n- production authentication accounts\n- production APIs when they can modify data"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u13",
+      "role": "obligations",
+      "statement": "Use ambientes dedicados de teste ou desenvolvimento.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "e2e-testing.md",
+          "excerpt": "Use dedicated test or development environments."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u14",
+      "role": "obligations",
+      "statement": "As variáveis de ambiente usadas pelos testes E2E devem ser separadas das de produção, como E2E_TEST_USER_EMAIL e E2E_TEST_USER_PASSWORD.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "e2e-testing.md",
+          "excerpt": "Environment variables used by E2E tests must be separated from production."
+        },
+        {
+          "path": "e2e-testing.md",
+          "excerpt": "E2E_TEST_USER_EMAIL\nE2E_TEST_USER_PASSWORD"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u15",
+      "role": "prohibitions",
+      "statement": "Nunca escreva credenciais fixas dentro de arquivos de teste.",
+      "kind": "rule",
+      "force": "prohibition",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "e2e-testing.md",
+          "excerpt": "Never hardcode credentials inside test files."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u16",
+      "role": "recommendations",
+      "statement": "Quando apropriado, prefira localizadores do Playwright nesta ordem: getByRole(), getByLabel(), getByPlaceholder(), getByText(), getByTestId().",
+      "kind": "rule",
+      "force": "recommendation",
+      "conditions": [
+        "Quando apropriado"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "e2e-testing.md",
+          "excerpt": "Prefer Playwright locators in this order when appropriate:\n\n1. getByRole()\n2. getByLabel()\n3. getByPlaceholder()\n4. getByText()\n5. getByTestId()"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "u17",
+      "role": null,
+      "statement": "Exemplo: preencher os campos 'Email' e 'Senha' por rótulo e clicar no botão 'entrar' localizado por papel.",
+      "kind": "example",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "e2e-testing.md",
+          "excerpt": "await page.getByLabel('Email').fill(email);\n\nawait page.getByLabel('Senha').fill(password);\n\nawait page\n  .getByRole('button', { name: /entrar/i })\n  .click();"
+        }
+      ],
+      "severity": null,
+      "state": null
+    }
+  ],
+  "plan": {
+    "mentalModel": "Um teste E2E age como um usuário na interface, prepara o próprio estado e roda fora da produção.",
+    "typicalMistake": null,
+    "questions": [
+      {
+        "id": "q1",
+        "text": "Onde esta regra vale?",
+        "priority": 1,
+        "difficulty": "Separar o alcance da regra, o framework padrão e o objetivo dos testes.",
+        "representation": "table",
+        "why": "A tabela mostra cada ponto de alcance lado a lado.",
+        "learns": null,
+        "unitIds": [
+          "u1",
+          "u2",
+          "u3"
+        ],
+        "assumptions": []
+      },
+      {
+        "id": "q2",
+        "text": "O que é obrigatório, proibido e recomendado?",
+        "priority": 1,
+        "difficulty": "As forças se misturam: dever, nunca e preferência pedem reações diferentes.",
+        "representation": "table",
+        "why": "Uma coluna de força evita confundir recomendação com obrigação.",
+        "learns": null,
+        "unitIds": [
+          "u4",
+          "u5",
+          "u6",
+          "u7",
+          "u8",
+          "u9",
+          "u10",
+          "u11",
+          "u13",
+          "u14",
+          "u15"
+        ],
+        "assumptions": []
+      },
+      {
+        "id": "q3",
+        "text": "Posso rodar o teste E2E neste alvo?",
+        "priority": 1,
+        "difficulty": "Para APIs de produção, a proibição específica depende de o teste poder modificar dados.",
+        "representation": "simulation",
+        "why": "Escolher o alvo mostra qual regra se aplica.",
+        "learns": "Como o alvo e a possibilidade de modificar dados mudam a regra aplicável.",
+        "unitIds": [
+          "u12",
+          "u13"
+        ],
+        "assumptions": [
+          "Os cenários são hipotéticos."
+        ]
+      },
+      {
+        "id": "q4",
+        "text": "Que exceções ou condições alteram a aplicação?",
+        "priority": 2,
+        "difficulty": "Uma condição limita quando a regra age, mas não é uma exceção declarada.",
+        "representation": "table",
+        "why": "A tabela isola cada condição e a regra que ela limita.",
+        "learns": null,
+        "unitIds": [
+          "u11",
+          "u12",
+          "u16"
+        ],
+        "assumptions": []
+      },
+      {
+        "id": "q5",
+        "text": "Como escolher localizadores?",
+        "priority": 2,
+        "difficulty": "Lembrar a ordem de preferência e reconhecê-la no código.",
+        "representation": "code",
+        "why": "O exemplo da fonte mostra os localizadores em uso.",
+        "learns": null,
+        "unitIds": [
+          "u16",
+          "u17"
+        ],
+        "assumptions": []
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "s1",
+      "title": "Onde a regra vale",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m1",
+          "questionId": "q1",
+          "title": "Alcance",
+          "unitIds": [
+            "u1",
+            "u2",
+            "u3"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "table",
+          "columns": [
+            "Ponto",
+            "O que a fonte diz",
+            "Trecho original"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "Alcance",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Como os testes E2E devem ser projetados, implementados, organizados e mantidos neste projeto.",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "This rule defines how end-to-end tests must be designed, implemented, organized, and maintained in this project.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u1"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Objetivo (obrigação)",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Devem validar o comportamento real do usuário pela interface da aplicação.",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "End-to-end tests must validate real user behavior through the application UI.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u2"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Framework padrão",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Playwright.",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "The default E2E framework for this project is Playwright.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "O que fazer e o que não fazer",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m2",
+          "questionId": "q2",
+          "title": "Regras por força",
+          "unitIds": [
+            "u4",
+            "u5",
+            "u6",
+            "u7",
+            "u8",
+            "u9",
+            "u10",
+            "u11",
+            "u13",
+            "u14",
+            "u15"
+          ],
+          "emphasis": "lead",
+          "depth": "essential",
+          "type": "table",
+          "columns": [
+            "Tema",
+            "Força",
+            "Regra"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "Comportamento",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Obrigação",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Descrever o comportamento da perspectiva do usuário.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u4"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Comportamento",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Recomendação",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Preferir abrir páginas, clicar em botões, preencher e enviar formulários, navegar, e validar feedback visível, redirecionamentos e estados autenticados e não autenticados.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u5"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Implementação",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Recomendação",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Evitar testar detalhes internos de implementação.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u6"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Asserções",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Proibição",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Do not assert: React component internals, internal state, private functions, CSS class names, implementation-specific DOM structure.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u7"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Independência",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Obrigação",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Todo teste E2E deve poder ser executado de forma independente.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u8"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Independência",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Proibição (nunca)",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Depender de outro teste ter rodado antes, de dados criados por outro, da ordem de execução ou de estado do navegador deixado por outro.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u9"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Estado",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Obrigação",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Criar ou preparar o estado de que o teste precisa.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u10"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Limpeza",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Sempre que apropriado",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "When test data is created, clean it up whenever appropriate.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u11"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Ambiente",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Obrigação",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Usar ambientes dedicados de teste ou desenvolvimento.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u13"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Variáveis",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Obrigação",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Separar as variáveis de ambiente das de produção, como E2E_TEST_USER_EMAIL e E2E_TEST_USER_PASSWORD.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u14"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Credenciais",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Proibição (nunca)",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Never hardcode credentials inside test files.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u15"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "Produção e condições",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m3",
+          "questionId": "q3",
+          "title": "Cenários hipotéticos: onde o teste vai rodar?",
+          "unitIds": [
+            "u12",
+            "u13"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "simulation",
+          "mapId": null,
+          "match": "first",
+          "conditions": [
+            {
+              "id": "alvo",
+              "label": "Alvo (hipotético)",
+              "multiple": false,
+              "options": [
+                {
+                  "id": "dados",
+                  "label": "Banco, serviços de dados ou contas de autenticação de produção"
+                },
+                {
+                  "id": "api",
+                  "label": "API de produção"
+                },
+                {
+                  "id": "ded",
+                  "label": "Ambiente dedicado de teste ou desenvolvimento"
+                }
+              ]
+            },
+            {
+              "id": "mod",
+              "label": "O teste pode modificar dados pela API?",
+              "multiple": false,
+              "options": [
+                {
+                  "id": "sim",
+                  "label": "Sim"
+                },
+                {
+                  "id": "nao",
+                  "label": "Não"
+                }
+              ]
+            }
+          ],
+          "rules": [
+            {
+              "id": "r1",
+              "when": [
+                {
+                  "conditionId": "alvo",
+                  "optionId": "dados"
+                }
+              ],
+              "outcome": {
+                "title": "Proibido",
+                "detail": "Testes E2E nunca devem ser executados intencionalmente contra esses recursos de produção.",
+                "highlights": [],
+                "unitIds": [
+                  "u12"
+                ]
+              },
+              "unitIds": [
+                "u12"
+              ]
+            },
+            {
+              "id": "r2",
+              "when": [
+                {
+                  "conditionId": "alvo",
+                  "optionId": "api"
+                },
+                {
+                  "conditionId": "mod",
+                  "optionId": "sim"
+                }
+              ],
+              "outcome": {
+                "title": "Proibido",
+                "detail": "Nunca executar intencionalmente contra APIs de produção quando puderem modificar dados.",
+                "highlights": [],
+                "unitIds": [
+                  "u12"
+                ]
+              },
+              "unitIds": [
+                "u12"
+              ]
+            },
+            {
+              "id": "r3",
+              "when": [
+                {
+                  "conditionId": "alvo",
+                  "optionId": "api"
+                },
+                {
+                  "conditionId": "mod",
+                  "optionId": "nao"
+                }
+              ],
+              "outcome": {
+                "title": "Fora da proibição específica, mas não liberado por ela",
+                "detail": "A proibição sobre APIs cita o caso em que podem modificar dados. A obrigação de usar ambientes dedicados de teste ou desenvolvimento continua valendo.",
+                "highlights": [],
+                "unitIds": [
+                  "u12",
+                  "u13"
+                ]
+              },
+              "unitIds": [
+                "u12",
+                "u13"
+              ]
+            },
+            {
+              "id": "r4",
+              "when": [
+                {
+                  "conditionId": "alvo",
+                  "optionId": "ded"
+                }
+              ],
+              "outcome": {
+                "title": "Ambiente previsto pela regra",
+                "detail": "Use dedicated test or development environments.",
+                "highlights": [],
+                "unitIds": [
+                  "u13"
+                ]
+              },
+              "unitIds": [
+                "u13"
+              ]
+            }
+          ],
+          "fallback": null
+        },
+        {
+          "id": "m4",
+          "questionId": "q4",
+          "title": "Nenhuma exceção declarada; há condições",
+          "unitIds": [
+            "u11",
+            "u12",
+            "u16"
+          ],
+          "emphasis": "compact",
+          "depth": "essential",
+          "type": "table",
+          "columns": [
+            "Condição",
+            "Efeito"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "when they can modify data",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Delimita a proibição sobre APIs de produção.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u12"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "whenever appropriate",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Delimita a limpeza dos dados de teste criados.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u11"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "when appropriate",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Delimita a preferência pela ordem dos localizadores.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "u16"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "Localizadores acessíveis",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m5",
+          "questionId": "q5",
+          "title": "Ordem preferida e exemplo",
+          "unitIds": [
+            "u16",
+            "u17"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "code",
+          "pane": {
+            "title": "Exemplo da fonte",
+            "verdict": "right",
+            "body": "Recomendação, quando apropriado: getByRole(), getByLabel(), getByPlaceholder(), getByText(), getByTestId(), nesta ordem.",
+            "unitIds": [
+              "u16",
+              "u17"
+            ],
+            "code": {
+              "language": "ts",
+              "lines": [
+                {
+                  "text": "await page.getByLabel('Email').fill(email);",
+                  "change": null,
+                  "note": "Localiza o campo pelo rótulo."
+                },
+                {
+                  "text": "",
+                  "change": null,
+                  "note": null
+                },
+                {
+                  "text": "await page.getByLabel('Senha').fill(password);",
+                  "change": null,
+                  "note": null
+                },
+                {
+                  "text": "",
+                  "change": null,
+                  "note": null
+                },
+                {
+                  "text": "await page",
+                  "change": null,
+                  "note": null
+                },
+                {
+                  "text": "  .getByRole('button', { name: /entrar/i })",
+                  "change": null,
+                  "note": "Localiza o botão pelo papel."
+                },
+                {
+                  "text": "  .click();",
+                  "change": null,
+                  "note": null
+                }
+              ]
+            }
+          },
+          "aspects": []
+        }
+      ]
+    }
+  ]
+}

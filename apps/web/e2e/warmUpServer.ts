@@ -10,7 +10,7 @@ const TRPC_PATH = "/api/trpc/projects.connectionStates?batch=1&input=%7B%7D";
 function privatePaths(projectId: string) {
   const project = `/projects/${projectId}`;
   const taskId = randomUUID();
-  return ["/projects", "/projects/new", project, `${project}/work`, `${project}/work/${taskId}`, `${project}/issues`, `${project}/issues/${taskId}`, `${project}/settings`, `${project}/skill-human`, `${project}/skill-human/${taskId}`, `/api/comprehension-images/${taskId}`, "/settings/ai-accounts", "/settings/notifications", `/api/qa-images/${taskId}`];
+  return ["/projects", "/projects/new", project, `${project}/work`, `${project}/work/${taskId}`, `${project}/issues`, `${project}/issues/${taskId}`, `${project}/settings`, `${project}/skill-human`, `${project}/skill-human/${taskId}`, `/api/comprehension-images/${taskId}`, "/dev/comprehension", "/dev/comprehension/instruction-root-agents", "/settings/ai-accounts", "/settings/notifications", `/api/qa-images/${taskId}`];
 }
 
 async function visit(baseURL: string, paths: string[], cookie?: string) {

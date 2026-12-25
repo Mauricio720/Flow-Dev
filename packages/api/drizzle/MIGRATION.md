@@ -35,3 +35,8 @@ Rollout follows the normal sequence: end active sessions, stop both instances, a
 # 0076 comprehension
 
 `0076_comprehension.sql` adds the source keyed experience, queued/running requests, PNG storage and per-user openings. Existing project agent choices stay unchanged; `skill_human` becomes an accepted agent choice. The rollback drops these four tables and deletes any `skill_human` settings because the previous agent constraint cannot represent them. Generated experiences, requests, images, openings and those settings are lost.
+
+# 0077 comprehension stages
+
+`0077_comprehension_stages.sql` is additive and has no backfill. It adds the nullable `stage` (`reading` or `composing`) and `knowledge` columns to `comprehension_requests` and the nullable `identity` column to `comprehension_images`. Experiences stay as they are: version 1 rows are converted when opened and are only rewritten when someone generates them again. The rollback drops the three columns; the reading kept for a retry and the image identities are lost, and experiences, requests and images stay. The previous program cannot read version 2 experiences, so it offers to generate them again.
+

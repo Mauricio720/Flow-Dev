@@ -7,7 +7,7 @@ import type { ComprehensionView } from "../comprehensionModel";
 import { useComprehension } from "../hooks/useComprehension";
 import { ComprehensionActions } from "./ComprehensionActions";
 import { ExperiencePanel } from "./ExperiencePanel";
-import { FidelityReport } from "./FidelityReport";
+import { UnreadReferences } from "./limits/UnreadReferences";
 import { RelationList, type RenderRelation } from "./RelationList";
 import { SourceFiles } from "./SourceFiles";
 
@@ -27,9 +27,11 @@ export function ComprehensionPanel({ projectId, sourceType, sourceRef, initial =
       {alert}
       <ComprehensionActions view={view} busy={busy} onGenerate={() => void generate()} onCancel={(requestId) => void cancel(requestId)} />
       {experience ? <ExperiencePanel experience={experience} source={source} onRedoIllustration={(key) => void redoIllustration(experience.id, key)} /> : null}
-      {experience?.content ? null : <FidelityReport report={null} roles={source.profile.roles} unread={source.unread} onOpenSection={() => undefined} />}
-      <RelationList relations={source.relations} renderRelation={renderRelation} />
-      <SourceFiles key={sourceRef} files={source.files} open={!experience} />
+      <div className="max-w-3xl space-y-6">
+        {experience?.content ? null : <UnreadReferences unread={source.unread} />}
+        <RelationList relations={source.relations} renderRelation={renderRelation} />
+        <SourceFiles key={sourceRef} files={source.files} open={!experience?.content} />
+      </div>
     </div>
   );
 }

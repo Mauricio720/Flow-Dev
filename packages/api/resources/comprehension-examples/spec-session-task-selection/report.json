@@ -1,0 +1,317 @@
+{
+  "requiredUnits": 31,
+  "discardedUnits": 0,
+  "missingRoles": [],
+  "uncovered": [
+    {
+      "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+      "heading": "Histórico",
+      "start": 7588,
+      "end": 7880
+    }
+  ],
+  "unread": [],
+  "locations": {
+    "U01": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 393,
+        "end": 474
+      },
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 678,
+        "end": 743
+      }
+    ],
+    "U02": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 145,
+        "end": 252
+      },
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 65,
+        "end": 142
+      }
+    ],
+    "U03": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 766,
+        "end": 839
+      },
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 1100,
+        "end": 1225
+      },
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 1344,
+        "end": 1397
+      }
+    ],
+    "R01": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 1441,
+        "end": 1590
+      }
+    ],
+    "R02": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 1723,
+        "end": 1908
+      }
+    ],
+    "R03": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 1924,
+        "end": 2070
+      }
+    ],
+    "R04": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 2121,
+        "end": 2210
+      },
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 2323,
+        "end": 2378
+      },
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 2383,
+        "end": 2414
+      }
+    ],
+    "R05": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 2498,
+        "end": 2663
+      }
+    ],
+    "R06": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 2679,
+        "end": 2787
+      }
+    ],
+    "R07": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 2846,
+        "end": 2960
+      }
+    ],
+    "R08": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 2976,
+        "end": 3083
+      }
+    ],
+    "R09": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 3154,
+        "end": 3205
+      },
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 3311,
+        "end": 3372
+      },
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 3377,
+        "end": 3424
+      }
+    ],
+    "R10": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 3427,
+        "end": 3533
+      },
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 3538,
+        "end": 3618
+      }
+    ],
+    "R11": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 3680,
+        "end": 3798
+      }
+    ],
+    "R12": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 3828,
+        "end": 3855
+      },
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 4051,
+        "end": 4132
+      }
+    ],
+    "R13": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 4135,
+        "end": 4233
+      },
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 4276,
+        "end": 4388
+      },
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 4393,
+        "end": 4461
+      }
+    ],
+    "R14": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 4478,
+        "end": 4564
+      },
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 4626,
+        "end": 4674
+      },
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 4679,
+        "end": 4781
+      }
+    ],
+    "S00": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 4863,
+        "end": 4918
+      }
+    ],
+    "S01": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 5053,
+        "end": 5119
+      }
+    ],
+    "S02": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 5203,
+        "end": 5378
+      }
+    ],
+    "S03": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 5489,
+        "end": 5596
+      }
+    ],
+    "S04": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 5692,
+        "end": 5787
+      }
+    ],
+    "S05": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 5897,
+        "end": 5964
+      }
+    ],
+    "S06": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 6037,
+        "end": 6081
+      }
+    ],
+    "C01": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 6209,
+        "end": 6266
+      }
+    ],
+    "C02": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 6527,
+        "end": 6708
+      }
+    ],
+    "C03": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 6711,
+        "end": 6757
+      }
+    ],
+    "C04": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 6919,
+        "end": 7010
+      }
+    ],
+    "C05": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 7013,
+        "end": 7122
+      }
+    ],
+    "C06": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 7165,
+        "end": 7297
+      }
+    ],
+    "C07": [
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 7351,
+        "end": 7477
+      },
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 7480,
+        "end": 7548
+      },
+      {
+        "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+        "start": 7299,
+        "end": 7318
+      }
+    ]
+  },
+  "uncoveredRules": [],
+  "doubtfulForce": [],
+  "discardedModules": [],
+  "unansweredQuestions": []
+}

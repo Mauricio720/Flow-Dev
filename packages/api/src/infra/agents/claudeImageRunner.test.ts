@@ -21,7 +21,7 @@ describe("Claude image runner", () => {
   it("V-04a replaces only the JSON output options when images are present", async () => {
     const { output } = await runner.run(request({ mode: "dump" }, images));
     const { args } = output as { args: string[] };
-    expect(args).toEqual(["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--json-schema", JSON.stringify({ type: "object" }), "--tools", "", "--strict-mcp-config", "--mcp-config", expect.stringContaining("mcp.json"), "--allowedTools", "mcp__flow__*", "--setting-sources", "", "--no-session-persistence", "--system-prompt", "Be brief.", "--model", "sonnet", "--effort", "low"]);
+    expect(args).toEqual(["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--json-schema", JSON.stringify({ type: "object" }), "--tools", "", "--strict-mcp-config", "--mcp-config", expect.stringContaining("mcp.json"), "--allowedTools", "mcp__flow__*", "--setting-sources", "user", "--no-session-persistence", "--system-prompt", "Be brief.", "--model", "sonnet", "--effort", "low"]);
   });
 
   it("V-04b sends prompt and original image bytes in one stream-json input line", async () => {

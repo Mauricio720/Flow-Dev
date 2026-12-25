@@ -1,0 +1,1567 @@
+{
+  "version": 2,
+  "units": [
+    {
+      "id": "U01",
+      "role": "goal",
+      "statement": "Objetivo: permitir escolher várias tarefas de uma vez para uma sessão do plano, pois hoje a escolha é tarefa por tarefa.",
+      "kind": "objective",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "Hoje a sessão é escolhida **tarefa por tarefa**, no seletor \"Sessão da tarefa NN\""
+        },
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "Quero a possibilidade de selecionar mais de uma pra aquela sessão"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "U02",
+      "role": "goal",
+      "statement": "Escopo: apenas a tela do plano de execução, na aba \"Tarefas\"; status da spec: em revisão, nível L2, Issue #8.",
+      "kind": "reference",
+      "force": "restriction",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "**Onde:** só a tela do plano de execução, na aba \"Tarefas\" (`apps/web/src/features/issues/assigned-work/`)."
+        },
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "**Status:** Em revisão · **Data:** 2026-11-24 · **Nível:** L2 · **Issue:** #8"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "U03",
+      "role": "goal",
+      "statement": "Cada sessão já guarda de 1 a 30 tarefas; a Spec D já define ordem, falha, workspace e limite (até 30 tarefas do mesmo conjunto).",
+      "kind": "reference",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "cada sessão guarda de 1 a 30 tarefas (`task_session_plan_items.task_ids`)"
+        },
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "a sessão fica \"Encerrada\", com \"Iniciar de novo\" só para as tarefas não concluídas, e as sessões dependentes ficam bloqueadas"
+        },
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "**limite:** até 30 tarefas do mesmo conjunto (D-7.8)."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "R01",
+      "role": "requirements",
+      "statement": "REQ-001: cada sessão não iniciada deve oferecer \"Escolher tarefas\" e o plano deve oferecer \"Nova sessão\".",
+      "kind": "requirement",
+      "force": "obligation",
+      "conditions": [
+        "Enquanto a pessoa puder editar o plano (D-REQ-107)"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "ENQUANTO a pessoa puder editar o plano (D-REQ-107), cada sessão não iniciada DEVE oferecer \"Escolher tarefas\", e o plano DEVE oferecer \"Nova sessão\"."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "R02",
+      "role": "requirements",
+      "statement": "REQ-002: abre o diálogo \"Tarefas da Sessão N\" ou \"Tarefas da nova sessão\" (tela), com todas as tarefas do conjunto na ordem do manifesto, caixa \"NN — Título\" e lugar atual (\"Sem sessão\", \"Está na Sessão N\", \"Sessão N · iniciada\").",
+      "kind": "requirement",
+      "force": "obligation",
+      "conditions": [
+        "Quando a pessoa acionar \"Escolher tarefas\" ou \"Nova sessão\""
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "Ele lista todas as tarefas do conjunto na ordem do manifesto, cada uma com uma caixa de seleção \"NN — Título\" e o lugar atual: \"Sem sessão\", \"Está na Sessão N\" ou \"Sessão N · iniciada\"."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "R03",
+      "role": "requirements",
+      "statement": "REQ-003: o diálogo abre com marcadas exatamente as tarefas da própria sessão (nenhuma em \"Nova sessão\"), e as de sessões iniciadas desabilitadas.",
+      "kind": "requirement",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "O diálogo DEVE abrir com marcadas exatamente as tarefas da própria sessão (nenhuma, em \"Nova sessão\") e com as de sessões iniciadas desabilitadas."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "R04",
+      "role": "requirements",
+      "statement": "REQ-004: ao \"Aplicar\", a sessão fica no rascunho com exatamente as marcadas, em ordem de número; desmarcadas vão para \"Sem sessão\"; marcadas saem de outra sessão não iniciada; sessão que ficar vazia (inclusive esta) sai do plano.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Quando a pessoa acionar \"Aplicar\""
+      ],
+      "exceptions": [
+        "Uma sessão iniciada nunca muda"
+      ],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "a sessão DEVE ficar, no rascunho, com exatamente as tarefas marcadas, em ordem de número:"
+        },
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "a sessão que ficar vazia, inclusive esta, sai do plano;"
+        },
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "uma sessão iniciada nunca muda."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "R05",
+      "role": "requirements",
+      "statement": "REQ-005: \"Criar sessão\" adiciona no fim do plano uma sessão com as marcadas, em Claude Code · Opus · Máximo; elas saem de onde estavam, como na REQ-004.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Quando a pessoa acionar \"Criar sessão\" no diálogo de \"Nova sessão\""
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "o rascunho DEVE ganhar, no fim do plano, uma sessão com as tarefas marcadas em Claude Code · Opus · Máximo (D-REQ-094), e elas saem de onde estavam, como na REQ-004."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "R06",
+      "role": "requirements",
+      "statement": "REQ-006: \"Criar sessão\" fica desabilitado sem tarefa marcada.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Se nenhuma tarefa estiver marcada no diálogo de \"Nova sessão\""
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "SE nenhuma tarefa estiver marcada no diálogo de \"Nova sessão\", ENTÃO \"Criar sessão\" DEVE ficar desabilitado."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "R07",
+      "role": "requirements",
+      "statement": "REQ-007: \"Cancelar\" ou Esc fecha sem mudar o rascunho; ao fechar por qualquer caminho, o foco volta à ação que abriu.",
+      "kind": "requirement",
+      "force": "obligation",
+      "conditions": [
+        "Quando a pessoa acionar \"Cancelar\" ou Esc"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "o diálogo DEVE fechar sem mudar o rascunho. Ao fechar por qualquer caminho, o foco DEVE voltar à ação que o abriu."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "R08",
+      "role": "requirements",
+      "statement": "REQ-008: o diálogo muda só o rascunho; o plano só vai ao servidor por \"Salvar\".",
+      "kind": "rule",
+      "force": "restriction",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "O diálogo DEVE mudar só o rascunho. O plano DEVE continuar indo ao servidor apenas por \"Salvar\" (D-DEC-25)."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "R09",
+      "role": "requirements",
+      "statement": "Devem continuar como na Spec D: seletor \"Sessão\" por tarefa, os três atalhos, escolha de agente/modelo/esforço por sessão, seção \"Sem sessão\", modo leitura sem controles de edição e uso completo por teclado.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "o seletor \"Sessão\" por tarefa (decisão do usuário);"
+        },
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "o modo leitura, sem controles de edição, para quem não opera;"
+        },
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "o uso do plano inteiro pelo teclado (D-NFR-17)."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "R10",
+      "role": "requirements",
+      "statement": "Ao salvar, o servidor continua recusando, com as mensagens atuais, ordem inválida, sessão iniciada alterada e conflito entre abas.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [
+        "Ao salvar"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "Ao salvar, o servidor DEVE CONTINUAR a recusar com as mensagens de hoje (D-REQ-095, D-REQ-096, D-REQ-098):"
+        },
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "a ordem inválida (\"A tarefa 02 depende da 01, que está numa sessão posterior.\");"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "R11",
+      "role": "requirements",
+      "statement": "Tarefas concluídas continuam escolhíveis, e o prompt continua listando só as não concluídas.",
+      "kind": "rule",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "As tarefas concluídas DEVEM CONTINUAR escolhíveis, como no seletor, e o prompt continua listando só as não concluídas."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "R12",
+      "role": "requirements",
+      "statement": "DEC-01: só a tela muda; rejeitada uma procedure \"definir tarefas da sessão\" por duplicar a validação.",
+      "kind": "decision",
+      "force": "restriction",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "**DEC-01: só a tela muda.**"
+        },
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "Rejeitado: uma procedure \"definir tarefas da sessão\", que duplicaria a validação."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "R13",
+      "role": "requirements",
+      "statement": "DEC-02: a lista abre num diálogo modal (como TerminalLaunchDialog, com useDialogFocus); rejeitado embutir no cartão; com ele aberto o resto do plano não é editável.",
+      "kind": "decision",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "**DEC-02: a lista abre num diálogo modal,** como o `TerminalLaunchDialog`, com o `useDialogFocus`."
+        },
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "Com ela aberta, outras edições mudariam as tarefas por baixo, e o \"Aplicar\" desfaria esses movimentos sem aviso."
+        },
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "Consequência: com o diálogo aberto, o resto do plano não é editável."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "R14",
+      "role": "requirements",
+      "statement": "Onde mexer: regra em planSelectionModel.ts (novo e puro), diálogo novo PlanSessionTasksDialog.tsx e ajustes em PlanSessionCard.tsx, ExecutionPlanEditor.tsx, planEditHandlers.ts e planCopy.ts.",
+      "kind": "task",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "a regra das REQ-004 e REQ-005 vai para `planSelectionModel.ts`, um arquivo novo e puro"
+        },
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "o diálogo é o novo `PlanSessionTasksDialog.tsx`;"
+        },
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "há ajustes em `PlanSessionCard.tsx`, `ExecutionPlanEditor.tsx`, `planEditHandlers.ts` e `planCopy.ts`."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "S00",
+      "role": "scenarios",
+      "statement": "Conjunto de teste: 01 Esquema, 02 Rotas (depende de 01), 03 Tela, 04 Docs.",
+      "kind": "example",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "01 Esquema, 02 Rotas (depende de 01), 03 Tela, 04 Docs."
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "S01",
+      "role": "scenarios",
+      "statement": "Cenário 1: com Sessão 1 (01, 03) e Sessão 2 (02, 04) não iniciadas, ao escolher tarefas na Sessão 1, Ana vê 01 e 03 marcadas e 02 e 04 desmarcadas com \"Está na Sessão 2\".",
+      "kind": "criterion",
+      "force": null,
+      "conditions": [
+        "Sessões 1 e 2 não iniciadas"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "vê 01 e 03 marcadas, e 02 e 04 desmarcadas com \"Está na Sessão 2\"."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "S02",
+      "role": "scenarios",
+      "statement": "Cenário 2: desmarcar 03, marcar 04 e aplicar resulta em Sessão 1 = 01 e 04, Sessão 2 = 02 e 03 sem sessão; nada vai ao servidor até \"Salvar\", que envia [task_01, task_04] e [task_02].",
+      "kind": "criterion",
+      "force": null,
+      "conditions": [
+        "Diálogo do cenário 1"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "a Sessão 1 mostra 01 e 04, a Sessão 2 mostra 02, e 03 vai para \"Sem sessão\". Nada vai ao servidor até \"Salvar\", que envia Sessão 1 = [task_01, task_04] e Sessão 2 = [task_02]."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "S03",
+      "role": "scenarios",
+      "statement": "Cenário 3: sem plano, Nova sessão com 01 e 02 cria a Sessão 1 em Claude Code · Opus · Máximo; antes de marcar, \"Criar sessão\" estava desabilitado.",
+      "kind": "criterion",
+      "force": null,
+      "conditions": [
+        "Quatro tarefas sem plano"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "a Sessão 1 tem 01 e 02 em Claude Code · Opus · Máximo. Antes de marcar, \"Criar sessão\" estava desabilitado."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "S04",
+      "role": "scenarios",
+      "statement": "Cenário 4: com a Sessão 1 (01) iniciada, em outra sessão a 01 aparece desabilitada com \"Sessão 1 · iniciada\", e a Sessão 1 não oferece \"Escolher tarefas\".",
+      "kind": "criterion",
+      "force": null,
+      "conditions": [
+        "Sessão 1 iniciada"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "01 aparece desabilitada com \"Sessão 1 · iniciada\", e a Sessão 1 não oferece \"Escolher tarefas\"."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "S05",
+      "role": "scenarios",
+      "statement": "Cenário 5: só com Tab, Espaço e Esc, marca e desmarca; Esc fecha sem mudança e o foco volta a \"Escolher tarefas\".",
+      "kind": "criterion",
+      "force": null,
+      "conditions": [
+        "Diálogo aberto"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "o Esc fecha sem mudança, com o foco de volta em \"Escolher tarefas\"."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "S06",
+      "role": "scenarios",
+      "statement": "Cenário 6: Bruno, membro que só lê, não vê \"Escolher tarefas\" nem \"Nova sessão\".",
+      "kind": "criterion",
+      "force": null,
+      "conditions": [
+        "Membro só leitura abre o plano"
+      ],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "não vê \"Escolher tarefas\" nem \"Nova sessão\"."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "C01",
+      "role": "coverage",
+      "statement": "V-01: testes puros de planSelectionModel cobrem REQ-004 a REQ-006 (tarefa em duas sessões, sessão iniciada alterada, sessão vazia, chave repetida, sessão nova no fim em Opus · Máximo).",
+      "kind": "criterion",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "**V-01 · `planSelectionModel` puro (REQ-004 a REQ-006):**"
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "C02",
+      "role": "coverage",
+      "statement": "V-02: ExecutionPlanEditor com diálogo real cobre REQ-001 a REQ-008 e cenários 1 a 6, conferindo o payload de tasks.plan.save e a mensagem de plan_invalid_order.",
+      "kind": "criterion",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "cobre as REQ-001 a REQ-008 e os cenários 1 a 6. Confere o payload de `tasks.plan.save` no cenário 2 e, com `plan_invalid_order` simulado depois de \"Aplicar\", a mensagem do servidor."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "C03",
+      "role": "coverage",
+      "statement": "V-03: testes atuais, sem mudar asserções, provam o que não muda.",
+      "kind": "criterion",
+      "force": "restriction",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "**V-03 · testes atuais, sem mudar asserções:**"
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "C04",
+      "role": "coverage",
+      "statement": "V-04: no navegador, com conjunto real: sessão de duas tarefas pelo diálogo, rolagem com 30 tarefas e foco visível.",
+      "kind": "criterion",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "uma sessão de duas tarefas montada pelo diálogo, a rolagem com 30 tarefas e o foco visível."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "C05",
+      "role": "coverage",
+      "statement": "Sem teste novo de integração nem e2e: o servidor não muda e o e2e está em test.fixme.",
+      "kind": "decision",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "**Sem teste novo de integração nem e2e:** o servidor não muda, e `e2e/task-plan.spec.ts` está em `test.fixme`"
+        }
+      ],
+      "severity": null,
+      "state": null
+    },
+    {
+      "id": "C06",
+      "role": "coverage",
+      "statement": "Pronto quando testes, typecheck e lint passam e o V-04 foi conferido uma vez.",
+      "kind": "criterion",
+      "force": "obligation",
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "**Pronto quando:** `pnpm --dir apps/web test`, `pnpm --dir apps/web typecheck` e `pnpm lint` passam, e o V-04 foi conferido uma vez."
+        }
+      ],
+      "severity": null,
+      "state": "unknown"
+    },
+    {
+      "id": "C07",
+      "role": "coverage",
+      "statement": "Fora do escopo (sugestões): mostrar dependências e avisar ordem inválida no diálogo; reordenar sessões. Não há pontos em aberto.",
+      "kind": "reference",
+      "force": null,
+      "conditions": [],
+      "exceptions": [],
+      "basis": "explicit",
+      "evidence": [
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "Mostrar no diálogo as dependências de cada tarefa e avisar já na seleção quando a ordem fica inválida, em vez de só ao salvar."
+        },
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "Reordenar as sessões. A D-REQ-096 prevê isso, mas a tela não oferece"
+        },
+        {
+          "path": "docs/specs/selecao-de-tarefas-por-sessao/spec.md",
+          "excerpt": "## Em aberto\n\nNada."
+        }
+      ],
+      "severity": null,
+      "state": null
+    }
+  ],
+  "plan": {
+    "mentalModel": "A tela edita só o rascunho: o diálogo define as tarefas de uma sessão, e só \"Salvar\" envia o plano ao servidor. Cada requisito aponta para uma verificação prevista (V-01 a V-04). Prevista não quer dizer executada.",
+    "typicalMistake": {
+      "text": "Achar que \"Aplicar\" grava o plano. Ele só muda o rascunho, e nada vai ao servidor até \"Salvar\".",
+      "unitIds": [
+        "R08",
+        "S02"
+      ]
+    },
+    "questions": [
+      {
+        "id": "q1",
+        "text": "Qual fluxo de tela atende a cada requisito?",
+        "priority": 1,
+        "difficulty": "Oito requisitos e seis cenários partem de situações diferentes da mesma tela.",
+        "representation": "storyboard",
+        "why": "Mostra cada passo com o que se vê e o critério que o confere.",
+        "learns": "Percorrer a escolha, a aplicação e o salvamento, além dos casos de sessão nova, sessão iniciada e somente leitura.",
+        "unitIds": [
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06"
+        ],
+        "assumptions": [
+          "Os quadros usam o conjunto de teste da spec. Cada cenário tem seu próprio estado inicial."
+        ]
+      },
+      {
+        "id": "q2",
+        "text": "Que requisito ou critério tem cobertura, e o que fica sem prova?",
+        "priority": 1,
+        "difficulty": "A cobertura está agrupada por verificação, não por requisito, e algumas afirmações são genéricas.",
+        "representation": "table",
+        "why": "Cruza cada requisito com cenário e verificação e deixa as lacunas visíveis.",
+        "learns": null,
+        "unitIds": [
+          "C01",
+          "C02",
+          "C03",
+          "C04",
+          "C05",
+          "C06",
+          "R09",
+          "R10",
+          "R11"
+        ],
+        "assumptions": [
+          "\"Sem prova específica\" é uma leitura desta explicação: a spec não nomeia um caso que confira o ponto. Não houve execução de testes."
+        ]
+      },
+      {
+        "id": "q3",
+        "text": "O que acontece com cada tarefa ao acionar \"Aplicar\"?",
+        "priority": 2,
+        "difficulty": "O resultado depende de onde a tarefa está e de estar marcada.",
+        "representation": "simulation",
+        "why": "Permite combinar as duas condições e ver o destino.",
+        "learns": "Prever se a tarefa entra, sai, muda de sessão ou fica onde está.",
+        "unitIds": [
+          "R03",
+          "R04"
+        ],
+        "assumptions": [
+          "Vale para o diálogo de uma sessão não iniciada já existente."
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "s1",
+      "title": "Fluxo na tela",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m1",
+          "questionId": "q1",
+          "title": "Da escolha ao salvamento, na aba \"Tarefas\"",
+          "unitIds": [
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "R05",
+            "R06",
+            "R07",
+            "R08",
+            "S00",
+            "S01",
+            "S02",
+            "S03",
+            "S04",
+            "S05",
+            "S06"
+          ],
+          "emphasis": "lead",
+          "depth": "essential",
+          "type": "storyboard",
+          "frames": [
+            {
+              "id": "f1",
+              "title": "Plano editável (REQ-001)",
+              "actor": "Ana",
+              "action": "Aciona \"Escolher tarefas\" na Sessão 1.",
+              "observable": "Cada sessão não iniciada oferece \"Escolher tarefas\", e o plano oferece \"Nova sessão\".",
+              "elements": [
+                {
+                  "kind": "heading",
+                  "label": "Sessão 1: 01, 03",
+                  "emphasized": false
+                },
+                {
+                  "kind": "button",
+                  "label": "Escolher tarefas",
+                  "emphasized": true
+                },
+                {
+                  "kind": "heading",
+                  "label": "Sessão 2: 02, 04",
+                  "emphasized": false
+                },
+                {
+                  "kind": "button",
+                  "label": "Nova sessão",
+                  "emphasized": false
+                }
+              ],
+              "criteriaUnitIds": [
+                "S01"
+              ],
+              "unitIds": [
+                "R01",
+                "S01"
+              ],
+              "next": [
+                {
+                  "frameId": "f2",
+                  "label": "Abre o diálogo"
+                }
+              ]
+            },
+            {
+              "id": "f2",
+              "title": "Diálogo da sessão (REQ-002, 003, 007)",
+              "actor": "Ana",
+              "action": "Desmarca 03 e marca 04. Pode usar só Tab, Espaço e Esc.",
+              "observable": "Abre com 01 e 03 marcadas; 02 e 04 mostram \"Está na Sessão 2\". Esc ou \"Cancelar\" fecha sem mudar o rascunho, e o foco volta à ação que abriu.",
+              "elements": [
+                {
+                  "kind": "heading",
+                  "label": "Tarefas da Sessão 1",
+                  "emphasized": false
+                },
+                {
+                  "kind": "list",
+                  "label": "01 e 03 marcadas; 02 e 04 desmarcadas",
+                  "emphasized": true
+                },
+                {
+                  "kind": "button",
+                  "label": "Aplicar",
+                  "emphasized": true
+                },
+                {
+                  "kind": "button",
+                  "label": "Cancelar",
+                  "emphasized": false
+                }
+              ],
+              "criteriaUnitIds": [
+                "S01",
+                "S05"
+              ],
+              "unitIds": [
+                "R02",
+                "R03",
+                "R07",
+                "S01",
+                "S05"
+              ],
+              "next": [
+                {
+                  "frameId": "f3",
+                  "label": "Aplicar"
+                }
+              ]
+            },
+            {
+              "id": "f3",
+              "title": "Rascunho atualizado (REQ-004, 008)",
+              "actor": "Ana",
+              "action": "Confere o rascunho e aciona \"Salvar\".",
+              "observable": "Sessão 1 com 01 e 04, Sessão 2 com 02, e 03 em \"Sem sessão\". Até aqui nada foi ao servidor.",
+              "elements": [
+                {
+                  "kind": "list",
+                  "label": "Sessão 1: 01, 04",
+                  "emphasized": true
+                },
+                {
+                  "kind": "list",
+                  "label": "Sessão 2: 02",
+                  "emphasized": false
+                },
+                {
+                  "kind": "list",
+                  "label": "Sem sessão: 03",
+                  "emphasized": false
+                },
+                {
+                  "kind": "button",
+                  "label": "Salvar",
+                  "emphasized": true
+                }
+              ],
+              "criteriaUnitIds": [
+                "S02"
+              ],
+              "unitIds": [
+                "R04",
+                "R08",
+                "S02"
+              ],
+              "next": [
+                {
+                  "frameId": "f4",
+                  "label": "Salvar"
+                }
+              ]
+            },
+            {
+              "id": "f4",
+              "title": "Envio ao servidor",
+              "actor": "Sistema",
+              "action": "Envia o plano inteiro.",
+              "observable": "Vai Sessão 1 = [task_01, task_04] e Sessão 2 = [task_02]. O servidor continua podendo recusar, por exemplo por ordem inválida.",
+              "elements": [
+                {
+                  "kind": "status",
+                  "label": "Plano enviado por \"Salvar\"",
+                  "emphasized": true
+                }
+              ],
+              "criteriaUnitIds": [
+                "S02"
+              ],
+              "unitIds": [
+                "S02",
+                "R10"
+              ],
+              "next": []
+            },
+            {
+              "id": "f5",
+              "title": "Nova sessão (REQ-005, 006)",
+              "actor": "Ana",
+              "action": "Sem plano, aciona \"Nova sessão\", marca 01 e 02 e cria.",
+              "observable": "\"Criar sessão\" fica desabilitado sem marcação. A Sessão 1 nasce no fim do plano com 01 e 02, em Claude Code · Opus · Máximo.",
+              "elements": [
+                {
+                  "kind": "heading",
+                  "label": "Tarefas da nova sessão",
+                  "emphasized": false
+                },
+                {
+                  "kind": "list",
+                  "label": "Nenhuma marcada ao abrir",
+                  "emphasized": false
+                },
+                {
+                  "kind": "button",
+                  "label": "Criar sessão",
+                  "emphasized": true
+                }
+              ],
+              "criteriaUnitIds": [
+                "S03"
+              ],
+              "unitIds": [
+                "R05",
+                "R06",
+                "S03"
+              ],
+              "next": []
+            },
+            {
+              "id": "f6",
+              "title": "Sessão iniciada (REQ-003)",
+              "actor": "Ana",
+              "action": "Com a Sessão 1 (01) iniciada, abre o diálogo de outra sessão.",
+              "observable": "01 aparece desabilitada, e a Sessão 1 não oferece \"Escolher tarefas\".",
+              "elements": [
+                {
+                  "kind": "field",
+                  "label": "01 — Esquema: Sessão 1 · iniciada (desabilitada)",
+                  "emphasized": true
+                }
+              ],
+              "criteriaUnitIds": [
+                "S04"
+              ],
+              "unitIds": [
+                "R03",
+                "S04"
+              ],
+              "next": []
+            },
+            {
+              "id": "f7",
+              "title": "Somente leitura (REQ-001)",
+              "actor": "Bruno",
+              "action": "Abre o plano.",
+              "observable": "Não vê \"Escolher tarefas\" nem \"Nova sessão\".",
+              "elements": [
+                {
+                  "kind": "text",
+                  "label": "Plano sem controles de edição",
+                  "emphasized": true
+                }
+              ],
+              "criteriaUnitIds": [
+                "S06"
+              ],
+              "unitIds": [
+                "S06",
+                "R09"
+              ],
+              "next": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "Cobertura",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m2",
+          "questionId": "q2",
+          "title": "Requisito, critério e verificação prevista",
+          "unitIds": [
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "R05",
+            "R06",
+            "R07",
+            "R08",
+            "C01",
+            "C02",
+            "C04"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "table",
+          "columns": [
+            "Requisito",
+            "Cenários",
+            "Verificação prevista"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "REQ-001: onde aparecem as ações",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "1, 4, 6",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "V-02",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "R01",
+                "C02"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "REQ-002: conteúdo do diálogo",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "1, 4",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "V-02; V-04 (rolagem com 30 tarefas)",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "R02",
+                "C02",
+                "C04"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "REQ-003: marcadas e desabilitadas",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "1, 4",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "V-02",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "R03",
+                "C02"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "REQ-004: aplicar",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "2",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "V-01 e V-02",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "R04",
+                "C01",
+                "C02"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "REQ-005: criar sessão",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "3",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "V-01 e V-02; V-04 (sessão de duas tarefas)",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "R05",
+                "C01",
+                "C02",
+                "C04"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "REQ-006: botão desabilitado",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "3",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "V-01 e V-02",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "R06",
+                "C01",
+                "C02"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "REQ-007: fechar e devolver o foco",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "5",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "V-02; V-04 (foco visível)",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "R07",
+                "C02",
+                "C04"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "REQ-008: só o rascunho muda",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "2",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "V-02 (payload de tasks.plan.save)",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "R08",
+                "C02"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m3",
+          "questionId": "q2",
+          "title": "O que fica sem prova ou com prova fraca",
+          "unitIds": [
+            "R07",
+            "R09",
+            "R10",
+            "R11",
+            "R13",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "C06"
+          ],
+          "emphasis": "standard",
+          "depth": "essential",
+          "type": "table",
+          "columns": [
+            "Ponto",
+            "O que a spec prevê",
+            "Lacuna (leitura desta explicação)"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "Concluídas continuam escolhíveis; o prompt lista só as não concluídas",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Só a V-03, de forma geral",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Sem prova específica. O diálogo é novo, e testes atuais sem mudar asserções não o exercitam.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "R11",
+                "C03"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Recusa por sessão iniciada alterada e por conflito entre abas",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "V-03 de forma geral; sem teste novo de integração nem e2e",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Sem prova específica: a V-02 só simula plan_invalid_order.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "R10",
+                "C02",
+                "C03",
+                "C05"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Resto do plano não editável com o diálogo aberto (DEC-02)",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Nenhum cenário descreve",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Sem prova específica.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "R13",
+                "C02"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Foco volta ao fechar \"por qualquer caminho\" (REQ-007)",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "V-02; o cenário 5 descreve o Esc",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Os outros caminhos, como \"Aplicar\" e \"Criar sessão\", não têm cenário descrito.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "R07",
+                "S05",
+                "C02"
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Rolagem com 30 tarefas e foco visível",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "V-04, conferido uma vez no navegador",
+                  "stateUnitId": null
+                },
+                {
+                  "text": "Prova apenas manual.",
+                  "stateUnitId": null
+                }
+              ],
+              "unitIds": [
+                "C04",
+                "C06"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "Experimente o \"Aplicar\"",
+      "opening": false,
+      "layout": "wide",
+      "modules": [
+        {
+          "id": "m4",
+          "questionId": "q3",
+          "title": "Destino de uma tarefa no rascunho",
+          "unitIds": [
+            "R03",
+            "R04",
+            "R08"
+          ],
+          "emphasis": "standard",
+          "depth": "detail",
+          "type": "simulation",
+          "mapId": null,
+          "match": "first",
+          "conditions": [
+            {
+              "id": "onde",
+              "label": "Onde a tarefa está",
+              "multiple": false,
+              "options": [
+                {
+                  "id": "propria",
+                  "label": "Na sessão do diálogo"
+                },
+                {
+                  "id": "outra",
+                  "label": "Em outra sessão não iniciada"
+                },
+                {
+                  "id": "sem",
+                  "label": "Sem sessão"
+                },
+                {
+                  "id": "iniciada",
+                  "label": "Em sessão iniciada"
+                }
+              ]
+            },
+            {
+              "id": "marca",
+              "label": "Caixa ao aplicar",
+              "multiple": false,
+              "options": [
+                {
+                  "id": "sim",
+                  "label": "Marcada"
+                },
+                {
+                  "id": "nao",
+                  "label": "Desmarcada"
+                }
+              ]
+            }
+          ],
+          "rules": [
+            {
+              "id": "r1",
+              "when": [
+                {
+                  "conditionId": "onde",
+                  "optionId": "iniciada"
+                }
+              ],
+              "outcome": {
+                "title": "Não muda",
+                "detail": "A caixa fica desabilitada, e uma sessão iniciada nunca muda.",
+                "highlights": [],
+                "unitIds": [
+                  "R03",
+                  "R04"
+                ]
+              },
+              "unitIds": [
+                "R03",
+                "R04"
+              ]
+            },
+            {
+              "id": "r2",
+              "when": [
+                {
+                  "conditionId": "onde",
+                  "optionId": "propria"
+                },
+                {
+                  "conditionId": "marca",
+                  "optionId": "sim"
+                }
+              ],
+              "outcome": {
+                "title": "Continua na sessão",
+                "detail": "A sessão fica com exatamente as marcadas, em ordem de número.",
+                "highlights": [],
+                "unitIds": [
+                  "R04"
+                ]
+              },
+              "unitIds": [
+                "R04"
+              ]
+            },
+            {
+              "id": "r3",
+              "when": [
+                {
+                  "conditionId": "onde",
+                  "optionId": "propria"
+                },
+                {
+                  "conditionId": "marca",
+                  "optionId": "nao"
+                }
+              ],
+              "outcome": {
+                "title": "Vai para \"Sem sessão\"",
+                "detail": "Se a sessão ficar vazia, ela sai do plano.",
+                "highlights": [],
+                "unitIds": [
+                  "R04"
+                ]
+              },
+              "unitIds": [
+                "R04"
+              ]
+            },
+            {
+              "id": "r4",
+              "when": [
+                {
+                  "conditionId": "onde",
+                  "optionId": "outra"
+                },
+                {
+                  "conditionId": "marca",
+                  "optionId": "sim"
+                }
+              ],
+              "outcome": {
+                "title": "Muda para esta sessão",
+                "detail": "Sai da outra sessão; se ela ficar vazia, sai do plano.",
+                "highlights": [],
+                "unitIds": [
+                  "R04"
+                ]
+              },
+              "unitIds": [
+                "R04"
+              ]
+            },
+            {
+              "id": "r5",
+              "when": [
+                {
+                  "conditionId": "onde",
+                  "optionId": "outra"
+                },
+                {
+                  "conditionId": "marca",
+                  "optionId": "nao"
+                }
+              ],
+              "outcome": {
+                "title": "Fica na outra sessão",
+                "detail": "Não foi marcada para esta sessão.",
+                "highlights": [],
+                "unitIds": [
+                  "R04"
+                ]
+              },
+              "unitIds": [
+                "R04"
+              ]
+            },
+            {
+              "id": "r6",
+              "when": [
+                {
+                  "conditionId": "onde",
+                  "optionId": "sem"
+                },
+                {
+                  "conditionId": "marca",
+                  "optionId": "sim"
+                }
+              ],
+              "outcome": {
+                "title": "Entra nesta sessão",
+                "detail": "A mudança fica no rascunho até \"Salvar\".",
+                "highlights": [],
+                "unitIds": [
+                  "R04",
+                  "R08"
+                ]
+              },
+              "unitIds": [
+                "R04",
+                "R08"
+              ]
+            },
+            {
+              "id": "r7",
+              "when": [
+                {
+                  "conditionId": "onde",
+                  "optionId": "sem"
+                },
+                {
+                  "conditionId": "marca",
+                  "optionId": "nao"
+                }
+              ],
+              "outcome": {
+                "title": "Continua sem sessão",
+                "detail": "Nada muda para essa tarefa.",
+                "highlights": [],
+                "unitIds": [
+                  "R04"
+                ]
+              },
+              "unitIds": [
+                "R04"
+              ]
+            }
+          ],
+          "fallback": null
+        }
+      ]
+    }
+  ]
+}

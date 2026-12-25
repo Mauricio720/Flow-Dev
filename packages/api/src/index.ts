@@ -7,6 +7,12 @@ export type { IssueContextRequest } from "./application/github/scopedContextGate
 export type { ManualTestView } from "./controllers/manualTestController";
 export type { ExperienceContent, Unit, Block } from "./application/comprehension/experienceContent";
 export type { ExperienceReport } from "./application/comprehension/experienceReport";
+export type { UnitV2, Sense, Claim, Aspect, Pane, ModuleBase } from "./application/comprehension/contract/unit";
+export type { Module, ModuleType } from "./application/comprehension/contract/module";
+export type { Plan, Question } from "./application/comprehension/contract/plan";
+export type { ExperienceContentV2, Section } from "./application/comprehension/contract/content";
+export type { ExperienceReportV2 } from "./application/comprehension/contract/report";
 export type { SourceFile } from "./application/comprehension/comprehensionSource";
+export type { ExampleSummary, ComprehensionExample } from "./application/comprehension/examples/exampleTypes";
 export type RouterInputs = inferRouterInputs<AppRouter>;
 export type RouterOutputs = inferRouterOutputs<AppRouter>;

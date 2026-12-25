@@ -1,0 +1,357 @@
+{
+  "requiredUnits": 42,
+  "discardedUnits": 0,
+  "missingRoles": [],
+  "uncovered": [],
+  "unread": [],
+  "locations": {
+    "u01": [
+      {
+        "path": "AGENTS.md",
+        "start": 38,
+        "end": 82
+      }
+    ],
+    "u02": [
+      {
+        "path": "AGENTS.md",
+        "start": 172,
+        "end": 235
+      }
+    ],
+    "u03": [
+      {
+        "path": "AGENTS.md",
+        "start": 238,
+        "end": 305
+      }
+    ],
+    "u04": [
+      {
+        "path": "AGENTS.md",
+        "start": 308,
+        "end": 396
+      }
+    ],
+    "u05": [
+      {
+        "path": "AGENTS.md",
+        "start": 399,
+        "end": 487
+      }
+    ],
+    "u06": [
+      {
+        "path": "AGENTS.md",
+        "start": 83,
+        "end": 144
+      },
+      {
+        "path": "apps/web/AGENTS.md",
+        "start": 38,
+        "end": 91
+      }
+    ],
+    "u07": [
+      {
+        "path": "apps/web/AGENTS.md",
+        "start": 95,
+        "end": 173
+      }
+    ],
+    "u08": [
+      {
+        "path": "apps/web/AGENTS.md",
+        "start": 176,
+        "end": 268
+      }
+    ],
+    "u09": [
+      {
+        "path": "AGENTS.md",
+        "start": 501,
+        "end": 582
+      },
+      {
+        "path": "apps/web/AGENTS.md",
+        "start": 2012,
+        "end": 2161
+      }
+    ],
+    "u10": [
+      {
+        "path": "AGENTS.md",
+        "start": 585,
+        "end": 670
+      }
+    ],
+    "u11": [
+      {
+        "path": "AGENTS.md",
+        "start": 673,
+        "end": 770
+      }
+    ],
+    "u12": [
+      {
+        "path": "AGENTS.md",
+        "start": 928,
+        "end": 1024
+      },
+      {
+        "path": "AGENTS.md",
+        "start": 796,
+        "end": 927
+      }
+    ],
+    "u13": [
+      {
+        "path": "AGENTS.md",
+        "start": 1071,
+        "end": 1219
+      }
+    ],
+    "u14": [
+      {
+        "path": "apps/web/AGENTS.md",
+        "start": 350,
+        "end": 451
+      }
+    ],
+    "u15": [
+      {
+        "path": "AGENTS.md",
+        "start": 1220,
+        "end": 1339
+      },
+      {
+        "path": "apps/web/AGENTS.md",
+        "start": 594,
+        "end": 686
+      }
+    ],
+    "u16": [
+      {
+        "path": "AGENTS.md",
+        "start": 1340,
+        "end": 1464
+      },
+      {
+        "path": "apps/web/AGENTS.md",
+        "start": 454,
+        "end": 591
+      }
+    ],
+    "u17": [
+      {
+        "path": "AGENTS.md",
+        "start": 1465,
+        "end": 1626
+      }
+    ],
+    "u18": [
+      {
+        "path": "AGENTS.md",
+        "start": 1627,
+        "end": 1696
+      }
+    ],
+    "u19": [
+      {
+        "path": "AGENTS.md",
+        "start": 1698,
+        "end": 1881
+      }
+    ],
+    "u20": [
+      {
+        "path": "AGENTS.md",
+        "start": 1899,
+        "end": 2122
+      }
+    ],
+    "u21": [
+      {
+        "path": "AGENTS.md",
+        "start": 2167,
+        "end": 2303
+      }
+    ],
+    "u22": [
+      {
+        "path": "AGENTS.md",
+        "start": 2305,
+        "end": 2365
+      },
+      {
+        "path": "AGENTS.md",
+        "start": 2369,
+        "end": 2566
+      }
+    ],
+    "u23": [
+      {
+        "path": "AGENTS.md",
+        "start": 2569,
+        "end": 2694
+      }
+    ],
+    "u24": [
+      {
+        "path": "AGENTS.md",
+        "start": 2697,
+        "end": 2911
+      }
+    ],
+    "u25": [
+      {
+        "path": "AGENTS.md",
+        "start": 2914,
+        "end": 3073
+      }
+    ],
+    "u26": [
+      {
+        "path": "AGENTS.md",
+        "start": 3076,
+        "end": 3138
+      }
+    ],
+    "u27": [
+      {
+        "path": "AGENTS.md",
+        "start": 3139,
+        "end": 3215
+      }
+    ],
+    "u28": [
+      {
+        "path": "AGENTS.md",
+        "start": 3217,
+        "end": 3251
+      },
+      {
+        "path": "AGENTS.md",
+        "start": 3255,
+        "end": 3377
+      }
+    ],
+    "u29": [
+      {
+        "path": "AGENTS.md",
+        "start": 3380,
+        "end": 3453
+      }
+    ],
+    "u30": [
+      {
+        "path": "AGENTS.md",
+        "start": 3455,
+        "end": 3491
+      },
+      {
+        "path": "AGENTS.md",
+        "start": 3495,
+        "end": 3746
+      }
+    ],
+    "u31": [
+      {
+        "path": "AGENTS.md",
+        "start": 3772,
+        "end": 3961
+      }
+    ],
+    "u32": [
+      {
+        "path": "AGENTS.md",
+        "start": 3964,
+        "end": 4053
+      }
+    ],
+    "u33": [
+      {
+        "path": "AGENTS.md",
+        "start": 4056,
+        "end": 4232
+      }
+    ],
+    "u34": [
+      {
+        "path": "AGENTS.md",
+        "start": 4233,
+        "end": 4347
+      }
+    ],
+    "u35": [
+      {
+        "path": "AGENTS.md",
+        "start": 4534,
+        "end": 4751
+      },
+      {
+        "path": "apps/web/AGENTS.md",
+        "start": 2234,
+        "end": 2347
+      }
+    ],
+    "u36": [
+      {
+        "path": "AGENTS.md",
+        "start": 4875,
+        "end": 4989
+      }
+    ],
+    "u37": [
+      {
+        "path": "apps/web/AGENTS.md",
+        "start": 833,
+        "end": 978
+      }
+    ],
+    "u38": [
+      {
+        "path": "apps/web/AGENTS.md",
+        "start": 982,
+        "end": 1026
+      },
+      {
+        "path": "apps/web/AGENTS.md",
+        "start": 1193,
+        "end": 1310
+      }
+    ],
+    "u39": [
+      {
+        "path": "apps/web/AGENTS.md",
+        "start": 1313,
+        "end": 1491
+      }
+    ],
+    "u40": [
+      {
+        "path": "apps/web/AGENTS.md",
+        "start": 1494,
+        "end": 1680
+      }
+    ],
+    "u41": [
+      {
+        "path": "apps/web/AGENTS.md",
+        "start": 1683,
+        "end": 1792
+      }
+    ],
+    "u42": [
+      {
+        "path": "apps/web/AGENTS.md",
+        "start": 1795,
+        "end": 2009
+      }
+    ]
+  },
+  "uncoveredRules": [],
+  "doubtfulForce": [],
+  "discardedModules": [],
+  "unansweredQuestions": []
+}

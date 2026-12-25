@@ -1,0 +1,18 @@
+{
+  "id": "instruction-root-agents",
+  "document": "AGENTS.md",
+  "commit": "84bc26899d83febb150bdf480411c97dea9bfd33",
+  "agent": "claude",
+  "model": "sonnet",
+  "effort": "low",
+  "generatedAt": "2026-12-25T18:06:31.205Z",
+  "hasProductEntry": true,
+  "attempts": 1,
+  "modulesByType": {
+    "map": 1,
+    "simulation": 1,
+    "text": 1,
+    "table": 3,
+    "journey": 1
+  }
+}

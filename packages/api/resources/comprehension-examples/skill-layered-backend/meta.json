@@ -1,0 +1,18 @@
+{
+  "id": "skill-layered-backend",
+  "document": ".agents/skills/layered-backend/SKILL.md",
+  "commit": "84bc26899d83febb150bdf480411c97dea9bfd33",
+  "agent": "claude",
+  "model": "sonnet",
+  "effort": "low",
+  "generatedAt": "2026-12-25T18:02:53.689Z",
+  "hasProductEntry": true,
+  "attempts": 1,
+  "modulesByType": {
+    "text": 3,
+    "map": 1,
+    "simulation": 1,
+    "table": 1,
+    "journey": 2
+  }
+}

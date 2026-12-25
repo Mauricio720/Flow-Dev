@@ -1,4 +1,3 @@
-import type { FlowEdgeData } from "../experienceContract";
 import type { PlacedNode } from "../flowLayout";
 
 export const FLOW_ROW_HEIGHT = 96;
@@ -14,11 +13,11 @@ function path(from: PlacedNode, to: PlacedNode) {
   return `M ${centerX(from)} ${top(from) + FLOW_NODE_HEIGHT} V ${top(to) - GAP / 2} H ${centerX(to)} V ${top(to)}`;
 }
 
-export function FlowConnectors({ placed, edges }: { placed: PlacedNode[]; edges: FlowEdgeData[] }) {
+export function FlowConnectors({ placed, edges }: { placed: PlacedNode[]; edges: { from: string; to: string }[] }) {
   const byId = new Map(placed.map((item) => [item.node.id, item]));
   const height = Math.max(...placed.map(top)) + FLOW_ROW_HEIGHT;
   return (
-    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible text-ink-3" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none">
+    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible text-ink-2" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none">
       {edges.map((edge, index) => {
         const from = byId.get(edge.from);
         const to = byId.get(edge.to);

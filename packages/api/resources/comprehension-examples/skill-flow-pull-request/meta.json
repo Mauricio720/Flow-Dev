@@ -1,0 +1,17 @@
+{
+  "id": "skill-flow-pull-request",
+  "document": ".agents/skills/flow-pull-request/SKILL.md",
+  "commit": "84bc26899d83febb150bdf480411c97dea9bfd33",
+  "agent": "claude",
+  "model": "sonnet",
+  "effort": "low",
+  "generatedAt": "2026-12-25T19:39:29.617Z",
+  "hasProductEntry": true,
+  "attempts": 1,
+  "modulesByType": {
+    "table": 1,
+    "journey": 1,
+    "simulation": 1,
+    "text": 1
+  }
+}

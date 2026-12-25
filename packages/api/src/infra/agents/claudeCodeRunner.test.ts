@@ -23,7 +23,7 @@ describe("Claude Code runner", () => {
     const { output } = await runner.run(request({ mode: "dump" }));
     const dump = output as { args: string[]; mcp: string; env: Record<string, string> };
     const schema = JSON.stringify({ type: "object" });
-    expect(dump.args).toEqual(["-p", "--output-format", "json", "--json-schema", schema, "--tools", "", "--strict-mcp-config", "--mcp-config", expect.stringContaining("mcp.json"), "--allowedTools", "mcp__flow__*", "--setting-sources", "", "--no-session-persistence", "--system-prompt", "Seja objetivo.", "--model", "sonnet", "--effort", "low"]);
+    expect(dump.args).toEqual(["-p", "--output-format", "json", "--json-schema", schema, "--tools", "", "--strict-mcp-config", "--mcp-config", expect.stringContaining("mcp.json"), "--allowedTools", "mcp__flow__*", "--setting-sources", "user", "--no-session-persistence", "--system-prompt", "Seja objetivo.", "--model", "sonnet", "--effort", "low"]);
     expect(JSON.parse(dump.mcp)).toEqual({ mcpServers: { flow: { type: "http", url: "http://127.0.0.1:1/mcp/e", headers: { Authorization: `Bearer ${CAPABILITY}` } } } });
   });
 

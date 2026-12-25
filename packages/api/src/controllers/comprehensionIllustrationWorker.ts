@@ -1,4 +1,6 @@
 import type { ComprehensionImageGateway } from "../application/comprehension/comprehensionGateways";
+import { moduleIdentity } from "../application/comprehension/composition/illustrationIdentity";
+import { illustrationModules, readableExperience } from "../application/comprehension/readableExperience";
 import type { ComprehensionDao } from "../application/database/dao/comprehensionDao";
 import type { ComprehensionClaim } from "../application/database/dao/comprehensionWorkerDao";
 import { runComprehensionClaim, type ClaimRunDeps } from "./comprehensionClaimRun";
@@ -23,20 +25,23 @@ export class ComprehensionIllustrationWorker {
   }
 
   private async draw({ claim, signal, facts }: IllustrationRun) {
-    const block = await this.illustrationBlock(claim);
-    if (!block) {
+    const found = await this.illustrationModule(claim);
+    if (!found) {
       await this.deps.claims.discard(claim);
       return "cancelled";
     }
-    const { provider, model } = this.deps.gateway.choice;
-    Object.assign(facts, { agent: provider, model });
-    const image = await this.deps.gateway.draw({ purpose: block.purpose, scene: block.scene, signal });
-    const saved = await this.deps.claims.completeIllustration(claim, image);
+    const { choice } = this.deps.gateway;
+    Object.assign(facts, { agent: choice.provider, model: choice.model });
+    const image = await this.deps.gateway.draw({ purpose: found.module.purpose, scene: found.module.scene, signal });
+    const identity = moduleIdentity(found.sourceHash, found.module, choice);
+    const saved = await this.deps.claims.completeIllustration(claim, { ...image, identity });
     return saved ? "ready" : "stale";
   }
 
-  private async illustrationBlock(claim: ComprehensionClaim) {
+  private async illustrationModule(claim: ComprehensionClaim) {
     const experience = await this.deps.experiences.findById(claim.experienceId);
-    return experience?.content?.blocks.flatMap((block) => block.type === "illustration" && block.key === claim.illustrationKey ? [block] : [])[0] ?? null;
+    const content = experience ? readableExperience(experience)?.content : null;
+    const module = content ? illustrationModules(content).find((item) => item.key === claim.illustrationKey) : null;
+    return experience && module ? { module, sourceHash: experience.sourceHash } : null;
   }
 }

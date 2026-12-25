@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { comprehensionRequests } from "../src/infra/database/schema";
 import { DrizzleComprehensionWorkerDao } from "../src/infra/database/dao/comprehension/drizzleComprehensionWorkerDao";
-import { closeComprehensionWorld, experienceContent, type ComprehensionWorld } from "./comprehension-service-support";
-import { cleanAgentHomes, requestedWorld, script, textWorker } from "./comprehension-worker-support";
+import { closeComprehensionWorld, type ComprehensionWorld } from "./comprehension-service-support";
+import { cleanAgentHomes, requestedWorld, script, staged, textWorker } from "./comprehension-worker-support";
 
 afterEach(async () => { await closeComprehensionWorld(); await cleanAgentHomes(); });
 
@@ -45,7 +45,7 @@ describe("ComprehensionTextWorker recovery", () => {
     expect(await stored(world, request.id)).toMatchObject({ state: "failed", reason: "provider_failed", attempts: 2 });
     const next = await world.service.generate(world.ana, world.input);
     await worker.tick();
-    await script(home, { claude: { mode: "answer", value: experienceContent() } });
+    await script(home, { claude: staged() });
     await worker.tick();
     expect(await stored(world, next.id)).toMatchObject({ state: "ready", attempts: 2 });
   });
@@ -60,7 +60,7 @@ describe("ComprehensionTextWorker recovery", () => {
     time += 2 * MINUTE_MS;
     expect(await textWorker(world, home, { now, hostId: "casa:ana" }).tick()).toBe(false);
     expect((await stored(world, request.id)).state).toBe("running");
-    await script(home, { claude: { mode: "answer", value: experienceContent() } });
+    await script(home, { claude: staged() });
     expect(await textWorker(world, home, { now }).tick()).toBe(true);
     expect(await stored(world, request.id)).toMatchObject({ state: "ready", attempts: 2 });
   });

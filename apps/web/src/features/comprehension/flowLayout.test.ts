@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { flowBlock } from "@/test/comprehension";
 import { flowLayout, flowLevels } from "./flowLayout";
 
-const node = (id: string) => ({ ...flowBlock.nodes[0]!, id, label: id });
-const edge = (from: string, to: string) => ({ from, to, label: null });
+const node = (id: string) => ({ id });
+const edge = (from: string, to: string) => ({ from, to });
 
 describe("flowLayout", () => {
   it("V-10g gives every node a single level when the flow branches and goes back", () => {

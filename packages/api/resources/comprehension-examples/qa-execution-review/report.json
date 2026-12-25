@@ -1,0 +1,387 @@
+{
+  "requiredUnits": 28,
+  "discardedUnits": 0,
+  "missingRoles": [],
+  "uncovered": [
+    {
+      "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+      "heading": "Personas",
+      "start": 2559,
+      "end": 3199
+    },
+    {
+      "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+      "heading": "Session Debriefs",
+      "start": 7147,
+      "end": 7824
+    },
+    {
+      "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+      "heading": "Experiential Lens Pass",
+      "start": 23128,
+      "end": 23916
+    },
+    {
+      "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+      "heading": "What Was Fixed",
+      "start": 23916,
+      "end": 24022
+    },
+    {
+      "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+      "heading": "Decisions for a Human",
+      "start": 25863,
+      "end": 26039
+    },
+    {
+      "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+      "heading": "Learnings",
+      "start": 26039,
+      "end": 26532
+    }
+  ],
+  "unread": [],
+  "locations": {
+    "u01": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 87,
+        "end": 243
+      }
+    ],
+    "u02": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 3398,
+        "end": 3510
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 3303,
+        "end": 3397
+      }
+    ],
+    "u03": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 27782,
+        "end": 27865
+      }
+    ],
+    "u04": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 3659,
+        "end": 3796
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 7938,
+        "end": 8056
+      }
+    ],
+    "u05": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 3797,
+        "end": 3941
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 8365,
+        "end": 8415
+      }
+    ],
+    "u06": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 3942,
+        "end": 4078
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 8713,
+        "end": 8802
+      }
+    ],
+    "u07": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 4079,
+        "end": 4217
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 8807,
+        "end": 8891
+      }
+    ],
+    "u08": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 4218,
+        "end": 4352
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 8892,
+        "end": 8970
+      }
+    ],
+    "u09": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 4353,
+        "end": 4492
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 9013,
+        "end": 9071
+      }
+    ],
+    "u10": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 4493,
+        "end": 4633
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 12262,
+        "end": 12334
+      }
+    ],
+    "u11": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 4634,
+        "end": 4766
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 12400,
+        "end": 12490
+      }
+    ],
+    "u12": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 4767,
+        "end": 4905
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 12008,
+        "end": 12076
+      }
+    ],
+    "u13": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 4906,
+        "end": 5044
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 14400,
+        "end": 14473
+      }
+    ],
+    "u14": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 15486,
+        "end": 15524
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 14761,
+        "end": 14863
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 5045,
+        "end": 5265
+      }
+    ],
+    "u15": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 5266,
+        "end": 5409
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 15237,
+        "end": 15339
+      }
+    ],
+    "u16": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 5410,
+        "end": 5552
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 17163,
+        "end": 17246
+      }
+    ],
+    "u17": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 5553,
+        "end": 5696
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 17466,
+        "end": 17546
+      }
+    ],
+    "u18": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 19139,
+        "end": 19178
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 18464,
+        "end": 18605
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 18661,
+        "end": 18753
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 5697,
+        "end": 5972
+      }
+    ],
+    "u19": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 5973,
+        "end": 6174
+      }
+    ],
+    "u20": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 21191,
+        "end": 21230
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 20800,
+        "end": 20893
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 6175,
+        "end": 6394
+      }
+    ],
+    "u21": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 6395,
+        "end": 6541
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 21035,
+        "end": 21083
+      }
+    ],
+    "u22": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 6542,
+        "end": 6689
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 22326,
+        "end": 22436
+      }
+    ],
+    "u23": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 1364,
+        "end": 1399
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 25661,
+        "end": 25765
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 25766,
+        "end": 25861
+      }
+    ],
+    "u24": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 18810,
+        "end": 18904
+      }
+    ],
+    "u25": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 24123,
+        "end": 24267
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 24402,
+        "end": 24526
+      }
+    ],
+    "u26": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 24896,
+        "end": 24975
+      }
+    ],
+    "u27": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 26767,
+        "end": 26914
+      },
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 27355,
+        "end": 27411
+      }
+    ],
+    "u28": [
+      {
+        "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+        "start": 27868,
+        "end": 28008
+      }
+    ]
+  },
+  "uncoveredRules": [
+    {
+      "path": "docs/qa/reports/2026-12-17-revisao-simples-na-execucao-direta-rodada-1.md",
+      "start": 19262,
+      "end": 19480
+    }
+  ],
+  "doubtfulForce": [],
+  "discardedModules": [],
+  "unansweredQuestions": []
+}

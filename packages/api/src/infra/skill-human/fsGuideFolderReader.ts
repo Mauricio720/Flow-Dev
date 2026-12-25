@@ -4,7 +4,6 @@ import type { GuideEntry, GuideFolderReader } from "../../application/services/s
 import { FsCheckoutFileReader } from "../terminal/fsCheckoutFileReader";
 import { runGit } from "../terminal/gitCommands";
 
-const INSTRUCTIONS = ["AGENTS.md", "CLAUDE.md", ".claude/CLAUDE.md"];
 const GROUPS = [".agents", ".claude"];
 const MARKDOWN = ".md";
 const SKILL_FILE = "SKILL.md";
@@ -25,11 +24,11 @@ export class FsGuideFolderReader implements GuideFolderReader {
 }
 
 async function instructionPaths(root: string): Promise<GuideEntry[]> {
-  const result = await runGit(root, ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ":(glob)**/AGENTS.md", ":(glob)**/CLAUDE.md"]);
-  const tracked = result.ok ? result.stdout.split("\0").filter(Boolean) : [];
-  const fromGit = (await Promise.all(tracked.map(async (path) => await isInsideFile(root, join(root, path)) ? path : null))).filter((path): path is string => path !== null);
-  const direct = await Promise.all(INSTRUCTIONS.map(async (path) => await exists(join(root, path)) ? path : null));
-  return [...new Set([...fromGit, ...direct.filter((path): path is string => path !== null)])].map((path) => ({ type: "instruction", path }));
+  const result = await runGit(root, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"]);
+  const listed = result.ok ? result.stdout.split("\0").filter((path) => ["AGENTS.md", "CLAUDE.md"].includes(path.split("/").at(-1) ?? "")) : [];
+  const paths = [...new Set([...listed, "AGENTS.md", "CLAUDE.md", ".claude/CLAUDE.md"])];
+  const existing = (await Promise.all(paths.map(async (path) => await isInsideFile(root, join(root, path)) ? path : null))).filter((path): path is string => path !== null);
+  return existing.map((path) => ({ type: "instruction", path }));
 }
 
 async function entriesInGroup(root: string, group: string): Promise<GuideEntry[]> {
@@ -68,4 +67,3 @@ async function isInsideDirectory(root: string, path: string) { return await isIn
 async function isInsideFile(root: string, path: string) {
   try { const actual = await realpath(path); const fromRoot = relative(root, actual); return !fromRoot.startsWith("..") && !isAbsolute(fromRoot); } catch { return false; }
 }
-async function exists(path: string) { try { return (await stat(path)).isFile(); } catch { return false; } }

@@ -1,12 +1,15 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { ComprehensionRegistry } from "../src/application/comprehension/comprehensionRegistry";
+import { ComprehensionError } from "../src/application/comprehension/comprehensionErrors";
+import { comprehensionRequests } from "../src/infra/database/schema";
+import { eq } from "drizzle-orm";
 import type { ComprehensionSource } from "../src/application/comprehension/comprehensionSource";
-import { closeComprehensionWorld, comprehensionWorld, experienceContent, HOST_ID, linkFolder, putFile, SKILL_PATH, SKILL_TEXT } from "./comprehension-service-support";
-import { agentHome, answer, cleanAgentHomes, textWorker } from "./comprehension-worker-support";
+import { closeComprehensionWorld, comprehensionWorld, HOST_ID, linkFolder, putFile, SKILL_PATH, SKILL_TEXT } from "./comprehension-service-support";
+import { agentHome, cleanAgentHomes, staged, textWorker } from "./comprehension-worker-support";
 
 afterEach(async () => { await closeComprehensionWorld(); await cleanAgentHomes(); });
 
-const reviewProfile = { id: "review-note", roles: [{ id: "rules", label: "regras" }], guidance: "Explique a nota." };
+const reviewProfile = { id: "review-note", roles: [{ id: "rules", label: "regras" }], reading: "Extraia a nota.", teaching: "Explique a nota.", questions: ["Que regra mudou?"], reportsState: false };
 
 function reviewNoteSource(owner: () => string): ComprehensionSource {
   return {
@@ -19,10 +22,17 @@ function reviewNoteSource(owner: () => string): ComprehensionSource {
 }
 
 describe("a new source type", () => {
+  it("MC V-10b rejects an unknown spec source before writing a request", async () => {
+    const world = await comprehensionWorld();
+    await linkFolder(world, world.ana.userId);
+    await expect(world.service.generate(world.ana, { ...world.input, sourceType: "spec" })).rejects.toEqual(new ComprehensionError("source_unknown"));
+    expect(await world.database.select().from(comprehensionRequests)).toEqual([]);
+  });
+
   it("V-06i shows a result that finished after the file changed as ready but outdated", async () => {
     const world = await comprehensionWorld();
     const folder = await linkFolder(world, world.ana.userId);
-    const home = await agentHome({ claude: answer() });
+    const home = await agentHome({ claude: staged() });
     await world.service.generate(world.ana, world.input);
     await putFile(folder, SKILL_PATH, `${SKILL_TEXT}\nMudou antes de abrir.\n`);
     await textWorker(world, home).tick();
@@ -34,7 +44,7 @@ describe("a new source type", () => {
     const registry = new ComprehensionRegistry([reviewNoteSource(() => ownerId)], [reviewProfile]);
     const world = await comprehensionWorld({ registry });
     ownerId = world.ana.userId;
-    const home = await agentHome({ claude: answer(experienceContent("Nota conferida.")) });
+    const home = await agentHome({ claude: staged("Nota conferida.") });
     const input = { projectId: world.project.id, sourceType: "review-note", ref: "nota-1" };
     expect(await world.service.view(world.ana, input)).toMatchObject({ state: "none", source: { title: "nota-1", profile: { id: "review-note" } } });
     await world.service.generate(world.ana, input);

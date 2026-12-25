@@ -1,0 +1,353 @@
+{
+  "requiredUnits": 39,
+  "discardedUnits": 0,
+  "missingRoles": [],
+  "uncovered": [
+    {
+      "path": "docs/specs/consumo-de-tokens/_tasks.md",
+      "heading": "(arquivo)",
+      "start": 0,
+      "end": 533
+    }
+  ],
+  "unread": [],
+  "locations": {
+    "obj": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 857,
+        "end": 1017
+      }
+    ],
+    "total": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 589,
+        "end": 682
+      }
+    ],
+    "sem-aprovacao": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 685,
+        "end": 843
+      }
+    ],
+    "t01": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 1125,
+        "end": 1231
+      }
+    ],
+    "t02": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 1232,
+        "end": 1336
+      }
+    ],
+    "t03": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 1337,
+        "end": 1431
+      }
+    ],
+    "t04": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 1432,
+        "end": 1535
+      }
+    ],
+    "t05": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 1536,
+        "end": 1618
+      }
+    ],
+    "t06": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 1619,
+        "end": 1712
+      }
+    ],
+    "ondas": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 1714,
+        "end": 1815
+      }
+    ],
+    "pastas": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 1816,
+        "end": 1953
+      }
+    ],
+    "status-cmd": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 2053,
+        "end": 2147
+      }
+    ],
+    "escolha": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 2153,
+        "end": 2251
+      }
+    ],
+    "implementa": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 2422,
+        "end": 2496
+      },
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 2502,
+        "end": 2560
+      }
+    ],
+    "fecha": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 2584,
+        "end": 2708
+      }
+    ],
+    "revisao": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 2740,
+        "end": 2854
+      }
+    ],
+    "reprovado": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 2928,
+        "end": 3037
+      }
+    ],
+    "rev001": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 3058,
+        "end": 3158
+      }
+    ],
+    "rev002": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 3161,
+        "end": 3235
+      }
+    ],
+    "code-std": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 3261,
+        "end": 3458
+      }
+    ],
+    "skills": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 3461,
+        "end": 3619
+      }
+    ],
+    "textos": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 3622,
+        "end": 3720
+      }
+    ],
+    "privacidade": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 3723,
+        "end": 3838
+      }
+    ],
+    "verif": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 3841,
+        "end": 4005
+      }
+    ],
+    "integ": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 4006,
+        "end": 4049
+      }
+    ],
+    "e2e-prep": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 4050,
+        "end": 4136
+      }
+    ],
+    "sem-manual": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 4139,
+        "end": 4248
+      },
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 4506,
+        "end": 4636
+      }
+    ],
+    "q01": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 4277,
+        "end": 4448
+      }
+    ],
+    "m01": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 4731,
+        "end": 4794
+      },
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 6216,
+        "end": 6260
+      }
+    ],
+    "m02": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 6036,
+        "end": 6087
+      },
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 6308,
+        "end": 6344
+      },
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 6146,
+        "end": 6215
+      },
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 4795,
+        "end": 4835
+      }
+    ],
+    "m03": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 6261,
+        "end": 6307
+      },
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 5777,
+        "end": 5818
+      }
+    ],
+    "m04": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 6345,
+        "end": 6395
+      },
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 6451,
+        "end": 6532
+      },
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 6396,
+        "end": 6450
+      }
+    ],
+    "m05": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 6533,
+        "end": 6598
+      },
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 5310,
+        "end": 5383
+      },
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 6694,
+        "end": 6740
+      }
+    ],
+    "m06": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 5434,
+        "end": 5493
+      },
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 5978,
+        "end": 6035
+      }
+    ],
+    "f1": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 6916,
+        "end": 7040
+      }
+    ],
+    "f2": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 7044,
+        "end": 7193
+      }
+    ],
+    "f3": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 7197,
+        "end": 7322
+      }
+    ],
+    "f4": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 7326,
+        "end": 7454
+      }
+    ],
+    "f5": [
+      {
+        "path": "docs/specs/consumo-de-tokens/_tasks.md",
+        "start": 7458,
+        "end": 7545
+      }
+    ]
+  },
+  "uncoveredRules": [],
+  "doubtfulForce": [],
+  "discardedModules": [],
+  "unansweredQuestions": []
+}

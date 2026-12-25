@@ -15,4 +15,4 @@ export type Block = { id: string; depth: "overview" | "functional" | "technical"
   | { type: "illustration"; key: string; purpose: string; scene: string }
 );
 export type ExperienceContent = { version: 1; units: Unit[]; blocks: Block[] };
-export const CONTRACT_VERSION = 1 as const;
+export const CONTRACT_VERSION = 2 as const;

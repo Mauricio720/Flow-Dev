@@ -1,9 +1,11 @@
 import { execFileSync } from "node:child_process";
 import { rm } from "node:fs/promises";
+import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, it } from "vitest";
 import { SkillHumanController } from "../src/controllers/skillHumanController";
 import { createSkillHumanRouter } from "../src/routers/skillHuman";
 import { createSkillHumanCatalogService } from "../src/infra/comprehensionComposition";
+import { comprehensionExperiences, comprehensionRequests } from "../src/infra/database/schema";
 import { closeComprehensionWorld, completeQueuedText, comprehensionWorld, HOST_ID, linkFolder, putFile, SKILL_PATH, SKILL_TEXT, type ComprehensionWorld } from "./comprehension-service-support";
 
 afterEach(closeComprehensionWorld);
@@ -40,6 +42,24 @@ describe("skillHuman.catalog", () => {
     const world = await comprehensionWorld();
     await linkFolder(world, world.ana.userId, { [SKILL_PATH]: "a".repeat(1_048_577) });
     expect((await catalogOf(world)).groups[2]!.items).toMatchObject([{ name: "demo", blocked: "too_large", state: "none" }]);
+  });
+
+  it("MC V-09k lista a leitura parcial como falha ou em geração, e a v1 como pronta", async () => {
+    const world = await comprehensionWorld();
+    await linkFolder(world, world.ana.userId);
+    const stateOf = async () => (await catalogOf(world)).groups[2]!.items[0]!.state;
+    await world.service.generate(world.ana, world.input);
+    await completeQueuedText(world);
+    expect(await stateOf()).toBe("ready");
+    const partial = { version: 2, units: [], plan: null, sections: [] };
+    await world.database.update(comprehensionExperiences).set({ contractVersion: partial.version, content: partial });
+    await world.database.update(comprehensionRequests).set({ state: "failed", reason: "composition_invalid", stage: "composing" }).where(eq(comprehensionRequests.kind, "text"));
+    expect(await stateOf()).toBe("failed");
+    expect(await world.service.view(world.ana, world.input)).toMatchObject({ state: "failed", experience: { origin: "partial" } });
+    expect(await stateOf()).toBe("failed");
+    await world.service.generate(world.ana, world.input);
+    expect(await stateOf()).toBe("generating");
+    expect((await world.service.view(world.ana, world.input)).state).toBe("generating");
   });
 
   it("V-01o answers why there is no usable folder", async () => {
