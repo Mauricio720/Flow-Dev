@@ -13,9 +13,11 @@ describe("0059 task publications migration", () => {
     expect(choice).toMatchObject({ removedAt: null, removedBy: null });
     const [session] = await setup.database.insert(taskTerminalSessions).values(sessionValues(setup, decisionId, { purpose: "publish" })).returning();
     expect(session!.purpose).toBe("publish");
+    await applyMigration(setup.client, "0078_task_automations_rollback");
     await applyMigration(setup.client, "0059_task_publications_rollback");
     const [rolledBack] = await setup.client`select purpose from task_terminal_sessions where id = ${session!.id}`;
     expect(rolledBack!.purpose).toBe("route");
     await applyMigration(setup.client, "0059_task_publications");
+    await applyMigration(setup.client, "0078_task_automations");
   });
 });
