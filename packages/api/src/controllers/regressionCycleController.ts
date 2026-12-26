@@ -9,11 +9,12 @@ import type { RegressionStartInput } from "../application/services/review/regres
 import type { RegressionContentService } from "../application/services/review/regressionContentService";
 import type { RegressionContentInput } from "../application/database/dao/regressionContentDao";
 import type { SessionPrincipal } from "../context";
+import type { ManualStartGuard } from "../application/services/automation/manualStartGuard";
 
 export type RegressionScope = { projectId: string; taskId: string };
 export type RegressionStartRequest = Omit<RegressionStartInput, "actorId">;
 export type RegressionRequest = Omit<RegressionRequestInput, "by" | "at"> & { projectId: string };
-type Deps = { service: Pick<RegressionCycleService, "get" | "start" | "request">; content: Pick<RegressionContentService, "content">; repositories: Pick<RepositoryAccessService, "requireRead">; tasks: Pick<TaskSetReadDao, "taskInProject">; authorization: Pick<WorkAuthorization, "requireOperate">; now?: () => Date };
+type Deps = { service: Pick<RegressionCycleService, "get" | "start" | "request">; content: Pick<RegressionContentService, "content">; repositories: Pick<RepositoryAccessService, "requireRead">; tasks: Pick<TaskSetReadDao, "taskInProject">; authorization: Pick<WorkAuthorization, "requireOperate">; manualStart?: Pick<ManualStartGuard, "requireManual">; now?: () => Date };
 
 export class RegressionCycleController {
   private readonly gate: ReadAccessGate;
@@ -29,11 +30,13 @@ export class RegressionCycleController {
 
   async start(actor: SessionPrincipal, input: RegressionStartRequest) {
     await this.requireOperate(actor, input, "regression.start");
+    await this.deps.manualStart?.requireManual(input.taskId);
     return this.deps.service.start({ ...input, actorId: actor.userId });
   }
 
   async request(actor: SessionPrincipal, input: RegressionRequest) {
     await this.requireOperate(actor, input, `regression.${input.action}`);
+    if (input.action !== "stop") await this.deps.manualStart?.requireManual(input.taskId);
     return this.deps.service.request({ ...input, by: actor.userId, at: (this.deps.now ?? (() => new Date()))() });
   }
 

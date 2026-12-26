@@ -10,6 +10,7 @@ export const VIEW_REPORT_LABEL = "Ver relatório";
 export const HIDE_REPORT_LABEL = "Ocultar relatório";
 export const REPORT_LOADING_NOTE = "Carregando o relatório…";
 export const REPORT_FAILED_NOTE = "Não foi possível carregar o relatório agora. Tente de novo.";
+export const roundLimitReachedText = (limit: number) => `Limite de ${limit} ${limit === 1 ? "rodada atingido" : "rodadas atingido"}`;
 export const BLOCKED_REASONS_LABEL = "Motivos do bloqueio";
 export const ACCEPT_PENDENCIES_LABEL = "Aceitar pendências";
 export const GUIDE_FIX_LABEL = "Orientar correção";

@@ -1,5 +1,7 @@
 import type { ReviewAutoFixDao } from "../../database/dao/reviewAutoFixDao";
 import type { ReviewCycleRecord } from "../../database/dao/reviewCycleDao";
+import type { RoundLimitReader } from "../automation/roundLimit";
+import { reachedRoundLimit } from "../automation/roundLimit";
 
 const CAVEATS_STATE = "caveats";
 const QA_KIND = "qa";
@@ -16,12 +18,14 @@ export function reportHasFixBatches(report: string | null) {
 }
 
 export class CaveatsAutoFix {
-  constructor(private readonly dao: ReviewAutoFixDao) {}
+  constructor(private readonly dao: ReviewAutoFixDao, private readonly roundLimit?: RoundLimitReader) {}
 
   async request(input: CaveatsAutoFixInput): Promise<boolean> {
     const { cycle, report, at } = input;
     if (cycle.kind === REGRESSION_KIND) return false;
     if (cycle.state !== CAVEATS_STATE) return false;
+    const limit = await this.roundLimit?.roundLimitFor(cycle.taskId) ?? null;
+    if (reachedRoundLimit({ round: cycle.round, limit })) return false;
     if (cycle.kind !== QA_KIND && !reportHasFixBatches(report)) return false;
     if ((await this.dao.caveatRounds(cycle.id)) > ONLY_CURRENT_ROUND) return false;
     return this.dao.requestFix({ cycleId: cycle.id, revision: cycle.revision, by: cycle.startedBy, at });

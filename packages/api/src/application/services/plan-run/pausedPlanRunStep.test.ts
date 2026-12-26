@@ -4,7 +4,7 @@ import { storedItem, taskSetOf } from "../tasks-set/planFixture";
 import type { TaskStatus } from "../tasks-set/taskSetTypes";
 import { PausedPlanRunStep } from "./pausedPlanRunStep";
 
-const RUN: PlanRunRecord = { id: "run-1", planId: "plan", taskId: "task", projectId: "project", hostId: "host", startedBy: "ana", state: "paused", pauseReason: "Nenhuma sessão pode começar.", pausedBy: null, pausedByName: null, currentItemId: null, currentSessionId: null, resumeCount: 1, revision: 8, requestKey: "key" };
+const RUN: PlanRunRecord = { id: "run-1", planId: "plan", taskId: "task", projectId: "project", hostId: "host", startedBy: "ana", state: "paused", pauseReason: "Nenhuma sessão pode começar.", pauseCode: "nothing_to_start", pausedBy: null, pausedByName: null, currentItemId: null, currentSessionId: null, resumeCount: 1, revision: 8, requestKey: "key" };
 const WAITING_SESSION = { started: true, latestSession: { id: "session-1", status: "waiting" as const } };
 
 type Scenario = { statuses: Record<string, TaskStatus>; working?: boolean; readable?: boolean; run?: PlanRunRecord };
@@ -48,7 +48,7 @@ describe("PausedPlanRunStep", () => {
     const { step, completer, runs } = stepOf({ statuses: { task_01: "completed", task_02: "pending" }, run: SESSION_ONE_PAUSE });
     await step.run();
     expect(completer.complete).not.toHaveBeenCalled();
-    expect(runs.transition).toHaveBeenCalledWith({ runId: "run-1", revision: 8, next: { state: "running", pausedBy: null, pauseReason: null, currentItemId: null, currentSessionId: null, resumeCount: 1 } });
+    expect(runs.transition).toHaveBeenCalledWith({ runId: "run-1", revision: 8, next: { state: "running", pausedBy: null, pauseReason: null, pauseCode: null, currentItemId: null, currentSessionId: null, resumeCount: 1 } });
   });
 
   it("keeps a run paused by the operator, or one whose current session still has open tasks", async () => {

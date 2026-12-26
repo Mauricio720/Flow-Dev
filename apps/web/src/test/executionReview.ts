@@ -9,7 +9,7 @@ export function roundOf(round: number, patch: Partial<ExecutionReviewRound> = {}
 }
 
 export function executionReviewOf(patch: Partial<ExecutionReviewData> = {}): ExecutionReviewData {
-  return { sessionId: REVIEW_SESSION_ID, state: "approved", reviewer: { mode: "same" }, rounds: [roundOf(1)], decision: null, actions: [], ...patch };
+  return { sessionId: REVIEW_SESSION_ID, state: "approved", reviewer: { mode: "same" }, rounds: [roundOf(1)], roundLimit: null, decision: null, actions: [], ...patch };
 }
 
 export const blockedReview = (actions: ExecutionReviewData["actions"] = ["accept", "guide"]) => executionReviewOf({

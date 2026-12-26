@@ -1,6 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
-import type { NewPlanRun, PlanRunDao, PlanRunRecord, PlanRunRestart, PlanRunState, PlanRunTransition } from "../../../../application/database/dao/planRunDao";
+import type { NewPlanRun, PlanRunDao, PlanRunPauseCode, PlanRunRecord, PlanRunRestart, PlanRunState, PlanRunTransition } from "../../../../application/database/dao/planRunDao";
 import type { Database } from "../../client";
 import { taskSessionPlanRuns, taskSessionPlans, tasks, users } from "../../schema";
 import { claimOrCheckMachine } from "../machines/claimOrCheckMachine";
@@ -34,7 +34,7 @@ export class DrizzlePlanRunDao implements PlanRunDao {
   }
 
   async restart(input: PlanRunRestart) {
-    const values = { state: RUNNING, hostId: input.hostId, startedBy: input.startedBy, requestKey: input.requestKey, pauseReason: null, pausedBy: null, currentItemId: null, currentSessionId: null, resumeCount: sql`${taskSessionPlanRuns.resumeCount} + 1` };
+    const values = { state: RUNNING, hostId: input.hostId, startedBy: input.startedBy, requestKey: input.requestKey, pauseReason: null, pauseCode: null, pausedBy: null, currentItemId: null, currentSessionId: null, resumeCount: sql`${taskSessionPlanRuns.resumeCount} + 1` };
     const result = await this.database.transaction(async (tx) => {
       const database = tx as unknown as Database;
       const [run] = await database.select({ taskId: taskSessionPlans.taskId }).from(taskSessionPlanRuns).innerJoin(taskSessionPlans, eq(taskSessionPlans.id, taskSessionPlanRuns.planId)).where(eq(taskSessionPlanRuns.id, input.runId)).limit(1);
@@ -58,6 +58,6 @@ export class DrizzlePlanRunDao implements PlanRunDao {
   private async findWhere(where: ReturnType<typeof eq> | undefined): Promise<PlanRunRecord | null> {
     const [row] = await this.database.select({ run: taskSessionPlanRuns, taskId: tasks.id, projectId: tasks.projectId, pausedByName: users.name }).from(taskSessionPlanRuns).innerJoin(taskSessionPlans, eq(taskSessionPlans.id, taskSessionPlanRuns.planId)).innerJoin(tasks, eq(tasks.id, taskSessionPlans.taskId)).leftJoin(users, eq(users.id, taskSessionPlanRuns.pausedBy)).where(where).limit(1);
     if (!row) return null;
-    return { ...row.run, state: row.run.state as PlanRunState, taskId: row.taskId, projectId: row.projectId, pausedByName: row.pausedByName };
+    return { ...row.run, state: row.run.state as PlanRunState, pauseCode: row.run.pauseCode as PlanRunPauseCode | null, taskId: row.taskId, projectId: row.projectId, pausedByName: row.pausedByName };
   }
 }

@@ -10,7 +10,7 @@ export class PlanRunCompleter {
   constructor(private readonly deps: PlanRunCompleterDeps) {}
 
   async complete(run: PlanRunRecord) {
-    const completed = await this.deps.runs.transition({ runId: run.id, revision: run.revision, next: { state: "completed", currentItemId: null, currentSessionId: null, pausedBy: null, pauseReason: null } });
+    const completed = await this.deps.runs.transition({ runId: run.id, revision: run.revision, next: { state: "completed", currentItemId: null, currentSessionId: null, pausedBy: null, pauseReason: null, pauseCode: null } });
     if (!completed) return;
     this.deps.log.runCompleted({ taskId: run.taskId, runId: run.id });
     await this.deps.notifications?.record({ code: "EV-08", projectId: run.projectId, taskId: run.taskId, occurrence: run.id, refs: { planRunId: run.id } });

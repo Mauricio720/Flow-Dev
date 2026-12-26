@@ -39,9 +39,9 @@ export async function criteriaServiceWorld(sessionOverrides: Record<string, unkn
   return { setup, decisionId, checkout, session, newSession, entries, service, dao, propose, messages, capture };
 }
 
-export async function approveReplan(setup: PlanningSetup) {
+export async function approveReplan(setup: PlanningSetup, createdAt = new Date("2026-11-27T15:00:00Z")) {
   await seedPlanOperation(setup, "succeeded", REPLAN_OPERATION_ID, "review");
-  const [decision] = await setup.database.insert(taskPlanningDecisions).values({ ...REVIEW_ASSESSMENT, recommendedRoute: "direct_execution", selectedRoute: "direct_execution", taskId: setup.taskId, publicationAttemptId: ATTEMPT_ID, operationId: REPLAN_OPERATION_ID, executionId: crypto.randomUUID(), createdAt: new Date("2026-11-27T15:00:00Z") } as never).returning();
+  const [decision] = await setup.database.insert(taskPlanningDecisions).values({ ...REVIEW_ASSESSMENT, recommendedRoute: "direct_execution", selectedRoute: "direct_execution", taskId: setup.taskId, publicationAttemptId: ATTEMPT_ID, operationId: REPLAN_OPERATION_ID, executionId: crypto.randomUUID(), createdAt } as never).returning();
   await setup.database.update(taskPlanningDecisions).set({ status: "approved", approvedByUserId: setup.ownerId, approvedAt: new Date("2026-11-27T15:01:00Z") }).where(eq(taskPlanningDecisions.id, decision!.id));
   await setup.database.update(tasks).set({ planningStatus: "approved", planningDecisionId: decision!.id }).where(eq(tasks.id, setup.taskId));
   return decision!.id;

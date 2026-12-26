@@ -14,6 +14,7 @@ import type { TaskSetView } from "../taskSetContract";
 import { specBar, tasksBar, type TasksBarAction, type TasksBarModel } from "../tasksBarModel";
 import { formatMoment } from "@/lib/tasks/formatMoment";
 import { GenerateTasksAction } from "./GenerateTasksAction";
+import { ManualStageAction } from "./ManualStageAction";
 import { SessionTerminalButton } from "./SessionTerminalButton";
 
 export type TasksBarContext = { detail: TaskDetail; view: TaskSetView; plan: ExecutionPlanState; run: PlanRunControls; reader: boolean; onOpened: () => Promise<void> };
@@ -29,9 +30,9 @@ function renderAction(action: TasksBarAction | null, context: TasksBarContext, o
   if (action === "generate") return <GenerateTasksAction {...generate} />;
   if (action === "regenerate") return <GenerateTasksAction {...generate} regenerate={{ folder: view.set?.folder ?? "" }} />;
   if (action === "view_terminal") return <SessionTerminalButton sessionId={sessionId} primary={options.primary} />;
-  if (action === "run") return <Button {...BUTTON} disabled={run.busy} onClick={() => void run.start()}>{RUN_PLAN_LABEL}</Button>;
+  if (action === "run") return <ManualStageAction><Button {...BUTTON} disabled={run.busy} onClick={() => void run.start()}>{RUN_PLAN_LABEL}</Button></ManualStageAction>;
   if (action === "pause") return <Button {...BUTTON} variant="secondary" disabled={run.busy} onClick={() => void run.pause()}>{PAUSE_RUN_LABEL}</Button>;
-  if (action === "resume") return <Button {...BUTTON} disabled={run.busy} onClick={() => void run.resume()}>{RESUME_RUN_LABEL}</Button>;
+  if (action === "resume") return <ManualStageAction><Button {...BUTTON} disabled={run.busy} onClick={() => void run.resume()}>{RESUME_RUN_LABEL}</Button></ManualStageAction>;
   if (action === "save") return <Button {...BUTTON} disabled={plan.saving} onClick={() => void plan.save()}>{plan.saving ? SAVING_LABEL : SAVE_LABEL}</Button>;
   if (action === "reload") return <Button {...BUTTON} variant="ghost" disabled={plan.saving} onClick={plan.discard}>{RELOAD_LABEL}</Button>;
   return null;

@@ -55,6 +55,7 @@ vi.mock("@/lib/trpc/client", () => ({
       machine: { preview: { query: vi.fn() }, transfer: { mutate: vi.fn() } },
       session: { timeline: { query: vi.fn() }, send: { mutate: vi.fn() }, answerQuestion: { mutate: vi.fn() }, decidePermission: { mutate: vi.fn() }, decideRouteSwitch: { mutate: vi.fn() }, decideCriteria: { mutate: vi.fn() }, interrupt: { mutate: vi.fn() }, end: { mutate: vi.fn() } },
       artifacts: { list: { query: vi.fn() }, get: { query: vi.fn() } },
+      automation: { get: { query: vi.fn() }, start: { mutate: vi.fn() }, pause: { mutate: vi.fn() }, resume: { mutate: vi.fn() }, update: { mutate: vi.fn() }, cancel: { mutate: vi.fn() } },
       executionReview: { get: { query: vi.fn() }, accept: { mutate: vi.fn() }, guide: { mutate: vi.fn() } },
       taskSet: { get: { query: vi.fn() } },
       plan: { get: { query: vi.fn() }, save: { mutate: vi.fn() }, run: { start: { mutate: vi.fn() }, pause: { mutate: vi.fn() }, resume: { mutate: vi.fn() } } },

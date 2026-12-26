@@ -1,4 +1,4 @@
-export type TransferBlockerKind = "session" | "plan" | "cycle" | "publication" | "guide";
+export type TransferBlockerKind = "session" | "plan" | "cycle" | "publication" | "guide" | "automation";
 export type TransferBlocker = { kind: TransferBlockerKind; label: string };
 export type TransferNotice = "interrupted_sessions" | "switches_to_worktree" | "accounts_reset";
 export type TransferBranch = { name: string; remote: "found" | "missing" | "unavailable"; reason: string | null; localExists: boolean };

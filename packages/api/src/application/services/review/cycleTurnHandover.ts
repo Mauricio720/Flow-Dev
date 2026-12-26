@@ -3,7 +3,7 @@ import type { CycleTurnDeps, CycleHandover } from "./cycleTurnTypes";
 import { qaProfile } from "./cycleProfiles/qaProfile";
 import { reviewProfile } from "./cycleProfiles/reviewProfile";
 
-export async function handoverExecution(deps: CycleTurnDeps, { cycle, reportPath, at }: CycleHandover) {
+export async function handoverExecution(deps: Pick<CycleTurnDeps, "open" | "messenger">, { cycle, reportPath, at }: CycleHandover) {
   const input = { folder: cycle.tasksFolder, reportPath, basis: cycle.basis };
   const prompt = cycle.kind === "qa" ? qaProfile.prompts.qaExecutionInitialPrompt(input) : undefined;
   if (!cycle.executeSessionId) return void await deps.open.open({ cycle, role: "execute", reportPath, prompt });

@@ -2,6 +2,7 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import { createHash } from "node:crypto";
 import type { LaunchInput } from "../src/application/services/terminal/launchSessionInput";
 import { ExecutionReviewStep } from "../src/application/services/execution-review/executionReviewStep";
+import { DrizzleAutomationDao } from "../src/infra/database/dao/automation/drizzleAutomationDao";
 import type { ReviewerChoiceRecord } from "../src/application/database/dao/executionReviewDao";
 import { DrizzleSessionControlDao } from "../src/infra/database/dao/terminal/drizzleSessionControlDao";
 import { DrizzleCriteriaDao } from "../src/infra/database/dao/terminal/drizzleCriteriaDao";
@@ -56,7 +57,7 @@ export async function stepWorld(reviewer: ReviewerChoiceRecord = { mode: "same" 
     await database.insert(taskArtifactVersions).values({ artifactId: artifact.id, version, skill: "execution-review", content, sha256, byteSize: content.length, trigger: "stop" });
     await database.update(taskArtifacts).set({ latestVersion: version, lastFailure: null }).where(eq(taskArtifacts.id, artifact.id));
   };
-  const step = new ExecutionReviewStep({ reviews: world.dao, sessions: new DrizzleTerminalSessionDao(database), criteria: new DrizzleCriteriaDao(database), messages: new DrizzleSessionMessageDao(database), launcher, controls: new DrizzleSessionControlDao(database), capture, notifications: options.realNotifications ? realRecorder(database) : { record: async (event) => { events.push(event); } }, hostId: HOST_ID, now: clock.now, log });
+  const step = new ExecutionReviewStep({ reviews: world.dao, sessions: new DrizzleTerminalSessionDao(database), criteria: new DrizzleCriteriaDao(database), messages: new DrizzleSessionMessageDao(database), launcher, controls: new DrizzleSessionControlDao(database), roundLimit: new DrizzleAutomationDao(database), capture, notifications: options.realNotifications ? realRecorder(database) : { record: async (event) => { events.push(event); } }, hostId: HOST_ID, now: clock.now, log });
   const reviewRow = async () => (await database.select().from(taskExecutionReviews).where(eq(taskExecutionReviews.id, review.id)))[0]!;
   const messagesOf = (sessionId: string) => database.select().from(taskTerminalMessages).where(eq(taskTerminalMessages.sessionId, sessionId)).orderBy(taskTerminalMessages.occurredAt);
   const queuedOf = (sessionId: string) => database.select().from(taskTerminalMessages).where(and(eq(taskTerminalMessages.sessionId, sessionId), eq(taskTerminalMessages.role, "user"), isNull(taskTerminalMessages.deliveredAt)));

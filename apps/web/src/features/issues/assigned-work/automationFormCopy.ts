@@ -1,0 +1,20 @@
+export const LIMIT_FIELD_LABEL = "Máximo de rodadas por etapa";
+export const LIMIT_INVALID_MESSAGE = "O máximo de rodadas vai de 1 a 10.";
+export const ACCEPT_CAVEATS_LABEL = "Aceitar ressalvas sozinha";
+export const ACCEPT_CAVEATS_HINT = "Vale para a Revisão e o QA. Quebras da Regressão e bloqueios sempre esperam você.";
+export const QA_TOGGLE_LABEL = "Rodar o QA";
+export const BASE_FIELD_LABEL = "Branch base";
+export const PUBLICATION_AGENT_LABEL = "Quem publica";
+export const REVIEWER_LABEL = "Quem revisa";
+export const QA_TESTER_LABEL = "Quem testa";
+export const QA_EXECUTOR_LABEL = "Quem corrige";
+export const REGRESSION_RUNNER_LABEL = "Quem roda";
+export const REGRESSION_EXECUTOR_LABEL = "Quem corrige";
+export const SESSION_REVIEWER_LABEL = "Revisor da execução, escolhido na abertura da sessão";
+export const SAME_AS_EXECUTION_LABEL = "Mesmo modelo da execução";
+export const PLAN_MODELS_LABEL = "Sessões do plano";
+export const PLAN_SHORTCUT_LABEL = "Ver o plano";
+export const UNSAVED_PLAN_REASON = "O plano tem mudança não salva. Salve ou descarte no plano antes de automatizar.";
+export const LOCKED_STAGE_NOTE = "Esta etapa já começou.";
+
+export const planSessionText = (position: number, choice: string) => `Sessão ${position} · ${choice}`;

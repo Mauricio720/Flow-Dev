@@ -5,6 +5,7 @@ import type { SessionControlDao, SessionMessageDao } from "../../terminal/sessio
 import type { WorkNotificationRecorder } from "../notifications/workNotificationRecorder";
 import type { SessionLauncher } from "../terminal/sessionLauncher";
 import type { SessionLog, SessionLogFields } from "../terminal/sessionLog";
+import type { RoundLimitReader } from "../automation/roundLimit";
 
 export type ExecutionReviewDeps = {
   reviews: ExecutionReviewDao;
@@ -15,6 +16,7 @@ export type ExecutionReviewDeps = {
   controls: Pick<SessionControlDao, "requestEnd">;
   capture: (sessionId: string, path: string) => Promise<void>;
   notifications?: Pick<WorkNotificationRecorder, "record">;
+  roundLimit?: RoundLimitReader;
   hostId: string;
   now: () => Date;
   log: SessionLog;

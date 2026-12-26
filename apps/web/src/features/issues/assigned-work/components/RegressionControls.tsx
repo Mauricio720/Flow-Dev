@@ -1,6 +1,8 @@
 "use client";
 
+import { allowedActions } from "../automationStageLock";
 import type { TaskDetail } from "../contract";
+import { useManualActionsHidden } from "../hooks/useManualActionsHidden";
 import { useRegressionRequest } from "../hooks/useRegressionRequest";
 import type { RegressionTab } from "../hooks/useRegressionTab";
 import { useStartedRegressionDialog } from "../hooks/useStartedRegressionDialog";
@@ -21,8 +23,10 @@ export function RegressionControls({ detail, view, agents, stage, refresh, onMes
   const start = useStartedRegressionDialog(stage.start, cycle?.sessions.regression ?? null);
   const controls = useRegressionRequest({ cycle, request: stage.request });
   const model = regressionBar({ view, reader: false });
-  const startAction = model.actions.find(isStartAction);
-  const primary = model.awaiting ? null : model.actions[0];
+  const locked = useManualActionsHidden();
+  const actions = allowedActions(model.actions, locked);
+  const startAction = actions.find(isStartAction);
+  const primary = model.awaiting ? null : actions[0];
   const terminal = cycle && model.terminal ? <RegressionSessionButton key="terminal" detail={detail} cycle={cycle} onMissing={refresh} primary={model.awaiting} /> : null;
   const renderAction = (action: RegressionBarAction) => {
     if (isStartAction(action) || action === "retry") return null;
@@ -31,9 +35,9 @@ export function RegressionControls({ detail, view, agents, stage, refresh, onMes
   return (
     <>
       {model.awaiting ? null : terminal}
-      {[...model.actions].reverse().map(renderAction)}
-      <RegressionRetryAction current={view.defaults} agents={agents} controls={controls} visible={model.actions.includes("retry")} primary={primary === "retry"} onMessage={onMessage} />
-      <RegressionStartAction view={view} agents={agents} start={start} action={startAction ?? "start"} visible={startAction !== undefined} primary={startAction !== undefined && startAction === primary} disabledReason={model.disabledReason} />
+      {[...actions].reverse().map(renderAction)}
+      {locked ? null : <RegressionRetryAction current={view.defaults} agents={agents} controls={controls} visible={actions.includes("retry")} primary={primary === "retry"} onMessage={onMessage} />}
+      {locked ? null : <RegressionStartAction view={view} agents={agents} start={start} action={startAction ?? "start"} visible={startAction !== undefined} primary={startAction !== undefined && startAction === primary} disabledReason={model.disabledReason} />}
       {model.awaiting ? terminal : null}
     </>
   );

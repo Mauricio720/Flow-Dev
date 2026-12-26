@@ -21,7 +21,7 @@ export function buildChannelRecords({ event, userId, preferences, now, work = {}
 }
 
 function buildInboxItem({ event, userId, occurrenceKey, now, work }: RecordInput & { occurrenceKey: string }): NewNotificationInbox {
-  const detail = isBellOnly(event.code) && event.detail?.kind === "text" ? { detail: event.detail.text } : {};
+  const detail = (isBellOnly(event.code) || event.code === "EV-29") && event.detail?.kind === "text" ? { detail: event.detail.text } : {};
   return { userId, taskId: event.taskId, projectId: event.projectId, kind: event.code, occurrenceKey, refs: event.refs, content: { ...work, ...event.content, ...detail }, createdAt: now };
 }
 

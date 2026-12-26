@@ -7,7 +7,7 @@ import type { PlanLog } from "../tasks-set/planLog";
 import { buildPlanView } from "../tasks-set/planView";
 import { PlanRunStepStart } from "./planRunStepStart";
 
-const RUN: PlanRunRecord = { id: "run-1", planId: "plan", taskId: "task", projectId: "project", hostId: "host", startedBy: "ana", state: "running", pauseReason: null, pausedBy: null, pausedByName: null, currentItemId: null, currentSessionId: null, resumeCount: 0, revision: 4, requestKey: "key" };
+const RUN: PlanRunRecord = { id: "run-1", planId: "plan", taskId: "task", projectId: "project", hostId: "host", startedBy: "ana", state: "running", pauseReason: null, pauseCode: null, pausedBy: null, pausedByName: null, currentItemId: null, currentSessionId: null, resumeCount: 0, revision: 4, requestKey: "key" };
 const log = { runSessionStarted: vi.fn() } as unknown as PlanLog;
 
 function target() {

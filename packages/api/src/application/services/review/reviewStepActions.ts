@@ -78,6 +78,6 @@ export class ReviewStepActions {
 
   private async retry(cycle: ReviewCycleRecord) {
     if (cycle.kind === "regression") return this.deps.regression?.run(cycle, "retry");
-    return retryReviewCycle({ cycle, cycles: this.deps.cycles, batches: this.deps.batches, open: this.deps.open, messenger: this.deps.messenger, now: this.deps.now });
+    return retryReviewCycle({ cycle, cycles: this.deps.cycles, batches: this.deps.batches, fixes: this.deps.fixes, open: this.deps.open, messenger: this.deps.messenger, now: this.deps.now });
   }
 }

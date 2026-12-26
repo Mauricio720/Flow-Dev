@@ -9,8 +9,10 @@ import { logStageRead } from "./reviewLog";
 import { recordReviewFailure, recordReviewOutcome } from "./reviewNotification";
 import type { WorkNotificationRecorder } from "../notifications/workNotificationRecorder";
 import type { CaveatsAutoFix } from "./caveatsAutoFix";
+import type { RoundLimitReader } from "../automation/roundLimit";
+import { reviewRoundLimit } from "./reviewRoundLimit";
 
-export type QaStepTurnDeps = CycleTurnDeps & { notifications?: WorkNotificationRecorder; autoFix?: Pick<CaveatsAutoFix, "request"> };
+export type QaStepTurnDeps = CycleTurnDeps & { roundLimit?: RoundLimitReader; notifications?: WorkNotificationRecorder; autoFix?: Pick<CaveatsAutoFix, "request"> };
 
 export class QaStepTurn {
   constructor(private readonly deps: QaStepTurnDeps) {}
@@ -34,13 +36,16 @@ export class QaStepTurn {
     if (!loaded.reportPath || !next.verdict) return this.fail(cycle, turn, "O relatório de QA não foi capturado.");
     await recordCycleRound(this.deps, { cycle, checkoutPath: turn.checkoutPath, reportPath: loaded.reportPath, reportVersionId: loaded.reportVersionId, verdict: next.verdict, at });
     const waits = next.ends || next.state === "caveats";
-    const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: next.state, stepRole: next.role, round: next.round, stepStartedAt: waits ? null : at, endedBy: next.ends ? null : undefined, endedAt: next.ends ? at : undefined, failure: null } });
+    const limited = await reviewRoundLimit({ reader: this.deps.roundLimit, cycle, verdict: next.verdict, at });
+    const nextCycle = limited ?? { state: next.state, stepRole: next.role, round: next.round, stepStartedAt: waits ? null : at, endedBy: next.ends ? null : undefined, endedAt: next.ends ? at : undefined, failure: null };
+    const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: nextCycle });
     if (!updated) return;
     const report = loaded.reportVersionId ? await this.deps.cycles.reportContentVersion(loaded.reportVersionId) : null;
-    const autoFixed = (await this.deps.autoFix?.request({ cycle: updated, report, at })) ?? false;
-    if (!autoFixed) await recordReviewOutcome({ notifications: this.deps.notifications, cycle, state: next.state, round: next.round, detail: report ?? undefined });
+    const autoFixed = limited ? false : (await this.deps.autoFix?.request({ cycle: updated, report, at })) ?? false;
+    if (limited) await recordReviewFailure({ notifications: this.deps.notifications, cycle: updated, detail: limited.failure ?? undefined });
+    else if (!autoFixed) await recordReviewOutcome({ notifications: this.deps.notifications, cycle, state: next.state, round: next.round, detail: report ?? undefined });
     logStageRead(this.deps.log, { cycle, role: cycle.stepRole, sessionId: cycle.reviewSessionId!, stage: loaded.stage, reportPath: loaded.reportPath, at });
-    if (next.state === "executing") await handoverExecution(this.deps, { cycle: updated, reportPath: loaded.reportPath, at });
+    if (!limited && next.state === "executing") await handoverExecution(this.deps, { cycle: updated, reportPath: loaded.reportPath, at });
     if (next.ends) await this.deps.finisher.finish(updated, at);
   }
 

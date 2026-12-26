@@ -124,6 +124,7 @@ Decidir (US-04)
 - **REQ-015**: QUANDO a operadora pede a correção, o sistema DEVE enviar as quebras da feature a uma sessão de execução, que aplica as correções sugeridas e repete só os testes que falharam até passarem.
 - **REQ-016**: QUANDO a correção termina, o sistema DEVE iniciar outra rodada com a suíte completa, sem refazer Revisão nem QA.
 - **REQ-017**: O sistema NÃO DEVE iniciar correção sem o pedido da operadora.
+  - **Exceção (2026-12-26, [automação do fluxo até a PR](../automacao-do-fluxo-ate-a-pr/spec.md)):** com a automação em andamento, ela pede a correção das quebras da feature em nome da operadora, até o limite de rodadas configurado. Quebras nunca são aceitas pela automação.
 - **REQ-018**: QUANDO a operadora aceita uma Regressão com quebras, sem resultado ou vencida, o sistema DEVE pedir confirmação e registrar quem aceitou e quando.
 
 Publicar (US-05)

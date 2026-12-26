@@ -38,7 +38,7 @@ export class PausedPlanRunStep implements TickStep {
 
   private async resume(run: PlanRunRecord) {
     const resumeCount = run.resumeCount + 1;
-    const next = { state: RUNNING, pausedBy: null, pauseReason: null, currentItemId: null, currentSessionId: null, resumeCount };
+    const next = { state: RUNNING, pausedBy: null, pauseReason: null, pauseCode: null, currentItemId: null, currentSessionId: null, resumeCount };
     const resumed = await this.deps.runs.transition({ runId: run.id, revision: run.revision, next });
     if (resumed) this.deps.log.runResumed({ taskId: run.taskId, runId: run.id, resumeCount });
   }

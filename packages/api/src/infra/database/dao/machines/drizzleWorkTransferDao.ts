@@ -44,7 +44,7 @@ async function moveWork(database: Database, input: WorkTransferInput, { owner, f
   const at = new Date();
   const name = machineName(input.destinationHostId, owner.hostId);
   const endedSessions = await endOpenSessions(database, { taskId: input.taskId, name, at });
-  await moveStages(database, { taskId: input.taskId, hostId: input.destinationHostId, actorId: input.actorId, reason: transferReason(name), at });
+  await moveStages(database, { taskId: input.taskId, hostId: input.destinationHostId, actorId: input.actorId, reason: transferReason(name), at, forced });
   await adjustWorkSettings(database, { taskId: input.taskId, destinationHostId: input.destinationHostId, actorId: input.actorId, at });
   const version = owner.version + 1;
   await database.update(taskMachines).set({ hostId: input.destinationHostId, version, assignedBy: input.actorId, assignedAt: sql`now()` }).where(eq(taskMachines.taskId, input.taskId));

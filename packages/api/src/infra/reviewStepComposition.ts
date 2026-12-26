@@ -26,6 +26,7 @@ import { RegressionStageLoader } from "../application/services/review/regression
 import { RegressionStepTurn } from "../application/services/review/regressionStepTurn";
 import { createWorkDocumentRounds } from "./workDocumentComposition";
 import { RegressionStepActions } from "../application/services/review/regressionStepActions";
+import { DrizzleAutomationDao } from "./database/dao/automation/drizzleAutomationDao";
 
 export function buildReviewStep(parts: WorkerParts) {
   const { identity, log, now, recorder, notifications } = parts;
@@ -41,12 +42,13 @@ export function buildReviewStep(parts: WorkerParts) {
   const regressionLoader = new RegressionStageLoader({ cycles: parts.reviewCycles, files, captureStop: (sessionId, extra) => recorder.captureStop(sessionId, extra) });
   const images = new QaImageCapture({ files, images: new DrizzleQaImageDao(parts.database) });
   const qaRoundRecorder = new QaRoundRecorder({ cycles: parts.reviewCycles, bugs: new DrizzleQaContentDao(parts.database), images, log });
-  const autoFix = new CaveatsAutoFix(new DrizzleReviewAutoFixDao(parts.database));
+  const roundLimit = new DrizzleAutomationDao(parts.database);
+  const autoFix = new CaveatsAutoFix(new DrizzleReviewAutoFixDao(parts.database), roundLimit);
   const documents = createWorkDocumentRounds(parts.database, identity.hostId);
-  const qa = new QaStepTurn({ cycles: parts.reviewCycles, loader, recorder: qaRoundRecorder, open, messenger, finisher, now, log, notifications, autoFix, documents });
+  const qa = new QaStepTurn({ cycles: parts.reviewCycles, roundLimit, loader, recorder: qaRoundRecorder, open, messenger, finisher, now, log, notifications, autoFix, documents });
   const fixes = new ReviewFixBatches({ reports: parts.reviewCycles, batches, open, messenger, log, now });
   const batchTurn = new ReviewStepBatchTurn({ cycles: parts.reviewCycles, loader, fixes, now });
-  const turn = new ReviewStepTurn({ cycles: parts.reviewCycles, loader, batchTurn, qa, open, messenger, finisher, fixes, now, log, notifications, autoFix, documents });
+  const turn = new ReviewStepTurn({ cycles: parts.reviewCycles, roundLimit, loader, batchTurn, qa, open, messenger, finisher, fixes, now, log, notifications, autoFix, documents });
   const regression = new RegressionStepTurn({ cycles: parts.reviewCycles, loader: regressionLoader, finisher, messenger, code, now, log, notifications });
   const regressionActions = new RegressionStepActions({ cycles: parts.reviewCycles, open, messenger, code, finish: (cycle, at) => finisher.finish(cycle, at), now, log });
   const guards = new ReviewStepGuards({ cycles: parts.reviewCycles, claims: parts.reviewClaims, planning: parts.sessions, taskSets: parts.reviewTaskSets, finish: (cycle, at, reason) => finisher.finish(cycle, at, reason), now });

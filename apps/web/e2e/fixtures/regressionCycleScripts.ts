@@ -14,7 +14,7 @@ const stage = (...lines: string[]) => file(STAGE_PATH, `${lines.join("\n")}\n`);
 const finish = (text: string): SessionScriptStep[] => [{ kind: "text", text }, { kind: "end_turn" }, { kind: "wait_message" }];
 
 const BROKEN_REPORT = ["## Resumo", "", "Uma quebra causada pela feature.", "", "## Comandos", "", "| Comando | Código de saída | Resultado |", "| --- | --- | --- |", "| pnpm test | 1 | 1 falha |", "", "## Falhas", "", ...TABLE_HEADER, "| F-01 | src/login.test.ts › botão | feature | passa na base, falha aqui |", "", "## Correções sugeridas", "", "### F-01", "", BROKEN_CAUSE].join("\n");
-const CLEAN_REPORT = ["## Resumo", "", "A suíte completa passou.", "", "## Comandos", "", "| Comando | Código de saída | Resultado |", "| --- | --- | --- |", "| pnpm test | 0 | passou |", "", "## Falhas", "", ...TABLE_HEADER].join("\n");
+export const CLEAN_REPORT = ["## Resumo", "", "A suíte completa passou.", "", "## Comandos", "", "| Comando | Código de saída | Resultado |", "| --- | --- | --- |", "| pnpm test | 0 | passou |", "", "## Falhas", "", ...TABLE_HEADER].join("\n");
 
 export const REGRESSION_SCRIPT: SessionScriptStep[] = [
   file(REPORT_ONE_PATH, BROKEN_REPORT),

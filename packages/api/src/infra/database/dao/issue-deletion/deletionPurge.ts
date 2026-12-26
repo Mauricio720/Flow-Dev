@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import type { Database } from "../../client";
 import { purgeAcceptanceCriteria } from "./deletionCriteriaPurge";
 import { purgeDocumentExperiences } from "./deletionDocumentPurge";
+import { toggleDeleteGuards } from "./deletionGuardTriggers";
 
 export type CleanupStep = { table: string; description: string; run: (database: Database, taskId: string) => Promise<unknown> };
 
@@ -57,6 +58,8 @@ export const CLEANUP_STEPS: CleanupStep[] = [
   { table: "task_issue_sources", description: "Issue sources", run: (db, taskId) => db.execute(sql`DELETE FROM task_issue_sources WHERE task_id = ${taskId}`) },
   { table: "task_context_capabilities", description: "Context capabilities", run: (db, taskId) => db.execute(sql`DELETE FROM task_context_capabilities WHERE operation_id IN (SELECT id FROM task_operations WHERE task_id = ${taskId})`) },
   { table: "task_publication_attempts", description: "Publication attempts", run: (db, taskId) => db.execute(sql`DELETE FROM task_publication_attempts WHERE task_id = ${taskId}`) },
+  { table: "task_automation_events", description: "Automation events", run: (db, taskId) => db.execute(sql`DELETE FROM task_automation_events WHERE automation_id IN (SELECT id FROM task_automations WHERE task_id = ${taskId})`) },
+  { table: "task_automations", description: "Task automations", run: (db, taskId) => db.execute(sql`DELETE FROM task_automations WHERE task_id = ${taskId}`) },
   { table: "task_operations", description: "Task operations", run: (db, taskId) => db.execute(sql`DELETE FROM task_operations WHERE task_id = ${taskId}`) },
   { table: "task_command_receipts", description: "Command receipts", run: (db, taskId) => db.execute(sql`DELETE FROM task_command_receipts WHERE task_id = ${taskId}`) },
   { table: "task_repository_snapshots", description: "Repository snapshots", run: (db, taskId) => db.execute(sql`DELETE FROM task_repository_snapshots WHERE task_id = ${taskId}`) },
@@ -69,31 +72,10 @@ export const CLEANUP_STEPS: CleanupStep[] = [
 
 export const CLEANUP_TABLE_ORDER = CLEANUP_STEPS.map((step) => step.table);
 
-const DELETE_BLOCKING_TRIGGERS: Record<string, string> = {
-  task_messages: "task_messages_append_only",
-  task_draft_revisions: "task_draft_revisions_append_only",
-  task_command_receipts: "task_command_receipts_append_only",
-  task_evidence: "task_evidence_append_only",
-  task_tool_activity: "task_tool_activity_append_only",
-  task_planning_decisions: "task_planning_decision_immutable",
-  task_spec_workflows: "task_spec_workflow_update_guard",
-  task_spec_approvals: "task_spec_approvals_immutable",
-  task_spec_documents: "task_spec_documents_immutable",
-  task_spec_events: "task_spec_events_immutable",
-  task_spec_packages: "task_spec_package_update_guard",
-  task_unified_package_files: "task_unified_package_files_immutable",
-  task_unified_package_approvals: "task_unified_package_approvals_immutable",
-  task_issue_snapshots: "task_issue_snapshots_immutable",
-};
-
 export async function purgeTaskRows(database: Database, taskId: string) {
   await database.execute(sql.raw(`ALTER TABLE task_operations DROP CONSTRAINT task_operations_task_publication_fk`));
-  for (const [table, trigger] of Object.entries(DELETE_BLOCKING_TRIGGERS)) {
-    await database.execute(sql.raw(`ALTER TABLE ${table} DISABLE TRIGGER ${trigger}`));
-  }
+  await toggleDeleteGuards(database, "DISABLE");
   for (const step of CLEANUP_STEPS) await step.run(database, taskId);
-  for (const [table, trigger] of Object.entries(DELETE_BLOCKING_TRIGGERS)) {
-    await database.execute(sql.raw(`ALTER TABLE ${table} ENABLE TRIGGER ${trigger}`));
-  }
+  await toggleDeleteGuards(database, "ENABLE");
   await database.execute(sql.raw(`ALTER TABLE task_operations ADD CONSTRAINT task_operations_task_publication_fk FOREIGN KEY (task_id, publication_attempt_id) REFERENCES task_publication_attempts (task_id, id) ON DELETE RESTRICT`));
 }
