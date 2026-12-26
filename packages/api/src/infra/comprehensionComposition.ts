@@ -20,6 +20,7 @@ import { DrizzleProjectDao } from "./database/dao/projects/drizzleProjectDao";
 import { createLocalCheckoutService } from "./localCheckoutComposition";
 import { FsGuideFolderReader } from "./skill-human/fsGuideFolderReader";
 import { machineIdentity } from "./terminal/machineIdentity";
+import { createWorkDocumentSource } from "./workDocumentComposition";
 
 type Database = ReturnType<typeof requireDatabase>;
 
@@ -35,7 +36,7 @@ export function createProjectGuideSource(database: Database, hostId = machineIde
 }
 
 export function createComprehensionRegistry(database: Database, hostId = machineIdentity()) {
-  return new ComprehensionRegistry([createProjectGuideSource(database, hostId)], [...DOCUMENT_PROFILES, ...SKILL_HUMAN_PROFILES]);
+  return new ComprehensionRegistry([createProjectGuideSource(database, hostId), createWorkDocumentSource(database)], [...DOCUMENT_PROFILES, ...SKILL_HUMAN_PROFILES]);
 }
 
 export function createComprehensionService(database: Database, options: ComprehensionOptions = {}) {
@@ -58,5 +59,5 @@ export function createProductionSkillHumanController() {
 
 export function createProductionComprehensionImageController() {
   const database = requireDatabase();
-  return new ComprehensionImageController({ images: new DrizzleComprehensionImageDao(database), openings: new DrizzleComprehensionDao(database), projects: createProjectAccess(database) });
+  return new ComprehensionImageController({ images: new DrizzleComprehensionImageDao(database), openings: new DrizzleComprehensionDao(database), projects: createProjectAccess(database), registry: createComprehensionRegistry(database) });
 }

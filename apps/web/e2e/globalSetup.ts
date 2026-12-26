@@ -3,6 +3,8 @@ import { startFakeGithub } from "./fakeGithub/fakeGithubServer";
 import { startFakeResend } from "./fakeResend/fakeResendServer";
 import { start as startFakeTelegram } from "./fakeTelegram/fakeTelegramServer";
 import { startNotificationWorker } from "./notificationWorkerSetup";
+import { comprehensionScenario } from "./fixtures/comprehensionScenario";
+import { startComprehensionWorker } from "./fixtures/comprehensionWorker";
 import { e2eConfigured, e2eDatabaseUrl, e2eResendApiKey, fakeGithubPort, fakeResendPort, fakeTelegramPort } from "./fixtures/environment";
 import { startSessionWorker } from "./sessionWorkerSetup";
 import { warmUpServer } from "./warmUpServer";
@@ -15,8 +17,10 @@ export default async function globalSetup(config: FullConfig) {
   const fakeTelegram = await startFakeTelegram(fakeTelegramPort);
   const stopWorker = await startSessionWorker(baseURL);
   const stopNotificationWorker = startNotificationWorker(baseURL);
+  const stopComprehensionWorker = await startComprehensionWorker(baseURL, comprehensionScenario());
   await warmUpServer(baseURL);
   return async () => {
+    await stopComprehensionWorker();
     await stopNotificationWorker?.();
     await stopWorker?.();
     await stopFakeResend();

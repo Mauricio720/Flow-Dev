@@ -3,13 +3,13 @@ import { afterEach, describe, expect, it } from "vitest";
 import { ComprehensionImageController } from "../src/controllers/comprehensionImageController";
 import { DrizzleComprehensionDao } from "../src/infra/database/dao/comprehension/drizzleComprehensionDao";
 import { DrizzleComprehensionImageDao } from "../src/infra/database/dao/comprehension/drizzleComprehensionImageDao";
-import { createProjectAccess } from "../src/infra/comprehensionComposition";
+import { createComprehensionRegistry, createProjectAccess } from "../src/infra/comprehensionComposition";
 import { projectAssignments } from "../src/infra/database/schema";
-import { closeComprehensionWorld, completeQueuedText, comprehensionWorld, dropIllustrationRequests, experienceContent, linkFolder, putFile, seedImage, SKILL_PATH, SKILL_TEXT, type ComprehensionWorld } from "./comprehension-service-support";
+import { closeComprehensionWorld, completeQueuedText, comprehensionWorld, dropIllustrationRequests, experienceContent, HOST_ID, linkFolder, putFile, seedImage, SKILL_PATH, SKILL_TEXT, type ComprehensionWorld } from "./comprehension-service-support";
 
 afterEach(closeComprehensionWorld);
 
-const controllerOf = (world: ComprehensionWorld) => new ComprehensionImageController({ images: new DrizzleComprehensionImageDao(world.database), openings: new DrizzleComprehensionDao(world.database), projects: createProjectAccess(world.database) });
+const controllerOf = (world: ComprehensionWorld) => new ComprehensionImageController({ images: new DrizzleComprehensionImageDao(world.database), openings: new DrizzleComprehensionDao(world.database), projects: createProjectAccess(world.database), registry: createComprehensionRegistry(world.database, HOST_ID) });
 const reader = (actor: { userId: string }) => ({ ...actor, sessionId: "session" });
 
 async function drawnExperience(world: ComprehensionWorld) {

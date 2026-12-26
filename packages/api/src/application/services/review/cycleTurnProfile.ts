@@ -32,7 +32,10 @@ export function loadReviewTurn(deps: CycleTurnDeps, cycle: ReviewCycleRecord, tu
 
 export async function recordCycleRound(deps: CycleTurnDeps, input: { cycle: ReviewCycleRecord; checkoutPath: string; reportPath: string; reportVersionId: string | null; verdict: ReviewVerdict; at: Date }) {
   const { cycle, reportPath, reportVersionId, verdict, at } = input;
-  if (cycle.kind === "qa") return deps.recorder.record({ ...input, sessionId: cycle.reviewSessionId! });
+  if (cycle.kind === "qa") {
+    await deps.recorder.record({ ...input, sessionId: cycle.reviewSessionId! });
+    return deps.documents?.reportRecorded({ cycle, reportVersionId });
+  }
   if (!reportVersionId) throw new Error("Review report version missing");
   await deps.cycles.openRound({ cycleId: cycle.id, number: cycle.round, reviewSessionId: cycle.reviewSessionId, executeSessionId: cycle.executeSessionId });
   await deps.cycles.recordReview({ cycleId: cycle.id, number: cycle.round, verdict, reportPath, reportVersionId, reviewSessionId: cycle.reviewSessionId!, reviewedAt: at });

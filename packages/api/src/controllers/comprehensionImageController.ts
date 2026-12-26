@@ -1,4 +1,5 @@
 import { ComprehensionError } from "../application/comprehension/comprehensionErrors";
+import type { ComprehensionRegistry } from "../application/comprehension/comprehensionRegistry";
 import type { ComprehensionDao } from "../application/database/dao/comprehensionDao";
 import type { ComprehensionImageDao } from "../application/database/dao/comprehensionImageDao";
 import { ProjectUnavailableError, type ProjectAccessService } from "../application/services/access/projectAccessService";
@@ -9,6 +10,7 @@ export type ComprehensionImageDeps = {
   images: Pick<ComprehensionImageDao, "find" | "readContent">;
   openings: Pick<ComprehensionDao, "findOpening">;
   projects: Pick<ProjectAccessService, "requireProject">;
+  registry: Pick<ComprehensionRegistry, "source">;
 };
 
 export class ComprehensionImageController {
@@ -27,10 +29,16 @@ export class ComprehensionImageController {
   private async requireAccess(actor: SessionPrincipal, image: { projectId: string; experienceId: string }) {
     try {
       await this.deps.projects.requireProject(actor, image.projectId);
+      await this.requireOpenedSource(actor, image);
     } catch (error) {
-      if (error instanceof ProjectUnavailableError) throw new ComprehensionError("experience_forbidden");
+      if (error instanceof ProjectUnavailableError || error instanceof TaskError) throw new ComprehensionError("experience_forbidden");
       throw error;
     }
-    if (!(await this.deps.openings.findOpening(actor.userId, image.experienceId))) throw new ComprehensionError("experience_forbidden");
+  }
+
+  private async requireOpenedSource(actor: SessionPrincipal, image: { projectId: string; experienceId: string }) {
+    const opening = await this.deps.openings.findOpening(actor.userId, image.experienceId);
+    if (!opening) throw new ComprehensionError("experience_forbidden");
+    await this.deps.registry.source(opening.sourceType).authorize?.(actor, { projectId: image.projectId, ref: opening.sourceRef });
   }
 }

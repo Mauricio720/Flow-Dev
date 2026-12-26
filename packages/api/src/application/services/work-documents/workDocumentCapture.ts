@@ -1,0 +1,32 @@
+import { posix } from "node:path";
+import type { WorkDocumentDao } from "../../database/dao/workDocumentDao";
+import type { CapturedVersion, CaptureNotificationPoints } from "../notifications/captureNotificationPoints";
+import type { RequestFailureLog, WorkDocumentRequester } from "./workDocumentRequester";
+import { isPlanFile, PLANNING_SKILL } from "./plannedVersion";
+
+type Dependencies = { works: Pick<WorkDocumentDao, "sessionWork" | "specIds">; requester: Pick<WorkDocumentRequester, "request">; log: RequestFailureLog };
+
+const CAPTURE_FAILURE = "work_document_capture_failed";
+
+export function createWorkDocumentCapture(deps: Dependencies): CaptureNotificationPoints {
+  return { afterCapture: async ({ sessionId, created }) => {
+    if (!created.length) return;
+    try {
+      await requestCaptured(deps, sessionId, created);
+    } catch (error) {
+      deps.log({ event: CAPTURE_FAILURE, kind: "capture", taskId: "", error: error instanceof Error ? error.name : typeof error });
+    }
+  } };
+}
+
+async function requestCaptured({ works, requester }: Dependencies, sessionId: string, created: CapturedVersion[]) {
+  const work = await works.sessionWork(sessionId);
+  if (!work) return;
+  const { projectId, taskId } = work;
+  for (const id of await works.specIds(taskId, created.map(({ path }) => path))) await requester.request(projectId, { kind: "spec", taskId, id });
+  if (created.some(isPlannedVersion)) await requester.request(projectId, { kind: "tasks", taskId });
+}
+
+function isPlannedVersion({ path, skill }: CapturedVersion) {
+  return skill === PLANNING_SKILL && isPlanFile(posix.basename(path));
+}

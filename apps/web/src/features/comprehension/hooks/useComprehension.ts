@@ -19,9 +19,10 @@ export function useComprehension(source: SourceRef, initial: ComprehensionView |
       setBusy(false);
     }
   };
+  const ensure = () => act(() => comprehensionClient.ensure(source));
   const generate = () => act(() => comprehensionClient.generate(source));
   const cancel = (requestId: string) => act(() => comprehensionClient.cancel(source, requestId));
   const redoIllustration = (experienceId: string, key: string) => act(() => comprehensionClient.redoIllustration({ projectId: source.projectId, experienceId, key }));
   const failure = refusal?.ref === source.ref ? refusal.failure : loadFailure;
-  return { view, failure, busy, reload, generate, cancel, redoIllustration };
+  return { view, failure, busy, reload, ensure, generate, cancel, redoIllustration };
 }

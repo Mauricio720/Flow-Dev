@@ -1,5 +1,6 @@
 import type { SessionPrincipal } from "../../../context";
 import type { ComprehensionDeps, SourceInput } from "./comprehensionContext";
+import { ensureText } from "./automaticRequests";
 import { cancelRequest, generateText, redoIllustration, type CancelInput, type RedoInput } from "./comprehensionRequests";
 import { buildView } from "./comprehensionView";
 
@@ -8,6 +9,10 @@ export class ComprehensionService {
 
   view(actor: SessionPrincipal, input: SourceInput) {
     return buildView(this.deps, actor, input);
+  }
+
+  ensure(actor: SessionPrincipal, input: SourceInput) {
+    return ensureText(this.deps, actor, input);
   }
 
   generate(actor: SessionPrincipal, input: SourceInput) {

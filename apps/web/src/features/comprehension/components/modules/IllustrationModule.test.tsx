@@ -30,4 +30,13 @@ describe("ilustração", () => {
     expect(screen.getByRole("list", { name: "Correspondências" }).textContent).toBe("Planta → Spec");
     expect(screen.queryByRole("button", { name: /Gerar outra|Tentar de novo/ })).toBeNull();
   });
+
+  it("CA-09 em documento do trabalho só oferece Tentar de novo quando a imagem falha", () => {
+    const slot = { key: "planta", imageUrl: "/api/comprehension-images/img-1", altText: "Planta e casa", reasonText: null };
+    const { unmount } = show({ illustrations: [{ ...slot, status: "ready" }], onRedoIllustration: vi.fn(), redoOnlyFailed: true });
+    expect(screen.queryByRole("button", { name: /Gerar outra|Tentar de novo/ })).toBeNull();
+    unmount();
+    show({ illustrations: [{ ...slot, status: "failed" }], onRedoIllustration: vi.fn(), redoOnlyFailed: true });
+    expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeDefined();
+  });
 });

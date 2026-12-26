@@ -11,14 +11,15 @@ import { GitCheckoutChangedFiles } from "./terminal/gitCheckoutChangedFiles";
 import { createCaptureNotificationPoints } from "../application/services/notifications/captureNotificationPoints";
 import { DrizzleNotificationCaptureFactsDao } from "./database/dao/notifications/drizzleNotificationCaptureFactsDao";
 import { createWorkNotificationRecorderFor } from "./workNotificationComposition";
+import { createWorkDocumentCapturePoints } from "./workDocumentComposition";
 
 type Database = ReturnType<typeof requireDatabase>;
-export type TerminalEventOverrides = { settings?: SessionSettingsRemover; env?: NodeJS.ProcessEnv };
+export type TerminalEventOverrides = { settings?: SessionSettingsRemover; env?: NodeJS.ProcessEnv; hostId?: string };
 
 export function createTerminalEventController(database: Database, overrides: TerminalEventOverrides = {}) {
   const log = new ConsoleTerminalLog();
   const notifications = createCaptureNotificationPoints({ recorder: createWorkNotificationRecorderFor(database), facts: new DrizzleNotificationCaptureFactsDao(database), log: (event) => process.stderr.write(`${JSON.stringify(event)}\n`) });
-  const capture = new ArtifactCaptureService({ dao: new DrizzleArtifactCaptureDao(database), reader: new FsCheckoutFileReader(), changes: new GitCheckoutChangedFiles(), log, notifications });
+  const capture = new ArtifactCaptureService({ dao: new DrizzleArtifactCaptureDao(database), reader: new FsCheckoutFileReader(), changes: new GitCheckoutChangedFiles(), log, notifications, documents: createWorkDocumentCapturePoints(database, overrides.hostId) });
   return new TerminalEventController({
     events: new DrizzleTerminalEventDao(database),
     settings: overrides.settings ?? new FileSessionSettingsRemover(overrides.env),

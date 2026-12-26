@@ -2,23 +2,14 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { startComprehensionWorker } from "./fixtures/comprehensionWorker";
-import { e2eConfigured } from "./fixtures/environment";
 import { createGitRepository } from "./fixtures/gitRepository";
 import { seedVerifiedClone } from "./fixtures/qaCycleSeed";
-import { ILLUSTRATION_ALT, PENDING_RULE, SKILL_PATH, SKILL_TEXT, skillHumanScenario } from "./fixtures/skillHumanScripts";
+import { ILLUSTRATION_ALT, PENDING_RULE, SKILL_PATH, SKILL_TEXT } from "./fixtures/skillHumanScripts";
 
 const GENERATION_TIMEOUT_MS = 15_000;
 const STAGE_TEXTS = ["Lendo a fonte", "Montando a explicação"];
 const WIDE_VIEWPORT = { width: 1440, height: 900 };
 const MAX_SIDE_SPACE_PX = 50;
-let stopWorker: (() => Promise<void>) | undefined;
-
-test.beforeAll(async ({}, testInfo) => {
-  if (e2eConfigured) stopWorker = await startComprehensionWorker(String(testInfo.project.use.baseURL), skillHumanScenario());
-});
-
-test.afterAll(async () => stopWorker?.());
 
 async function configuredClone(remoteSlug: string) {
   const repository = await createGitRepository(remoteSlug);

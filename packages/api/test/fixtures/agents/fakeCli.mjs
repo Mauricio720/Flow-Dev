@@ -55,8 +55,9 @@ function dump() {
 function readHomeScenario() {
   try {
     const parsed = JSON.parse(readFileSync(join(process.env.HOME ?? "", "fake-scenario.json"), "utf8"));
-    const configured = parsed[isCodex ? "codex" : "claude"] ?? null;
     const prompt = JSON.stringify(message) + stdin;
+    const entry = parsed[isCodex ? "codex" : "claude"] ?? null;
+    const configured = Array.isArray(entry) ? entry.find(({ match }) => !match || prompt.includes(match)) ?? null : entry;
     const stage = prompt.includes("Etapa: leitura") ? "reading" : prompt.includes("Etapa: composição") ? "composing" : null;
     if (!stage || !configured || !Object.hasOwn(configured, stage)) return configured;
     const response = configured[stage];

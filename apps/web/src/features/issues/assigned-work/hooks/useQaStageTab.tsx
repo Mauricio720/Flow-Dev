@@ -31,12 +31,13 @@ function qaBarContent({ detail, agents, reader, refresh, stage, message, onMessa
 }
 
 export function useQaStageTab({ detail, enabled, reviewApproved, reviewKey, agents, reader, refresh }: Input): { tab: StageTab | null; open: boolean } {
-  const stage = useQaTab({ projectId: detail.task.projectId, taskId: detail.task.id }, reviewKey, enabled);
+  const scope = { projectId: detail.task.projectId, taskId: detail.task.id };
+  const stage = useQaTab(scope, reviewKey, enabled);
   const [message, setMessage] = useState<string | null>(null);
   const cycle = stage.view?.cycle ?? null;
   if (!enabled || !qaTabVisible({ cycle, reviewApproved })) return { tab: null, open: false };
   const bar = qaBarContent({ detail, agents, reader, refresh, stage, message, onMessage: setMessage });
-  const subTabs = stage.view ? qaSubTabs({ view: stage.view, stage }) : undefined;
+  const subTabs = stage.view ? qaSubTabs({ scope, view: stage.view, stage }) : undefined;
   const panel = subTabs || stage.failure ? null : <p role="status" className="text-sm text-ink-2">{QA_LOADING}</p>;
   const state = qaTabState(cycle);
   return { tab: { id: QA_TAB_ID, label: QA_TAB_LABEL, state, bar, panel, subTabs }, open: cycle !== null && !qaIsFinal(cycle.state) };

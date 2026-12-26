@@ -7,17 +7,32 @@ import type { Database } from "../../client";
 import type { NewIllustrationRequest, NewTextRequest, StoredRequest } from "../../../../application/database/dao/comprehensionDao";
 import { toStoredRequest } from "./comprehensionMapping";
 
+type NewRequest = { experienceId: string; sourceType: string; sourceRef: string; kind: "text" | "illustration"; illustrationKey: string | null; hostId: string; requestedBy: string | null; knowledge?: StoredKnowledge | null };
+
 export async function enqueueText(database: Database, input: NewTextRequest): Promise<StoredRequest> {
   return database.transaction(async (tx) => {
-    const [experience] = await tx.insert(comprehensionExperiences).values({ projectId: input.projectId, profile: input.profile, sourceHash: input.sourceHash, contractVersion: input.contractVersion, sourceFiles: { files: input.files, unread: input.unread } }).onConflictDoUpdate({ target: [comprehensionExperiences.projectId, comprehensionExperiences.profile, comprehensionExperiences.sourceHash], set: { sourceFiles: { files: input.files, unread: input.unread } } }).returning();
-    if (!experience) throw new Error("Experience upsert did not return a row.");
-    const knowledge = await reusableKnowledge(tx, experience.id);
-    return enqueueRequest(tx, { experienceId: experience.id, sourceType: input.sourceType, sourceRef: input.sourceRef, kind: "text", illustrationKey: null, hostId: input.hostId, requestedBy: input.requestedBy, knowledge });
+    const experience = await upsertExperience(tx, input);
+    return enqueueTextRequest(tx, experience.id, input);
   });
 }
 
 export async function enqueueIllustration(database: Database, input: NewIllustrationRequest): Promise<StoredRequest> {
   return database.transaction((tx) => enqueueRequest(tx, { ...input, kind: "illustration", illustrationKey: input.illustrationKey }));
+}
+
+export async function upsertExperience(tx: Tx, input: NewTextRequest) {
+  const { projectId, profile, sourceHash, contractVersion } = input;
+  const sourceFiles = { files: input.files, unread: input.unread };
+  const key = [comprehensionExperiences.projectId, comprehensionExperiences.profile, comprehensionExperiences.sourceHash];
+  const [experience] = await tx.insert(comprehensionExperiences).values({ projectId, profile, sourceHash, contractVersion, sourceFiles }).onConflictDoUpdate({ target: key, set: { sourceFiles } }).returning();
+  if (!experience) throw new Error("Experience upsert did not return a row.");
+  return experience;
+}
+
+export async function enqueueTextRequest(tx: Tx, experienceId: string, input: NewTextRequest) {
+  const knowledge = await reusableKnowledge(tx, experienceId);
+  const { sourceType, sourceRef, hostId, requestedBy } = input;
+  return enqueueRequest(tx, { experienceId, sourceType, sourceRef, kind: "text", illustrationKey: null, hostId, requestedBy, knowledge });
 }
 
 async function reusableKnowledge(tx: Tx, experienceId: string) {
@@ -26,8 +41,6 @@ async function reusableKnowledge(tx: Tx, experienceId: string) {
   const knowledge = last?.state === "failed" ? last.knowledge as StoredKnowledge | null : null;
   return knowledge?.version === CONTRACT_VERSION ? knowledge : null;
 }
-
-type NewRequest = { experienceId: string; sourceType: string; sourceRef: string; kind: "text" | "illustration"; illustrationKey: string | null; hostId: string; requestedBy: string; knowledge?: StoredKnowledge | null };
 
 async function enqueueRequest(tx: Tx, input: NewRequest) {
   const [inserted] = await tx.insert(comprehensionRequests).values(input).onConflictDoNothing().returning();

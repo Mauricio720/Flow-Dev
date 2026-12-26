@@ -52,10 +52,10 @@ export class WorkSeed {
     return { taskId, issueNumber, imageId };
   }
 
-  async specArtifact(taskId: string, projectId: string, path: string) {
+  async specArtifact({ taskId, projectId }: { taskId: string; projectId: string }, { path, content }: SeededFile) {
     const sql = this.sql;
     const [artifact] = await sql`insert into task_artifacts (task_id, project_id, relative_path, latest_version) values (${taskId}, ${projectId}, ${path}, 1) returning id`;
-    await sql`insert into task_artifact_versions (artifact_id, version, skill, content, sha256, byte_size, trigger) values (${artifact!.id}, 1, 'spec-writer', '# Spec do login', ${"d".repeat(64)}, 15, 'stop')`;
+    await sql`insert into task_artifact_versions (artifact_id, version, skill, content, sha256, byte_size, trigger) values (${artifact!.id}, 1, 'spec-writer', ${content}, ${"d".repeat(64)}, ${Buffer.byteLength(content)}, 'stop')`;
   }
 
   taskSet(work: { taskId: string; projectId: string }, files: SeededFile[]) {
