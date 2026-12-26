@@ -24,6 +24,17 @@ describe("ComprehensionWorkerDao claim", () => {
     expect((await worker.claim({ hostId: "casa:ana", kind: "illustration" }))?.requestId).toBe(illustration.id);
   });
 
+  it("leaves the single tasks of a plan for last", async () => {
+    const setup = await comprehensionSetup();
+    close = setup.close;
+    const worker = new DrizzleComprehensionWorkerDao(setup.fixture.database);
+    const request = (sourceHash: string, sourceRef: string) => setup.dao.enqueueText({ ...setup.textRequest, sourceType: "work-document", sourceHash: sourceHash.repeat(64), sourceRef });
+    await request("e", "task:t1:a1");
+    const set = await request("f", "tasks:t1");
+    const claim = await worker.claim({ hostId: setup.textRequest.hostId, kind: "text" });
+    expect(claim?.requestId).toBe(set.id);
+  });
+
   it("requeues only the first retry and rejects a stale fence", async () => {
     const setup = await comprehensionSetup();
     close = setup.close;

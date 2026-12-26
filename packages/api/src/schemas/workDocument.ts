@@ -12,6 +12,8 @@ export function workDocumentRef(document: WorkDocumentRef) {
   return parts.join(SEPARATOR);
 }
 
+export const SINGLE_TASK_REF_PREFIX = `task${SEPARATOR}`;
+
 export function parseWorkDocumentRef(ref: string): WorkDocumentRef | null {
   const [kind, ...ids] = ref.split(SEPARATOR);
   const [taskId, id] = ids;

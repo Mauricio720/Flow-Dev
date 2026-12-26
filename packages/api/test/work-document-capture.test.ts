@@ -54,17 +54,17 @@ describe("automatic request after a capture", () => {
     expect((await textsOf(world)).map(({ state }) => state)).toEqual(["running", "queued"]);
   });
 
-  it("CA-05 asks one experience for the generated set and none for the plan run", async () => {
+  it("CA-05 asks one experience for the generated set, one for each task and none for the plan run", async () => {
     const world = await openedSession();
     await turn(world, { skill: "spec-to-tasks", files: taskFiles("# Tarefa\n\n- [ ] Passo\n") });
     const generated = await textsOf(world);
-    expect(generated.map(({ ref }) => ref)).toEqual([`tasks:${world.setup.taskId}`]);
+    expect(generated.map(({ ref }) => ref)).toEqual([`tasks:${world.setup.taskId}`, expect.stringMatching(new RegExp(`^task:${world.setup.taskId}:`))]);
     await world.setup.database.update(taskTerminalSessions).set({ activeSkill: null }).where(eq(taskTerminalSessions.id, world.sessionId));
     await turn(world, { skill: "direct-executor", files: { [`${FOLDER}/task_01.md`]: "# Tarefa\n\n- [x] Passo\n" } });
     expect((await versionsByPath(world))[`${FOLDER}/task_01.md`]).toHaveLength(2);
     expect(await textsOf(world)).toEqual(generated);
     await turn(world, { skill: "spec-to-tasks", files: taskFiles("# Tarefa refeita\n") });
-    expect((await textsOf(world)).map(({ state }) => state)).toEqual(["cancelled", "queued"]);
+    expect((await textsOf(world)).map(({ state }) => state)).toEqual(["cancelled", "cancelled", "queued", "queued"]);
   });
 
   it("CA-05 waits for a readable set", async () => {

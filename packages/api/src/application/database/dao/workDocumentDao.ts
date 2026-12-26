@@ -11,6 +11,7 @@ export interface WorkDocumentDao {
   spec(key: DocumentKey): Promise<DocumentText | null>;
   specIds(taskId: string, paths: string[]): Promise<string[]>;
   plannedTask(key: DocumentKey): Promise<DocumentText | null>;
+  plannedTaskIds(taskId: string, paths: string[]): Promise<string[]>;
   plannedFolder(taskId: string, folder: string): Promise<PlannedFile[]>;
   report(key: DocumentKey): Promise<ReportText | null>;
 }

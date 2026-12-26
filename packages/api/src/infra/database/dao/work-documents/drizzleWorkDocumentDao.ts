@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import type { DocumentKey, DocumentWork, ReportKind, WorkDocumentDao } from "../../../../application/database/dao/workDocumentDao";
 import { isPlanFile, MANIFEST_NAME, PLANNING_SKILL } from "../../../../application/services/work-documents/plannedVersion";
 import type { Database } from "../../client";
@@ -40,6 +40,12 @@ export class DrizzleWorkDocumentDao implements WorkDocumentDao {
     const [row] = await this.versions(and(eq(taskArtifacts.id, id), eq(taskArtifacts.taskId, taskId))!, planningFirst);
     const name = row?.path.split("/").at(-1) ?? "";
     return row && isPlanFile(name) && name !== MANIFEST_NAME ? { path: row.path, content: row.content } : null;
+  }
+
+  async plannedTaskIds(taskId: string, paths: string[]) {
+    if (!paths.length) return [];
+    const rows = await this.database.select({ id: taskArtifacts.id }).from(taskArtifacts).where(and(eq(taskArtifacts.taskId, taskId), inArray(taskArtifacts.relativePath, paths))).orderBy(asc(taskArtifacts.relativePath));
+    return rows.map(({ id }) => id);
   }
 
   async plannedFolder(taskId: string, folder: string) {

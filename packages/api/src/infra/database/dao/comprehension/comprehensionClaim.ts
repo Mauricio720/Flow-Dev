@@ -2,10 +2,13 @@ import { and, asc, eq, gt, gte, lt, lte, or, sql } from "drizzle-orm";
 import type { ComprehensionClaim } from "../../../../application/database/dao/comprehensionWorkerDao";
 import { COMPREHENSION_ABANDONED_MS, COMPREHENSION_LEASE_MS, COMPREHENSION_MAX_ATTEMPTS } from "../../../../application/comprehension/comprehensionWorkerRules";
 import { comprehensionExperiences, comprehensionRequests } from "../../schema/comprehension";
+import { SINGLE_TASK_REF_PREFIX, WORK_DOCUMENT_SOURCE } from "../../../../schemas/workDocument";
 import type { Database } from "../../client";
 import type { Tx } from "./comprehensionClaimGuard";
 import { saveAbandonedReading } from "./comprehensionStageSettlement";
 import type { RequestStage } from "../../../../application/comprehension/comprehensionViews";
+
+const singleTasksLast = sql`(${comprehensionRequests.sourceType} = ${WORK_DOCUMENT_SOURCE} and starts_with(${comprehensionRequests.sourceRef}, ${SINGLE_TASK_REF_PREFIX}::text))`;
 
 export async function claimComprehension(database: Database, input: { hostId: string; kind: ComprehensionClaim["kind"] }, now = new Date()): Promise<ComprehensionClaim | null> {
   return database.transaction(async (tx) => {
@@ -14,7 +17,7 @@ export async function claimComprehension(database: Database, input: { hostId: st
     const busy = await tx.select({ id: comprehensionRequests.id }).from(comprehensionRequests).where(and(eq(comprehensionRequests.hostId, input.hostId), eq(comprehensionRequests.kind, input.kind), eq(comprehensionRequests.state, "running"), gt(comprehensionRequests.leaseUntil, now))).limit(1);
     if (busy.length) return null;
     const resumable = or(eq(comprehensionRequests.state, "queued"), and(eq(comprehensionRequests.state, "running"), lte(comprehensionRequests.leaseUntil, now)));
-    const [row] = await tx.select({ request: comprehensionRequests, experience: comprehensionExperiences }).from(comprehensionRequests).innerJoin(comprehensionExperiences, eq(comprehensionExperiences.id, comprehensionRequests.experienceId)).where(and(eq(comprehensionRequests.hostId, input.hostId), eq(comprehensionRequests.kind, input.kind), resumable, lt(comprehensionRequests.attempts, COMPREHENSION_MAX_ATTEMPTS))).orderBy(asc(comprehensionRequests.createdAt)).limit(1).for("update", { of: [comprehensionRequests], skipLocked: true });
+    const [row] = await tx.select({ request: comprehensionRequests, experience: comprehensionExperiences }).from(comprehensionRequests).innerJoin(comprehensionExperiences, eq(comprehensionExperiences.id, comprehensionRequests.experienceId)).where(and(eq(comprehensionRequests.hostId, input.hostId), eq(comprehensionRequests.kind, input.kind), resumable, lt(comprehensionRequests.attempts, COMPREHENSION_MAX_ATTEMPTS))).orderBy(singleTasksLast, asc(comprehensionRequests.createdAt)).limit(1).for("update", { of: [comprehensionRequests], skipLocked: true });
     if (!row) return null;
     return setClaim(tx, row, now);
   });
