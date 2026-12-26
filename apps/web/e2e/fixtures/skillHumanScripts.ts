@@ -17,8 +17,11 @@ function unit(id: string, statement: string) {
 
 const stage = (value: unknown) => ({ mode: "answer", value, delayMs: STAGE_DELAY_MS });
 
-export function skillHumanScenario() {
+export function skillHumanAnswers() {
+  return { match: TEST_RULE, reading: stage({ units: [unit("u1", TEST_RULE), unit("u2", PENDING_RULE)] }), composing: stage(skillHumanComposition()) };
+}
+
+export function illustrationAnswer() {
   const png = solidPng(IMAGE_SIDE, IMAGE_SIDE).toString("base64");
-  const claude = { reading: stage({ units: [unit("u1", TEST_RULE), unit("u2", PENDING_RULE)] }), composing: stage(skillHumanComposition()) };
-  return { claude, codex: { mode: "image", value: { altText: ILLUSTRATION_ALT, png } } };
+  return { mode: "image", value: { altText: ILLUSTRATION_ALT, png } };
 }

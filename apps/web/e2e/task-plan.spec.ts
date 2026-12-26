@@ -44,7 +44,7 @@ test.fixme("V-41 the operator generates the tasks, plans one session per task, r
   const project = await seed.project({ label: "Plano", assignedTo: [operator] });
   const clone = await createGitRepository(project.repository);
   const work = await workSeed.approvedWork(project, operator);
-  await workSeed.specArtifact(work.taskId, project.id, SPEC_PATH);
+  await workSeed.specArtifact({ taskId: work.taskId, projectId: project.id }, { path: SPEC_PATH, content: "# Spec do login" });
   await signInAs(page, operator);
   await linkClone(page, project.id, clone.path);
   await writeSessionScript(clone.path, GENERATION_SCRIPT);
