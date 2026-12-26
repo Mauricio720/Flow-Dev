@@ -1,0 +1,10 @@
+export const DOCUMENT_MODES_LABEL = "Forma de leitura";
+export const DOCUMENT_MODE_LABEL = { experience: "Experiência", text: "Texto" } as const;
+export const DOCUMENT_STATE_LABEL = "Estado da experiência";
+export const DOCUMENT_LOADING = "Abrindo o documento…";
+export const DOCUMENT_PREPARING = "Preparando a experiência…";
+export const DOCUMENT_NOT_READY = "A experiência ainda não está pronta. Enquanto isso, leia o documento em Texto.";
+export const DOCUMENT_ARRIVED = "A experiência ficou pronta.";
+export const DOCUMENT_TEXT_ONLY = "A experiência não é gerada; leia o documento em Texto.";
+export const PLAN_NOTICE = "Esta experiência explica o plano. A situação atual está na lista de tarefas.";
+export const UNREADABLE_PLAN_NOTICE = "Esta experiência explica o plano. A situação atual está em Texto.";

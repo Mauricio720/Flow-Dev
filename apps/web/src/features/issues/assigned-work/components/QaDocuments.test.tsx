@@ -1,8 +1,10 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { QA_IMAGE_ID, qaContentOf, qaCycleOf, qaPlanOf, qaRoundOf } from "@/test/qa";
+import { EXPERIENCE_TEXT, openedRefs, readyView, serveDocument } from "@/test/documentReading";
+import { QA_IMAGE_ID, qaBugOf, qaContentOf, qaCycleOf, qaPlanOf, qaRoundOf } from "@/test/qa";
 import { mountQa, serveQa } from "@/test/qaStage";
+import { T } from "@/test/tasks";
 import { taskApi } from "@/test/taskApi";
 
 vi.mock("mermaid", () => ({ default: { initialize: vi.fn(), render: vi.fn().mockResolvedValue({ svg: "<svg xmlns='http://www.w3.org/2000/svg'><text>ok</text></svg>" }) } }));
@@ -117,5 +119,25 @@ describe("QA report", () => {
     mountQa();
     expect(await screen.findByText("O relatório não está disponível. Ele deveria estar em docs/qa/reports/sumiu.md.")).toBeTruthy();
     expect(screen.getByRole("region", { name: "QA da feature" })).toBeTruthy();
+  });
+
+  it("CA-14 opens the experience of the chosen round and keeps the verdict and the bugs in both modes", async () => {
+    serveDocument(readyView());
+    serveQa(qaCycleOf({ ...planning, round: 2, rounds: [qaRoundOf(1), qaRoundOf(2)] }));
+    qaApi.content.query.mockResolvedValue({ ...qaContentOf("Texto do relatório"), bugs: [qaBugOf()] });
+    mountQa();
+    const article = await screen.findByRole("article", { name: "Relatório" });
+    const expectDecisions = () => {
+      expect(within(article).getByRole("heading", { name: "Reprovada" })).toBeTruthy();
+      expect(within(article).getByText("1 bug nesta rodada · 1 aberto")).toBeTruthy();
+    };
+    expect(await within(article).findByText(EXPERIENCE_TEXT)).toBeTruthy();
+    expectDecisions();
+    await userEvent.click(within(article).getByRole("tab", { name: "Texto" }));
+    expect(within(article).getByText("Texto do relatório")).toBeTruthy();
+    expectDecisions();
+    await userEvent.click(screen.getByRole("button", { name: /Rodada 1/ }));
+    expect(await screen.findByText(EXPERIENCE_TEXT)).toBeTruthy();
+    expect(openedRefs()).toEqual([qaRoundOf(2), qaRoundOf(1)].map((round) => `work-document report:${T}:${round.reportVersionId}`));
   });
 });

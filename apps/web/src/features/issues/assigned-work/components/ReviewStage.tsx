@@ -15,7 +15,7 @@ export function reviewSubTabs({ detail, view, rounds }: Input): StageSubTabsConf
     flowId: reviewSubTab(view.cycle),
     items: [
       { id: PROGRESS_SUB_TAB_ID, label: SUB_TAB_LABELS.progress, panel: <ReviewProgress detail={detail} view={view} /> },
-      { id: ROUNDS_SUB_TAB_ID, label: SUB_TAB_LABELS.rounds, panel: <ReviewRounds cycle={view.cycle} rounds={rounds} /> },
+      { id: ROUNDS_SUB_TAB_ID, label: SUB_TAB_LABELS.rounds, panel: <ReviewRounds scope={{ projectId: detail.task.projectId, taskId: detail.task.id }} cycle={view.cycle} rounds={rounds} /> },
     ],
   };
 }

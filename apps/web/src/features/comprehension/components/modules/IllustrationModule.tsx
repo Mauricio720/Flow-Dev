@@ -32,7 +32,7 @@ function Status({ slot, onRedo }: { slot: IllustrationSlot; onRedo: (() => void)
 
 export function IllustrationModule({ module, access }: Props) {
   const slot = access.illustrations.find((item) => item.key === module.key);
-  const redo = access.onRedoIllustration;
+  const redo = access.redoOnlyFailed && slot?.status !== "failed" ? undefined : access.onRedoIllustration;
   return (
     <div className="max-w-2xl space-y-3">
       {slot?.imageUrl ? <Picture url={slot.imageUrl} altText={slot.altText ?? module.purpose} /> : (

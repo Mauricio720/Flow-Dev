@@ -11,6 +11,7 @@ export type ExperienceSectionsProps = {
   literalPanes: string[];
   illustrations: IllustrationSlot[];
   onRedoIllustration?: (key: string) => void;
+  redoOnlyFailed?: boolean;
 };
 
 export type ModuleAccess = {
@@ -21,4 +22,5 @@ export type ModuleAccess = {
   questionsById: Map<string, Question>;
   illustrations: IllustrationSlot[];
   onRedoIllustration?: (key: string) => void;
+  redoOnlyFailed?: boolean;
 };

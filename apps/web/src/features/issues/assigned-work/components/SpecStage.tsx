@@ -6,6 +6,7 @@ import type { SpecItem } from "../taskSetContract";
 import { SPECS_LIST_LABEL, SPEC_STAGE_LABEL } from "../taskSetCopy";
 import type { TerminalScope } from "../terminalContract";
 import { ArtifactViewer } from "./ArtifactViewer";
+import { DocumentReading } from "./DocumentReading";
 
 type Props = { scope: TerminalScope; specs: SpecItem[] };
 
@@ -22,13 +23,18 @@ export function SpecStage({ scope, specs }: Props) {
   const viewer = useArtifactViewer(scope);
   const { open, artifactId } = viewer;
   const latest = specs[0] ?? null;
+  const opened = specs.find((spec) => spec.artifactId === artifactId);
   useEffect(() => {
     if (latest && artifactId === null) void open(latest.artifactId);
   }, [latest, artifactId, open]);
   return (
     <section aria-label={SPEC_STAGE_LABEL} className="space-y-4">
       <SpecPicker specs={specs} openId={artifactId} onOpen={(id) => void open(id)} />
-      <ArtifactViewer viewer={viewer} closable={false} />
+      {opened ? (
+        <DocumentReading projectId={scope.projectId} document={{ kind: "spec", taskId: scope.taskId, id: opened.artifactId }} version={opened.updatedAt}>
+          <ArtifactViewer viewer={viewer} closable={false} />
+        </DocumentReading>
+      ) : null}
     </section>
   );
 }

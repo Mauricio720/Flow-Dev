@@ -2,6 +2,8 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
+import { comprehensionView, requestView } from "@/test/comprehensionView";
+import { openedMode, serveDocument } from "@/test/documentReading";
 import { eventOf, sessionOf } from "@/test/execution";
 import { planItemOf, planOf } from "@/test/plan";
 import { setOf, taskOf, viewOf } from "@/test/taskSet";
@@ -87,5 +89,19 @@ describe("OperatorStages tabs with tasks", () => {
     await userEvent.click(within(terminalDialog()).getByRole("button", { name: "Fechar" }));
     expect(screen.queryByRole("dialog", { name: "Terminal" })).toBeNull();
     expect(selectedTab()).toBe("TarefasEm andamento");
+  });
+
+  it.each([
+    ["queued", requestView()],
+    ["failed", requestView({ state: "failed", reason: "timeout" })],
+  ])("CA-16 keeps the stage actions available with a %s experience", async (_state, request) => {
+    get.mockResolvedValue(viewOf(null));
+    serveDocument(comprehensionView({ request }));
+    await mount(withSessions([]));
+    expect(selectedTab()).toBe("SpecConcluída");
+    await openedMode();
+    const bar = screen.getByRole("region", { name: "Estado e ações da etapa" });
+    expect((within(bar).getByRole("button", { name: "Gerar tarefas" }) as HTMLButtonElement).disabled).toBe(false);
+    expect(within(bar).queryByText(/experiência/i)).toBeNull();
   });
 });

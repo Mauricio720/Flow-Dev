@@ -1,0 +1,51 @@
+"use client";
+
+import { useId, type ReactNode } from "react";
+import { WORK_DOCUMENT_SOURCE, workDocumentRef, type WorkDocumentRef } from "@flow-dev/api/schemas/workDocument";
+import { XIcon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { ExperiencePanel, useAutomaticComprehension, type AutomaticComprehension } from "@/features/comprehension";
+import { ARTIFACT_CLOSE_LABEL } from "../artifactCopy";
+import { DOCUMENT_LOADING, DOCUMENT_NOT_READY } from "../documentReadingCopy";
+import { hasReadableExperience } from "../documentReadingModel";
+import { useDocumentMode } from "../hooks/useDocumentMode";
+import { DocumentModeTabs, documentPanelId, documentTabId } from "./DocumentModeTabs";
+import { DocumentState } from "./DocumentState";
+
+type Props = { projectId: string; document: WorkDocumentRef; version: string; notice?: string; onClose?: () => void; children: ReactNode };
+
+function Experience({ reading, notice }: { reading: AutomaticComprehension; notice?: string }) {
+  const { view, redoIllustration } = reading;
+  const experience = view?.experience;
+  if (!view || !experience || !hasReadableExperience(view)) return <p className="text-sm text-ink-2">{DOCUMENT_NOT_READY}</p>;
+  return (
+    <div data-document-mode="experience" className="space-y-4">
+      {notice ? <p role="note" className="text-sm text-ink-2">{notice}</p> : null}
+      <ExperiencePanel experience={experience} source={view.source} onRedoIllustration={(key) => void redoIllustration(experience.id, key)} redoOnlyFailed />
+    </div>
+  );
+}
+
+function OpenDocument({ projectId, document, version, notice, onClose, children }: Props) {
+  const scopeId = useId();
+  const reading = useAutomaticComprehension({ projectId, sourceType: WORK_DOCUMENT_SOURCE, ref: workDocumentRef(document) }, version);
+  const { mode, pick, arrived } = useDocumentMode(reading);
+  return (
+    <div className="min-w-0 space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <DocumentModeTabs scopeId={scopeId} mode={mode} onPick={pick} />
+        <DocumentState reading={reading} arrived={arrived} />
+        {onClose ? <Button type="button" size="icon-sm" variant="ghost" aria-label={ARTIFACT_CLOSE_LABEL} onClick={onClose}><XIcon /></Button> : null}
+      </div>
+      <div id={documentPanelId(scopeId)} role="tabpanel" {...(mode ? { "aria-labelledby": documentTabId(scopeId, mode) } : { "aria-label": DOCUMENT_LOADING })}>
+        {mode === null ? <p role="status" className="text-sm text-ink-2">{DOCUMENT_LOADING}</p> : null}
+        {mode === "experience" ? <Experience reading={reading} notice={notice} /> : null}
+        {mode === "text" ? children : null}
+      </div>
+    </div>
+  );
+}
+
+export function DocumentReading(props: Props) {
+  return <OpenDocument key={workDocumentRef(props.document)} {...props} />;
+}

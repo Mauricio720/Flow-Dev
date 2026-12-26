@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
+import { EXPERIENCE_TEXT, documentApi, openedMode, openedRefs, readyView, serveDocument } from "@/test/documentReading";
 import { P, T } from "@/test/tasks";
 import { FOLDER, specOf } from "@/test/taskSet";
 import { SpecStage } from "./SpecStage";
@@ -37,5 +38,27 @@ describe("SpecStage", () => {
     await screen.findByRole("article");
     await userEvent.click(within(screen.getByRole("list", { name: "Specs capturadas" })).getByRole("button", { name: OLDER.path }));
     expect(await screen.findByRole("heading", { level: 2, name: OLDER.path })).toBeTruthy();
+  });
+
+  it("CA-12 opens the experience of the spec on show and goes back to its text", async () => {
+    serveDocument(readyView());
+    mount({ specs: [LATEST, OLDER] });
+    expect((await openedMode()).textContent).toBe("Experiência");
+    expect(screen.getByText(EXPERIENCE_TEXT)).toBeTruthy();
+    expect(openedRefs()).toEqual([`work-document spec:${T}:${LATEST.artifactId}`]);
+    await userEvent.click(screen.getByRole("tab", { name: "Texto" }));
+    expect(within(await screen.findByRole("article")).getByRole("heading", { level: 2, name: LATEST.path })).toBeTruthy();
+    await userEvent.click(within(screen.getByRole("list", { name: "Specs capturadas" })).getByRole("button", { name: OLDER.path }));
+    await openedMode();
+    expect(openedRefs()).toContain(`work-document spec:${T}:${OLDER.artifactId}`);
+  });
+
+  it("CA-04 reads the experience again when a new version of the spec is captured", async () => {
+    serveDocument(readyView());
+    const { rerender } = mount();
+    await openedMode();
+    rerender(<SpecStage scope={SCOPE} specs={[{ ...LATEST, updatedAt: "2026-11-24T10:00:00.000Z" }]} />);
+    await screen.findByText(EXPERIENCE_TEXT);
+    expect(documentApi.view.query).toHaveBeenCalledTimes(2);
   });
 });

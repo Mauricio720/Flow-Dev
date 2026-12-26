@@ -17,6 +17,7 @@ function moduleAccess(props: ExperienceSectionsProps, openEvidence: ModuleAccess
     questionsById: new Map((props.content.plan?.questions ?? []).map((question) => [question.id, question])),
     illustrations: props.illustrations,
     onRedoIllustration: props.onRedoIllustration,
+    redoOnlyFailed: props.redoOnlyFailed,
   };
 }
 
