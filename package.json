@@ -6,6 +6,8 @@
     "dev": "pnpm --parallel --filter web --filter @flow-dev/api dev",
     "build": "pnpm --filter web build",
     "start": "pnpm --filter web start",
+    "db:migrate-main": "scripts/migrate-main.sh",
+    "hooks:install": "git config core.hooksPath .githooks",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm --dir packages/api run typecheck && pnpm --dir apps/web run typecheck"
   }

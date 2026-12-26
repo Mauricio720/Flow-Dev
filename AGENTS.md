@@ -58,6 +58,13 @@ Em qualquer momento:
 - Não aumente `testTimeout` nem reduza workers para contornar lentidão; investigue a causa.
 - `pnpm --dir packages/api test:integration` sobe sozinho um PostgreSQL descartável em memória (precisa de `pg_config`, `initdb` e `pg_ctl` instalados) e leva cerca de um minuto. Não defina `TEST_DATABASE_URL` localmente: com ela a suíte usa o servidor indicado e fica várias vezes mais lenta.
 
+## Migrations na main
+
+O hook `.githooks/post-merge` roda em todo `git pull` ou merge que atualiza a `main` e chama `scripts/migrate-main.sh`: ele compara o journal com o banco do `apps/web/.env.local` (a VPS), faz o backup e só então aplica as pendentes. Sem pendências, nada é executado; em outras branches o hook não age.
+
+- Ative uma vez por máquina com `pnpm hooks:install`. O backup depende do serviço de usuário `flow-dev-db-backup`; sem ele nada é aplicado.
+- Se falhar, ou se a migration entrou por commit direto na `main`, rode `pnpm db:migrate-main`.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know
