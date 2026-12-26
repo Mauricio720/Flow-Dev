@@ -10,11 +10,12 @@ import type { ReviewContentInput } from "../application/database/dao/reviewConte
 import type { ReviewAction } from "../application/services/review/reviewCycleTypes";
 import type { SessionPrincipal } from "../context";
 import type { AgentChoice } from "../application/terminal/sessionAgentCatalog";
+import type { ManualStartGuard } from "../application/services/automation/manualStartGuard";
 
 export type ReviewScope = { projectId: string; taskId: string };
 export type ReviewStartRequest = Omit<import("../application/services/review/reviewCycleService").ReviewStartInput, "actorId">;
 export type ReviewRequest = ReviewScope & { cycleId: string; revision: number; action: ReviewAction; choice?: AgentChoice };
-export type ReviewCycleControllerDeps = { service: Pick<ReviewCycleService, "get" | "start" | "request">; content: Pick<ReviewContentService, "content">; repositories: Pick<RepositoryAccessService, "requireRead">; tasks: Pick<TaskSetReadDao, "taskInProject">; authorization: Pick<WorkAuthorization, "requireOperate">; now?: () => Date };
+export type ReviewCycleControllerDeps = { service: Pick<ReviewCycleService, "get" | "start" | "request">; content: Pick<ReviewContentService, "content">; repositories: Pick<RepositoryAccessService, "requireRead">; tasks: Pick<TaskSetReadDao, "taskInProject">; authorization: Pick<WorkAuthorization, "requireOperate">; manualStart?: Pick<ManualStartGuard, "requireManual">; now?: () => Date };
 
 export class ReviewCycleController {
   private readonly gate: ReadAccessGate;
@@ -31,11 +32,13 @@ export class ReviewCycleController {
 
   async start(actor: SessionPrincipal, input: ReviewStartRequest) {
     await this.deps.authorization.requireOperate({ projectId: input.projectId, taskId: input.taskId, actorId: actor.userId }, { action: "review.start" });
+    await this.deps.manualStart?.requireManual(input.taskId);
     return this.deps.service.start({ ...input, actorId: actor.userId });
   }
 
   async request(actor: SessionPrincipal, input: ReviewRequest) {
     await this.deps.authorization.requireOperate({ projectId: input.projectId, taskId: input.taskId, actorId: actor.userId }, { action: `review.${input.action}` });
+    if (input.action !== "stop") await this.deps.manualStart?.requireManual(input.taskId);
     return this.deps.service.request({ taskId: input.taskId, cycleId: input.cycleId, revision: input.revision, action: input.action, choice: input.choice, by: actor.userId, at: this.now() });
   }
 

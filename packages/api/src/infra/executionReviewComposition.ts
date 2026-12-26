@@ -9,6 +9,7 @@ import { createWorkAuthorization } from "./assignedIssuesComposition";
 import { requireDatabase } from "./database/client";
 import { DrizzleExecutionReviewDao } from "./database/dao/execution-review/drizzleExecutionReviewDao";
 import { DrizzleCriteriaDao } from "./database/dao/terminal/drizzleCriteriaDao";
+import { DrizzleAutomationDao } from "./database/dao/automation/drizzleAutomationDao";
 import { DrizzleTerminalSessionDao } from "./database/dao/terminal/drizzleTerminalSessionDao";
 import { createRepositoryAccessService } from "./repositoryAccessFactory";
 import { createMachineBoundAuthorization } from "./machineComposition";
@@ -24,7 +25,7 @@ export function createExecutionReviewController(database: Database, overrides: E
   const reviews = new DrizzleExecutionReviewDao(database);
   const service = new ExecutionReviewService({ reviews, control, criteria: new DrizzleCriteriaDao(database), log: overrides.log ?? new ConsoleSessionLog(), now: overrides.now ?? (() => new Date()) });
   const readerControl = new SessionControlAuthorization({ sessions, authorization: createExecutionReviewReadAuthorization(database, overrides.workAuthorization ?? createWorkAuthorization(database), overrides.hostId) });
-  const reader = new ExecutionReviewReader({ reviews, sessions, control: readerControl });
+  const reader = new ExecutionReviewReader({ reviews, sessions, control: readerControl, roundLimit: new DrizzleAutomationDao(database) });
   return new ExecutionReviewController({ repositories: overrides.repositories ?? createRepositoryAccessService(database), reader, service });
 }
 

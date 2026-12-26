@@ -37,6 +37,19 @@ describe("WorkNotificationRecorder", () => {
     expect(insertIgnoringDuplicate).toHaveBeenCalledTimes(2);
     expect(log).toHaveBeenLastCalledWith({ event: "notification_record_failed", kind: "EV-02", taskId: "t" });
   });
+  it("retains intermediate notices only while automation is running", async () => {
+    const insertIgnoringDuplicate = vi.fn(async () => {});
+    const insertIfAbsent = vi.fn(async () => {});
+    const recorder = createWorkNotificationRecorder({ deliveries: { insertIgnoringDuplicate } as never, inbox: { insertIfAbsent } as never, channels: { readChannels: async () => CHANNEL_PREFERENCES }, claims: { claimByTask: async () => ({ operatorUserId: "user-1" }) } as never, automations: { findActive: async () => ({ state: "running" }) } as never, clock: () => new Date(), log: vi.fn() });
+    await recorder.record({ code: "EV-10", projectId: "p", taskId: "t", occurrence: "review", refs: {} });
+    expect(insertIfAbsent).not.toHaveBeenCalled();
+    await recorder.record({ code: "EV-02", projectId: "p", taskId: "t", occurrence: "question", refs: {} });
+    expect(insertIfAbsent).toHaveBeenCalledTimes(1);
+    await recorder.record({ code: "EV-29", projectId: "p", taskId: "t", occurrence: "automation:2", refs: { automationId: "automation" }, detail: { kind: "text", text: "A revisão terminou com ressalvas" } });
+    expect(insertIfAbsent).toHaveBeenCalledTimes(2);
+    expect(insertIfAbsent).toHaveBeenLastCalledWith(expect.objectContaining({ occurrenceKey: "EV-29:t:automation:2", content: { detail: "A revisão terminou com ressalvas" } }));
+    expect(insertIgnoringDuplicate).toHaveBeenCalledTimes(4);
+  });
 });
 
 const CHANNEL_PREFERENCES = { email: { enabled: true, groups: { waiting: true, completed: true, failures: true }, lastFailureAt: null }, app: { enabled: true, groups: { waiting: true, completed: true, failures: true }, lastFailureAt: null }, telegram: { enabled: false, groups: { waiting: true, completed: true, failures: true }, lastFailureAt: null } };

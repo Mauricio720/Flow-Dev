@@ -54,4 +54,11 @@ describe("CaveatsAutoFix", () => {
     await expect(autoFix.request({ cycle: cycle({ state: "approved" }), report: REPORT_WITH_BATCHES, at: AT })).resolves.toBe(false);
     expect(dao.caveatRounds).not.toHaveBeenCalled();
   });
+
+  it("does not automatically fix caveats when the active round reached its limit", async () => {
+    const { dao } = setup(1);
+    const autoFix = new CaveatsAutoFix(dao, { roundLimitFor: async () => 1 });
+    await expect(autoFix.request({ cycle: cycle({ taskId: "task-1", round: 1 }), report: REPORT_WITH_BATCHES, at: AT })).resolves.toBe(false);
+    expect(dao.requestFix).not.toHaveBeenCalled();
+  });
 });

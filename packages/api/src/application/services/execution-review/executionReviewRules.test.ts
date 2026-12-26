@@ -30,4 +30,9 @@ describe("execution review verdict", () => {
     const round50 = verdictFromCounts({ fulfilled: 3, pending: 1, blocked: 0 });
     expect(nextStepForVerdict(round50).action).toBe("fix");
   });
+
+  it("blocks pending corrections only when the current round reaches the configured limit", () => {
+    expect(nextStepForVerdict("pending", true)).toEqual({ state: "blocked", action: "block" });
+    expect(nextStepForVerdict("pending", false)).toEqual({ state: "fixing", action: "fix" });
+  });
 });

@@ -14,7 +14,7 @@ import { ConsoleWorkMachineLog } from "../../../../application/services/machines
 const OPEN_STATES = ["reviewing", "executing", "caveats", "failed"];
 
 function record(row: typeof taskReviewCycles.$inferSelect): ReviewCycleRecord {
-  return { ...row, kind: row.kind as ReviewCycleRecord["kind"], reviewer: { agent: row.reviewerAgent as "claude" | "codex", model: row.reviewerModel, effort: row.reviewerEffort }, executor: { agent: row.executorAgent as "claude" | "codex", model: row.executorModel, effort: row.executorEffort }, state: row.state as ReviewCycleRecord["state"], stepRole: row.stepRole as ReviewCycleRecord["stepRole"], pendingAction: row.pendingAction as ReviewAction | null, basis: row.basis as ReviewBasis };
+  return { ...row, failureCode: row.failureCode as "round_limit" | null, kind: row.kind as ReviewCycleRecord["kind"], reviewer: { agent: row.reviewerAgent as "claude" | "codex", model: row.reviewerModel, effort: row.reviewerEffort }, executor: { agent: row.executorAgent as "claude" | "codex", model: row.executorModel, effort: row.executorEffort }, state: row.state as ReviewCycleRecord["state"], stepRole: row.stepRole as ReviewCycleRecord["stepRole"], pendingAction: row.pendingAction as ReviewAction | null, basis: row.basis as ReviewBasis };
 }
 
 export class DrizzleReviewCycleDao implements ReviewCycleDao {

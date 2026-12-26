@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { TransferBlockersReader } from "../src/infra/database/dao/machines/transferBlockersReader";
+import { seedAutomation } from "./automation-support";
 import { closeTaskFixture } from "./task-api-support";
 import { cleanupTerminalFolders } from "./terminal-support";
 import { transferWorld, type TransferWorld } from "./work-transfer-support";
@@ -45,5 +46,10 @@ describe("what counts as in progress for a transfer", () => {
     const world = await transferWorld();
     await seed(world);
     expect(await blockersOf(world)).toEqual([]);
+  });
+  it("blocks a running automation with the operator-facing label", async () => {
+    const world = await transferWorld();
+    await seedAutomation(world.setup, { state: "running" });
+    expect(await blockersOf(world)).toEqual([{ kind: "automation", label: "Automação em andamento" }]);
   });
 });

@@ -4,9 +4,10 @@ import type { SessionControlAuthorization } from "../terminal/sessionControlAuth
 import { TaskError } from "../tasks/taskErrors";
 import { readExecutionReviewReport, type BlockedReason } from "./executionReviewReport";
 import { toExecutionReviewView, type ExecutionReviewView } from "./executionReviewView";
+import type { RoundLimitReader } from "../automation/roundLimit";
 
 export type ReaderScope = { projectId: string; taskId: string; actorId: string };
-export type ExecutionReviewReaderDeps = { reviews: ExecutionReviewDao; sessions: { findById(sessionId: string): Promise<TerminalSessionRecord | null> }; control: Pick<SessionControlAuthorization, "requireOwn"> };
+export type ExecutionReviewReaderDeps = { reviews: ExecutionReviewDao; sessions: { findById(sessionId: string): Promise<TerminalSessionRecord | null> }; control: Pick<SessionControlAuthorization, "requireOwn">; roundLimit?: RoundLimitReader };
 
 export class ExecutionReviewReader {
   constructor(private readonly deps: ExecutionReviewReaderDeps) {}
@@ -21,8 +22,8 @@ export class ExecutionReviewReader {
 
   async view(review: ExecutionReviewRecord, scope: ReaderScope) {
     const rounds = await this.deps.reviews.listRounds(review.id);
-    const [reasons, canDecide] = await Promise.all([this.blockedReasons(rounds), this.canDecide(review, scope)]);
-    return toExecutionReviewView({ review, rounds, reasons, canDecide });
+    const [reasons, canDecide, roundLimit] = await Promise.all([this.blockedReasons(rounds), this.canDecide(review, scope), this.deps.roundLimit?.roundLimitFor(review.taskId) ?? null]);
+    return toExecutionReviewView({ review, rounds, reasons, canDecide, roundLimit });
   }
 
   private async blockedReasons(rounds: ExecutionReviewRoundRecord[]) {

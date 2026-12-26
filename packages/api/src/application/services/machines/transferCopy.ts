@@ -11,6 +11,7 @@ export const CYCLE_BLOCKER_LABEL: Record<string, string> = { review: "Revisão e
 export const GUIDE_BLOCKER_LABEL: Record<string, string> = { queued: "Guia de teste manual na fila", generating: "Guia de teste manual sendo gerado" };
 export const PLAN_BLOCKER_LABEL = "Plano em execução";
 export const PUBLICATION_BLOCKER_LABEL = "Publicação em andamento";
+export const AUTOMATION_BLOCKER_LABEL = "Automação em andamento";
 
 export function transferReason(name: string) {
   return `O trabalho foi trazido para ${name}.`;

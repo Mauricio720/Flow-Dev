@@ -2,6 +2,7 @@ import { SWITCH_OLD_NOTE } from "../agent-accounts/accountSwitchCopy";
 import { isUsageLimitNote } from "./usageLimitNote";
 
 export const INTERRUPTED_BY_PERSON_NOTE = "Interrompido por você";
+export const ENDED_BY_PERSON_NOTE = "Você encerrou a sessão.";
 export const RESUME_FAILED_NOTE = "Não foi possível retomar a conversa. Abra uma nova sessão.";
 export const RESUME_FAILED_REASON = "resume_failed";
 const INTERRUPTED_AT_PREFIX = "Sessão interrompida às";

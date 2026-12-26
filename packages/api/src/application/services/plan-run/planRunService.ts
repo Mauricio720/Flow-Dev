@@ -38,7 +38,7 @@ export class PlanRunService {
     if (run?.state === "paused") return planRunView(run)!;
     const current = requireRevision(run, input.revision);
     if (current.state !== "running") throw new TaskError("plan_run_state");
-    const paused = await this.deps.runs.transition({ runId: current.id, revision: current.revision, next: { state: "paused", pausedBy: input.actorId, pauseReason: null } });
+    const paused = await this.deps.runs.transition({ runId: current.id, revision: current.revision, next: { state: "paused", pausedBy: input.actorId, pauseReason: null, pauseCode: null } });
     this.deps.log.runPaused({ taskId: input.taskId, runId: current.id, reason: "operator", item: current.currentItemId });
     return this.changed(paused);
   }
@@ -48,7 +48,7 @@ export class PlanRunService {
     if (run?.state === "running") return planRunView(run)!;
     const current = requireRevision(run, input.revision);
     if (current.state !== "paused") throw new TaskError("plan_run_state");
-    const next = { state: "running" as const, startedBy: input.actorId, pausedBy: null, pauseReason: null, currentItemId: null, currentSessionId: null, resumeCount: current.resumeCount + 1 };
+    const next = { state: "running" as const, startedBy: input.actorId, pausedBy: null, pauseReason: null, pauseCode: null, currentItemId: null, currentSessionId: null, resumeCount: current.resumeCount + 1 };
     const resumed = await this.deps.runs.transition({ runId: current.id, revision: current.revision, next });
     this.deps.log.runResumed({ taskId: input.taskId, runId: current.id, resumeCount: next.resumeCount });
     return this.changed(resumed);

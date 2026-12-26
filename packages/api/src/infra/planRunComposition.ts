@@ -23,6 +23,8 @@ import { terminalPorts } from "./terminal/terminalPorts";
 import type { SessionContextBuilder } from "../application/terminal/sessionContext";
 import type { ToolLocator } from "../application/terminal/toolLocator";
 import { createMachineBoundAuthorization } from "./machineComposition";
+import { ManualStartGuard } from "../application/services/automation/manualStartGuard";
+import { DrizzleAutomationDao } from "./database/dao/automation/drizzleAutomationDao";
 
 export type PlanRunOverrides = { guard?: TerminalOpenGuard; catalog?: SessionCatalogStatus; hostId?: string; now?: () => Date; env?: NodeJS.ProcessEnv; log?: PlanLog; context?: SessionContextBuilder; tools?: ToolLocator; authorization?: Pick<WorkAuthorization, "requireOperate"> };
 
@@ -40,7 +42,7 @@ export function createPlanRunService(database: Database, overrides: PlanRunOverr
 }
 
 export function createPlanRunController(database: Database, overrides: PlanRunOverrides = {}) {
-  return new PlanRunController({ service: createPlanRunService(database, overrides), authorization: createMachineBoundAuthorization(database, { authorization: overrides.authorization ?? createWorkAuthorization(database), hostId: overrides.hostId }) });
+  return new PlanRunController({ service: createPlanRunService(database, overrides), authorization: createMachineBoundAuthorization(database, { authorization: overrides.authorization ?? createWorkAuthorization(database), hostId: overrides.hostId }), manualStart: new ManualStartGuard(new DrizzleAutomationDao(database)) });
 }
 
 export function createProductionPlanRunController() {

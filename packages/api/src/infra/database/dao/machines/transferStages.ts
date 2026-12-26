@@ -1,6 +1,7 @@
-import { and, desc, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, or, sql, type AnyColumn } from "drizzle-orm";
 import type { Database } from "../../client";
 import { taskManualTestGuides, taskPublications, taskReviewCycles, taskSessionPlanRuns, taskSessionPlans } from "../../schema";
+import { taskAutomations } from "../../schema/tasks/automations";
 
 const runs = taskSessionPlanRuns;
 const cycles = taskReviewCycles;
@@ -9,7 +10,7 @@ const guides = taskManualTestGuides;
 const RUNNING_CYCLE_STATES = ["reviewing", "executing"];
 const NO_PENDING_ACTION = { pendingAction: null, pendingBy: null, pendingAt: null };
 
-export type StageHandover = { taskId: string; hostId: string; actorId: string; reason: string; at: Date };
+export type StageHandover = { taskId: string; hostId: string; actorId: string; reason: string; at: Date; forced: boolean };
 
 function plansOf(database: Database, taskId: string) {
   return database.select({ id: taskSessionPlans.id }).from(taskSessionPlans).where(eq(taskSessionPlans.taskId, taskId));
@@ -37,6 +38,17 @@ async function stopGuide(database: Database, input: StageHandover) {
   await database.update(guides).set(failed).where(and(eq(guides.taskId, input.taskId), or(eq(guides.state, "queued"), eq(guides.state, "generating"))));
 }
 
+function pauseOnlyRunning({ reason }: StageHandover) {
+  const { state, pauseCode, pauseReason, pausedBy } = taskAutomations;
+  const whenRunning = (column: AnyColumn, value: string | null) => sql`case when ${state} = 'running' then ${value} else ${column} end`;
+  return { state: whenRunning(state, "paused"), pauseCode: whenRunning(pauseCode, "work_changed"), pauseReason: whenRunning(pauseReason, reason), pausedBy: whenRunning(pausedBy, null) };
+}
+
+async function moveAutomation(database: Database, input: StageHandover) {
+  const paused = input.forced ? pauseOnlyRunning(input) : {};
+  await database.update(taskAutomations).set({ ...paused, hostId: input.hostId, revision: sql`${taskAutomations.revision} + 1`, updatedAt: input.at }).where(and(eq(taskAutomations.taskId, input.taskId), inArray(taskAutomations.state, ["running", "paused"])));
+}
+
 async function handOverStages(database: Database, input: StageHandover) {
   const { taskId, hostId } = input;
   await database.update(runs).set({ hostId, revision: sql`${runs.revision} + 1` }).where(inArray(runs.planId, plansOf(database, taskId)));
@@ -51,5 +63,6 @@ export async function moveStages(database: Database, input: StageHandover) {
   await stopCycles(database, input);
   await stopPublication(database, input);
   await stopGuide(database, input);
+  await moveAutomation(database, input);
   await handOverStages(database, input);
 }

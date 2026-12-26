@@ -5,6 +5,7 @@ import { DrizzleNotificationDeliveryDao } from "./database/dao/notifications/dri
 import { DrizzleNotificationInboxDao } from "./database/dao/notifications/drizzleNotificationInboxDao";
 import { DrizzleNotificationChannelsDao } from "./database/dao/notifications/drizzleNotificationChannelsDao";
 import { createNotificationChannelPreferences } from "../application/services/notifications/notificationChannelPreferences";
+import { DrizzleAutomationDao } from "./database/dao/automation/drizzleAutomationDao";
 import type { Database } from "./database/client";
 
 export function createWorkNotificationRecorderFor(database: Database): WorkNotificationRecorder {
@@ -13,6 +14,7 @@ export function createWorkNotificationRecorderFor(database: Database): WorkNotif
     inbox: new DrizzleNotificationInboxDao(database),
     channels: createNotificationChannelPreferences({ channels: new DrizzleNotificationChannelsDao(database) }),
     claims: new DrizzleIssueClaimDao(database),
+    automations: new DrizzleAutomationDao(database),
     contents: new DrizzleNotificationContentDao(database),
     clock: () => new Date(),
     log: (event) => process.stderr.write(`${JSON.stringify(event)}\n`),
