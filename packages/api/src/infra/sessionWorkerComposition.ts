@@ -23,6 +23,8 @@ import { buildPublicationStep } from "./publicationStepComposition";
 import { buildManualTestGuideStep } from "./manualTestGuideStepComposition";
 import { buildManualTestTriggerStep } from "./manualTestTriggerStepComposition";
 import { buildPlanRunSteps } from "./planRunStepComposition";
+import { buildAutomationStep } from "./automationStepComposition";
+import { AutomationGuideGate } from "../application/services/automation/automationGuideGate";
 import { buildWorkerParts, type WorkerOverrides, type WorkerParts } from "./sessionWorkerParts";
 
 export type { WorkerOverrides } from "./sessionWorkerParts";
@@ -33,6 +35,7 @@ const SHUTDOWN_GRACE_MS = 5_000;
 function buildSteps(parts: WorkerParts) {
   const { identity, log, now, registry, messages, status, cancellation, control, handlers, context, runtimes, recorder, accountGate } = parts;
   const starter = new SessionStarter({ sessions: parts.sessions, context, runtimes, handlers, registry, log, accountGate });
+  const guideGate = new AutomationGuideGate();
   return [
     new OwnershipFenceStep({ registry, sessions: new DrizzleOwnedSessionsDao(parts.database), cancellation, hostId: identity.hostId, log }),
     new OrphanRecoveryStep({ control, messages, cancellation, identity, now, log, sessions: parts.sessions, notifications: parts.notifications }),
@@ -42,10 +45,11 @@ function buildSteps(parts: WorkerParts) {
     buildReviewStep(parts),
     buildPublicationStep(parts),
     buildManualTestGuideStep(parts),
-    buildManualTestTriggerStep(parts),
+    guideGate.watch(buildManualTestTriggerStep(parts)),
     ...buildPlanRunSteps(parts),
     buildExecutionReviewStep(parts),
     new DirectExecutionFinishStep({ finished: new DrizzleDirectExecutionFinishDao(parts.database), controls: control, hostId: identity.hostId, now, log }),
+    buildAutomationStep(parts, guideGate),
     new SessionControlsStep({ registry, hostId: identity.hostId, status, controls: control, messages, cancellation, flush: () => handlers.flush(), captureEnd: (sessionId) => recorder.captureEnd(sessionId), now, log }),
     new AnswerDispatchStep({ requests: parts.requests, status, registry: parts.pending, log }),
   ];

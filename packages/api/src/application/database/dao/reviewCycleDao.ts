@@ -10,7 +10,7 @@ export type ReviewCycleRecord = {
   reviewer: AgentChoice; executor: AgentChoice; kind: ReviewCycleKind; reviewSessionId: string | null; executeSessionId: string | null;
   tasksFolder: string; partial: boolean; basis: ReviewBasis; criteriaId: string | null; state: ReviewCycleState; round: number; attempt: number; revision: number;
   stepRole: CycleStepRole; stepStartedAt: Date | null; pendingAction: ReviewAction | null; pendingBy: string | null;
-  pendingAt: Date | null; failure: string | null; stopReason: string | null; endedBy: string | null;
+  pendingAt: Date | null; failure: string | null; failureCode: "round_limit" | null; stopReason: string | null; endedBy: string | null;
   startedAt: Date; updatedAt: Date; endedAt: Date | null;
 };
 

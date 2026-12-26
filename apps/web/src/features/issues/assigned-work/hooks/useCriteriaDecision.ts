@@ -38,6 +38,7 @@ export function useCriteriaDecision(scope: SessionScope, onSettled: () => void) 
   }
   return {
     pendingId,
+    settled: onSettled,
     errorFor: (criteriaId: string) => (failure?.criteriaId === criteriaId ? failure.message : null),
     approve: (criteria: CriteriaView) => decide(criteria, "approve"),
     adjust: (criteria: CriteriaView, adjustment: string) => decide(criteria, "adjust", adjustment),

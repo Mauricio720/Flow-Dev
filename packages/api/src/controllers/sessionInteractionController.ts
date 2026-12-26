@@ -1,5 +1,6 @@
 import type { SessionControlAuthorization } from "../application/services/terminal/sessionControlAuthorization";
 import { MAX_USER_MESSAGE_LENGTH } from "../application/services/terminal/sessionInteractionLimits";
+import { ENDED_BY_PERSON_NOTE } from "../application/services/terminal/sessionNotes";
 import { TaskError } from "../application/services/tasks/taskErrors";
 import type { SessionControlDao, SessionMessageDao, SessionMessageRecord } from "../application/terminal/sessionInteractionPorts";
 import type { SessionPrincipal } from "../context";
@@ -34,6 +35,7 @@ export class SessionInteractionController {
     await this.deps.control.requireOwnActive({ ...input, actorId: actor.userId }, "session.end");
     const requestedAt = this.now();
     if (!(await this.deps.controls.requestEnd(input.sessionId, requestedAt))) throw new TaskError("session_not_active");
+    await this.deps.messages.insertSystemMessage({ sessionId: input.sessionId, content: ENDED_BY_PERSON_NOTE, occurredAt: requestedAt });
     return { requestedAt: requestedAt.toISOString() };
   }
 

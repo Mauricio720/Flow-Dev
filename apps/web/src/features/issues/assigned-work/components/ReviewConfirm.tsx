@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { REVIEW_CANCEL_LABEL } from "../reviewCopy";
 
-type Props = { message: string; confirmLabel: string; trigger?: RefObject<HTMLButtonElement | null>; busy?: boolean; destructive?: boolean; onConfirm: () => void; onCancel: () => void };
+type Props = { message: string; confirmLabel: string; cancelLabel?: string; trigger?: RefObject<HTMLButtonElement | null>; busy?: boolean; destructive?: boolean; onConfirm: () => void; onCancel: () => void };
 
-export function ReviewConfirm({ message, confirmLabel, trigger, busy = false, destructive = false, onConfirm, onCancel }: Props) {
+export function ReviewConfirm({ message, confirmLabel, cancelLabel = REVIEW_CANCEL_LABEL, trigger, busy = false, destructive = false, onConfirm, onCancel }: Props) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -26,7 +26,7 @@ export function ReviewConfirm({ message, confirmLabel, trigger, busy = false, de
       <section className="w-full max-w-md space-y-4 rounded-xl border border-line bg-raised p-5 text-ink shadow-raised">
         <h2 id={titleId} ref={heading} tabIndex={-1} className="text-base font-semibold">{message}</h2>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button type="button" variant="outline" disabled={busy} onClick={cancel}>{REVIEW_CANCEL_LABEL}</Button>
+          <Button type="button" variant="outline" disabled={busy} onClick={cancel}>{cancelLabel}</Button>
           <Button ref={primary} type="button" variant={destructive ? "destructive" : "default"} disabled={busy} onClick={onConfirm}>{confirmLabel}</Button>
         </div>
       </section>

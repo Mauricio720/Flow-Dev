@@ -7,6 +7,7 @@ import type { CriteriaDecisionState } from "../hooks/useCriteriaDecision";
 import type { RouteSwitchDecisionState } from "../hooks/useRouteSwitchDecision";
 import type { SessionActions } from "../hooks/useSessionActions";
 import { assistantLabelFor, QUEUED_LABEL, UNDELIVERED_LABEL, USER_LABEL } from "../sessionCopy";
+import { CriteriaAutomationAction } from "./CriteriaAutomationAction";
 import { CriteriaCard } from "./CriteriaCard";
 import { PermissionRequestCard } from "./PermissionRequestCard";
 import { QuestionRequestCard } from "./QuestionRequestCard";
@@ -38,7 +39,7 @@ function RouteSwitchEntryCard({ entry, canAnswer, routeSwitch }: Pick<Props, "ca
 
 function CriteriaEntryCard({ entry, canAnswer, criteria }: Pick<Props, "canAnswer" | "criteria"> & { entry: CriteriaEntry }) {
   const { id } = entry.criteria;
-  return <CriteriaCard criteria={entry.criteria} canDecide={canAnswer} pending={criteria.pendingId === id} error={criteria.errorFor(id)} onApprove={() => void criteria.approve(entry.criteria)} onAdjust={(adjustment) => void criteria.adjust(entry.criteria, adjustment)} />;
+  return <CriteriaCard criteria={entry.criteria} canDecide={canAnswer} pending={criteria.pendingId === id} error={criteria.errorFor(id)} onApprove={() => void criteria.approve(entry.criteria)} onAdjust={(adjustment) => void criteria.adjust(entry.criteria, adjustment)} extraAction={canAnswer ? <CriteriaAutomationAction criteria={entry.criteria} onSettled={criteria.settled} /> : null} />;
 }
 
 export function SessionEntry({ entry, agent, canAnswer, actions, routeSwitch, criteria }: Props) {

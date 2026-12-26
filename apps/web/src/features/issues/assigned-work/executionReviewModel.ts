@@ -1,6 +1,6 @@
 import type { TaskDetail } from "./contract";
 import { PLANNING_TAB_ID, type StageTab } from "./stageTabs";
-import { EXECUTION_REVIEW_TITLE, FIXING_LABEL, IMPLEMENTING_LABEL, REVIEWING_LABEL, VERDICT_LABEL } from "./executionReviewCopy";
+import { EXECUTION_REVIEW_TITLE, FIXING_LABEL, IMPLEMENTING_LABEL, REVIEWING_LABEL, VERDICT_LABEL, roundLimitReachedText } from "./executionReviewCopy";
 import type { ExecutionReviewData, ExecutionReviewRound, ExecutionReviewState } from "./executionReviewContract";
 import { dayAndMinute } from "./routeSwitchCopy";
 
@@ -34,6 +34,10 @@ export function executionReviewNote(view: ExecutionReviewData): string | null {
   const when = dayAndMinute(view.decision.at);
   if (view.decision.kind === "accepted") return `Pendências aceitas por ${view.decision.by} em ${when}`;
   return `Orientação enviada por ${view.decision.by} em ${when}`;
+}
+
+export function executionReviewLimitNote(view: ExecutionReviewData): string | null {
+  return view.state === "blocked" && view.roundLimit !== null ? roundLimitReachedText(view.roundLimit) : null;
 }
 
 export function blockedReasonsOf(view: ExecutionReviewData) {

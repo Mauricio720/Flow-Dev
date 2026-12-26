@@ -45,6 +45,7 @@ describe("notification relevance for waiting and completed events", () => {
       const [cycle] = await setup.database.insert(taskReviewCycles).values({ taskId: setup.taskId, projectId: setup.project.id, hostId: "host-test", startedBy: setup.ownerId, requestKey: crypto.randomUUID(), reviewerAgent: "claude", reviewerModel: "opus", reviewerEffort: "max", executorAgent: "codex", executorModel: "codex", executorEffort: "high", tasksFolder: "docs/specs/test", partial: false, state: "caveats", round: 2 }).returning();
       const dao = new DrizzleNotificationRelevanceDao(setup.database); const delivery = { kind: "EV-05", taskId: setup.taskId, refs: { cycleId: cycle.id, round: 2 } } as never;
       expect(await dao.isStillRelevant(delivery)).toBe(true);
+      for (const refs of [{ cycleId: cycle.id, round: 1 }, { cycleId: cycle.id }, { round: 2 }]) expect(await dao.isStillRelevant({ kind: "EV-05", taskId: setup.taskId, refs } as never)).toBe(false);
       await setup.database.update(taskReviewCycles).set({ state: "approved" }).where(eq(taskReviewCycles.id, cycle.id));
       expect(await dao.isStillRelevant(delivery)).toBe(false);
     } finally { await closeTaskFixture(); }

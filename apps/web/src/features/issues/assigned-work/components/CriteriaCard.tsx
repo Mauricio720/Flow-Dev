@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { renderArtifactMarkdown } from "../artifactMarkdown";
@@ -9,7 +9,7 @@ import { READING_FRAME } from "../markdownFrame";
 import type { CriteriaView } from "../sessionContract";
 import { lengthCounter } from "../sessionCopy";
 
-type Props = { criteria: CriteriaView; canDecide: boolean; pending: boolean; error: string | null; onApprove: () => void; onAdjust: (adjustment: string) => void };
+type Props = { criteria: CriteriaView; canDecide: boolean; pending: boolean; error: string | null; onApprove: () => void; onAdjust: (adjustment: string) => void; extraAction?: ReactNode };
 
 const FRAME = "space-y-3 rounded-xl border-2 border-clarify/40 bg-raised p-4";
 
@@ -38,12 +38,13 @@ function AdjustmentForm({ pending, onAdjust }: Pick<Props, "pending" | "onAdjust
   );
 }
 
-function CriteriaActions({ pending, onApprove, onAdjust }: Pick<Props, "pending" | "onApprove" | "onAdjust">) {
+function CriteriaActions({ pending, onApprove, onAdjust, extraAction }: Pick<Props, "pending" | "onApprove" | "onAdjust" | "extraAction">) {
   const [adjusting, setAdjusting] = useState(false);
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="publish" disabled={pending} aria-busy={pending} onClick={onApprove}>{APPROVE_CRITERIA_LABEL}</Button>
+        {extraAction}
         <Button type="button" variant="outline" disabled={pending} aria-busy={pending} aria-expanded={adjusting} onClick={() => setAdjusting(true)}>{REQUEST_ADJUSTMENT_LABEL}</Button>
       </div>
       {adjusting && <AdjustmentForm pending={pending} onAdjust={onAdjust} />}
@@ -51,7 +52,7 @@ function CriteriaActions({ pending, onApprove, onAdjust }: Pick<Props, "pending"
   );
 }
 
-export function CriteriaCard({ criteria, canDecide, pending, error, onApprove, onAdjust }: Props) {
+export function CriteriaCard({ criteria, canDecide, pending, error, onApprove, onAdjust, extraAction }: Props) {
   const decidable = criteria.state === "pending" && canDecide;
   return (
     <section aria-label={CRITERIA_CARD_TITLE} className={FRAME}>
@@ -59,7 +60,7 @@ export function CriteriaCard({ criteria, canDecide, pending, error, onApprove, o
       <p className="font-mono text-xs text-ink-3 [overflow-wrap:anywhere]">{criteriaSourceLabel(criteria)}</p>
       <div className={READING_FRAME} dangerouslySetInnerHTML={{ __html: renderArtifactMarkdown(criteria.markdown) }} />
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      {decidable && <CriteriaActions pending={pending} onApprove={onApprove} onAdjust={onAdjust} />}
+      {decidable && <CriteriaActions pending={pending} onApprove={onApprove} onAdjust={onAdjust} extraAction={extraAction} />}
       <p role="status" className="text-xs text-ink-3 [overflow-wrap:anywhere]">{decidable ? "" : criteriaStateNote(criteria)}</p>
     </section>
   );

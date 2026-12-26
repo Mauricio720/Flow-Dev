@@ -5,6 +5,7 @@ import type { CapturedRound } from "./executionReviewCapture";
 import { outcomeEffects } from "./executionReviewOutcome";
 import { nextStepForVerdict } from "./executionReviewRules";
 import { reviewLogFields, type ExecutionReviewDeps } from "./executionReviewStepTypes";
+import { reachedRoundLimit } from "../automation/roundLimit";
 
 export type RecordRequest = { review: ExecutionReviewRecord; session: TerminalSessionRecord; criteria: CriteriaRecord; captured: CapturedRound };
 
@@ -16,17 +17,19 @@ export class ExecutionReviewRoundRecorder {
 
   async record({ review, session, criteria, captured }: RecordRequest) {
     const { counts, verdict } = captured.reading;
-    const step = nextStepForVerdict(verdict);
+    const limit = await this.deps.roundLimit?.roundLimitFor(review.taskId) ?? null;
+    const blockedByLimit = verdict === "pending" && reachedRoundLimit({ round: review.round, limit });
+    const step = nextStepForVerdict(verdict, blockedByLimit);
     const effects = outcomeEffects({ review, step, reportPath: captured.reportPath, at: this.deps.now() });
     const report = { criteriaId: criteria.id, reportArtifactId: captured.report.artifactId, reportVersion: captured.report.version, verdict, ...counts };
     const recorded = await this.deps.reviews.recordRound({ reviewId: review.id, report, nextState: step.state, effects });
     if (!recorded) return;
     this.deps.log.info("execution_review.round_recorded", reviewLogFields(review, { verdict, ...counts }));
-    await this.afterRecorded({ review, session, verdict });
+    await this.afterRecorded({ review, session, verdict, blockedByLimit });
   }
 
-  private async afterRecorded({ review, session, verdict }: { review: ExecutionReviewRecord; session: TerminalSessionRecord; verdict: string }) {
-    if (verdict === "pending") return;
+  private async afterRecorded({ review, session, verdict, blockedByLimit }: { review: ExecutionReviewRecord; session: TerminalSessionRecord; verdict: string; blockedByLimit: boolean }) {
+    if (verdict === "pending" && !blockedByLimit) return;
     const approved = verdict === "approved";
     this.deps.log.info(approved ? "execution_review.approved" : "execution_review.blocked", reviewLogFields(review));
     const scope = { projectId: session.projectId, taskId: review.taskId };

@@ -2,6 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import { taskFileWith } from "../src/application/services/tasks-set/taskFileFixture";
 import type { ScriptStep } from "../src/infra/terminal/scriptedSessionSteps";
 import type { ScriptContext } from "../src/infra/terminal/scriptedSessionSteps";
+import type { ScriptedRuntimeOptions } from "../src/infra/terminal/scriptedSessionRuntime";
 import { taskSessionPlanRuns, taskTerminalSessions } from "../src/infra/database/schema";
 import { createPlanRunService } from "../src/infra/planRunComposition";
 import { machineIdentity } from "../src/infra/terminal/machineIdentity";
@@ -22,13 +23,13 @@ export const HOLD: ScriptStep[] = [{ kind: "wait_message" }];
 
 type Scripts = (context: ScriptContext, index: number) => ScriptStep[];
 
-export async function planRunWorkerWorld(scripts: Scripts, items: { taskIds: string[] }[]) {
+export async function planRunWorkerWorld(scripts: Scripts, items: { taskIds: string[] }[], runtime: Pick<ScriptedRuntimeOptions, "resumeScript"> = {}) {
   const opened: string[] = [];
   const script = (context: ScriptContext) => {
     if (!opened.includes(context.sessionId)) opened.push(context.sessionId);
     return scripts(context, opened.indexOf(context.sessionId));
   };
-  const world = await workerWorld({ script }, { permissions: undefined, tools: TEST_TOOLS });
+  const world = await workerWorld({ script, ...runtime }, { permissions: undefined, tools: TEST_TOOLS });
   await seedTaskSet(world, { ids: ["task_01", "task_02", "task_03"], edges: [["task_01", "task_02"]] });
   const plan = await seedStoredPlan(world, { items });
   const service = createPlanRunService(world.setup.database, { env: world.harness.env, context: world.harness.context, tools: TEST_TOOLS, hostId: machineIdentity(), now: () => HARNESS_NOW, log: silentLog });

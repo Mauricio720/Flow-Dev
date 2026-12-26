@@ -220,6 +220,8 @@ A aba **Publicação** aparece depois de Revisão em todas as rotas quando a pub
 - QUANDO a pessoa só tiver leitura, DEVE CONTINUAR A ver as etapas sem ações.
 - As abas Planejamento, Spec, Tarefas, Revisão e Execução no terminal DEVEM CONTINUAR com os mesmos estados e a mesma ordem. Publicação entra só no fim.
 
+**Exceção (2026-12-26, [automação do fluxo até a PR](../automacao-do-fluxo-ate-a-pr/spec.md)):** quando a publicação foi aberta pela automação, o Flow Dev mantém a worktree e a branch local depois da PR, inclusive depois de "Publicar de novo". Elas só saem quando a operadora usa "Remover worktree". Nas publicações manuais nada muda.
+
 ## 10. Requisitos não funcionais
 
 - **NFR-01** (segurança): nenhum token passa pelo Flow Dev. A sessão usa o `git` e o `gh` da máquina, e o relatório guardado não contém credenciais (a skill proíbe). O Flow Dev não grava em log o conteúdo do relatório.

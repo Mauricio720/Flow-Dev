@@ -3,6 +3,7 @@ import type { CriteriaView } from "./sessionContract";
 
 export const CRITERIA_CARD_TITLE = "Critérios de aceite";
 export const APPROVE_CRITERIA_LABEL = "Aprovar critérios";
+export const APPROVE_AND_AUTOMATE_LABEL = "Aprovar e automatizar";
 export const REQUEST_ADJUSTMENT_LABEL = "Pedir ajuste";
 export const ADJUSTMENT_FIELD_LABEL = "O que ajustar";
 export const SEND_ADJUSTMENT_LABEL = "Enviar ajuste";

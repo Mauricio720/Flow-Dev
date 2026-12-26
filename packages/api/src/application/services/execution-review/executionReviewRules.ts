@@ -28,7 +28,8 @@ export function verdictFromCounts(counts: ReviewCounts): ExecutionReviewVerdict 
   return "approved";
 }
 
-export function nextStepForVerdict(verdict: ExecutionReviewVerdict): VerdictStep {
+export function nextStepForVerdict(verdict: ExecutionReviewVerdict, roundLimitReached = false): VerdictStep {
+  if (verdict === "pending" && roundLimitReached) return { state: "blocked", action: "block" };
   return VERDICT_STEPS[verdict];
 }
 

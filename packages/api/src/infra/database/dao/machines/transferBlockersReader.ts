@@ -1,9 +1,9 @@
 import { and, eq, exists, inArray, isNotNull, isNull, ne, notInArray, or } from "drizzle-orm";
-import { CYCLE_BLOCKER_LABEL, GUIDE_BLOCKER_LABEL, PLAN_BLOCKER_LABEL, PUBLICATION_BLOCKER_LABEL, SESSION_BLOCKER_LABEL } from "../../../../application/services/machines/transferCopy";
+import { AUTOMATION_BLOCKER_LABEL, CYCLE_BLOCKER_LABEL, GUIDE_BLOCKER_LABEL, PLAN_BLOCKER_LABEL, PUBLICATION_BLOCKER_LABEL, SESSION_BLOCKER_LABEL } from "../../../../application/services/machines/transferCopy";
 import type { TransferBlocker } from "../../../../application/services/machines/transferTypes";
 import { FINAL_SESSION_STATUSES } from "../../../../application/terminal/terminalSessionStatus";
 import type { Database } from "../../client";
-import { taskManualTestGuides, taskPublications, taskReviewCycles, taskSessionPlanRuns, taskSessionPlans, taskTerminalMessages, taskTerminalSessions } from "../../schema";
+import { taskAutomations, taskManualTestGuides, taskPublications, taskReviewCycles, taskSessionPlanRuns, taskSessionPlans, taskTerminalMessages, taskTerminalSessions } from "../../schema";
 
 const sessions = taskTerminalSessions;
 const messages = taskTerminalMessages;
@@ -39,7 +39,12 @@ async function guideBlockers(database: Database, taskId: string): Promise<Transf
   return rows.map((row) => ({ kind: "guide", label: GUIDE_BLOCKER_LABEL[row.state]! }));
 }
 
-const READERS = [sessionBlockers, planBlockers, cycleBlockers, publicationBlockers, guideBlockers];
+async function automationBlockers(database: Database, taskId: string): Promise<TransferBlocker[]> {
+  const rows = await database.select({ id: taskAutomations.id }).from(taskAutomations).where(and(eq(taskAutomations.taskId, taskId), eq(taskAutomations.state, "running")));
+  return rows.map(() => ({ kind: "automation", label: AUTOMATION_BLOCKER_LABEL }));
+}
+
+const READERS = [sessionBlockers, planBlockers, cycleBlockers, publicationBlockers, guideBlockers, automationBlockers];
 
 export class TransferBlockersReader {
   async read(database: Database, taskId: string): Promise<TransferBlocker[]> {

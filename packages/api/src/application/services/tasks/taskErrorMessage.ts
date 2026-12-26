@@ -4,6 +4,7 @@ import { sessionMessage } from "../terminal/sessionErrorCatalog";
 import { planMessage } from "../tasks-set/planErrorCatalog";
 import { WORK_CLOSED_MESSAGE, worktreeMessage } from "../worktrees/worktreeErrorCatalog";
 import { machineMessage } from "../machines/machineErrorCatalog";
+import { automationMessage } from "../automation/automationErrorCatalog";
 
 const DIRECT_REVIEWS_IN_EXECUTION_MESSAGE = "A rota direta revisa na própria execução.";
 const REGRESSION_BLOCK_MESSAGE: Record<string, string> = {
@@ -14,7 +15,7 @@ const REGRESSION_BLOCK_MESSAGE: Record<string, string> = {
 const EXECUTION_REVIEW_PENDING_MESSAGE = "Publique depois da revisão da execução aprovada ou das pendências aceitas.";
 
 export function taskErrorMessage(reason: TaskError["reason"], fieldErrors?: Record<string, string>) {
-  const terminal = terminalMessage(reason, fieldErrors) ?? sessionMessage(reason) ?? planMessage(reason, fieldErrors) ?? worktreeMessage(reason, fieldErrors) ?? machineMessage(reason, fieldErrors);
+  const terminal = terminalMessage(reason, fieldErrors) ?? sessionMessage(reason) ?? planMessage(reason, fieldErrors) ?? worktreeMessage(reason, fieldErrors) ?? machineMessage(reason, fieldErrors) ?? automationMessage(reason, fieldErrors);
   if (terminal) return terminal;
   if (reason === "review_cycle_active") return "Já existe uma revisão em andamento neste trabalho.";
   if (reason === "review_cycle_changed") return "A revisão mudou. Veja o estado atual.";

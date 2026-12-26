@@ -15,6 +15,7 @@ import { GitRemoteBranchReader } from "./worktrees/gitRemoteBranchReader";
 import { GitWorktreeTransferPreparer } from "./worktrees/gitWorktreeTransferPreparer";
 import { machineIdentity } from "./terminal/machineIdentity";
 import { createMachineBoundAuthorization } from "./machineComposition";
+import { DrizzleAutomationDao } from "./database/dao/automation/drizzleAutomationDao";
 
 export type WorktreeOverrides = { workAuthorization?: Pick<WorkAuthorization, "requireOperate">; now?: () => Date; log?: WorktreeLog; hostId?: string };
 
@@ -36,7 +37,7 @@ export function createWorktreeController(database: Database, overrides: Worktree
 
 export function createPublicationWorktreeCleanup(database: Database, overrides: WorktreeOverrides = {}) {
   const log = overrides.log ?? new ConsoleWorktreeLog();
-  return new PublicationWorktreeCleanup({ stages: createPublicationStageLoader(database, overrides.hostId ?? machineIdentity()), worktrees: createWorktreeChoiceService(database, { ...overrides, log }), log });
+  return new PublicationWorktreeCleanup({ stages: createPublicationStageLoader(database, overrides.hostId ?? machineIdentity()), worktrees: createWorktreeChoiceService(database, { ...overrides, log }), automations: new DrizzleAutomationDao(database), log });
 }
 
 export function createProductionWorktreeController() {

@@ -1,0 +1,41 @@
+import { access } from "node:fs/promises";
+import { expect, test } from "./fixtures";
+import { APPROVED_REGRESSION_SCRIPT, CAVEATS_REVIEW_SCRIPT, MANUAL_TEST_IDLE_SCRIPT } from "./fixtures/automationScripts";
+import { addPublishedWorktree, commitBase, createGitRepository } from "./fixtures/gitRepository";
+import { PUBLISHED_PULL_NUMBER, publicationScript } from "./fixtures/publicationScripts";
+import { seedVerifiedClone } from "./fixtures/qaCycleSeed";
+import { writeSessionScript } from "./fixtures/sessionScript";
+import { stageBar, stageTab } from "./fixtures/stageBar";
+import { COMPLETED_TASK_FILES } from "./fixtures/reviewFixBatchScripts";
+
+const WITHIN_FIFTEEN_SECONDS = { timeout: 15_000 };
+const AUTOMATE = { name: "Automatizar até a PR" };
+const ISSUE_NUMBER = 42;
+
+test("V-14 the operator turns the automation on, decides the review caveats and gets the PR without other clicks", async ({ page, seed, workSeed, signInAs, db }) => {
+  const operator = await seed.operator();
+  const project = await seed.project({ label: "Automação", assignedTo: [operator] });
+  const clone = await createGitRepository(project.repository);
+  commitBase(clone.path);
+  const worktree = await addPublishedWorktree(clone, ISSUE_NUMBER);
+  const work = await workSeed.approvedWork(project, operator, { route: "tech_spec", worktree: "worktree", issueNumber: ISSUE_NUMBER });
+  await workSeed.taskSet({ taskId: work.taskId, projectId: project.id }, COMPLETED_TASK_FILES);
+  await seedVerifiedClone(db, { project, operator, path: clone.path });
+  await writeSessionScript(worktree.path, CAVEATS_REVIEW_SCRIPT, "review");
+  await writeSessionScript(worktree.path, APPROVED_REGRESSION_SCRIPT, "regression");
+  await writeSessionScript(worktree.path, MANUAL_TEST_IDLE_SCRIPT, "manual_test");
+  await writeSessionScript(worktree.path, publicationScript(project.repository));
+  await signInAs(page, operator);
+  await page.goto(`/projects/${project.id}/work/${work.taskId}`);
+  await page.getByRole("button", AUTOMATE).click();
+  await page.getByRole("dialog", AUTOMATE).getByRole("button", { name: "Ligar automação" }).click();
+  const banner = page.getByRole("region", { name: "Automação", exact: true });
+  await expect(banner.getByText("A Revisão terminou com ressalvas", { exact: true })).toBeVisible(WITHIN_FIFTEEN_SECONDS);
+  await banner.getByRole("button", { name: "Ir para a etapa Revisão" }).click();
+  await expect(stageTab(page, /^Revisão/)).toHaveAttribute("aria-selected", "true");
+  await stageBar(page).getByRole("button", { name: "Aceitar ressalvas" }).click();
+  await expect(banner.getByText("PR aberta", { exact: true })).toBeVisible(WITHIN_FIFTEEN_SECONDS);
+  await expect(banner.getByRole("link", { name: "Abrir a PR" })).toHaveAttribute("href", `https://github.com/${project.repository}/pull/${PUBLISHED_PULL_NUMBER}`);
+  await expect(access(worktree.path)).resolves.toBeUndefined();
+  await clone.cleanup();
+});

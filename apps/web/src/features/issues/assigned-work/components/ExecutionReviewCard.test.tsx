@@ -68,4 +68,17 @@ describe("ExecutionReviewCard", () => {
     await userEvent.click(within(card).getByRole("button", { name: "Ver relatório" }));
     expect((await within(card).findByRole("alert")).textContent).toContain("Não foi possível carregar o relatório");
   });
+
+  it("V-12p tells the round limit with the actions to accept or guide", () => {
+    const card = show({ ...blockedReview(), roundLimit: 3 });
+    expect(within(card).getByText("Limite de 3 rodadas atingido")).toBeTruthy();
+    expect(within(card).getByRole("button", { name: "Aceitar pendências" })).toBeTruthy();
+    expect(within(card).getByRole("button", { name: "Orientar correção" })).toBeTruthy();
+  });
+
+  it("V-12p keeps the text and reasons of an ordinary block", () => {
+    const card = show(blockedReview());
+    expect(within(card).queryByText(/Limite de/)).toBeNull();
+    expect(within(card).getByRole("list", { name: "Motivos do bloqueio" }).textContent).toBe("CA-04 o ambiente não tem a variável SMTP_HOST");
+  });
 });
