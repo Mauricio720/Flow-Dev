@@ -2,11 +2,9 @@ import { XIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { ARTIFACT_CLOSE_LABEL, ARTIFACT_CONTENT_LABEL, ARTIFACT_LOADING, ARTIFACT_META_LABEL } from "../artifactCopy";
 import { renderArtifactMarkdown, splitFrontmatter } from "../artifactMarkdown";
-import { MARKDOWN_FRAME } from "../markdownFrame";
+import { READING_FRAME } from "../markdownFrame";
 import type { ArtifactViewerState } from "../hooks/useArtifactViewer";
 import { ArtifactVersionPicker } from "./ArtifactVersionPicker";
-
-const CONTENT_FRAME = `max-w-[75ch] ${MARKDOWN_FRAME}`;
 
 function FileMeta({ meta }: { meta: string }) {
   return (
@@ -33,7 +31,7 @@ export function ArtifactViewer({ viewer, closable = true }: { viewer: ArtifactVi
       </header>
       <div className="space-y-4 px-5 py-5">
         {meta ? <FileMeta meta={meta} /> : null}
-        <div aria-label={ARTIFACT_CONTENT_LABEL} className={CONTENT_FRAME} dangerouslySetInnerHTML={{ __html: renderArtifactMarkdown(body) }} />
+        <div aria-label={ARTIFACT_CONTENT_LABEL} className={READING_FRAME} dangerouslySetInnerHTML={{ __html: renderArtifactMarkdown(body) }} />
       </div>
     </article>
   );

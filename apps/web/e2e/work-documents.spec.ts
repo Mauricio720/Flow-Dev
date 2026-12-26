@@ -5,8 +5,7 @@ import { DOCUMENT_LIMIT, DOCUMENT_PATH, DOCUMENT_TEXT } from "./fixtures/workDoc
 
 const DESKTOP = { width: 1440, height: 900 };
 const MOBILE = { width: 390, height: 844 };
-const MIN_EXPERIENCE_WIDTH_PX = 1_100;
-const TEXT_WIDTH_PX = 768;
+const MIN_STAGE_WIDTH_PX = 1_100;
 const GENERATION_TIMEOUT_MS = 20_000;
 const GENERATE_BUTTONS = /^(Gerar|Gerar de novo|Gerar outra|Atualizar|Cancelar)$/;
 
@@ -48,11 +47,11 @@ test("CA-02, CA-07, CA-12 and CA-15 a spec gets its experience alone, opens in i
   await expectGeneratesAlone(page);
   await openSpec(page, path);
   await expect(experience(page)).toBeVisible();
-  expect(await widthOf(page)).toBeGreaterThanOrEqual(MIN_EXPERIENCE_WIDTH_PX);
+  expect(await widthOf(page)).toBeGreaterThanOrEqual(MIN_STAGE_WIDTH_PX);
   await expectEvidenceInDocument(page);
   await mode(page, "Texto").click();
   await expect(page.getByRole("article").getByText(DOCUMENT_LIMIT)).toBeVisible();
-  expect(await widthOf(page)).toBeLessThanOrEqual(TEXT_WIDTH_PX);
+  expect(await widthOf(page)).toBeGreaterThanOrEqual(MIN_STAGE_WIDTH_PX);
   await page.setViewportSize(MOBILE);
   await mode(page, "Experiência").click();
   await expect(experience(page)).toBeVisible();

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { renderArtifactMarkdown } from "../artifactMarkdown";
 import { ADJUSTMENT_FIELD_LABEL, ADJUSTMENT_LIMIT_MESSAGE, ADJUSTMENT_REQUIRED_MESSAGE, APPROVE_CRITERIA_LABEL, CRITERIA_ADJUSTMENT_LIMIT, CRITERIA_CARD_TITLE, REQUEST_ADJUSTMENT_LABEL, SEND_ADJUSTMENT_LABEL, criteriaSourceLabel, criteriaStateNote } from "../criteriaCopy";
-import { MARKDOWN_FRAME } from "../markdownFrame";
+import { READING_FRAME } from "../markdownFrame";
 import type { CriteriaView } from "../sessionContract";
 import { lengthCounter } from "../sessionCopy";
 
@@ -57,7 +57,7 @@ export function CriteriaCard({ criteria, canDecide, pending, error, onApprove, o
     <section aria-label={CRITERIA_CARD_TITLE} className={FRAME}>
       <h3 className="text-[15px] font-semibold text-ink">{CRITERIA_CARD_TITLE}</h3>
       <p className="font-mono text-xs text-ink-3 [overflow-wrap:anywhere]">{criteriaSourceLabel(criteria)}</p>
-      <div className={MARKDOWN_FRAME} dangerouslySetInnerHTML={{ __html: renderArtifactMarkdown(criteria.markdown) }} />
+      <div className={READING_FRAME} dangerouslySetInnerHTML={{ __html: renderArtifactMarkdown(criteria.markdown) }} />
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {decidable && <CriteriaActions pending={pending} onApprove={onApprove} onAdjust={onAdjust} />}
       <p role="status" className="text-xs text-ink-3 [overflow-wrap:anywhere]">{decidable ? "" : criteriaStateNote(criteria)}</p>

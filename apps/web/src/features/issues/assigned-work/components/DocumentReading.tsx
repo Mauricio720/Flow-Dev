@@ -19,7 +19,7 @@ function Experience({ reading, notice }: { reading: AutomaticComprehension; noti
   const experience = view?.experience;
   if (!view || !experience || !hasReadableExperience(view)) return <p className="text-sm text-ink-2">{DOCUMENT_NOT_READY}</p>;
   return (
-    <div data-document-mode="experience" className="space-y-4">
+    <div className="space-y-4">
       {notice ? <p role="note" className="text-sm text-ink-2">{notice}</p> : null}
       <ExperiencePanel experience={experience} source={view.source} onRedoIllustration={(key) => void redoIllustration(experience.id, key)} redoOnlyFailed />
     </div>
