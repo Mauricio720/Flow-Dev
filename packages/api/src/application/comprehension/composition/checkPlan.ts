@@ -3,7 +3,7 @@ import type { Plan } from "../contract/plan";
 import { planSchema, questionSchema } from "../contract/plan";
 import { LIMITS } from "../contract/limits";
 
-const MODULE_TYPES = new Set(["text", "table", "map", "journey", "simulation", "comparison", "code", "storyboard", "cases", "chart", "illustration"]);
+const MODULE_TYPES = new Set(["text", "table", "map", "journey", "simulation", "comparison", "code", "storyboard", "screens", "cases", "chart", "illustration"]);
 
 export function checkPlan(value: unknown, units: UnitV2[]) {
   if (value === null) return { plan: null, invalidQuestionIds: [] as string[], essentialInvalid: [] as string[] };

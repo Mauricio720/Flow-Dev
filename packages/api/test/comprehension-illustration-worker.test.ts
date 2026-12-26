@@ -28,11 +28,11 @@ describe("ComprehensionIllustrationWorker", () => {
     expect((await illustrations(world)).every((item) => typeof item.imageId === "string")).toBe(true);
   });
 
-  it("asks for at most two illustrations even when three are suggested", async () => {
-    const setup = await requestedWorld({ claude: staged("Rode os testes.", ["um", "dois", "tres"]) });
+  it("asks for at most four illustrations even when five are suggested", async () => {
+    const setup = await requestedWorld({ claude: staged("Rode os testes.", ["um", "dois", "tres", "quatro", "cinco"]) });
     await textWorker(setup.world, setup.home).tick();
-    expect((await illustrations(setup.world)).map((item) => item.key)).toEqual(["um", "dois"]);
-    expect(await imageRequests(setup.world)).toHaveLength(2);
+    expect((await illustrations(setup.world)).map((item) => item.key)).toEqual(["um", "dois", "tres", "quatro"]);
+    expect(await imageRequests(setup.world)).toHaveLength(4);
   });
 
   it("V-07k keeps the Claude text ready and fails both images when Codex has no login", async () => {

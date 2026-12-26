@@ -21,8 +21,8 @@ export function verifyComposition(input: VerifyCompositionInput): CompositionChe
 }
 
 function finish(input: VerifyCompositionInput, sections: Section[], plan: ExperienceContentV2["plan"], discarded: { module: unknown; reason: string }[], invalidEssential: string[]): CompositionCheck {
-  const answered = new Set(sections.flatMap((section) => section.modules.map((module) => module.questionId).filter((id): id is string => id !== null)));
-  const unanswered = (plan?.questions ?? []).filter((question) => !answered.has(question.id));
+  const modules = sections.flatMap((section) => section.modules);
+  const unanswered = (plan?.questions ?? []).filter((question) => !modules.some((module) => module.questionId === question.id && module.type === question.representation));
   const priorityOne = unanswered.filter((question) => question.priority === 1);
   if (!sections.some((section) => section.modules.length) || priorityOne.length || invalidEssential.length) return refused(discarded, [...priorityOne.map((question) => `A pergunta “${question.text}” precisa de um módulo válido.`), ...invalidEssential.map((text) => `A pergunta essencial “${text}” é inválida e precisa ser refeita.`)]);
   const records = discarded.map(({ module, reason }) => discardRecord(module, reason));

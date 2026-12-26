@@ -55,11 +55,11 @@ function moduleReason(module: Module, section: Section, input: AssembleInput) {
 function hasQuestion(module: Module, input: AssembleInput) {
   if (!module.questionId || input.invalidQuestions.has(module.questionId)) return false;
   const question = input.questionMap.get(module.questionId);
-  return Boolean(question && question.representation === module.type);
+  return Boolean(question && (module.type === "illustration" || question.representation === module.type));
 }
 
 function needsLearning(module: Module) {
-  return ["map", "journey", "simulation", "storyboard", "cases"].includes(module.type);
+  return ["map", "journey", "simulation", "storyboard", "screens", "cases"].includes(module.type);
 }
 
 function questionTeaches(module: Module, input: AssembleInput) {

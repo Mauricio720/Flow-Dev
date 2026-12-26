@@ -10,6 +10,8 @@ const EMPHASIS_CLASS: Record<Module["emphasis"], string> = {
   standard: "rounded-xl border border-line bg-raised p-4",
   compact: "border-l-2 border-line pl-3",
 };
+const READING_TYPES: Module["type"][] = ["text", "table", "illustration", "chart", "cases", "code"];
+const READING_WIDTH = "w-full max-w-4xl";
 const TITLE_CLASS: Record<Module["emphasis"], string> = { lead: "text-[17px]", standard: "text-[15px]", compact: "text-sm" };
 
 type Props = { module: Module; access: ModuleAccess; children: ReactNode };
@@ -29,7 +31,7 @@ export function ModuleFrame({ module, access, children }: Props) {
   const titleId = useId();
   const title = <h3 id={titleId} className={cn("font-semibold text-ink [overflow-wrap:anywhere]", TITLE_CLASS[module.emphasis])}>{module.title}</h3>;
   const evidence = <EvidenceButton label={module.title} unitIds={module.unitIds} access={access} />;
-  const frame = cn("min-w-0 space-y-3", EMPHASIS_CLASS[module.emphasis]);
+  const frame = cn("min-w-0 space-y-3", EMPHASIS_CLASS[module.emphasis], READING_TYPES.includes(module.type) && READING_WIDTH);
   if (module.depth === "detail") {
     return (
       <details data-emphasis={module.emphasis} className={frame}>

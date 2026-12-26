@@ -61,7 +61,7 @@ describe("agent instructions", () => {
     const reading = loadComprehensionInstructions("reading");
     const composing = loadComprehensionInstructions("composing");
     expect(reading).toContain("Extraia afirmações");
-    for (const representation of ["texto", "tabela", "mapa", "jornada", "simulação", "comparação", "código", "storyboard", "casos", "gráfico", "ilustração"]) expect(composing).toContain(representation);
+    for (const representation of ["texto", "tabela", "mapa", "jornada", "simulação", "comparação", "código", "storyboard", "prévia de telas", "casos", "gráfico", "ilustração"]) expect(composing).toContain(representation);
     expect(composing).toContain("sem abertura nem imagem");
     expect(Buffer.byteLength(reading)).toBeLessThan(MAX_ARGUMENT_BYTES);
     expect(Buffer.byteLength(composing)).toBeLessThan(MAX_ARGUMENT_BYTES);

@@ -7,6 +7,7 @@ import { ComparisonModule } from "../modules/ComparisonModule";
 import { IllustrationModule } from "../modules/IllustrationModule";
 import { JourneyModule } from "../modules/JourneyModule";
 import { MapModule } from "../modules/MapModule";
+import { ScreensModule } from "../modules/ScreensModule";
 import { SimulationModule } from "../modules/SimulationModule";
 import { StoryboardModule } from "../modules/StoryboardModule";
 import { TableModule } from "../modules/TableModule";
@@ -27,6 +28,7 @@ export function ModuleBody({ module, access, section }: ModuleBodyProps) {
   if (module.type === "table") return <TableModule module={module} access={access} />;
   if (module.type === "chart") return <ChartModule module={module} access={access} />;
   if (module.type === "storyboard") return <StoryboardModule module={module} access={access} />;
+  if (module.type === "screens") return <ScreensModule module={module} access={access} />;
   if (module.type === "cases") return <CasesModule module={module} access={access} />;
   if (module.type === "illustration") return <IllustrationModule module={module} access={access} />;
   return unhandled(module);

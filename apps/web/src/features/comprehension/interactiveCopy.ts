@@ -41,6 +41,17 @@ export const OBSERVABLE_LABEL = "O que se observa";
 export const EMPHASIZED = "em destaque";
 export const nextFrameText = (label: string, frame: string) => `${label} → ${frame}`;
 
+export const PREVIEW_NOTICE = "Prévia ilustrativa, com valores de exemplo. Nada é executado.";
+export const SCREENS_LABEL = "Telas";
+export const NOTES_LABEL = "O que observar";
+export const PREVIEW_HINT = "Os botões com seta levam à tela seguinte.";
+export const CHECKED = "marcado";
+export const UNCHECKED = "desmarcado";
+export const CURRENT_ITEM = "atual";
+export const previewLabel = (title: string) => `Prévia da tela ${title}`;
+export const noteMarkText = (position: number) => `nota ${position}`;
+export const goToText = (screen: string) => `Abre a tela ${screen}`;
+
 export const CASES_LABEL = "Casos";
 export const EXPECTED_LABEL = "Esperado";
 export const OBSERVED_LABEL = "Observado";

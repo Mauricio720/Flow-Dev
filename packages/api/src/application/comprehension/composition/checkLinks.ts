@@ -7,6 +7,7 @@ export function checkLinks(module: Module): boolean {
   if (module.type === "comparison") return module.aspects.every((aspect) => aspect.marks.every((mark) => paneLines(module.panes[mark.pane], mark.lines)));
   if (module.type === "code") return module.aspects.every((aspect) => aspect.marks.every((mark) => mark.pane === 0 && paneLines(module.pane, mark.lines)));
   if (module.type === "storyboard") return storyboardLinks(module);
+  if (module.type === "screens") return screenLinks(module);
   return true;
 }
 
@@ -28,6 +29,15 @@ function simulationLinks(module: Extract<Module, { type: "simulation" }>) {
 function storyboardLinks(module: Extract<Module, { type: "storyboard" }>) {
   const frames = new Set(module.frames.map((frame) => frame.id));
   return module.frames.every((frame) => frame.next.every((next) => frames.has(next.frameId)));
+}
+
+function screenLinks({ screens }: Extract<Module, { type: "screens" }>) {
+  const ids = new Set(screens.map((screen) => screen.id));
+  if (ids.size !== screens.length) return false;
+  return screens.every(({ elements, notes }) => {
+    const elementIds = new Set(elements.map((element) => element.id));
+    return elements.every(({ goTo }) => goTo === null || ids.has(goTo)) && notes.every((note) => elementIds.has(note.elementId));
+  });
 }
 
 function paneLines(pane: { code: { lines: { text: string }[] } | null } | undefined, lines: number[]) {

@@ -30,9 +30,9 @@ describe("verifyComposition", () => {
   it("MC V-03l drops excess illustrations, empty sections, and duplicate module IDs with reasons", () => {
     const plan = { mentalModel: "Ideia", typicalMistake: null, questions: [question("q1", 1, "illustration"), question("q2", 2, "illustration"), question("q3", 2, "illustration")] };
     const illustration = (id: string, questionId: string) => ({ id, questionId, title: `Título ${id}`, unitIds: ["u1"], emphasis: "standard", depth: "essential", type: "illustration", key: id, purpose: "Representar sem copiar", scene: "Um farol conduz barcos por canais.", analogy: [] });
-    const result = check({ plan, sections: [section([illustration("i1", "q1")], "s1"), section([illustration("i2", "q2")], "s2"), section([illustration("i3", "q3"), text("i1", "q1")], "s3")] });
+    const result = check({ plan, sections: [section([illustration("i1", "q1")], "s1"), section([illustration("i2", "q2")], "s2"), section([illustration("i3", "q3"), text("i1", "q1")], "s3"), section([illustration("i4", "q3"), illustration("i5", "q3")], "s4")] });
     expect(result.kind).toBe("accepted");
-    if (result.kind === "accepted") expect(result.report.discardedModules).toMatchObject([{ title: "Título i1", reason: "shape" }, { title: "Título i3", reason: "too_many" }]);
+    if (result.kind === "accepted") expect(result.report.discardedModules).toMatchObject([{ title: "Título i1", reason: "shape" }, { title: "Título i5", reason: "too_many" }]);
   });
 
   it("MC V-03m keeps the first twelve modules and records every discarded module", () => {

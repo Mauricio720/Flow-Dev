@@ -57,6 +57,10 @@ type Module = ModuleBase & (
   | { type: "storyboard"; frames: { id: string; title: string; actor: string; action: string; observable: string;
       elements: { kind: "heading" | "text" | "field" | "button" | "list" | "status"; label: string; emphasized: boolean }[];
       criteriaUnitIds: string[]; unitIds: string[]; next: { frameId: string; label: string }[] }[] }
+  | { type: "screens"; screens: { id: string; title: string; surface: "page" | "dialog" | "panel"; address: string | null; purpose: string;
+      elements: { id: string; area: "top" | "main" | "side" | "bottom"; kind: "heading" | "text" | "field" | "select" | "checkbox" | "button" | "link" | "tabs" | "list" | "table" | "status" | "notice" | "steps";
+        label: string; value: string | null; items: string[]; rows: string[]; tone: "neutral" | "success" | "attention" | "danger"; active: boolean; goTo: string | null }[];
+      notes: { elementId: string; text: string; unitIds: string[] }[]; unitIds: string[] }[] }
   | { type: "cases"; items: { id: string; title: string; mainUnitId: string; expected: string | null; observed: string | null; impact: string | null; unitIds: string[] }[] }
   | { type: "chart"; form: "bars" | "proportion"; unit: string; total: { value: number; unitIds: string[] } | null;
       points: { label: string; value: number; unitIds: string[] }[] }
@@ -85,6 +89,7 @@ type Outcome = { title: string; detail: string; highlights: string[]; unitIds: s
 | Simulação: condições · opções por condição · regras | 5 · 6 · 16 |
 | Código por painel · aspectos | 40 linhas · 6 |
 | Storyboard: quadros · elementos por quadro | 8 · 8 |
+| Prévia de telas: telas · elementos · notas por tela · itens · linhas por elemento | 8 · 16 · 6 · 8 · 5 |
 | Tabela: colunas · linhas | 8 · 30 |
 | Casos | 30 |
 | Gráfico: pontos | 12 |

@@ -4,4 +4,4 @@ Preserve literalmente os trechos usados como evidência, inclusive o idioma orig
 
 Peça interação quando houver condição, escolha ou fluxo que a pessoa possa explorar. Rotule cenários hipotéticos e não invente regras ausentes.
 
-Sugira ilustrações apenas para explicar uma ideia abstrata. A cena deve ser autossuficiente e não pode conter texto da fonte.
+Use ilustrações para tornar visíveis o modelo mental, as ideias abstratas e as consequências de uma escolha. A cena deve ser autossuficiente e não pode conter texto da fonte.

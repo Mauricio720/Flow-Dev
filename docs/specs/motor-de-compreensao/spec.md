@@ -203,7 +203,8 @@ A simulação mostra sempre "Nada é executado", e o storyboard, "Protótipo ilu
 
 ### 7.4 Ilustrações
 
-- No máximo 2 por experiência, como hoje.
+- No máximo 4 por experiência. Fora de documentos simples, a composição busca de 2 a 4, começando pelo modelo mental.
+- A ilustração acompanha qualquer pergunta válida do plano, sem precisar de uma pergunta própria, e sozinha não responde a uma pergunta de outra representação.
 - **Texto da fonte na cena:** 8 palavras seguidas iguais às da fonte.
 - **Identidade:** fonte, finalidade, cena e gerador. Se uma delas muda, a imagem é refeita.
 - A legenda "Ilustração gerada por IA. Não é fonte." continua. Arquitetura, dependência, resultado e valor nunca são representados por imagem.
@@ -511,3 +512,6 @@ Nenhuma.
 - 2026-12-25 — Criação da spec. Decisões da pessoa solicitante: duas etapas de IA; instruções da raiz e das subpastas lidas juntas; família nova de cores só na experiência; exemplos gerados pelo motor real sobre documentos reais.
 - 2026-12-25 — Implementação. Premissas aceitas de `_tasks.md`: (1) instruções com o caminho a partir da raiz; duas com o mesmo conjunto de arquivos dividem a experiência, e uma de subpasta sem outra de mesmo nome passa uma vez a "A fonte mudou", o que a §14 não previa; (2) leitura parcial aparece na lista como "Falhou", ou "Em geração" durante a nova tentativa; (3) a leitura guardada registra o agente, o modelo e o esforço que a fizeram; (4) pedido abandonado na composição também deixa a leitura parcial, e cancelar uma nova tentativa não a perde; (5) a origem do código é calculada ao abrir e vai na `view`, um acréscimo à §15; (6) a força "restrição" conta como obrigação na comparação de palavras; (7) módulos e seções além do limite saem, e os primeiros ficam; (8) o commit do exemplo é o `HEAD` na geração, o comando recusa documento com alteração não commitada e há no máximo três gerações por exemplo; (9) textos novos: "A explicação montada não passou na conferência.", "Na leitura da fonte:", "Ao montar a explicação:" e "Gerada em uma versão mais nova do Flow Dev".
 - 2026-12-25 — Ajustes da implementação: a situação é reconhecida por palavra inteira, com plural e os termos em inglês `passed`, `failed` e `not run`.
+- 2026-12-26 — Mais ilustrações, a pedido da pessoa solicitante: as experiências reais não tinham nenhuma. O limite passa de 2 para 4, a composição busca de 2 a 4 fora de documentos simples e a ilustração acompanha qualquer pergunta válida (§7.4).
+- 2026-12-26 — Prévia de telas, a pedido da pessoa solicitante: a experiência da spec mostrava rótulos soltos e códigos de requisito. Entra a representação `screens` (telas desenhadas, navegação pelos botões e notas ligadas à fonte), que passa a ser o destaque da spec; o `storyboard` fica para percurso sem tela. A spec mostra as decisões pendentes num módulo próprio e a cobertura fechada no fim. Os módulos de leitura ganham largura máxima.
+- 2026-12-26 — A geração das tarefas pede também a experiência de cada tarefa, sem esperar que alguém a abra; esses pedidos ficam no fim da fila da máquina. Substitui, para tarefas novas, o pedido só ao abrir do CA-07 da Issue #66.

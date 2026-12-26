@@ -18,7 +18,7 @@ const ELEMENT_CLASS: Record<Element["kind"], string> = {
 
 function Drawing({ elements }: { elements: Element[] }) {
   return (
-    <div role="group" aria-label={SCREEN_LABEL} className="min-h-32 space-y-2 rounded-lg border border-dashed border-ink-3 bg-raised p-4">
+    <div role="group" aria-label={SCREEN_LABEL} className="space-y-2 rounded-lg border border-dashed border-ink-3 bg-raised p-4">
       {elements.map((element, index) => (
         <p key={index} data-kind={element.kind} className={cn("[overflow-wrap:anywhere]", ELEMENT_CLASS[element.kind], element.emphasized && "border-2 border-sense-attention bg-sense-attention-wash px-2 text-sense-attention-ink")}>
           {element.label}{element.emphasized ? <span className="sr-only"> ({EMPHASIZED})</span> : null}
@@ -33,7 +33,7 @@ function Criteria({ unitIds, access }: { unitIds: string[]; access: ModuleAccess
     <div className="space-y-1">
       <p className="text-xs text-ink-3">{CRITERIA_LABEL}</p>
       <ul aria-label={CRITERIA_LABEL} className="space-y-1">
-        {unitsOf(access.unitsById, unitIds).map((unit) => <li key={unit.id} className="flex items-start justify-between gap-2 text-sm text-ink-2"><span className="max-w-[65ch] [overflow-wrap:anywhere]">{unit.statement}</span><EvidenceButton label={unit.statement} unitIds={[unit.id]} access={access} /></li>)}
+        {unitsOf(access.unitsById, unitIds).map((unit) => <li key={unit.id} className="flex items-start gap-2 text-sm text-ink-2"><span className="min-w-0 max-w-[65ch] [overflow-wrap:anywhere]">{unit.statement}</span><EvidenceButton label={unit.statement} unitIds={[unit.id]} access={access} /></li>)}
       </ul>
     </div>
   );
