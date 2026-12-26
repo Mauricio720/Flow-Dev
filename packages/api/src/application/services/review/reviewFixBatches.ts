@@ -11,6 +11,8 @@ import { elapsedMs, logReview } from "./reviewLog";
 import { nextBatchSession } from "./reviewFixBatchSession";
 import { startBatch } from "./reviewFixBatchStart";
 
+const ADVANCE_REVISION_STEP = 1;
+
 export type ReviewFixMode = "fail" | "caveats";
 export type ReviewFixPlan = { mode: ReviewFixMode; batches: ReviewFixBatchRow[] };
 type PlanInput = { cycle: ReviewCycleRecord; round: number; reportVersionId: string; mode: ReviewFixMode };
@@ -59,7 +61,7 @@ export class ReviewFixBatches {
     await this.deps.batches.setLabelSession({ cycleId: input.cycle.id, label: next.label, sessionId });
     logBatch(this.deps.log, "batch_finished", input.cycle, input.batch, input.batch.sessionId ?? "", elapsedMs(input.batch.startedAt ?? input.cycle.stepStartedAt ?? input.cycle.startedAt, input.at));
     logBatch(this.deps.log, "batch_started", input.cycle, next, sessionId, elapsedMs(input.at, this.deps.now()));
-    if (message) await this.deps.messenger.send({ cycle: input.cycle, role: "execute", sessionId, content: mode === "caveats" ? batchCaveatsPrompt({ reportPath: input.reportPath, batchNumber: next.number ?? 1 }) : batchContinuePrompt({ reportPath: input.reportPath, batchNumber: next.number ?? 1 }), round: input.batch.round, startedAt: input.at });
+    if (message) await this.deps.messenger.send({ cycle: { ...input.cycle, revision: revision + ADVANCE_REVISION_STEP }, role: "execute", sessionId, content: mode === "caveats" ? batchCaveatsPrompt({ reportPath: input.reportPath, batchNumber: next.number ?? 1 }) : batchContinuePrompt({ reportPath: input.reportPath, batchNumber: next.number ?? 1 }), round: input.batch.round, startedAt: input.at });
     return "advanced";
   }
 
