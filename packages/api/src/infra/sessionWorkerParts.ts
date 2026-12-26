@@ -82,7 +82,7 @@ export function buildWorkerParts(database: Database, overrides: WorkerOverrides)
   const broker = new SessionRequestBroker({ requests, status, registry: pending, tracker, gate, log, notifications });
   const secretAnswerReceiver = new SecretAnswerReceiver({ requests, status, registry: pending, gate });
   const secretAnswerListener = overrides.secretAnswerSql ? new PostgresSecretAnswerListener(overrides.secretAnswerSql, (delivery) => secretAnswerReceiver.receive(delivery)) : null;
-  const events = createTerminalEventController(database, { env });
+  const events = createTerminalEventController(database, { env, hostId: identity.hostId });
   const recorder = new SessionRecorder({ messages, events, ...buildSessionDetectors({ database, messages, events, log, now, overrides }), log });
   const handlers = new SessionHandlerFactory({ recorder, permissions: overrides.permissions ?? broker, onExit: (session, outcome) => exit.handle(session, outcome), onAgentVersion: (sessionId, version) => sessions.markAgentVersion?.(sessionId, version) ?? Promise.resolve(), tokens: usage.tokens, log });
   const hosts = new DrizzleSessionHostDao(database);

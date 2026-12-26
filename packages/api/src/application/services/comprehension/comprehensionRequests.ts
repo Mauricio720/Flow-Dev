@@ -1,9 +1,9 @@
 import { ComprehensionError } from "../../comprehension/comprehensionErrors";
-import { CONTRACT_VERSION } from "../../comprehension/experienceContent";
 import { illustrationModules, readableExperience } from "../../comprehension/readableExperience";
 import type { StoredExperience, StoredRequest } from "../../database/dao/comprehensionDao";
 import type { SessionPrincipal } from "../../../context";
-import { resolveSource, type ComprehensionDeps, type ResolvedSource, type SourceInput } from "./comprehensionContext";
+import { finishedAutomatically } from "./automaticRequests";
+import { resolveSource, textRequestOf, type ComprehensionDeps, type ResolvedSource, type SourceInput } from "./comprehensionContext";
 import { requestView } from "./comprehensionRequestView";
 
 export type CancelInput = SourceInput & { requestId: string };
@@ -15,10 +15,11 @@ const AGENT_KIND = "skill_human";
 export async function generateText(deps: ComprehensionDeps, actor: SessionPrincipal, input: SourceInput) {
   const source = await resolveSource(deps, actor, input);
   const key = requireGeneratable(source);
+  const finished = await finishedAutomatically(deps, input.sourceType, key);
+  if (finished) return requestView(deps, finished);
   const agent = await deps.agents.resolve(input.projectId, AGENT_KIND);
   if (!agent.available) throw new ComprehensionError("agent_settings_invalid");
-  const { files, unread } = source.bundle;
-  const request = await deps.dao.enqueueText({ ...key, contractVersion: CONTRACT_VERSION, files, unread, sourceType: input.sourceType, sourceRef: input.ref, hostId: deps.hostId, requestedBy: actor.userId });
+  const request = await deps.dao.enqueueText(textRequestOf(deps, { key, bundle: source.bundle, input, requestedBy: actor.userId }));
   return requestView(deps, request);
 }
 
@@ -38,6 +39,7 @@ export async function redoIllustration(deps: ComprehensionDeps, actor: SessionPr
   const content = experience?.projectId === input.projectId ? readableExperience(experience)?.content : null;
   const drawable = content && illustrationModules(content).some((module) => module.key === input.key);
   if (!drawable || !opening) throw new ComprehensionError("experience_forbidden");
+  await deps.registry.source(opening.sourceType).authorize?.(actor, { projectId: input.projectId, ref: opening.sourceRef });
   const request = await deps.dao.enqueueIllustration({ experienceId: input.experienceId, sourceType: opening.sourceType, sourceRef: opening.sourceRef, illustrationKey: input.key, hostId: deps.hostId, requestedBy: actor.userId });
   return requestView(deps, request);
 }

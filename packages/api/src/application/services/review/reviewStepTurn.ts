@@ -16,6 +16,7 @@ import { continueExecution, continueReview } from "./reviewStepHandover";
 import { recordReviewOutcome } from "./reviewNotification";
 import type { WorkNotificationRecorder } from "../notifications/workNotificationRecorder";
 import type { CaveatsAutoFix } from "./caveatsAutoFix";
+import type { WorkDocumentRounds } from "../work-documents/workDocumentRounds";
 
 const REVIEW_EXECUTION_STAGE = "review";
 const INCOMPATIBLE_EXECUTION_STAGE = "A execução terminou com uma etapa incompatível com Revisão.";
@@ -23,7 +24,7 @@ const INCOMPATIBLE_EXECUTION_STAGE = "A execução terminou com uma etapa incomp
 type TurnDao = Pick<ReviewCycleWorkerDao, "sessionTurn" | "openRound" | "recordReview" | "recordExecution" | "transition" | "previousReportPath" | "reportContentVersion">;
 type ReviewedRound = { cycle: ReviewCycleRecord; reportPath: string; reportVersionId: string; verdict: ReviewVerdict; at: Date };
 
-export type ReviewStepTurnDeps = { cycles: TurnDao; loader: Pick<ReviewStageLoader, "review">; batchTurn: Pick<ReviewStepBatchTurn, "run">; qa: Pick<QaStepTurn, "run">; open: Pick<ReviewStepOpen, "open">; messenger: Pick<ReviewMessenger, "send">; finisher: Pick<ReviewCycleFinisher, "finish">; fixes: Pick<ReviewFixBatches, "plan" | "start">; now: () => Date; log: SessionLog; notifications?: WorkNotificationRecorder; autoFix?: Pick<CaveatsAutoFix, "request"> };
+export type ReviewStepTurnDeps = { cycles: TurnDao; loader: Pick<ReviewStageLoader, "review">; batchTurn: Pick<ReviewStepBatchTurn, "run">; qa: Pick<QaStepTurn, "run">; open: Pick<ReviewStepOpen, "open">; messenger: Pick<ReviewMessenger, "send">; finisher: Pick<ReviewCycleFinisher, "finish">; fixes: Pick<ReviewFixBatches, "plan" | "start">; now: () => Date; log: SessionLog; notifications?: WorkNotificationRecorder; autoFix?: Pick<CaveatsAutoFix, "request">; documents?: Pick<WorkDocumentRounds, "reportRecorded"> };
 
 function waitsForOperator(next: ReviewTransition) {
   return next.ends || next.state === "caveats";
@@ -90,5 +91,6 @@ export class ReviewStepTurn {
     const { cycle, reportPath, reportVersionId, verdict, at } = input;
     await this.deps.cycles.openRound({ cycleId: cycle.id, number: cycle.round, reviewSessionId: cycle.reviewSessionId, executeSessionId: cycle.executeSessionId });
     await this.deps.cycles.recordReview({ cycleId: cycle.id, number: cycle.round, verdict, reportPath, reportVersionId, reviewSessionId: cycle.reviewSessionId!, reviewedAt: at });
+    await this.deps.documents?.reportRecorded({ cycle, reportVersionId });
   }
 }

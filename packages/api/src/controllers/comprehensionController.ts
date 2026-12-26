@@ -10,6 +10,10 @@ export class ComprehensionController {
     return this.service.view(actor, input);
   }
 
+  ensure(actor: SessionPrincipal, input: SourceInput) {
+    return this.service.ensure(actor, input);
+  }
+
   generate(actor: SessionPrincipal, input: SourceInput) {
     return this.service.generate(actor, input);
   }

@@ -24,6 +24,7 @@ import { CaveatsAutoFix } from "../application/services/review/caveatsAutoFix";
 import { createWorkCodeService } from "./workCodeComposition";
 import { RegressionStageLoader } from "../application/services/review/regressionStageLoader";
 import { RegressionStepTurn } from "../application/services/review/regressionStepTurn";
+import { createWorkDocumentRounds } from "./workDocumentComposition";
 import { RegressionStepActions } from "../application/services/review/regressionStepActions";
 
 export function buildReviewStep(parts: WorkerParts) {
@@ -41,10 +42,11 @@ export function buildReviewStep(parts: WorkerParts) {
   const images = new QaImageCapture({ files, images: new DrizzleQaImageDao(parts.database) });
   const qaRoundRecorder = new QaRoundRecorder({ cycles: parts.reviewCycles, bugs: new DrizzleQaContentDao(parts.database), images, log });
   const autoFix = new CaveatsAutoFix(new DrizzleReviewAutoFixDao(parts.database));
-  const qa = new QaStepTurn({ cycles: parts.reviewCycles, loader, recorder: qaRoundRecorder, open, messenger, finisher, now, log, notifications, autoFix });
+  const documents = createWorkDocumentRounds(parts.database, identity.hostId);
+  const qa = new QaStepTurn({ cycles: parts.reviewCycles, loader, recorder: qaRoundRecorder, open, messenger, finisher, now, log, notifications, autoFix, documents });
   const fixes = new ReviewFixBatches({ reports: parts.reviewCycles, batches, open, messenger, log, now });
   const batchTurn = new ReviewStepBatchTurn({ cycles: parts.reviewCycles, loader, fixes, now });
-  const turn = new ReviewStepTurn({ cycles: parts.reviewCycles, loader, batchTurn, qa, open, messenger, finisher, fixes, now, log, notifications, autoFix });
+  const turn = new ReviewStepTurn({ cycles: parts.reviewCycles, loader, batchTurn, qa, open, messenger, finisher, fixes, now, log, notifications, autoFix, documents });
   const regression = new RegressionStepTurn({ cycles: parts.reviewCycles, loader: regressionLoader, finisher, messenger, code, now, log, notifications });
   const regressionActions = new RegressionStepActions({ cycles: parts.reviewCycles, open, messenger, code, finish: (cycle, at) => finisher.finish(cycle, at), now, log });
   const guards = new ReviewStepGuards({ cycles: parts.reviewCycles, claims: parts.reviewClaims, planning: parts.sessions, taskSets: parts.reviewTaskSets, finish: (cycle, at, reason) => finisher.finish(cycle, at, reason), now });

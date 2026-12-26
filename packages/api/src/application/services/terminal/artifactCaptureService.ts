@@ -9,7 +9,7 @@ import type { TerminalLog } from "./terminalLaunchLog";
 import type { CaptureNotificationPoints, CapturedVersion } from "../notifications/captureNotificationPoints";
 
 export type CaptureSummary = { files: number; created: number; failures: number };
-export type ArtifactCaptureDeps = { dao: ArtifactCaptureDao; reader: CheckoutFileReader; changes?: CheckoutChangedFiles; log: TerminalLog; now?: () => Date; notifications?: CaptureNotificationPoints };
+export type ArtifactCaptureDeps = { dao: ArtifactCaptureDao; reader: CheckoutFileReader; changes?: CheckoutChangedFiles; log: TerminalLog; now?: () => Date; notifications?: CaptureNotificationPoints; documents?: CaptureNotificationPoints };
 type FileOutcome = { created: boolean; failure: string | null };
 type CaptureRun = { session: CaptureSession; store: ArtifactCaptureStore; trigger: ArtifactCaptureTrigger; capturedAt: Date; extra: CaptureCandidate[]; created: CapturedVersion[] };
 export type CaptureInput = { sessionId: string; trigger: ArtifactCaptureTrigger; extra?: CaptureCandidate[] };
@@ -23,7 +23,9 @@ export class ArtifactCaptureService {
     const capturedAt = (this.deps.now ?? (() => new Date()))();
     const created: CapturedVersion[] = [];
     const summary = await this.deps.dao.withCaptureLock(input.sessionId, (session, store) => this.captureLocked({ session, store, trigger: input.trigger, capturedAt, extra: input.extra ?? [], created }));
-    await this.deps.notifications?.afterCapture({ sessionId: input.sessionId, trigger: input.trigger, created });
+    const outcome = { sessionId: input.sessionId, trigger: input.trigger, created };
+    await this.deps.notifications?.afterCapture(outcome);
+    await this.deps.documents?.afterCapture(outcome);
     return summary ?? EMPTY_SUMMARY;
   }
 

@@ -1,9 +1,10 @@
 import { and, desc, eq, gt, inArray } from "drizzle-orm";
-import type { ComprehensionDao, ExperienceKey, OpeningKey, NewTextRequest, NewIllustrationRequest, StoredExperience, StoredRequest, RequestKind, CatalogStatesQuery } from "../../../../application/database/dao/comprehensionDao";
+import type { ComprehensionDao, ExperienceKey, OpeningKey, NewTextRequest, NewIllustrationRequest, StoredExperience, StoredRequest, RequestKind, CatalogStatesQuery, SourceKey } from "../../../../application/database/dao/comprehensionDao";
 import type { Database } from "../../client";
 import { comprehensionExperiences, comprehensionOpenings, comprehensionRequests } from "../../schema/comprehension";
 import { enqueueIllustration, enqueueText } from "./comprehensionEnqueue";
 import { storedExperience, toStoredRequest } from "./comprehensionMapping";
+import { enqueueMissingText, latestGenerated } from "./comprehensionMissingText";
 import { readCatalogStates } from "./comprehensionStates";
 
 export class DrizzleComprehensionDao implements ComprehensionDao {
@@ -33,6 +34,8 @@ export class DrizzleComprehensionDao implements ComprehensionDao {
     return row ? { userId: row.userId, projectId: row.projectId, sourceType: row.sourceType, sourceRef: row.sourceRef } : null;
   }
 
+  latestGenerated(key: SourceKey) { return latestGenerated(this.database, key); }
+  enqueueMissingText(input: NewTextRequest) { return enqueueMissingText(this.database, input); }
   enqueueText(input: NewTextRequest) { return enqueueText(this.database, input); }
   enqueueIllustration(input: NewIllustrationRequest) { return enqueueIllustration(this.database, input); }
 

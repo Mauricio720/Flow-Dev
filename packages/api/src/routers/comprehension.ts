@@ -10,6 +10,7 @@ export function createComprehensionRouter(provided?: ComprehensionController) {
   const call = <T>(operation: () => Promise<T>) => operation().catch(mapComprehensionError);
   return router({
     view: protectedProcedure.input(comprehensionSourceInputSchema).query(({ ctx, input }) => call(() => controller().view(ctx.principal, input))),
+    ensure: protectedProcedure.input(comprehensionSourceInputSchema).mutation(({ ctx, input }) => call(() => controller().ensure(ctx.principal, input))),
     generate: protectedProcedure.input(comprehensionSourceInputSchema).mutation(({ ctx, input }) => call(() => controller().generate(ctx.principal, input))),
     cancel: protectedProcedure.input(comprehensionCancelInputSchema).mutation(({ ctx, input }) => call(() => controller().cancel(ctx.principal, input))),
     redoIllustration: protectedProcedure.input(comprehensionRedoInputSchema).mutation(({ ctx, input }) => call(() => controller().redoIllustration(ctx.principal, input))),

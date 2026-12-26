@@ -37,7 +37,7 @@ async function settleFailure(claims: ComprehensionWorkerDao, claim: Comprehensio
   const known = error instanceof ComprehensionRunError && error.reason !== "cancelled" ? error.reason : null;
   const reason = known ?? "provider_failed";
   const errorName = known ? undefined : error instanceof Error ? error.name : typeof error;
-  if (canRetry(reason, claim.attempts)) {
+  if (canRetry(reason, claim)) {
     await claims.requeue(claim);
     return { result: "requeued" as const, reason, errorName };
   }

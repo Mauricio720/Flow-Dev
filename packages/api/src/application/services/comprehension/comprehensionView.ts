@@ -1,5 +1,7 @@
 import { comprehensionItemState } from "../../comprehension/comprehensionItemState";
+import { isAutomaticSource } from "../../comprehension/automaticSources";
 import type { ComprehensionView, SourceView } from "../../comprehension/comprehensionViews";
+import { readableExperience } from "../../comprehension/readableExperience";
 import type { StoredExperience } from "../../database/dao/comprehensionDao";
 import type { SessionPrincipal } from "../../../context";
 import { resolveSource, type ComprehensionDeps, type ResolvedSource, type SourceInput } from "./comprehensionContext";
@@ -8,6 +10,7 @@ import { requestView } from "./comprehensionRequestView";
 
 type ShownInput = { actor: SessionPrincipal; input: SourceInput; current: StoredExperience | null };
 
+const PARTIAL_ORIGIN = "partial";
 const VISIBLE_STATES = ["queued", "running", "failed"];
 
 export async function buildView(deps: ComprehensionDeps, actor: SessionPrincipal, input: SourceInput): Promise<ComprehensionView> {
@@ -23,11 +26,18 @@ export async function buildView(deps: ComprehensionDeps, actor: SessionPrincipal
 async function shownExperience(deps: ComprehensionDeps, { actor, input, current }: ShownInput) {
   const opening = { userId: actor.userId, projectId: input.projectId, sourceType: input.sourceType, sourceRef: input.ref };
   const opened = await deps.dao.lastOpened(opening);
-  if (current?.content) {
-    if (opened?.id !== current.id) await deps.dao.recordOpening(opening, current.id);
-    return current;
+  const shown = isAutomaticSource(input.sourceType) ? await sharedExperience(deps, input, current) : current;
+  if (shown?.content) {
+    if (opened?.id !== shown.id) await deps.dao.recordOpening(opening, shown.id);
+    return shown;
   }
   return opened?.content ? opened : null;
+}
+
+async function sharedExperience(deps: ComprehensionDeps, input: SourceInput, current: StoredExperience | null) {
+  if (current?.content && readableExperience(current)?.origin !== PARTIAL_ORIGIN) return current;
+  const previous = await deps.dao.latestGenerated({ projectId: input.projectId, sourceType: input.sourceType, sourceRef: input.ref });
+  return previous ?? current;
 }
 
 async function textRequest(deps: ComprehensionDeps, experienceId: string) {
