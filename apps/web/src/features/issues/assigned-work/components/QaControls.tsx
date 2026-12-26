@@ -1,6 +1,8 @@
 "use client";
 
+import { allowedActions } from "../automationStageLock";
 import type { TaskDetail } from "../contract";
+import { useManualActionsHidden } from "../hooks/useManualActionsHidden";
 import { useQaRequest } from "../hooks/useQaRequest";
 import type { QaTab } from "../hooks/useQaTab";
 import { useStartedQaDialog } from "../hooks/useStartedQaDialog";
@@ -21,8 +23,9 @@ export function QaControls({ detail, view, agents, stage, refresh, onMessage }: 
   const start = useStartedQaDialog(stage.start, cycle?.sessions.qa ?? null);
   const controls = useQaRequest({ cycle, request: stage.request });
   const model = qaBar({ cycle, gate: view.gate, reader: false });
+  const locked = useManualActionsHidden();
   const shown = [...model.secondary, ...(model.primary ? [model.primary] : [])];
-  const sequence = [...shown, ...ALWAYS_MOUNTED.filter((action) => !shown.includes(action))];
+  const sequence = allowedActions([...shown, ...ALWAYS_MOUNTED.filter((action) => !shown.includes(action))], locked);
   const isPrimary = (action: QaBarAction) => model.primary === action;
   const renderAction = (action: QaBarAction) => {
     if (action === "start") return <QaStartAction key={action} view={view} agents={agents} start={start} visible={shown.includes(action)} primary={isPrimary(action)} disabledReason={model.primaryDisabledReason} />;

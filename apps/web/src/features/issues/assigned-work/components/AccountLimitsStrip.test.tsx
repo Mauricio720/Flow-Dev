@@ -13,7 +13,7 @@ const limits = vi.mocked(trpc.tasks.workAccounts.limits.query);
 const FORTY_PERCENT = readLimitsOf({ limits: { available: true, windows: [{ ...WEEK_WINDOW, usedPercent: 40 }], extra: null } });
 const FAILURE = { failedAt: "2026-12-16T18:00:00.000Z", failure: "tempo esgotado" };
 
-const Banner = () => <>{useAccountLimitsBanner().banner}</>;
+const Banner = () => <>{useAccountLimitsBanner(vi.fn())}</>;
 const strip = () => screen.getByRole("region", { name: "Limites das contas em uso" });
 const toggle = () => within(strip()).getByRole("button", { name: "Ver limites" });
 

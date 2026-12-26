@@ -1,5 +1,6 @@
 "use client";
 
+import { useManualActionsHidden } from "../hooks/useManualActionsHidden";
 import type { PublicationStageState } from "../hooks/usePublicationStage";
 import { useStartedPublicationDialog } from "../hooks/useStartedPublicationDialog";
 import { publicationBar, type PublicationBarAction } from "../publicationBarModel";
@@ -12,6 +13,7 @@ type Props = { view: PublicationStageView; stage: PublicationStageState; reader:
 
 export function PublicationActions({ view, stage, reader, onMessage }: Props) {
   const model = publicationBar({ stage: view, reader });
+  const locked = useManualActionsHidden();
   const publishingSessionId = view.latest?.state === "publishing" ? view.latest.sessionId : null;
   const start = useStartedPublicationDialog(stage.start, publishingSessionId);
   const renderAction = (action: PublicationBarAction) => {
@@ -23,7 +25,7 @@ export function PublicationActions({ view, stage, reader, onMessage }: Props) {
   return (
     <>
       {model.secondary.map(renderAction)}
-      {reader ? null : <PublicationStartAction view={view} agents={stage.agents} action={model.primary} start={start} disabledReason={model.primaryDisabledReason} />}
+      {reader || locked ? null : <PublicationStartAction view={view} agents={stage.agents} action={model.primary} start={start} disabledReason={model.primaryDisabledReason} />}
     </>
   );
 }

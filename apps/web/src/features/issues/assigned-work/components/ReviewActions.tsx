@@ -2,7 +2,9 @@
 
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { allowedActions } from "../automationStageLock";
 import type { TaskDetail } from "../contract";
+import { useManualActionsHidden } from "../hooks/useManualActionsHidden";
 import type { useReviewRequest } from "../hooks/useReviewRequest";
 import type { ReviewStage } from "../hooks/useReviewStage";
 import type { ReviewGetView } from "../reviewContract";
@@ -23,8 +25,9 @@ export function ReviewActions({ detail, view, stage, refresh, controls, retryCho
   const { cycle } = view;
   const stopTrigger = useRef<HTMLButtonElement>(null);
   const model = reviewBar({ cycle, reader: false });
-  const shown = [...model.secondary, ...(model.primary ? [model.primary] : [])];
-  const sequence = shown.includes("start") ? shown : [...shown, "start" as const];
+  const locked = useManualActionsHidden();
+  const shown = allowedActions([...model.secondary, ...(model.primary ? [model.primary] : [])], locked);
+  const sequence = locked || shown.includes("start") ? shown : [...shown, "start" as const];
   const renderAction = (action: ReviewBarAction) => {
     if (action === "start") return <ReviewStartAction key={action} view={view} start={stage.start} visible={shown.includes(action)} primary={model.primary === action} />;
     if (action === "view_terminal") return <ReviewSessionButton key={action} detail={detail} step={cycle?.step ?? null} onMissing={refresh} primary={model.primary === action} />;
