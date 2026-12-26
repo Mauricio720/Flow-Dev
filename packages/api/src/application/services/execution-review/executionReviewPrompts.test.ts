@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { RefusalReason } from "./executionReviewBlock";
 import { fixRequestPrompt, refusalPrompt, reviewRequestPrompt } from "./executionReviewPrompts";
+import { FIX_SAFETY_RULE } from "../review/fixSafetyRule";
 import { FEATURE_TESTS_RULE } from "../terminal/featureTestsRule";
 
 const REPORT_PATH = "docs/specs/login-sem-senha/revisao.md";
@@ -27,6 +28,7 @@ describe("execution review prompts", () => {
     expect(prompt).toContain("A revisão da rodada 2 marcou pendências em `docs/specs/login-sem-senha/revisao.md`");
     expect(prompt).toContain("sem alterar os critérios nem o relatório");
     expect(prompt).toContain("rode as verificações");
+    expect(prompt).toContain(FIX_SAFETY_RULE);
     expect(prompt).toContain(FEATURE_TESTS_RULE);
     expect(prompt).not.toContain("Orientação da operadora");
   });

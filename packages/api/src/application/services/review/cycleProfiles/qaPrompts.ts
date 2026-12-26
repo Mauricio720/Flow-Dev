@@ -1,6 +1,7 @@
 import { TaskError } from "../../tasks/taskErrors";
 import { requireRelativePath } from "../../terminal/taskPlanPrompts";
 import { qaStageDocumentPath } from "./qaStageDocumentPath";
+import { FIX_SAFETY_RULE } from "../fixSafetyRule";
 import { FEATURE_TESTS_RULE } from "../../terminal/featureTestsRule";
 
 const QA_REPORT_DIRECTORY = "docs/qa/reports/";
@@ -61,17 +62,17 @@ export function qaRetestPrompt(input: { folder: string; reportPath: string; roun
 
 export function qaExecutionInitialPrompt(input: { folder: string; reportPath: string }) {
   const report = safeReportPath(input.reportPath);
-  return `Corrija os bugs abertos do relatório de QA ${report}, do maior impacto para o menor, com um teste de regressão por correção (falha antes, passa depois). Corrija cada bug em todas as telas e caminhos que o documento dele cita e confira pelos passos de reprodução dele que o resultado esperado aparece; não termine com um bug aberto sem dizer na sua resposta final por que ele não foi corrigido. ${FEATURE_TESTS_RULE} Não altere docs/qa/. Não faça commit, push nem PR sem eu pedir. Ao terminar, grave a linha "etapa: qa" em ${documentPath(input.folder)}.`;
+  return `Corrija os bugs abertos do relatório de QA ${report}, do maior impacto para o menor, com um teste de regressão por correção (falha antes, passa depois). Corrija cada bug em todas as telas e caminhos que o documento dele cita e confira pelos passos de reprodução dele que o resultado esperado aparece; não termine com um bug aberto sem dizer na sua resposta final por que ele não foi corrigido. ${FIX_SAFETY_RULE} ${FEATURE_TESTS_RULE} Não altere docs/qa/. Não faça commit, push nem PR sem eu pedir. Ao terminar, grave a linha "etapa: qa" em ${documentPath(input.folder)}.`;
 }
 
 export function qaExecutionContinuationPrompt(input: { folder: string; reportPath: string }) {
   const report = safeReportPath(input.reportPath);
-  return `O QA reprovou de novo em ${report}. Corrija os bugs dele como antes. ${FEATURE_TESTS_RULE} Ao terminar, grave "etapa: qa" em ${documentPath(input.folder)}.`;
+  return `O QA reprovou de novo em ${report}. Corrija os bugs dele como antes. ${FIX_SAFETY_RULE} ${FEATURE_TESTS_RULE} Ao terminar, grave "etapa: qa" em ${documentPath(input.folder)}.`;
 }
 
 export function qaCaveatsPrompt(input: { folder: string; reportPath: string }) {
   const report = safeReportPath(input.reportPath);
-  return `Corrija o que depende de código nas ressalvas do relatório de QA ${report} (os bugs abertos, conferidos pelos passos de reprodução de cada um), com um teste de regressão por correção. ${FEATURE_TESTS_RULE} Não altere docs/qa/. Não faça commit, push nem PR sem eu pedir. Ao terminar, grave "etapa: qa" em ${documentPath(input.folder)}.`;
+  return `Corrija o que depende de código nas ressalvas do relatório de QA ${report} (os bugs abertos, conferidos pelos passos de reprodução de cada um), com um teste de regressão por correção. ${FIX_SAFETY_RULE} ${FEATURE_TESTS_RULE} Não altere docs/qa/. Não faça commit, push nem PR sem eu pedir. Ao terminar, grave "etapa: qa" em ${documentPath(input.folder)}.`;
 }
 
 export function qaReplacementPrompt(input: QaPromptCycle & { reportPath: string | null; date: Date }) {

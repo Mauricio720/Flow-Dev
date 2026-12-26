@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { codexTurnInput } from "../terminal/codex/codexTurnInput";
 import { batchCaveatsPrompt, batchContinuePrompt, batchRetryPrompt, batchStartPrompt, caveatsPrompt, executeContinuation, executeInitialPrompt, reviewContinuation, reviewInitialPrompt, stageDocumentPath } from "./reviewPrompts";
 import { stageNotUpdatedReason } from "./reviewCopy";
+import { FIX_SAFETY_RULE } from "./fixSafetyRule";
 import { FEATURE_TESTS_RULE } from "../terminal/featureTestsRule";
 
 const FOLDER = "docs/specs/x";
@@ -30,13 +31,14 @@ describe("review cycle prompts", () => {
 
   it("V-03c builds exact execution and caveats prompts with the fix ledger and protected files", () => {
     const ledger = `${FOLDER}/reviews/correcoes-004.md`;
-    const rules = `Para cada achado, corrija todos os locais listados em "Onde", crie o teste de regressão que ele pede e rode a "Conferência" dele até ela passar. Registre cada achado em ${ledger} (crie o arquivo se não existir e acrescente ao que já houver) numa linha da tabela | Achado | Status | Teste de regressão | Conferência |, com o status "corrigido" ou "bloqueado: <motivo>" e o comando da conferência com o resultado. Não termine com um achado sem linha nesse registro. Não altere os relatórios de revisão; altere a spec só para registrar o que um achado pedir.`;
+    const rules = `Para cada achado, corrija todos os locais listados em "Onde", crie o teste de regressão que ele pede e rode a "Conferência" dele até ela passar. ${FIX_SAFETY_RULE} Registre cada achado em ${ledger} (crie o arquivo se não existir e acrescente ao que já houver) numa linha da tabela | Achado | Status | Teste de regressão | Conferência |, com o status "corrigido" ou "bloqueado: <motivo>" e o comando da conferência com o resultado. Não termine com um achado sem linha nesse registro. Não altere os relatórios de revisão; altere a spec só para registrar o que um achado pedir.`;
     const protections = `${rules} Não faça commit, push nem PR sem eu pedir.`;
     expect(executeInitialPrompt({ folder: FOLDER, reportPath: REPORT })).toContain(FEATURE_TESTS_RULE);
     expect(executeInitialPrompt({ folder: FOLDER, reportPath: REPORT })).toContain(`${protections} Ao terminar, grave a linha "etapa: review" em ${DOCUMENT}.`);
     expect(executeContinuation({ folder: FOLDER, reportPath: REPORT })).toContain(FEATURE_TESTS_RULE);
     expect(caveatsPrompt({ folder: FOLDER, reportPath: REPORT })).toContain(FEATURE_TESTS_RULE);
-    expect(batchStartPrompt({ reportPath: REPORT, batchNumber: 2 })).toContain(`Registre cada achado em ${ledger}`);
+    expect(executeContinuation({ folder: FOLDER, reportPath: REPORT })).toContain(FIX_SAFETY_RULE);
+    expect(batchStartPrompt({ reportPath: REPORT, batchNumber: 2 })).toContain(`${FIX_SAFETY_RULE} Registre cada achado em ${ledger}`);
   });
 
   it("V-03a/b/c builds batch prompts with only the report path and batch number", () => {

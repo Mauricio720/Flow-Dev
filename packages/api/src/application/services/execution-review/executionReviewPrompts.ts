@@ -1,4 +1,5 @@
 import { EXECUTION_REVIEW_FENCE, type RefusalReason } from "./executionReviewBlock";
+import { FIX_SAFETY_RULE } from "../review/fixSafetyRule";
 import { FEATURE_TESTS_RULE } from "../terminal/featureTestsRule";
 
 export type ReviewRequestInput = { criteriaPath: string; criteriaVersion: number; criteriaContent: string; round: number; reportPath: string };
@@ -36,7 +37,7 @@ export function reviewRequestPrompt(input: ReviewRequestInput): string {
 export function fixRequestPrompt(input: FixRequestInput): string {
   const request = `A revisão da rodada ${input.round} marcou pendências em \`${input.reportPath}\`. Corrija os critérios pendentes sem alterar os critérios nem o relatório, rode as verificações e resuma o que mudou.`;
   const prompt = input.guidance ? `${GUIDANCE_TITLE}:\n${input.guidance}\n\n${request}` : request;
-  return `${prompt} ${FEATURE_TESTS_RULE}`;
+  return `${prompt} ${FIX_SAFETY_RULE} ${FEATURE_TESTS_RULE}`;
 }
 
 export function refusalPrompt(reason: RefusalReason): string {
