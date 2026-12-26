@@ -22,7 +22,7 @@ export type HistoryLoad = { kind: "ready"; page: TaskPage } | { kind: "failed"; 
 export type TaskLoad = { kind: "none" } | { kind: "ready"; snapshot: TaskSnapshot } | { kind: "failed"; failure: TaskFailure };
 export type WorkspaceLoad = { taskId: string | null; history: HistoryLoad; task: TaskLoad };
 
-export const MAX_MESSAGE_CODE_POINTS = 10_000;
+export const MAX_MESSAGE_CODE_POINTS = 40_000;
 export const MAX_SEARCH_CODE_POINTS = 200;
 
 export function codePoints(text: string) {

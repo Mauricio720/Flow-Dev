@@ -32,7 +32,7 @@ describe("task procedure input boundaries with PostgreSQL", () => {
   it("IT-022 returns input_limit for overlong search, start, send, and draft title", async () => {
     const setup = await taskFixture();
     await seedTask(setup);
-    const calls = [setup.caller.list({ projectId: setup.project.id, search: "a".repeat(201), limit: 30 }), setup.caller.start({ projectId: setup.project.id, requestKey: crypto.randomUUID(), message: "a".repeat(10_001) }), setup.caller.send({ projectId: setup.project.id, taskId: setup.taskId, requestKey: crypto.randomUUID(), expectedVersion: 7, message: "a".repeat(10_001) }), setup.caller.saveDraft({ projectId: setup.project.id, taskId: setup.taskId, requestKey: crypto.randomUUID(), expectedVersion: 7, baseRevisionId: setup.revisionId, draft: { ...draft, title: "a".repeat(257) }, evidenceBindings: [] })];
+    const calls = [setup.caller.list({ projectId: setup.project.id, search: "a".repeat(201), limit: 30 }), setup.caller.start({ projectId: setup.project.id, requestKey: crypto.randomUUID(), message: "a".repeat(40_001) }), setup.caller.send({ projectId: setup.project.id, taskId: setup.taskId, requestKey: crypto.randomUUID(), expectedVersion: 7, message: "a".repeat(40_001) }), setup.caller.saveDraft({ projectId: setup.project.id, taskId: setup.taskId, requestKey: crypto.randomUUID(), expectedVersion: 7, baseRevisionId: setup.revisionId, draft: { ...draft, title: "a".repeat(257) }, evidenceBindings: [] })];
     const results = await Promise.allSettled(calls);
     expect(results.every((result) => result.status === "rejected" && result.reason.cause?.reason === "input_limit")).toBe(true);
   });

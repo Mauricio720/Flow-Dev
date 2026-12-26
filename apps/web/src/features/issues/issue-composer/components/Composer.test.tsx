@@ -5,7 +5,7 @@ import { messageBox, renderDictation, sendButton, startListening, stopListening 
 import { installDictation, transcript } from "@/test/media";
 import { deferred } from "@/test/projects";
 
-const OVER_LIMIT = 10_001;
+const OVER_LIMIT = 40_001;
 const LONG_TRANSCRIPT = `${"ajustar o cálculo do carrinho ".repeat(40)}usando cartTotal e Drizzle`;
 
 function pressEnter() {
@@ -31,7 +31,7 @@ describe("composer with dictated text", () => {
     await startListening("");
     await stopListening();
     await waitFor(() => expect(messageBox().value).toHaveLength(OVER_LIMIT));
-    expect(screen.getByRole("alert").textContent).toContain("10.001 caracteres e o limite é 10.000");
+    expect(screen.getByRole("alert").textContent).toContain("40.001 caracteres e o limite é 40.000");
     expect(sendButton().disabled).toBe(true);
     pressEnter();
     expect(onSend).not.toHaveBeenCalled();

@@ -1,7 +1,7 @@
 import { validateMessageImages } from "./issueAttachmentRules";
 import { TaskError } from "./taskErrors";
 
-const MAX_MESSAGE_CODE_POINTS = 10_000;
+const MAX_MESSAGE_CODE_POINTS = 40_000;
 const MAX_HISTORY_BYTES = 100_000;
 
 export function validateUserMessage(message: string) {
