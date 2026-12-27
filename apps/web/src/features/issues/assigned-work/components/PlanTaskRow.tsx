@@ -14,7 +14,7 @@ export function PlanTaskRow({ taskId, tasks, editable, onRemove }: Props) {
         <span className="font-mono text-[13px] tabular-nums text-ink-3">{number}</span>
         <span className="text-ink [overflow-wrap:anywhere]">{task?.title ?? taskId}</span>
       </span>
-      {editable && onRemove ? <Button type="button" size="sm" variant="ghost" onClick={() => onRemove(taskId)}>{REMOVE_FROM_SESSION_LABEL}</Button> : null}
+      {editable && onRemove ? <Button type="button" size="sm" variant="danger-ghost" onClick={() => onRemove(taskId)}>{REMOVE_FROM_SESSION_LABEL}</Button> : null}
     </li>
   );
 }

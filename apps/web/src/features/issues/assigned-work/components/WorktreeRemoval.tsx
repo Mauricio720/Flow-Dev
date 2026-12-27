@@ -21,7 +21,7 @@ export function WorktreeRemoval({ onRemove, disabledReason, onMessage }: Props) 
   };
   return (
     <>
-      <BarAction ref={trigger} type="button" size="sm" variant="outline" disabled={busy} disabledReason={disabledReason} onClick={() => setConfirming(true)}>{REMOVE_WORKTREE_LABEL}</BarAction>
+      <BarAction ref={trigger} type="button" size="sm" variant="danger" disabled={busy} disabledReason={disabledReason} onClick={() => setConfirming(true)}>{REMOVE_WORKTREE_LABEL}</BarAction>
       {confirming ? <ReviewConfirm message={REMOVE_CONFIRM_TEXT} confirmLabel={REMOVE_CONFIRM_LABEL} trigger={trigger} busy={busy} destructive onConfirm={() => void confirm()} onCancel={() => setConfirming(false)} /> : null}
     </>
   );

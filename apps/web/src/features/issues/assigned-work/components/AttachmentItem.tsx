@@ -19,7 +19,7 @@ export function AttachmentItem({ item, onRetry, onRemove }: Props) {
       </div>
       <div className="flex gap-2">
         {item.state === "failed" && <Button type="button" variant="outline" size="sm" onClick={() => onRetry(item.localId)}>{ATTACHMENT_RETRY_LABEL}</Button>}
-        {item.state !== "uploading" && <Button type="button" variant="ghost" size="sm" aria-label={`${ATTACHMENT_REMOVE_LABEL} ${item.name}`} onClick={() => onRemove(item.localId)}>{ATTACHMENT_REMOVE_LABEL}</Button>}
+        {item.state !== "uploading" && <Button type="button" variant="danger-ghost" size="sm" aria-label={`${ATTACHMENT_REMOVE_LABEL} ${item.name}`} onClick={() => onRemove(item.localId)}>{ATTACHMENT_REMOVE_LABEL}</Button>}
       </div>
     </li>
   );

@@ -29,7 +29,7 @@ export function SessionControls({ status, hasPendingRequest = false, busy, onInt
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
         {(TURN_STATUSES.includes(status) || hasPendingRequest) && <Button type="button" variant="outline" disabled={busy} onClick={() => void request(onInterrupt)}>{INTERRUPT_LABEL}</Button>}
-        <Button ref={trigger} type="button" variant="outline" disabled={busy} onClick={() => setConfirming(true)}>{END_LABEL}</Button>
+        <Button ref={trigger} type="button" variant="danger" disabled={busy} onClick={() => setConfirming(true)}>{END_LABEL}</Button>
       </div>
       {failure && <p role="alert" className="text-sm text-destructive">{failure}</p>}
       {hint && <p role="status" className="text-sm text-ink-2">{hint}</p>}

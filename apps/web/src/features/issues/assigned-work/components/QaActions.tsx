@@ -26,7 +26,7 @@ export function QaActions({ action, primary, controls, onMessage }: Props) {
   const click = () => (action === CONFIRMED_ACTION ? setConfirming(true) : void run());
   return (
     <>
-      <Button ref={trigger} type="button" size="sm" variant={primary ? "default" : "outline"} disabled={controls.busy} onClick={click}>{ACTION_LABEL[action]}</Button>
+      <Button ref={trigger} type="button" size="sm" variant={ACTION_REQUEST[action] === "stop" ? "danger" : primary ? "default" : "outline"} disabled={controls.busy} onClick={click}>{ACTION_LABEL[action]}</Button>
       {confirming ? <QaConfirm confirm={{ kind: "stop" }} trigger={trigger} busy={controls.busy} onConfirm={() => void run()} onCancel={() => setConfirming(false)} /> : null}
     </>
   );

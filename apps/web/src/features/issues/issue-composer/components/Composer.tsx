@@ -53,7 +53,7 @@ export function Composer({ input, attachments, guard, placeholder, submission, f
             <div className="ml-auto flex shrink-0 items-center gap-2">
               <AttachButton attachments={attachments} disabled={Boolean(guard) || submission.phase === "sending"} />
               <DictationControls phase={input.phase} available={input.available} onStart={disclosure.begin} onStop={input.stop} onCancel={input.cancel} />
-              <Button type="submit" size="icon" disabled={!canSend} aria-label="Enviar" className="shrink-0 hover:bg-primary/85 disabled:opacity-25"><SendIcon size={18} /></Button>
+              <Button type="submit" size="icon" disabled={!canSend} aria-label="Enviar" className="shrink-0 hover:bg-project/85 disabled:opacity-25"><SendIcon size={18} /></Button>
             </div>
           </div>
         </div>

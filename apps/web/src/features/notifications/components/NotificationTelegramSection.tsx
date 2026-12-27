@@ -22,7 +22,7 @@ function TelegramAction({ state }: { state: NotificationSettingsState }) {
     return (
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p role="status" className="text-sm text-ink">{connectedNote(telegram.displayName ?? TELEGRAM_HEADING)}</p>
-        <Button type="button" variant="secondary" size="sm" disabled={state.busy} onClick={() => void state.disconnectTelegram()}>{DISCONNECT_TELEGRAM_LABEL}</Button>
+        <Button type="button" variant="danger" size="sm" disabled={state.busy} onClick={() => void state.disconnectTelegram()}>{DISCONNECT_TELEGRAM_LABEL}</Button>
       </div>
     );
   }

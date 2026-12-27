@@ -38,7 +38,7 @@ export function LocalCheckoutForm({ checkout }: { checkout: LocalCheckoutEditor 
       {checkout.message && <p role="alert" className="text-sm text-destructive">{checkout.message}</p>}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={busy}>{saving ? LOCAL_CHECKOUT_SAVING_LABEL : LOCAL_CHECKOUT_SAVE_LABEL}</Button>
-        {checkout.saved && <Button type="button" variant="ghost" disabled={busy} onClick={() => void checkout.remove()}>{LOCAL_CHECKOUT_REMOVE_LABEL}</Button>}
+        {checkout.saved && <Button type="button" variant="danger" disabled={busy} onClick={() => void checkout.remove()}>{LOCAL_CHECKOUT_REMOVE_LABEL}</Button>}
         {LOCAL_CHECKOUT_STATUS_NOTE[checkout.status] && <p role="status" className="text-sm text-ink-2">{LOCAL_CHECKOUT_STATUS_NOTE[checkout.status]}</p>}
       </div>
     </form>

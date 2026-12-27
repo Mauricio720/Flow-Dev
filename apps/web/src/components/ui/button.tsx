@@ -8,12 +8,15 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 active:translate-y-px",
+        default: "bg-project text-ground hover:bg-project/90 active:translate-y-px",
+        tonal: "border border-project/40 bg-project-wash text-project-ink hover:border-project",
+        danger: "border border-state-error/50 bg-state-error-wash text-state-error-ink hover:border-state-error",
+        "danger-ghost": "text-state-error-ink hover:bg-state-error-wash",
         publish: "bg-merge text-on-merge shadow-raised hover:brightness-110 active:translate-y-px",
         secondary: "border border-line bg-secondary text-secondary-foreground hover:border-ink-3",
         outline: "border border-line bg-background hover:bg-accent hover:text-accent-foreground",
         ghost: "text-ink-3 hover:bg-accent hover:text-ink",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 active:translate-y-px",
+        destructive: "bg-state-error text-raised hover:bg-state-error/90 active:translate-y-px",
         suggestion: "rounded-full border border-clarify/40 bg-clarify-wash text-clarify-ink hover:border-clarify",
         link: "text-primary underline-offset-4 hover:underline",
       },
