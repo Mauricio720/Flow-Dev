@@ -18,5 +18,5 @@ export function experienceView(overrides: Partial<ExperienceView> = {}): Experie
 }
 
 export function comprehensionView(overrides: Partial<ComprehensionView> = {}): ComprehensionView {
-  return { source: sourceView(), state: "none", experience: null, request: null, ...overrides };
+  return { source: sourceView(), state: "none", experience: null, oldFormat: false, request: null, ...overrides };
 }

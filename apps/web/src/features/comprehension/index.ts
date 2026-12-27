@@ -7,5 +7,6 @@ export { ExperienceSections } from "./components/ExperienceSections";
 export { SourceFiles } from "./components/SourceFiles";
 export { BLOCKED_TEXT, EXPERIENCE_LABEL, FAILURE_TEXT, NEWER_VERSION, RETRY, SOURCE_CHANGED } from "./comprehensionCopy";
 export { ILLUSTRATION_PREPARING } from "./experienceCopy";
+export type { StepChoice } from "./moduleContract";
 export type { IllustrationSlot } from "./experienceContract";
 export type { ComprehensionView, Relation } from "./comprehensionModel";

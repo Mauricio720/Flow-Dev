@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { contentV2, plan, question, section, sectionsProps, tableModule, textModule, unitV2 } from "@/test/comprehensionV2";
+import { contentV2, plan, question, reportV2, section, sectionsProps, tableModule, textModule, unitV2 } from "@/test/comprehensionV2";
 import { ExperienceSections } from "./ExperienceSections";
 
 const show = (content: Parameters<typeof sectionsProps>[0]) => render(<ExperienceSections {...sectionsProps(content)} />);
@@ -92,5 +92,13 @@ describe("ExperienceSections", () => {
     show(contentV2([section("s1", [tableModule()])]));
     expect(screen.queryByRole("combobox")).toBeNull();
     expect(screen.getByRole("row", { name: /Login/ }).textContent).toContain("não informado");
+  });
+
+  it("CA-12 CA-16 mantém a página única e os limites abertos quando não há etapas", () => {
+    const content = contentV2([section("s1", [textModule("m1", "Visão")], { title: "Primeiro" }), section("s2", [textModule("m2", "Lado")], { title: "Segundo" })]);
+    render(<ExperienceSections {...sectionsProps(content, { report: reportV2({ unansweredQuestions: ["O que falta?"] }) })} />);
+    expect([sectionNamed("Primeiro"), sectionNamed("Segundo"), sectionNamed("Limites da leitura")]).toHaveLength(3);
+    expect(screen.queryByRole("navigation", { name: "Etapas da leitura" })).toBeNull();
+    expect(screen.queryByText(/^Ver mais/)).toBeNull();
   });
 });

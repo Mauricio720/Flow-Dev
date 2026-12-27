@@ -3,6 +3,8 @@ import type { IllustrationSlot } from "./experienceContract";
 
 export type ModuleOf<T extends Module["type"]> = Extract<Module, { type: T }>;
 
+export type StepChoice = { index: number; select: (index: number) => void };
+
 export type ExperienceSectionsProps = {
   content: ExperienceContentV2;
   report: ExperienceReportV2;
@@ -12,6 +14,7 @@ export type ExperienceSectionsProps = {
   illustrations: IllustrationSlot[];
   onRedoIllustration?: (key: string) => void;
   redoOnlyFailed?: boolean;
+  stepChoice?: StepChoice;
 };
 
 export type ModuleAccess = {
