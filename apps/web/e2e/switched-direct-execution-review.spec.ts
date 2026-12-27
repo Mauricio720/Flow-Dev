@@ -46,7 +46,7 @@ test("the switched session shows the review card while it runs and generates the
   await criteria.getByRole("button", { name: "Aprovar critérios" }).click();
   const reviewCard = page.getByRole("region", { name: "Revisão da execução" });
   await expect(reviewCard.getByRole("heading", { name: "Revisão da execução · rodada 2 · Aprovada · 4 de 4 critérios cumpridos" })).toBeVisible(GENERATION_DEADLINE);
-  await page.getByRole("dialog", { name: "Terminal" }).getByRole("button", { name: "Fechar" }).click();
+  await page.getByRole("dialog", { name: "Terminal" }).getByRole("button", { name: "Voltar ao trabalho" }).click();
   await page.reload();
   await expect(stageTab(page, /^Teste manual/)).toBeVisible(GENERATION_DEADLINE);
   await clone.cleanup();

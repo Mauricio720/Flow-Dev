@@ -26,7 +26,7 @@ async function chooseRefactorSonnetLow(dialog: Locator) {
 
 async function closeTerminal(page: Page) {
   const terminal = page.getByRole("dialog", { name: "Terminal" });
-  await terminal.getByRole("button", { name: "Fechar" }).click();
+  await terminal.getByRole("button", { name: "Voltar ao trabalho" }).click();
   await expect(terminal).toHaveCount(0);
 }
 

@@ -37,7 +37,7 @@ test("V-15 the operator approves the criteria with automation and the regression
   await criteria.getByRole("button", APPROVE_AND_AUTOMATE).click();
   await page.getByRole("dialog", APPROVE_AND_AUTOMATE).getByRole("button", APPROVE_AND_AUTOMATE).click();
   await expect(page.getByRole("dialog", APPROVE_AND_AUTOMATE)).toHaveCount(0);
-  await page.getByRole("dialog", { name: "Terminal" }).getByRole("button", { name: "Fechar" }).click();
+  await page.getByRole("dialog", { name: "Terminal" }).getByRole("button", { name: "Voltar ao trabalho" }).click();
   const banner = page.getByRole("region", { name: "Automação", exact: true });
   await expect(banner.getByText("Automação em andamento · Execução")).toBeVisible();
   await expect(banner.getByText("Automação em andamento · Regressão")).toBeVisible(WITHIN_FIFTEEN_SECONDS);

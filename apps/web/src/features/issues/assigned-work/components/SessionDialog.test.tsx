@@ -70,7 +70,7 @@ describe("SessionDialog", () => {
     await userEvent.click(within(dialog).getByRole("tab", { name: /^Revisão/ }));
     expect(within(dialog).getByRole("tab", { selected: true }).textContent).toContain("Revisão");
     expect(within(dialog).queryByText("Rodou: git status")).toBeNull();
-    await userEvent.click(within(dialog).getByRole("button", { name: "Fechar" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Voltar ao trabalho" }));
     expect(screen.queryByRole("dialog", { name: "Terminal" })).toBeNull();
     await act(async () => { await new Promise((resolve) => requestAnimationFrame(resolve)); });
     expect(document.activeElement).toBe(button);

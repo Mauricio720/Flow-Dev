@@ -45,7 +45,7 @@ test("V-W22 the operator chooses a worktree after the approval and the first ses
   await expect(dialog.getByText(CREATION_NOTE)).toBeVisible();
   await dialog.getByRole("button", START).click();
   await expect(page.getByText(WORKTREE_SESSION_TEXT)).toBeVisible(WITHIN_TEN_SECONDS);
-  await page.getByRole("dialog", TERMINAL_DIALOG).getByRole("button", { name: "Fechar" }).click();
+  await page.getByRole("dialog", TERMINAL_DIALOG).getByRole("button", { name: "Voltar ao trabalho" }).click();
   const section = page.getByRole("region", CHOICE_SECTION);
   await expect(section.getByText("A escolha fica fixa depois que a primeira sessão abre.")).toBeVisible();
   await expect(section.getByRole("radio")).toHaveCount(0);

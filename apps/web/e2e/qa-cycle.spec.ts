@@ -19,7 +19,7 @@ async function startQa(page: Page, work: { projectId: string; taskId: string }) 
   await page.getByRole("dialog", START_QA).getByRole("button", START_QA).click();
   const terminal = page.getByRole("dialog", { name: "Terminal" });
   await expect(terminal).toBeVisible(WITHIN_THIRTY_SECONDS);
-  await terminal.getByRole("button", { name: "Fechar" }).click();
+  await terminal.getByRole("button", { name: "Voltar ao trabalho" }).click();
 }
 
 const openFullReport = (report: Locator) => report.getByText("Ver relatório completo").click();
@@ -46,7 +46,7 @@ async function tellExecutionToFix(page: Page) {
   await expect(message).toBeVisible(WITHIN_THIRTY_SECONDS);
   await message.fill(EXECUTION_MESSAGE);
   await page.keyboard.press("Control+Enter");
-  await terminal.getByRole("button", { name: "Fechar" }).click();
+  await terminal.getByRole("button", { name: "Voltar ao trabalho" }).click();
 }
 
 test("V-11b the operator starts QA, reads the plan and the rejected round with its capture, and the retest approves in round 2", async ({ page, seed, workSeed, signInAs, db }) => {

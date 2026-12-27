@@ -40,7 +40,7 @@ async function startRegression(page: Page) {
   await page.getByRole("dialog", { name: "Iniciar a Regressão" }).getByRole("button", START_BUTTON).click();
   const terminal = page.getByRole("dialog", { name: "Terminal" });
   await expect(terminal).toBeVisible(WITHIN_THIRTY_SECONDS);
-  await terminal.getByRole("button", { name: "Fechar" }).click();
+  await terminal.getByRole("button", { name: "Voltar ao trabalho" }).click();
 }
 
 // The screen returns to the flow's current tab when a finished session closes, so the pick is repeated until it holds.

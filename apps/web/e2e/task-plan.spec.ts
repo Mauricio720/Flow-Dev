@@ -25,7 +25,7 @@ async function generateTasks(page: Page) {
   await expect(dialog.getByLabel("Modelo")).toHaveValue("opus");
   await expect(dialog.getByLabel("Esforço")).toHaveValue("max");
   await dialog.getByRole("button", START_SESSION).click();
-  await page.getByRole("dialog", TERMINAL_DIALOG).getByRole("button", { name: "Fechar" }).click();
+  await page.getByRole("dialog", TERMINAL_DIALOG).getByRole("button", { name: "Voltar ao trabalho" }).click();
   await expect(page.getByRole("list", { name: "Tarefas" }).getByRole("listitem")).toHaveCount(2, WITHIN_TEN_SECONDS);
 }
 
