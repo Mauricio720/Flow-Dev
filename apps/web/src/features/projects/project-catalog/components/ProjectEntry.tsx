@@ -3,6 +3,7 @@ import type { MouseEvent } from "react";
 import { ConnectionStateLabel } from "@/components/projects/ConnectionStateLabel";
 import { RepositoryIdentity } from "@/components/projects/RepositoryIdentity";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import { resolveHomeDestination } from "@/lib/navigation/resolveHomeDestination";
 import type { ConnectionKind, Project } from "@/lib/projects/contract";
 
@@ -27,15 +28,15 @@ export function ProjectEntry({ project, connection, opening, recent, isAdmin, on
   }
   return (
     <li>
-      <Link href={resolveHomeDestination(project.id, [project.id], { isAdmin })} onClick={open} aria-labelledby={`${ids.name} ${ids.repository}`} aria-describedby={describedBy} aria-busy={opening} className="grid gap-x-6 gap-y-2 px-5 py-4 transition-colors duration-200 ease-out-expo hover:bg-surface sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,15rem)] sm:items-center">
+      <Link href={resolveHomeDestination(project.id, [project.id], { isAdmin })} onClick={open} aria-labelledby={`${ids.name} ${ids.repository}`} aria-describedby={describedBy} aria-busy={opening} className={cn("flex h-full flex-col gap-3 rounded-xl border bg-raised p-5 transition-colors duration-200 ease-out-expo hover:border-project hover:bg-surface", recent ? "border-project/50" : "border-line")}>
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span id={ids.name} className="min-w-0 text-[15px] font-semibold [overflow-wrap:anywhere]">{project.name}</span>
-            {recent && <Badge variant="outline">último acesso</Badge>}
+            {recent && <Badge variant="outline" className="border-project/40 bg-project-wash text-project-ink">último acesso</Badge>}
           </span>
           {project.description && <span id={ids.description} className="mt-1 line-clamp-2 text-sm text-ink-2 [overflow-wrap:anywhere]">{project.description}</span>}
         </span>
-        <RepositoryIdentity project={project} id={ids.repository} />
+        <RepositoryIdentity project={project} id={ids.repository} className="mt-auto" />
         {opening ? <span id={ids.state} className="text-xs text-ink-3">Abrindo…</span> : <ConnectionStateLabel kind={connection} id={ids.state} />}
       </Link>
     </li>

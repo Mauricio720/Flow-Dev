@@ -35,7 +35,7 @@ export function ProjectCatalog({ initial, viewer, notice }: Props) {
   return (
     <div className="flex min-h-dvh flex-col">
       <AppHeader actions={viewer.isAdmin && <AdminLinks />} />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6">
+      <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-10 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-3xl font-semibold tracking-[-0.03em]">Projetos</h1>

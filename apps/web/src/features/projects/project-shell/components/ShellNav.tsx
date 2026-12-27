@@ -16,8 +16,6 @@ export const SHELL_MENUS: ShellMenu[] = [
   { section: "settings", label: "Configurações", icon: SettingsIcon, path: projectSettingsPath },
 ];
 
-const FOOTER_SECTIONS: ShellSection[] = ["settings"];
-
 function MenuLink({ menu, projectId, active }: { menu: ShellMenu; projectId: string; active: boolean }) {
   const Icon = menu.icon;
   return (
@@ -34,9 +32,8 @@ export function ShellNav({ projectId, section, isAdmin }: Props) {
   const visible = SHELL_MENUS.filter((menu) => isAdmin || !menu.adminOnly);
   const menuLink = (menu: ShellMenu) => <MenuLink key={menu.section} menu={menu} projectId={projectId} active={menu.section === section} />;
   return (
-    <nav aria-label="Menus do projeto" className="flex min-h-0 flex-1 flex-col">
-      <ul className="flex flex-col gap-0.5">{visible.filter((menu) => !FOOTER_SECTIONS.includes(menu.section)).map(menuLink)}</ul>
-      <ul className="mt-auto flex flex-col gap-0.5 pt-4">{visible.filter((menu) => FOOTER_SECTIONS.includes(menu.section)).map(menuLink)}</ul>
+    <nav aria-label="Menus do projeto" className="flex shrink-0 flex-col">
+      <ul className="flex flex-col gap-0.5">{visible.map(menuLink)}</ul>
     </nav>
   );
 }

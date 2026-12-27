@@ -15,7 +15,7 @@ export function CatalogResults({ catalog, viewer, selection, connectionOf }: Pro
   return (
     <div aria-busy={loading}>
       {catalog.items.length > 0 && (
-        <ul aria-label="Projetos disponíveis" className="mt-6 divide-y divide-line overflow-hidden rounded-xl border border-line bg-raised">
+        <ul aria-label="Projetos disponíveis" className="mt-6 grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))]">
           {catalog.items.map((project) => (
             <ProjectEntry key={project.id} project={project} connection={connectionOf(project.id)} opening={selection.pendingId === project.id} recent={viewer.lastProjectId === project.id} isAdmin={viewer.isAdmin} onChoose={(projectId) => void selection.choose(projectId)} />
           ))}

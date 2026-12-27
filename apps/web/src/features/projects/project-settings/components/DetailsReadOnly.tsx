@@ -2,7 +2,7 @@ import type { Project } from "@/lib/projects/contract";
 
 export function DetailsReadOnly({ project }: { project: Project }) {
   return (
-    <section aria-labelledby="settings-details" className="mt-10">
+    <section aria-labelledby="settings-details">
       <h2 id="settings-details" className="text-[15px] font-semibold">Nome e descrição</h2>
       <dl className="mt-3 divide-y divide-line rounded-xl border border-line bg-raised">
         <div className="grid gap-1 px-5 py-3 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4">

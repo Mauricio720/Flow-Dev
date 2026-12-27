@@ -24,7 +24,7 @@ export function DetailsEditor({ project }: { project: Project }) {
     editor.submit();
   }
   return (
-    <form onSubmit={submit} noValidate aria-labelledby="settings-details" className="mt-10 flex flex-col gap-6">
+    <form onSubmit={submit} noValidate aria-labelledby="settings-details" className="flex flex-col gap-6">
       <h2 id="settings-details" className="text-[15px] font-semibold">Nome e descrição</h2>
       <ProjectDetailsFields values={editor.draft} errors={editor.fieldErrors} disabled={editor.status === "saving"} onChange={editor.change} />
       {editor.changed && <ChangedDetailsReview changed={editor.changed} onReview={editor.review} />}

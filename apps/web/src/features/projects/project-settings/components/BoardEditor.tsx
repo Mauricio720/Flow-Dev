@@ -21,7 +21,7 @@ export function BoardEditor({ project }: { project: Project }) {
     editor.submit();
   }
   return (
-    <section aria-labelledby="settings-board" className="mt-10 flex flex-col gap-4">
+    <section aria-labelledby="settings-board" className="flex flex-col gap-4">
       <h2 id="settings-board" className="text-[15px] font-semibold">Quadro do GitHub</h2>
       <BoardSummary board={editor.board} />
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">

@@ -36,7 +36,7 @@ function AgentBlock({ projectId, agent, catalog }: BlockProps) {
 
 export function AgentSettingsEditor({ projectId, agents, catalog }: { projectId: string; agents: AgentSettingView[]; catalog: AgentCatalog }) {
   return (
-    <section aria-labelledby="settings-agents" className="mt-10 flex flex-col gap-4">
+    <section aria-labelledby="settings-agents" className="flex flex-col gap-4">
       <h2 id="settings-agents" className="text-[15px] font-semibold">{AGENTS_HEADING}</h2>
       <p className="max-w-xl text-sm leading-6 text-ink-2">{AGENTS_INTRO}</p>
       {agents.map((agent) => <AgentBlock key={agent.agent} projectId={projectId} agent={agent} catalog={catalog} />)}

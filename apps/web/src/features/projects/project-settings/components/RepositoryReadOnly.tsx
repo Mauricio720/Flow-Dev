@@ -3,7 +3,7 @@ import type { Project } from "@/lib/projects/contract";
 
 export function RepositoryReadOnly({ project }: { project: Project }) {
   return (
-    <section aria-labelledby="settings-repository" className="mt-10">
+    <section aria-labelledby="settings-repository">
       <h2 id="settings-repository" className="text-[15px] font-semibold">Repositório do projeto</h2>
       <div className="mt-3 rounded-xl border border-line bg-surface px-5 py-4">
         {project.repository ? <RepositoryFacts repository={project.repository} /> : <span className="text-sm text-ink-3">Sem repositório vinculado</span>}

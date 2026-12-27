@@ -5,8 +5,8 @@ import { projectIssuesPath, projectWorkPath } from "@/lib/navigation/projectRout
 import type { Project } from "@/lib/projects/contract";
 import type { RecentTasksLoad } from "../server/loadRecentTasks";
 import { IssueAuthorPanel } from "./IssueAuthorPanel";
+import { OverviewBlocks } from "./OverviewBlocks";
 import { RecentIntents } from "./RecentIntents";
-import { RepositoryPanel } from "./RepositoryPanel";
 
 type Props = { project: Project; notice: string | null; recent: RecentTasksLoad; isAdmin: boolean };
 
@@ -34,16 +34,17 @@ function OverviewHeading({ project, isAdmin }: { project: Project; isAdmin: bool
 export function ProjectOverview({ project, notice, recent, isAdmin }: Props) {
   return (
     <main className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 sm:py-10">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-8 sm:py-10">
         {notice && <p role="alert" className="mb-8 rounded-lg border border-line bg-surface px-4 py-3 text-sm leading-6 text-ink-2">{notice}</p>}
         <OverviewHeading project={project} isAdmin={isAdmin} />
-        <RepositoryPanel project={project} />
-        {isAdmin && (
-          <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-            <RecentIntents projectId={project.id} recent={recent} />
-            <IssueAuthorPanel />
-          </div>
-        )}
+        <OverviewBlocks project={project}>
+          {isAdmin && (
+            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+              <RecentIntents projectId={project.id} recent={recent} />
+              <IssueAuthorPanel />
+            </div>
+          )}
+        </OverviewBlocks>
       </div>
     </main>
   );

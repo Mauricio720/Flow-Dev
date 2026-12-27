@@ -7,7 +7,9 @@ import { ProjectUnavailable } from "./components/ProjectUnavailable";
 import { ShellDrawer } from "./components/ShellDrawer";
 import { ShellHeader } from "./components/ShellHeader";
 import { SHELL_MENUS, type ShellSection } from "./components/ShellNav";
+import { SidebarLimits } from "./components/SidebarLimits";
 import { useProjectAccess } from "./hooks/useProjectAccess";
+import { useSidebarLimits } from "./hooks/useSidebarLimits";
 import { ProjectConnectionContext } from "./projectConnection";
 
 function sectionPath(section: ShellSection, projectId: string) {
@@ -18,8 +20,9 @@ type Props = { project: Project; section: ShellSection; isAdmin: boolean; childr
 
 export function ProjectShell({ project, section, isAdmin, children }: Props) {
   const access = useProjectAccess(project.id, sectionPath(section, project.id));
+  const limits = useSidebarLimits();
   if (access.revoked) return <ProjectUnavailable />;
-  const sidebar = <ProjectSidebar project={project} section={section} connection={access.kind} isAdmin={isAdmin} />;
+  const sidebar = <ProjectSidebar project={project} section={section} connection={access.kind} isAdmin={isAdmin} limits={<SidebarLimits state={limits} />} />;
   return (
     <div className="flex h-dvh">
       <aside aria-label="Projeto" className="hidden w-60 shrink-0 border-r border-line bg-surface lg:block">{sidebar}</aside>
