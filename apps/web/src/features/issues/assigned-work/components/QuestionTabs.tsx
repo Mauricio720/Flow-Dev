@@ -49,14 +49,14 @@ export function QuestionTabs({ idPrefix, questions, selected, onSelect, answered
   );
 }
 
-const SCROLL_AREA = "min-h-0 overflow-y-auto overscroll-contain px-0.5";
+const SCROLL_AREA = "min-h-0 flex-1 overflow-y-auto overscroll-contain px-0.5";
 
 type ViewProps = Props & { children: ReactNode };
 
 export function QuestionTabbedView({ children, ...tabs }: ViewProps) {
   if (tabs.questions.length < 2) return <div className={SCROLL_AREA}>{children}</div>;
   return (
-    <div className="flex min-h-0 flex-col gap-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
       <QuestionTabs {...tabs} />
       <div id={questionPanelId(tabs.idPrefix)} role="tabpanel" aria-labelledby={questionTabId(tabs.idPrefix, tabs.selected)} className={SCROLL_AREA}>{children}</div>
     </div>

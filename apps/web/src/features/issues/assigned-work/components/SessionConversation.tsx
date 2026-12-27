@@ -12,8 +12,11 @@ import type { SessionScope, TimelineEntry } from "../sessionContract";
 import { conversationLabelFor, NO_ENTRIES_NOTE, READ_ONLY_NOTE, hiddenEntriesNote } from "../sessionCopy";
 import { isPendingRequest, splitPendingRequests } from "../pendingRequestModel";
 import { isFinalStatus } from "../sessionTimelineModel";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 import { AgentWorkingNotice } from "./AgentWorkingNotice";
 import { ConversationScroll } from "./ConversationScroll";
+import { ConversationSkeleton } from "./ConversationSkeleton";
 import { SessionConnectionStatus } from "./SessionConnectionStatus";
 import { SessionControls } from "./SessionControls";
 import { SessionDock } from "./SessionDock";
@@ -61,12 +64,15 @@ function SessionConversationContent({ scope, session, reader, intro = null, onAw
     return () => onAwaitingChange?.(false);
   }, [onAwaitingChange, awaiting]);
   const settled = timeline.loaded && !timeline.failed;
+  const loading = !timeline.loaded && !timeline.failed;
   return (
-    <div className="flex min-h-96 flex-1 flex-col gap-3">
-      <div className="flex min-h-24 flex-1 basis-0 flex-col gap-3 overflow-y-auto">
+    <div className="@container flex min-h-96 flex-1 flex-col">
+    <div className={cn("flex min-h-0 flex-1 flex-col gap-3", awaiting && "@4xl:flex-row @4xl:gap-4")}>
+      <div className="flex min-h-24 min-w-0 flex-1 basis-0 flex-col gap-3 overflow-y-auto">
         <SessionConnectionStatus session={{ ...session, status }} reader={timeline.loaded ? timeline.control === "none" : reader} timeline={timeline} />
         {timeline.hiddenEntries > 0 && <p className="text-xs text-ink-3">{hiddenEntriesNote(timeline.hiddenEntries)}</p>}
         <ConversationScroll entryCount={timeline.entries.length} followRequest={followRequest} label={conversationLabelFor(session.agent)} header={intro}>
+          {loading && <ConversationSkeleton />}
           {listed.map((entry) => <li key={entry.id}><SessionEntry entry={entry} agent={session.agent} canAnswer={canControl} actions={actions} routeSwitch={routeSwitch} criteria={criteria} /></li>)}
         </ConversationScroll>
         <ExecutionReviewSection scope={{ projectId: scope.projectId, taskId: scope.taskId }} sessionId={scope.sessionId} enabled={session.purpose === ROUTE_PURPOSE} refreshKey={confirmedSwitchKey(timeline.entries)} />
@@ -76,7 +82,9 @@ function SessionConversationContent({ scope, session, reader, intro = null, onAw
         <div ref={endRef} aria-hidden className="-mt-3" />
       </div>
       {canStop && !canControl && <div className="flex justify-end"><SessionControls status={status} hasPendingRequest={hasPendingRequest} busy={actions.busy} onInterrupt={actions.interrupt} onEnd={actions.end} readHint={silentOwnerHint} /></div>}
-      {canControl && <SessionDock agent={session.agent} status={status} waiting={waiting} actions={actions} />}
+      {loading && !reader && !isFinalStatus(session.status) && <Skeleton className="h-14 shrink-0 rounded-xl" />}
+      {canControl && <div className={cn("flex min-h-0 min-w-0 flex-col", awaiting && "@4xl:flex-1 @4xl:basis-0")}><SessionDock agent={session.agent} status={status} waiting={waiting} actions={actions} /></div>}
+    </div>
     </div>
   );
 }

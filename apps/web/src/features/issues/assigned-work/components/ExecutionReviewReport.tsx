@@ -26,11 +26,15 @@ export function ExecutionReviewReport({ scope, round }: Props) {
   }
   const open = report.phase === "open";
   return (
-    <div className="space-y-3">
-      <Button type="button" variant="outline" disabled={report.phase === "loading"} aria-expanded={open} onClick={() => (open ? setReport({ phase: "closed" }) : void show())}>{open ? HIDE_REPORT_LABEL : VIEW_REPORT_LABEL}</Button>
-      {report.phase === "loading" && <p role="status" className="text-sm text-ink-2">{REPORT_LOADING_NOTE}</p>}
-      {report.phase === "failed" && <p role="alert" className="text-sm text-destructive">{REPORT_FAILED_NOTE}</p>}
-      {report.phase === "open" && <RoundDocument scope={scope} reportVersionId={round.reportVersionId}><ReviewMarkdown source={splitFrontmatter(report.content).body} /></RoundDocument>}
+    <div className="contents">
+      <Button type="button" size="sm" variant="outline" disabled={report.phase === "loading"} aria-expanded={open} onClick={() => (open ? setReport({ phase: "closed" }) : void show())}>{open ? HIDE_REPORT_LABEL : VIEW_REPORT_LABEL}</Button>
+      {report.phase === "loading" && <p role="status" className="basis-full text-sm text-ink-2">{REPORT_LOADING_NOTE}</p>}
+      {report.phase === "failed" && <p role="alert" className="basis-full text-sm text-destructive">{REPORT_FAILED_NOTE}</p>}
+      {report.phase === "open" && (
+        <div className="min-w-0 basis-full">
+          <RoundDocument scope={scope} reportVersionId={round.reportVersionId}><ReviewMarkdown source={splitFrontmatter(report.content).body} /></RoundDocument>
+        </div>
+      )}
     </div>
   );
 }

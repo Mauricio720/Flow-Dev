@@ -24,7 +24,7 @@ function RefreshFailure({ session, reader, timeline }: Props) {
 export function SessionConnectionStatus(props: Props) {
   const { session, reader, timeline } = props;
   return (
-    <div className="space-y-2">
+    <div className={timeline.failed ? "space-y-2" : "flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"}>
       {timeline.failed ? <RefreshFailure {...props} /> : timeline.loaded ? <ExecutionStatus session={session} reader={reader} /> : <p role="status" className="text-[15px] font-semibold">{SESSION_CHECKING_LABEL}</p>}
       {timeline.checkedAt && <p className="text-xs text-ink-3">{SESSION_CHECKED_AT_LABEL} <time dateTime={timeline.checkedAt} className="font-mono tabular-nums">{formatMoment(timeline.checkedAt)}</time></p>}
     </div>
