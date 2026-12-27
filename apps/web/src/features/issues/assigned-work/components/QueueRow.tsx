@@ -19,16 +19,18 @@ function IssueLink({ item }: { item: QueueItem }) {
 export function QueueRow({ projectId, item, phase, onClaim, onDeleted }: Props) {
   const busy = phase.phase === "claiming" || phase.phase === "settled";
   return (
-    <li className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="min-w-0 space-y-1">
-        <p className="text-sm"><IssueLink item={item} /></p>
-        <p className="font-mono text-xs text-ink-3">{item.repository.owner}/{item.repository.name} #{item.number}</p>
-        <p className="text-xs text-ink-3">Status no quadro: {item.status}</p>
-        <ClaimOutcome projectId={projectId} phase={phase} />
-      </div>
-      <div className="flex items-center gap-1">
-        <IssueDeletionAction target={{ kind: "queue", projectId, issueNodeId: item.issueNodeId }} returnTo={projectWorkPath(projectId)} onComplete={onDeleted} />
-        <Button type="button" size="sm" disabled={busy} onClick={() => onClaim(item)} aria-label={`Reivindicar #${item.number} ${item.title}`}>Reivindicar</Button>
+    <li className="@container px-5 py-4">
+      <div className="flex flex-col gap-3 @md:flex-row @md:items-start @md:justify-between">
+        <div className="min-w-0 space-y-1">
+          <p className="text-sm"><IssueLink item={item} /></p>
+          <p className="font-mono text-xs text-ink-3">{item.repository.owner}/{item.repository.name} #{item.number}</p>
+          <p className="text-xs text-ink-3">Status no quadro: {item.status}</p>
+          <ClaimOutcome projectId={projectId} phase={phase} />
+        </div>
+        <div className="flex items-center gap-1">
+          <IssueDeletionAction target={{ kind: "queue", projectId, issueNodeId: item.issueNodeId }} returnTo={projectWorkPath(projectId)} onComplete={onDeleted} />
+          <Button type="button" size="sm" disabled={busy} onClick={() => onClaim(item)} aria-label={`Reivindicar #${item.number} ${item.title}`}>Reivindicar</Button>
+        </div>
       </div>
     </li>
   );

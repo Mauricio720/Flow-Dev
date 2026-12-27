@@ -40,6 +40,13 @@ describe("StageBar inside StageTabs", () => {
     expect(within(region).getByText("Nenhuma tarefa gerada ainda.")).toBeDefined();
     expect(screen.queryByText("Planejamento em análise")).toBeNull();
   });
+
+  it("names the stage in text beside its color in the tab and in the bar", () => {
+    render(<StageTabs tabs={[PLANNING_FRAME_TAB, OTHER_TAB]} current="planning" canAct />);
+    expect(within(screen.getByRole("region", { name: "Estado e ações da etapa" })).getByText("Planejamento")).toBeDefined();
+    expect(screen.getByRole("tab", { name: /Planejamento.*Em andamento/ })).toBeDefined();
+    expect(screen.getByRole("tab", { name: /Tarefas.*Pendente/ })).toBeDefined();
+  });
 });
 
 describe("BarAction", () => {

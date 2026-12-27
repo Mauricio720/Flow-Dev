@@ -5,6 +5,7 @@ import type { TaskDetail } from "../contract";
 import { SPEC_TAB_ID, SPEC_TAB_LABEL, TASKS_TAB_ID, TASKS_TAB_LABEL, tasksTabState, type StageTab } from "../stageTabs";
 import { hasTasksTab, isSetReadable } from "../taskSetModel";
 import { idleTaskSessionIds } from "../idleTaskSessions";
+import type { TaskSetView } from "../taskSetContract";
 import type { TerminalScope } from "../terminalContract";
 import { specBarContent, tasksBarContent, type TasksBarContext } from "../components/TasksBarActions";
 import { SpecStage } from "../components/SpecStage";
@@ -14,14 +15,14 @@ import { usePlanRun } from "./usePlanRun";
 import { useTaskSet } from "./useTaskSet";
 
 type Input = { detail: TaskDetail; approved: boolean; reader: boolean; refresh: () => Promise<void> };
-type TasksTab = { tab: StageTab | null; specTab: StageTab | null; hasSet: boolean; readable: boolean; idleSessionIds: readonly string[]; planSessions: AutomationPlanSessions | null };
+type TasksTab = { view: TaskSetView | null; tab: StageTab | null; specTab: StageTab | null; hasSet: boolean; readable: boolean; idleSessionIds: readonly string[]; planSessions: AutomationPlanSessions | null };
 
 function specTabOf(scope: TerminalScope, context: TasksBarContext): StageTab {
   const panel = <SpecStage scope={scope} specs={context.view.specs} />;
   return { id: SPEC_TAB_ID, label: SPEC_TAB_LABEL, state: "done", panel, bar: specBarContent(context) };
 }
 
-const NONE: TasksTab = { tab: null, specTab: null, hasSet: false, readable: false, idleSessionIds: [], planSessions: null };
+const NONE: TasksTab = { view: null, tab: null, specTab: null, hasSet: false, readable: false, idleSessionIds: [], planSessions: null };
 
 export function useTasksTab({ detail, approved, reader, refresh }: Input): TasksTab {
   const scope = { projectId: detail.task.projectId, taskId: detail.task.id };
@@ -41,6 +42,6 @@ export function useTasksTab({ detail, approved, reader, refresh }: Input): Tasks
   const specTab = view.specs.length === 0 ? null : specTabOf(scope, context);
   const idleSessionIds = idleTaskSessionIds({ sessions: detail.execution.sessions, readable, run: plan.view?.run });
   const planSessions = plan.view ? { choices: plan.view.items.map((item) => item.choice), dirty: plan.dirty } : null;
-  return { tab, specTab, hasSet: view.set !== null, readable, idleSessionIds, planSessions };
+  return { view, tab, specTab, hasSet: view.set !== null, readable, idleSessionIds, planSessions };
 }
 

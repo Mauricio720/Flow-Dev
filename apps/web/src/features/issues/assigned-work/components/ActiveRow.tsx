@@ -37,10 +37,9 @@ function StateBadge({ summary }: { summary: ProgressSummary }) {
 export function ActiveRow({ projectId, item, operator }: Props) {
   const summary = progressSummary(item, operator);
   return (
-    <li className="relative space-y-3 overflow-hidden rounded-lg border border-line bg-raised px-5 py-4 shadow-raised">
-      <span aria-hidden="true" className={cn("absolute inset-y-0 left-0 w-1", STATE_TONE[summary.state].bar)} />
+    <li className={cn("space-y-3 rounded-lg border bg-raised px-4 py-4 sm:px-5", STATE_TONE[summary.state].row)}>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0 flex-1 space-y-1">
+        <div className="min-w-0 flex-1 basis-60 space-y-1">
           <Link href={projectWorkTaskPath(projectId, item.taskId)} className="text-[15px] leading-snug font-medium [overflow-wrap:anywhere] hover:underline">{item.title}</Link>
           <RowMeta item={item} />
         </div>

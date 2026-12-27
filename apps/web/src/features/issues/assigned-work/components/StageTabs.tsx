@@ -23,7 +23,7 @@ export function StageTabs({ tabs, current, canAct, banner = null, summary = null
   if (!active) return null;
   return (
     <div className="space-y-3">
-      <div data-testid="stage-fixed-area" className="sticky top-0 z-20 space-y-2 bg-ground py-2">{banner}<div className="flex items-start gap-2"><div className="min-w-0 flex-1"><StageTabList tabs={tabs} activeId={active.id} panelId={PANEL_ID} canAct={canAct} onPick={pickTab} /></div>{headerAction}</div><StageBar key={active.id} bar={active.bar} /></div>
+      <div data-testid="stage-fixed-area" className="sticky top-0 z-20 space-y-2 bg-ground py-2">{banner}<div className="flex items-start gap-2"><div className="min-w-0 flex-1"><StageTabList tabs={tabs} activeId={active.id} panelId={PANEL_ID} canAct={canAct} onPick={pickTab} /></div>{headerAction}</div><StageBar key={active.id} stage={active} /></div>
       {summary}
       <div id={PANEL_ID} role="tabpanel" aria-labelledby={stageTabDomId(active.id)} className="row-strike" key={active.id}>{active.subTabs ? <StageSubTabs {...active.subTabs} /> : active.panel}</div>
     </div>

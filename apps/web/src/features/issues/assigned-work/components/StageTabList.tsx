@@ -3,16 +3,19 @@
 import type { KeyboardEvent } from "react";
 import { cn } from "@/lib/utils";
 import { READER_TAB_STATE_LABELS, STAGE_TAB_STATE_LABELS, type StageTab, type StageTabState } from "../stageTabs";
+import { stageToneOf } from "../stageTone";
+import { useRevealedTab } from "../hooks/useRevealedTab";
 import { StageStop } from "./StageStop";
 
 type Props = { tabs: StageTab[]; activeId: string; panelId: string; canAct: boolean; onPick: (id: string) => void };
 
 const KEY_STEPS: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
-const STATE_INK: Record<StageTabState, string> = { done: "text-merge-ink", current: "text-ink", failed: "text-destructive", pending: "text-ink-3", yours: "text-clarify-ink" };
-const LIST_FRAME = "grid auto-cols-fr grid-flow-col gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1";
-const TAB_FRAME = "flex min-w-[148px] items-center gap-2 rounded-lg px-2.5 py-2 text-left transition-colors focus-visible:-outline-offset-2 sm:min-w-0";
-const SELECTED_TAB = "bg-raised shadow-raised ring-1 ring-line";
-const IDLE_TAB = "hover:bg-ink/5";
+const STATE_INK: Record<StageTabState, string> = { done: "text-state-ok-ink", current: "text-ink", failed: "text-destructive", pending: "text-ink-3", yours: "text-clarify-ink" };
+const LIST_FRAME = "relative grid auto-cols-[minmax(max-content,1fr)] grid-flow-col gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1";
+const TAB_FRAME = "relative flex min-w-[148px] items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left whitespace-nowrap transition-colors focus-visible:-outline-offset-2 sm:min-w-0";
+const SELECTED_TAB = "bg-raised shadow-raised";
+const IDLE_TAB = "border-transparent hover:bg-ink/5";
+const STAGE_MARK = "absolute inset-x-2 bottom-0 h-0.5 rounded-full";
 const STATELESS_INK = "text-ink-3";
 
 export const stageTabDomId = (id: string) => `stage-tab-${id}`;
@@ -22,6 +25,7 @@ const inkOf = (tab: StageTab) => (tab.state === null ? STATELESS_INK : STATE_INK
 
 export function StageTabList({ tabs, activeId, panelId, canAct, onPick }: Props) {
   const captions = canAct ? STAGE_TAB_STATE_LABELS : READER_TAB_STATE_LABELS;
+  const list = useRevealedTab(stageTabDomId(activeId), tabs.length);
   const moveFocus = (event: KeyboardEvent) => {
     const step = KEY_STEPS[event.key];
     if (!step) return;
@@ -31,16 +35,18 @@ export function StageTabList({ tabs, activeId, panelId, canAct, onPick }: Props)
     document.getElementById(stageTabDomId(target.id))?.focus();
   };
   return (
-    <div role="tablist" aria-label="Etapas do trabalho" onKeyDown={moveFocus} className={LIST_FRAME}>
+    <div ref={list} role="tablist" aria-label="Etapas do trabalho" onKeyDown={moveFocus} className={LIST_FRAME}>
       {tabs.map((tab) => {
         const selected = tab.id === activeId;
+        const tone = stageToneOf(tab.id);
         return (
-          <button key={tab.id} id={stageTabDomId(tab.id)} type="button" role="tab" aria-selected={selected} aria-controls={panelId} tabIndex={selected ? 0 : -1} onClick={() => onPick(tab.id)} className={cn(TAB_FRAME, selected ? SELECTED_TAB : IDLE_TAB)}>
+          <button key={tab.id} id={stageTabDomId(tab.id)} type="button" role="tab" aria-selected={selected} aria-controls={panelId} tabIndex={selected ? 0 : -1} onClick={() => onPick(tab.id)} className={cn(TAB_FRAME, selected ? cn(SELECTED_TAB, tone.frame) : IDLE_TAB)}>
             {tab.state === null ? null : <StageStop state={tab.state} />}
-            <span className="min-w-0">
-              <span className={cn("block truncate text-sm leading-snug", selected ? "font-semibold text-ink" : "font-medium text-ink-2")}>{tab.label}</span>
-              <span className={cn("block truncate text-xs", inkOf(tab))}>{captionOf(tab, captions)}</span>
+            <span>
+              <span className={cn("block text-sm leading-snug", selected ? cn("font-semibold", tone.ink) : "font-medium text-ink-2")}>{tab.label}</span>
+              <span className={cn("block text-xs", inkOf(tab))}>{captionOf(tab, captions)}</span>
             </span>
+            <span aria-hidden="true" className={cn(STAGE_MARK, tone.mark)} />
           </button>
         );
       })}
