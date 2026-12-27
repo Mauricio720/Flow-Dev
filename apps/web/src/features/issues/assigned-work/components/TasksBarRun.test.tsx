@@ -40,7 +40,11 @@ describe("Tasks bar run controls", () => {
     expect(within(region()).getByText("Pausada por Ana")).toBeTruthy();
     expect(button("Retomar")).toBeTruthy();
     await mountEditor(planOf([planItemOf(B, ["task_02"])], { run: run({ state: "paused", reason: "Não foi possível iniciar a Sessão 2. O serviço de sessões do Flow Dev não está rodando. Inicie o Flow Dev com pnpm dev e tente de novo." }) }));
-    expect(within(region()).getByText("Pausada: Não foi possível iniciar a Sessão 2. O serviço de sessões do Flow Dev não está rodando. Inicie o Flow Dev com pnpm dev e tente de novo.")).toBeTruthy();
+    expect(within(region()).getByText("Pausada: Não foi possível iniciar a Sessão 2.")).toBeTruthy();
+    const note = within(region()).getByRole("button", { name: "O serviço de sessões do Flow Dev não está rodando. Inicie o Flow Dev com pnpm dev e tente de novo." });
+    expect(note.getAttribute("aria-expanded")).toBe("false");
+    await userEvent.click(note);
+    expect(note.getAttribute("aria-expanded")).toBe("true");
   });
 
   it("V-09f shows the refusal of the server in an alert and no run state", async () => {
