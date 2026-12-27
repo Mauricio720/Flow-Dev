@@ -11,7 +11,7 @@ import { regressionIsDecided, regressionIsFinal, regressionStateKey, regressionT
 import type { StageBarContent } from "../stageBarContract";
 import { stateBar } from "../stageBarCopy";
 import { REGRESSION_TAB_ID, REGRESSION_TAB_LABEL, type StageTab } from "../stageTabs";
-import type { AgentOption } from "../terminalContract";
+import type { AgentOption, TerminalScope } from "../terminalContract";
 import { useRegressionTab, type RegressionTab } from "./useRegressionTab";
 
 type Input = { detail: TaskDetail; enabled: boolean; reviewFinished: boolean; refreshKey: string; agents: AgentOption[]; reader: boolean; refresh: () => Promise<void> };
@@ -32,17 +32,18 @@ function regressionBarContent({ detail, agents, reader, refresh, stage, message,
   return { headline: model.headline, detail: model.detail === model.disabledReason ? undefined : model.detail, message: notice, primary };
 }
 
-function panelOf(stage: RegressionTab): ReactNode {
-  if (stage.view) return <RegressionStage cycle={stage.view.cycle} stage={stage} />;
+function panelOf(scope: TerminalScope, stage: RegressionTab): ReactNode {
+  if (stage.view) return <RegressionStage scope={scope} cycle={stage.view.cycle} stage={stage} />;
   return stage.failure ? null : <p role="status" className="text-sm text-ink-2">{REGRESSION_LOADING}</p>;
 }
 
 export function useRegressionStageTab({ detail, enabled, reviewFinished, refreshKey, agents, reader, refresh }: Input): RegressionStageResult {
-  const stage = useRegressionTab({ projectId: detail.task.projectId, taskId: detail.task.id }, refreshKey, enabled);
+  const scope = { projectId: detail.task.projectId, taskId: detail.task.id };
+  const stage = useRegressionTab(scope, refreshKey, enabled);
   const [message, setMessage] = useState<string | null>(null);
   const cycle = stage.view?.cycle ?? null;
   if (!enabled || !regressionTabVisible({ cycle, reviewFinished })) return HIDDEN;
   const bar = regressionBarContent({ detail, agents, reader, refresh, stage, message, onMessage: setMessage });
-  const tab = { id: REGRESSION_TAB_ID, label: REGRESSION_TAB_LABEL, state: regressionTabState(cycle), bar, panel: panelOf(stage) };
+  const tab = { id: REGRESSION_TAB_ID, label: REGRESSION_TAB_LABEL, state: regressionTabState(cycle), bar, panel: panelOf(scope, stage) };
   return { tab, open: cycle !== null && !regressionIsFinal(cycle.state), stateKey: regressionStateKey(cycle), settled: cycle !== null && regressionIsDecided(cycle.state) };
 }

@@ -2,7 +2,7 @@ import type { ExecutionReviewRecord, ExecutionReviewRoundRecord, ExecutionReview
 import type { BlockedReason } from "./executionReviewReport";
 
 export type ExecutionReviewAction = "accept" | "guide";
-export type ExecutionReviewRoundView = { round: number; verdict: ExecutionReviewVerdict; fulfilled: number; pending: number; blocked: number; reportArtifactId: string; reportVersion: number; blockedReasons: BlockedReason[] };
+export type ExecutionReviewRoundView = { round: number; verdict: ExecutionReviewVerdict; fulfilled: number; pending: number; blocked: number; reportArtifactId: string; reportVersion: number; reportVersionId: string | null; reportPath: string; blockedReasons: BlockedReason[] };
 export type ExecutionReviewView = {
   sessionId: string;
   state: ExecutionReviewState;
@@ -25,8 +25,8 @@ function roundsSeenBy(review: ExecutionReviewRecord, rounds: ExecutionReviewRoun
 }
 
 function roundView(round: ExecutionReviewRoundRecord, reasons: BlockedReason[]): ExecutionReviewRoundView {
-  const { round: number, verdict, fulfilled, pending, blocked, reportArtifactId, reportVersion } = round;
-  return { round: number, verdict, fulfilled, pending, blocked, reportArtifactId, reportVersion, blockedReasons: reasons };
+  const { round: number, verdict, fulfilled, pending, blocked, reportArtifactId, reportVersion, reportVersionId, reportPath } = round;
+  return { round: number, verdict, fulfilled, pending, blocked, reportArtifactId, reportVersion, reportVersionId, reportPath, blockedReasons: reasons };
 }
 
 function decisionView(review: ExecutionReviewRecord): NonNullable<ExecutionReviewView>["decision"] {

@@ -15,7 +15,7 @@ const AGENT_KIND = "skill_human";
 export async function generateText(deps: ComprehensionDeps, actor: SessionPrincipal, input: SourceInput) {
   const source = await resolveSource(deps, actor, input);
   const key = requireGeneratable(source);
-  const finished = await finishedAutomatically(deps, input.sourceType, key);
+  const finished = await finishedAutomatically(deps, input.sourceType, source);
   if (finished) return requestView(deps, finished);
   const agent = await deps.agents.resolve(input.projectId, AGENT_KIND);
   if (!agent.available) throw new ComprehensionError("agent_settings_invalid");

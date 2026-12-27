@@ -11,5 +11,5 @@ function collect(value: unknown, key = ""): string[] {
 
 export function citedUnitIds(content: ExperienceContentV2) {
   const opening = content.sections[0]?.opening ? content.plan?.typicalMistake : null;
-  return new Set([...collect(content.sections.map((section) => section.modules)), ...(opening?.unitIds ?? [])]);
+  return new Set([...collect(content.sections.map((section) => section.modules)), ...collect([content.goal, content.steps]), ...(opening?.unitIds ?? [])]);
 }

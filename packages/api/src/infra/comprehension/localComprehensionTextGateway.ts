@@ -24,7 +24,7 @@ export class LocalComprehensionTextGateway implements ComprehensionTextGateway {
 
   async compose(input: Parameters<ComprehensionTextGateway["compose"]>[0]) {
     try {
-      const result = await this.runner.run({ choice: input.choice, instructions: loadComprehensionInstructions("composing"), prompt: compositionPrompt(input), images: [], outputSchema: compositionJsonSchema(), timeoutMs: this.timeoutMs, signal: input.signal });
+      const result = await this.runner.run({ choice: input.choice, instructions: loadComprehensionInstructions("composing"), prompt: compositionPrompt(input), images: [], outputSchema: compositionJsonSchema(Boolean(input.profile.steps)), timeoutMs: this.timeoutMs, signal: input.signal });
       return result.output;
     } catch (error) { throw comprehensionFailure(error); }
   }

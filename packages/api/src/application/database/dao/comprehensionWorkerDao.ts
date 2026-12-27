@@ -8,7 +8,7 @@ import type { ComprehensionFailure } from "../../comprehension/comprehensionErro
 import type { RequestKind } from "./comprehensionDao";
 
 export type ComprehensionClaim = { requestId: string; experienceId: string; projectId: string; profile: string; kind: RequestKind; illustrationKey: string | null; hostId: string; fence: number; attempts: number; files: SourceFile[]; unread: UnreadReference[]; requestedBy: string | null; sourceType: string; sourceRef: string; sourceHash: string; stage: RequestStage | null; knowledge: StoredKnowledge | null };
-export type StoredKnowledge = { version: 2; units: UnitV2[]; report: ExperienceReportV2; choice: AgentChoice };
+export type StoredKnowledge = { version: 2; units: UnitV2[]; report: ExperienceReportV2; choice: AgentChoice; roles?: string[] };
 export type TextSettlement = { content: ExperienceContentV2; report: ExperienceReportV2; agent: string; model: string; effort: string; identities: Record<string, string> };
 export type TextSaved = { keptImages: number };
 export type IllustrationSettlement = { altText: string; png: Uint8Array; identity: string };

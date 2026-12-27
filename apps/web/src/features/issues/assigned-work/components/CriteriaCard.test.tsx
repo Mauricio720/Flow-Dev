@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { ADJUSTED_AT, APPROVED_AT, APPROVE_CRITERIA, REQUEST_ADJUSTMENT, showCriteriaCard } from "@/test/criteriaCard";
+import { documentApi } from "@/test/documentReading";
 import type { CriteriaView } from "../sessionContract";
 
 const ARTIFACT_CAPTURE_LIMIT_BYTES = 1_048_576;
@@ -52,5 +53,16 @@ describe("CriteriaCard", () => {
     const content = "a".repeat(ARTIFACT_CAPTURE_LIMIT_BYTES);
     showCriteriaCard({ markdown: content });
     expect(screen.getByText(content).textContent?.length).toBe(ARTIFACT_CAPTURE_LIMIT_BYTES);
+  });
+
+  it("CA-21 keeps the text and the decisions without asking for the experience", async () => {
+    const { onApprove } = showCriteriaCard();
+    expect(screen.getByText("CA-01: o link expira em 15 minutos.")).toBeTruthy();
+    expect(screen.queryByRole("tablist", { name: "Forma de leitura" })).toBeNull();
+    expect((screen.getByRole("button", APPROVE_CRITERIA) as HTMLButtonElement).disabled).toBe(false);
+    await userEvent.click(screen.getByRole("button", APPROVE_CRITERIA));
+    expect(onApprove).toHaveBeenCalledTimes(1);
+    expect(documentApi.view.query).not.toHaveBeenCalled();
+    expect(documentApi.ensure.mutate).not.toHaveBeenCalled();
   });
 });

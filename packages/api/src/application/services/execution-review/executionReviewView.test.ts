@@ -9,7 +9,7 @@ function reviewOf(patch: Partial<ExecutionReviewRecord>): ExecutionReviewRecord 
 }
 
 function roundOf(round: number): ExecutionReviewRoundRecord {
-  return { id: `round-${round}`, reviewId: "review", round, criteriaId: "criteria", reportArtifactId: "artifact", reportVersion: round, verdict: "blocked", fulfilled: 3, pending: 0, blocked: 1, recordedAt: AT };
+  return { id: `round-${round}`, reviewId: "review", round, criteriaId: "criteria", reportArtifactId: "artifact", reportVersion: round, reportVersionId: `version-${round}`, reportPath: "docs/specs/login/revisao.md", verdict: "blocked", fulfilled: 3, pending: 0, blocked: 1, recordedAt: AT };
 }
 
 const view = (review: ExecutionReviewRecord, rounds: ExecutionReviewRoundRecord[], roundLimit: number | null = null) => toExecutionReviewView({ review, rounds, reasons: new Map(), canDecide: true, roundLimit });

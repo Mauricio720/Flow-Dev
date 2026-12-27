@@ -24,15 +24,15 @@ async function seedExperience(sourceType: string, sourceRef: string, scope?: str
   return request.experienceId;
 }
 
-const documentOf = (taskId: string) => seedExperience(WORK_DOCUMENT_SOURCE, workDocumentRef({ kind: "spec", taskId, id: crypto.randomUUID() }), taskId);
+const documentOf = (taskId: string, kind: "spec" | "criteria" | "report" = "spec") => seedExperience(WORK_DOCUMENT_SOURCE, workDocumentRef({ kind, taskId, id: crypto.randomUUID() }), `${taskId}:${kind}`);
 
 describe("comprehension of a deleted issue", () => {
-  it("CA-11 removes the experiences of its documents and keeps every other one", async () => {
+  it("CA-11 CA-22 removes the experiences of its documents and keeps every other one", async () => {
     const { database, client, project, member } = deletion;
     const { task } = await seedSpecFlowTask(database, client, { projectId: project.id, authorId: member.id, messageCount: 1 });
     const otherTask = crypto.randomUUID();
     await database.insert(tasks).values({ id: otherTask, projectId: project.id, authorUserId: member.id, repositoryId: "202", repositoryNodeId: "R_202", status: "published", title: "Outra" });
-    await documentOf(task);
+    for (const kind of ["spec", "criteria", "report"] as const) await documentOf(task, kind);
     const kept = [await documentOf(otherTask), await seedExperience("project-guide", "c2tpbGw")].sort();
     await purgeTaskRows(database, task);
     const experiences = await database.select({ id: comprehensionExperiences.id }).from(comprehensionExperiences);

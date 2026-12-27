@@ -25,11 +25,16 @@ export function useAutomaticComprehension(source: SourceRef, version: string) {
   });
   useEffect(() => requestMissing(), [view, version]);
   useEffect(() => readNewVersion(), [version]);
+  const reformatting = useRef(false);
+  const reformat = () => {
+    reformatting.current = true;
+    return generate();
+  };
   const retry = () => {
-    if (view?.request?.state === "failed") return generate();
+    if (view?.request?.state === "failed" || (reformatting.current && view?.oldFormat)) return generate();
     return view ? ensure() : reload();
   };
-  return { view, failure, busy, retry, redoIllustration };
+  return { view, failure, busy, retry, reformat, redoIllustration };
 }
 
 export type AutomaticComprehension = ReturnType<typeof useAutomaticComprehension>;

@@ -49,7 +49,7 @@ export function buildReviewStep(parts: WorkerParts) {
   const fixes = new ReviewFixBatches({ reports: parts.reviewCycles, batches, open, messenger, log, now });
   const batchTurn = new ReviewStepBatchTurn({ cycles: parts.reviewCycles, loader, fixes, now });
   const turn = new ReviewStepTurn({ cycles: parts.reviewCycles, roundLimit, loader, batchTurn, qa, open, messenger, finisher, fixes, now, log, notifications, autoFix, documents });
-  const regression = new RegressionStepTurn({ cycles: parts.reviewCycles, loader: regressionLoader, finisher, messenger, code, now, log, notifications });
+  const regression = new RegressionStepTurn({ cycles: parts.reviewCycles, loader: regressionLoader, finisher, messenger, code, now, log, notifications, documents });
   const regressionActions = new RegressionStepActions({ cycles: parts.reviewCycles, open, messenger, code, finish: (cycle, at) => finisher.finish(cycle, at), now, log });
   const guards = new ReviewStepGuards({ cycles: parts.reviewCycles, claims: parts.reviewClaims, planning: parts.sessions, taskSets: parts.reviewTaskSets, finish: (cycle, at, reason) => finisher.finish(cycle, at, reason), now });
   const actions = new ReviewStepActions({ cycles: parts.reviewCycles, batches, fixes, open, messenger, finish: (cycle, at) => finisher.finish(cycle, at), now, regression: regressionActions });

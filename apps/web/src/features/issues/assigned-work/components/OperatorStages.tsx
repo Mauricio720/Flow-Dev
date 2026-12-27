@@ -63,7 +63,7 @@ export function OperatorStages({ project, snapshot, refresh, onFailure }: Props)
   const attention = withoutIdleSessions(sessions, tasks.idleSessionIds);
   const tabs = withExecutionReviewAttention(flow.view, withSessionAttention([planningTab, ...optional(tasks.specTab), ...optional(tasks.tab), ...optional(review.tab), ...optional(qa.tab), ...optional(manualTest.tab), ...optional(regression.tab), ...optional(publication.tab), details], attention, settledStageTabIds({ hasSpec: tasks.specTab !== null, hasSet: tasks.hasSet, tasksDone: tasks.tab?.state === "done", regressionDecided: regression.settled, sessions })));
   const current = initialTabId({ tabs, regressionOpen: regression.open, qaOpen: qa.open, reviewOpen: review.open, hasSet: tasks.hasSet, activeTabIds: activeSessionTabIds(sessions) });
-  const documents = sessionDocuments({ taskId: detail.task.id, artifacts: detail.execution.artifacts, view: tasks.view, reviewRounds: review.rounds, qaRounds: qa.rounds });
+  const documents = sessionDocuments({ taskId: detail.task.id, artifacts: detail.execution.artifacts, view: tasks.view, reviewRounds: review.rounds, qaRounds: qa.rounds, executionRounds: flow.view?.rounds ?? [] });
   const refreshStages = async () => { await refresh(); await publication.read(); };
   return (
     <OtherMachineContext.Provider value={claimed && elsewhere ? snapshot.view.machine.name : null}>

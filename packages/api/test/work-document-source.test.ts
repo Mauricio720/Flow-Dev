@@ -29,7 +29,7 @@ describe("work document source", () => {
     expect(await sourceOf(world, taskInput(world, tasks.task_02!))).toMatchObject({ title: `${FOLDER}/task_02.md`, profile: { id: "task" }, files: [{ path: "task_02.md", text: "# Segunda\n" }] });
   });
 
-  it.each(["review", "qa"] as const)("CA-01 CA-02 resolves the %s report with its own profile", async (kind) => {
+  it.each(["review", "qa", "regression"] as const)("CA-01 CA-02 resolves the %s report with its own profile", async (kind) => {
     const world = await documentWorld();
     const { path, versionId } = await saveReport(world, kind, "# Rodada\n");
     expect(await sourceOf(world, reportInput(world, versionId))).toMatchObject({ title: path, profile: { id: kind }, files: [{ path: `${kind}-001.md`, text: "# Rodada\n" }] });

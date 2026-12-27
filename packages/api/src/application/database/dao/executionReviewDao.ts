@@ -27,6 +27,8 @@ export type ExecutionReviewRoundRecord = {
   criteriaId: string;
   reportArtifactId: string;
   reportVersion: number;
+  reportVersionId: string | null;
+  reportPath: string;
   verdict: ExecutionReviewVerdict;
   fulfilled: number;
   pending: number;
@@ -34,7 +36,7 @@ export type ExecutionReviewRoundRecord = {
   recordedAt: Date;
 };
 
-export type CapturedReport = { artifactId: string; version: number; content: string };
+export type CapturedReport = { artifactId: string; version: number; versionId: string; content: string };
 export type ReviewEffects = { at: Date; messages: { sessionId: string; content: string }[]; endSessionIds: string[] };
 export type CreateExecutionReviewInput = { taskId: string; executionSessionId: string; reviewer: ReviewerChoiceRecord };
 export type StartRoundInput = { reviewId: string; effects: ReviewEffects };

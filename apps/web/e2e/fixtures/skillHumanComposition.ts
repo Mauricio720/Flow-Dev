@@ -1,4 +1,4 @@
-const question = (id: string, representation: string, learns: string | null) => ({ id, text: `O que muda em ${representation}?`, priority: learns ? 1 : 2, difficulty: "A regra depende das tarefas.", representation, why: "Mostra o caminho.", learns, unitIds: ["u1", "u2"], assumptions: [] });
+export const question = (id: string, representation: string, learns: string | null) => ({ id, text: `O que muda em ${representation}?`, priority: learns ? 1 : 2, difficulty: "A regra depende das tarefas.", representation, why: "Mostra o caminho.", learns, unitIds: ["u1", "u2"], assumptions: [] });
 
 const base = (id: string, questionId: string, title: string) => ({ id, questionId, title, unitIds: ["u1", "u2"], emphasis: "standard", depth: "essential" });
 

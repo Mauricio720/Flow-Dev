@@ -1,7 +1,7 @@
-import type { ReviewCycleRecord } from "../../database/dao/reviewCycleDao";
+import type { DocumentWork } from "../../database/dao/workDocumentDao";
 import type { WorkDocumentRequester } from "./workDocumentRequester";
 
-export type RecordedReport = { cycle: Pick<ReviewCycleRecord, "taskId" | "projectId">; reportVersionId: string | null };
+export type RecordedReport = { cycle: DocumentWork; reportVersionId: string | null };
 
 export class WorkDocumentRounds {
   constructor(private readonly requester: Pick<WorkDocumentRequester, "request">) {}

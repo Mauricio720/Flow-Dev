@@ -6,7 +6,7 @@ import { createComprehensionService } from "../src/infra/comprehensionCompositio
 import { taskArtifactVersions, taskArtifacts, comprehensionExperiences, comprehensionRequests, taskReviewCycles, taskReviewRounds, users } from "../src/infra/database/schema";
 import { createWorkDocumentSource } from "../src/infra/workDocumentComposition";
 import { WORK_DOCUMENT_SOURCE, workDocumentRef, type WorkDocumentRef } from "../src/schemas/workDocument";
-import { compositionOf, readingUnit } from "./comprehension-knowledge-support";
+import { readingUnit, steppedCompositionOf } from "./comprehension-knowledge-support";
 import { HOST_ID } from "./comprehension-service-support";
 import { answer } from "./comprehension-worker-support";
 import { publishedTask } from "./planning-support";
@@ -49,6 +49,9 @@ export async function saveTasks(world: Pick<DocumentWorld, "database" | "work">,
   return { manifestId: manifest.artifactId, tasks: saved };
 }
 
+export const CRITERIA_PATH = `${FOLDER}/criterios.md`;
+export const saveCriteria = (world: Pick<DocumentWorld, "database" | "work">, content = "# Critérios\n", work?: Work) => saveVersion(world, { path: CRITERIA_PATH, skill: "direct-executor", content }, work);
+
 export async function saveReport(world: DocumentWorld, kind: "review" | "qa" | "regression", content = "# Relatório\n") {
   const { database, work } = world;
   const path = `${FOLDER}/reviews/${kind}-001.md`;
@@ -73,5 +76,5 @@ export async function sourceTextsOf(world: Pick<DocumentWorld, "database">) {
 
 export function specStages(statement = "Rode os testes.") {
   const unit = { ...readingUnit(statement, "Sempre rode os testes."), evidence: [{ path: "spec.md", excerpt: "Sempre rode os testes." }] };
-  return { reading: [answer({ units: [unit] })], composing: [answer(compositionOf(statement))] };
+  return { reading: [answer({ units: [unit] })], composing: [answer(steppedCompositionOf(statement))] };
 }

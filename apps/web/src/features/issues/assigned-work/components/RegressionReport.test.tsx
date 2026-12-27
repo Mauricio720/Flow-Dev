@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
+import { EXPERIENCE_TEXT, openedRefs, readyView, serveDocument } from "@/test/documentReading";
 import { regressionContentOf, regressionCycleOf, regressionRoundViewOf } from "@/test/regression";
 import { mountRegression, regressionBarRegion, serveRegression } from "@/test/regressionStage";
 import { timelineOf } from "@/test/session";
@@ -71,5 +72,20 @@ describe("rodadas e relatório da Regressão", () => {
     if (state === "failed") await userEvent.click(within(region).getByRole("button", { name: /Rodada 1/ }));
     expect(await within(region).findByRole("article", { name: "Relatório" })).toBeTruthy();
     expect(within(region).getAllByRole("button").map((button) => button.textContent)).toEqual([expect.stringMatching(/^Rodada 1/)]);
+  });
+
+  it("CA-16 CA-20 o relatório da rodada escolhida alterna entre Experiência e Texto, com as contagens sempre visíveis", async () => {
+    serveDocument(readyView());
+    serveRegression(regressionCycleOf({ state: "approved", round: 2, rounds }));
+    mountRegression();
+    const region = within(await panel());
+    expect(await region.findByText(EXPERIENCE_TEXT)).toBeTruthy();
+    expect(region.getByText("1 quebra da feature · 2 já falhavam na base · 1 instável")).toBeTruthy();
+    await userEvent.click(region.getByRole("tab", { name: "Texto" }));
+    expect(region.getByText("Uma quebra.")).toBeTruthy();
+    expect(region.getByText("1 quebra da feature · 2 já falhavam na base · 1 instável")).toBeTruthy();
+    await userEvent.click(region.getByRole("button", { name: /Rodada 1/ }));
+    expect(await region.findByText(EXPERIENCE_TEXT)).toBeTruthy();
+    expect(openedRefs()).toEqual(rounds.toReversed().map(({ reportVersionId }) => expect.stringMatching(new RegExp(`report:.*:${reportVersionId}$`))));
   });
 });

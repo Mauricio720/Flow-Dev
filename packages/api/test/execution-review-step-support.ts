@@ -9,6 +9,7 @@ import { DrizzleCriteriaDao } from "../src/infra/database/dao/terminal/drizzleCr
 import { DrizzleSessionMessageDao } from "../src/infra/database/dao/terminal/drizzleSessionMessageDao";
 import { DrizzleTerminalSessionDao } from "../src/infra/database/dao/terminal/drizzleTerminalSessionDao";
 import { taskArtifactVersions, taskArtifacts, taskExecutionReviews, taskTerminalEvents, taskTerminalMessages, taskTerminalSessions } from "../src/infra/database/schema";
+import { createWorkDocumentRounds } from "../src/infra/workDocumentComposition";
 import { realRecorder } from "./support/notificationPoints";
 import { REPORT_PATH, reviewWorld } from "./execution-review-support";
 import { HOST_ID, insertFlowDevSession } from "./session-interaction-support";
@@ -57,7 +58,7 @@ export async function stepWorld(reviewer: ReviewerChoiceRecord = { mode: "same" 
     await database.insert(taskArtifactVersions).values({ artifactId: artifact.id, version, skill: "execution-review", content, sha256, byteSize: content.length, trigger: "stop" });
     await database.update(taskArtifacts).set({ latestVersion: version, lastFailure: null }).where(eq(taskArtifacts.id, artifact.id));
   };
-  const step = new ExecutionReviewStep({ reviews: world.dao, sessions: new DrizzleTerminalSessionDao(database), criteria: new DrizzleCriteriaDao(database), messages: new DrizzleSessionMessageDao(database), launcher, controls: new DrizzleSessionControlDao(database), roundLimit: new DrizzleAutomationDao(database), capture, notifications: options.realNotifications ? realRecorder(database) : { record: async (event) => { events.push(event); } }, hostId: HOST_ID, now: clock.now, log });
+  const step = new ExecutionReviewStep({ reviews: world.dao, sessions: new DrizzleTerminalSessionDao(database), criteria: new DrizzleCriteriaDao(database), messages: new DrizzleSessionMessageDao(database), launcher, controls: new DrizzleSessionControlDao(database), roundLimit: new DrizzleAutomationDao(database), capture, notifications: options.realNotifications ? realRecorder(database) : { record: async (event) => { events.push(event); } }, documents: createWorkDocumentRounds(database, HOST_ID), hostId: HOST_ID, now: clock.now, log });
   const reviewRow = async () => (await database.select().from(taskExecutionReviews).where(eq(taskExecutionReviews.id, review.id)))[0]!;
   const messagesOf = (sessionId: string) => database.select().from(taskTerminalMessages).where(eq(taskTerminalMessages.sessionId, sessionId)).orderBy(taskTerminalMessages.occurredAt);
   const queuedOf = (sessionId: string) => database.select().from(taskTerminalMessages).where(and(eq(taskTerminalMessages.sessionId, sessionId), eq(taskTerminalMessages.role, "user"), isNull(taskTerminalMessages.deliveredAt)));

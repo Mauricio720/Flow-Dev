@@ -1,6 +1,7 @@
 import { comprehensionItemState } from "../../comprehension/comprehensionItemState";
 import { isAutomaticSource } from "../../comprehension/automaticSources";
 import type { ComprehensionView, SourceView } from "../../comprehension/comprehensionViews";
+import { isOldFormat } from "../../comprehension/oldFormat";
 import { readableExperience } from "../../comprehension/readableExperience";
 import type { StoredExperience } from "../../database/dao/comprehensionDao";
 import type { SessionPrincipal } from "../../../context";
@@ -20,7 +21,8 @@ export async function buildView(deps: ComprehensionDeps, actor: SessionPrincipal
   const request = current ? await textRequest(deps, current.id) : null;
   const outdated = shown !== null && shown.id !== current?.id;
   const experience = shown ? await experienceView(deps, shown, outdated) : null;
-  return { source: sourceView(source), state: comprehensionItemState(experience, request), experience, request: request ? await requestView(deps, request) : null };
+  const oldFormat = isAutomaticSource(input.sourceType) && shown !== null && !outdated && isOldFormat(shown, source.profile);
+  return { source: sourceView(source), state: comprehensionItemState(experience, request), experience, oldFormat, request: request ? await requestView(deps, request) : null };
 }
 
 async function shownExperience(deps: ComprehensionDeps, { actor, input, current }: ShownInput) {

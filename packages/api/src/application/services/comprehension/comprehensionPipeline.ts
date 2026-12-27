@@ -33,6 +33,6 @@ export class ComprehensionPipeline {
 
   private async composeOnce(input: ComposeInput, refusals: string[]) {
     const output = await this.gateway.compose({ choice: input.choice, profile: input.profile, files: input.files, units: input.reading.units, report: input.reading.report, refusals, signal: input.signal });
-    return verifyComposition({ output, units: input.reading.units, report: input.reading.report, files: input.files });
+    return verifyComposition({ output, units: input.reading.units, report: input.reading.report, files: input.files, profile: input.profile });
   }
 }
