@@ -6,7 +6,7 @@ export function EmptyIntent() {
         Descreva uma feature, um bug ou um ajuste, digitando ou ditando. O Issue Author consulta o código e as issues do repositório
         deste projeto quando precisa, pergunta só o que faltar e escreve o draft para você revisar.
       </p>
-      <p className="mt-3 max-w-[56ch] text-sm leading-relaxed text-ink-3">A tarefa só é salva quando a primeira mensagem é aceita. Nada vai ao GitHub sem a sua aprovação.</p>
+      <p className="mt-5 w-fit max-w-[56ch] rounded-lg bg-merge-wash px-3 py-2 text-sm leading-relaxed text-merge-ink">A tarefa só é salva quando a primeira mensagem é aceita. Nada vai ao GitHub sem a sua aprovação.</p>
     </div>
   );
 }

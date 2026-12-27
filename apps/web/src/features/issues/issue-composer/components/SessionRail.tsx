@@ -17,8 +17,8 @@ function HistorySearch({ history }: { history: TaskHistory }) {
   const id = useId();
   return (
     <div>
-      <label htmlFor={id} className="sr-only">{SEARCH_LABEL}</label>
-      <Input id={id} type="search" value={history.term} placeholder={SEARCH_LABEL} aria-invalid={history.searchTooLong} aria-describedby={history.searchTooLong ? `${id}-limit` : undefined} onChange={(event) => history.setTerm(event.target.value)} className="h-9 text-sm" />
+      <label htmlFor={id} className="mb-1.5 block text-xs text-ink-2">{SEARCH_LABEL}</label>
+      <Input id={id} type="search" value={history.term} aria-invalid={history.searchTooLong} aria-describedby={history.searchTooLong ? `${id}-limit` : undefined} onChange={(event) => history.setTerm(event.target.value)} className="h-9 text-sm" />
       {history.searchTooLong && <p id={`${id}-limit`} role="alert" className="mt-1.5 text-xs text-destructive">A busca aceita até {MAX_SEARCH_CODE_POINTS} caracteres. Encurte o texto para buscar.</p>}
     </div>
   );

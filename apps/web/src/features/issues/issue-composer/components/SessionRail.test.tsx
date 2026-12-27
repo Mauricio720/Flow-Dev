@@ -60,6 +60,17 @@ describe("task history", () => {
     expect(taskApi.list.query.mock.calls.map(([input]) => input.projectId)).toEqual([P, P]);
   });
 
+  it("CA-21 keeps the search label written outside the field, empty or filled", async () => {
+    renderRail();
+    const field = screen.getByRole("searchbox", { name: "Buscar tarefas por título ou autor" });
+    expect(field.getAttribute("placeholder")).toBeNull();
+    taskApi.list.query.mockResolvedValue({ items: [T_TASK], nextCursor: null });
+    await userEvent.type(field, "total");
+    expect(screen.getByText("Buscar tarefas por título ou autor")).toBeTruthy();
+    await userEvent.clear(field);
+    expect(screen.getByLabelText("Buscar tarefas por título ou autor")).toBe(field);
+  });
+
   it("tells an empty project apart from a search without matches", async () => {
     renderRail({ kind: "ready", page: { items: [], nextCursor: null } });
     expect(screen.getByText(/Nenhuma tarefa salva neste projeto ainda/)).toBeTruthy();

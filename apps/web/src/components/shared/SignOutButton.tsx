@@ -22,7 +22,7 @@ export function SignOutButton() {
         <LogOutIcon />
         <span className="hidden sm:inline">Sair</span>
       </Button>
-      {failed && <p role="alert" className="absolute top-12 right-3 z-10 rounded-md border border-github/40 bg-github-wash px-3 py-2 text-sm text-github-ink">Não foi possível sair. Tente novamente.</p>}
+      {failed && <p role="alert" className="absolute top-12 right-3 z-10 rounded-md border border-state-error/40 bg-state-error-wash px-3 py-2 text-sm text-state-error-ink">Não foi possível sair. Tente novamente.</p>}
     </>
   );
 }

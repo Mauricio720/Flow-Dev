@@ -33,12 +33,12 @@ export function AccessNotice({ problem, returnPath }: AccessProps) {
 }
 
 export function StageLoading() {
-  return <p role="status" className="mx-auto w-full max-w-[768px] px-3 pt-10 text-sm text-ink-3 sm:px-0">Carregando tarefa…</p>;
+  return <p role="status" className="mx-auto w-full max-w-[960px] px-3 pt-10 text-sm text-ink-3 sm:px-6">Carregando tarefa…</p>;
 }
 
 export function StageFailure({ failure, onRetry }: LoadProps) {
   return (
-    <div role="alert" className="mx-auto w-full max-w-[768px] space-y-3 px-3 pt-10 sm:px-0">
+    <div role="alert" className="mx-auto w-full max-w-[960px] space-y-3 px-3 pt-10 sm:px-6">
       <h2 className="text-[17px] font-semibold">Não foi possível abrir esta tarefa</h2>
       <p className="max-w-[65ch] text-[15px] leading-relaxed text-ink-2">{failureMessage(failure)}</p>
       <Button type="button" variant="outline" onClick={onRetry}>Tentar novamente</Button>
@@ -47,7 +47,7 @@ export function StageFailure({ failure, onRetry }: LoadProps) {
 }
 
 export function TaskUnavailable({ projectId }: { projectId: string }) {
-  return <div role="status" className="mx-auto w-full max-w-[768px] space-y-3 px-4 pt-10 sm:px-0">
+  return <div role="status" className="mx-auto w-full max-w-[960px] space-y-3 px-4 pt-10 sm:px-6">
     <h2 className="text-[17px] font-semibold">Esta issue não está mais disponível</h2>
     <p className="max-w-[65ch] text-[15px] leading-relaxed text-ink-2">Ela pode ter sido excluída ou seu acesso pode ter mudado.</p>
     <Button asChild variant="outline"><Link href={projectIssuesPath(projectId)}>Voltar para Issues do projeto</Link></Button>

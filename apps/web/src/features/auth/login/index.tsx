@@ -20,7 +20,7 @@ export function LoginScreen({ error, destination = "/projects" }: Props) {
   const message = error ? (errors[error] ?? "Não foi possível entrar com o GitHub. Tente de novo.") : null;
 
   return (
-    <main className="grid min-h-dvh flex-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(420px,1fr)]">
+    <main className="grid min-h-dvh flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(480px,1fr)]">
       <section
         aria-label="Fluxo de uma issue"
         className="cell-grid relative order-2 flex flex-col justify-between gap-8 border-t border-line bg-surface px-6 py-10 sm:px-10 lg:order-1 lg:border-t-0 lg:border-r lg:px-14 lg:py-12"
@@ -34,14 +34,14 @@ export function LoginScreen({ error, destination = "/projects" }: Props) {
         </p>
       </section>
 
-      <section className="order-1 flex flex-col px-6 py-8 sm:px-10 lg:order-2 lg:px-16 lg:py-12">
+      <section className="order-1 flex flex-col px-6 py-8 sm:px-10 lg:order-2 lg:px-12 lg:py-10 xl:px-16">
         <div className="flex items-center gap-2.5 text-[15px] font-semibold tracking-[-0.01em]">
           <FlowMark />
           Flow Dev
         </div>
 
-        <div className="flex flex-1 flex-col justify-center py-12 lg:py-0">
-          <div className="w-full max-w-[400px]">
+        <div className="flex flex-1 flex-col justify-center py-8 lg:py-6">
+          <div className="w-full max-w-[520px]">
             <h1 className="text-balance text-[2.5rem] leading-[1.05] font-semibold tracking-[-0.035em] sm:text-5xl">
               Descreva a mudança. Aprove a issue.
             </h1>
@@ -50,31 +50,29 @@ export function LoginScreen({ error, destination = "/projects" }: Props) {
               edita e decide quando publicar.
             </p>
 
-            {message && (
-              <p role="alert" className="mt-8 rounded-lg border border-github/40 bg-github-wash px-4 py-3 text-sm leading-relaxed text-github-ink">
-                {message}
-              </p>
-            )}
-
-            <div className="mt-8">
+            <div className="mt-7 space-y-4 rounded-xl border border-line bg-raised p-5 sm:p-6">
+              {message && (
+                <p role="alert" className="rounded-lg border border-state-error/40 bg-state-error-wash px-4 py-3 text-sm leading-relaxed text-state-error-ink">
+                  {message}
+                </p>
+              )}
               <GitHubSignIn destination={destination} />
+              <p className="text-xs text-ink-3">O Flow Dev solicita somente sua identidade do GitHub.</p>
             </div>
 
-            <h2 className="mt-10 text-sm font-medium">O que o Flow Dev pede ao GitHub</h2>
-            <ul className="mt-3 space-y-3 text-sm leading-relaxed text-ink-2">
-              <li className="flex gap-3">
+            <h2 className="mt-7 text-sm font-medium">O que o Flow Dev pede ao GitHub</h2>
+            <ul className="mt-3 grid gap-3 text-sm leading-relaxed sm:grid-cols-2">
+              <li className="flex gap-3 rounded-lg bg-project-wash text-project-ink p-3">
                 <span className="mt-[5px] size-2.5 shrink-0 rounded-full border-2 border-project" aria-hidden="true" />
                 Ler código e issues dos repositórios que você escolher.
               </li>
-              <li className="flex gap-3">
+              <li className="flex gap-3 rounded-lg bg-merge-wash text-merge-ink p-3">
                 <span className="mt-[5px] size-2.5 shrink-0 rounded-full bg-merge" aria-hidden="true" />
                 Criar issues, e só quando você clicar em Criar Issue.
               </li>
             </ul>
           </div>
         </div>
-
-            <p className="text-xs text-ink-3">O Flow Dev solicita somente sua identidade do GitHub.</p>
       </section>
     </main>
   );
