@@ -59,6 +59,43 @@
   --sense-constraint-ink: #a02f2a;
   --sense-constraint-wash: #fbe4e2;
 
+  --stage-planning: #4f5bd5;
+  --stage-planning-ink: #3a44ad;
+  --stage-planning-wash: #e7e9fb;
+  --stage-spec: #8b4fd0;
+  --stage-spec-ink: #6733a3;
+  --stage-spec-wash: #f0e7fa;
+  --stage-tasks: #1686a8;
+  --stage-tasks-ink: #0e5a73;
+  --stage-tasks-wash: #dbeff5;
+  --stage-review: #c2690c;
+  --stage-review-ink: #8a4706;
+  --stage-review-wash: #faead8;
+  --stage-qa: #c23a83;
+  --stage-qa-ink: #93245f;
+  --stage-qa-wash: #fae3ef;
+  --stage-manual-test: #12887a;
+  --stage-manual-test-ink: #0a5e54;
+  --stage-manual-test-wash: #d9f1ec;
+  --stage-regression: #7d7a12;
+  --stage-regression-ink: #585606;
+  --stage-regression-wash: #f0efcf;
+
+  --state-ok: #2b8a3e;
+  --state-ok-ink: #1f6a2e;
+  --state-ok-wash: #e0f2e1;
+  --state-attention: #b56f00;
+  --state-attention-ink: #7d4e00;
+  --state-attention-wash: #fbedd0;
+  --state-error: #d13438;
+  --state-error-ink: #a8232a;
+  --state-error-wash: #fce4e4;
+
+  --limit-track: #e4e7eb;
+  --limit-normal: #2a8577;
+  --limit-attention: var(--state-attention);
+  --limit-critical: var(--state-error);
+
   --ink-wash: color-mix(in oklab, #14161b 5%, transparent);
 
   --shadow-raised: 0 1px 2px rgb(20 22 27 / 0.06), 0 8px 24px -12px rgb(20 22 27 / 0.18);
@@ -116,6 +153,43 @@
     --sense-constraint-ink: #f9b0ab;
     --sense-constraint-wash: #421f1d;
 
+    --stage-planning: #8b95ff;
+    --stage-planning-ink: #b3bbff;
+    --stage-planning-wash: #22264d;
+    --stage-spec: #b98cf0;
+    --stage-spec-ink: #d4b8fb;
+    --stage-spec-wash: #2e2145;
+    --stage-tasks: #4fb8d8;
+    --stage-tasks-ink: #93d8ee;
+    --stage-tasks-wash: #0f2e3a;
+    --stage-review: #f0a04a;
+    --stage-review-ink: #f8c489;
+    --stage-review-wash: #3a2610;
+    --stage-qa: #f07fba;
+    --stage-qa-ink: #f8b0d6;
+    --stage-qa-wash: #3d1a2e;
+    --stage-manual-test: #3fc4b1;
+    --stage-manual-test-ink: #85e0d3;
+    --stage-manual-test-wash: #0e322e;
+    --stage-regression: #c9c53d;
+    --stage-regression-ink: #dedb7a;
+    --stage-regression-wash: #2f2e0c;
+
+    --state-ok: #5fcf76;
+    --state-ok-ink: #93e2a3;
+    --state-ok-wash: #15331c;
+    --state-attention: #f0b429;
+    --state-attention-ink: #f5c75c;
+    --state-attention-wash: #332811;
+    --state-error: #f47174;
+    --state-error-ink: #fbaaac;
+    --state-error-wash: #431c1f;
+
+    --limit-track: #2b3038;
+    --limit-normal: #3fb8a6;
+    --limit-attention: var(--state-attention);
+    --limit-critical: var(--state-error);
+
     --ink-wash: color-mix(in oklab, #e9eaee 8%, transparent);
 
     --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -12px rgb(0 0 0 / 0.6);
@@ -169,6 +243,41 @@
   --color-sense-constraint-ink: var(--sense-constraint-ink);
   --color-sense-constraint-wash: var(--sense-constraint-wash);
 
+  --color-stage-planning: var(--stage-planning);
+  --color-stage-planning-ink: var(--stage-planning-ink);
+  --color-stage-planning-wash: var(--stage-planning-wash);
+  --color-stage-spec: var(--stage-spec);
+  --color-stage-spec-ink: var(--stage-spec-ink);
+  --color-stage-spec-wash: var(--stage-spec-wash);
+  --color-stage-tasks: var(--stage-tasks);
+  --color-stage-tasks-ink: var(--stage-tasks-ink);
+  --color-stage-tasks-wash: var(--stage-tasks-wash);
+  --color-stage-review: var(--stage-review);
+  --color-stage-review-ink: var(--stage-review-ink);
+  --color-stage-review-wash: var(--stage-review-wash);
+  --color-stage-qa: var(--stage-qa);
+  --color-stage-qa-ink: var(--stage-qa-ink);
+  --color-stage-qa-wash: var(--stage-qa-wash);
+  --color-stage-manual-test: var(--stage-manual-test);
+  --color-stage-manual-test-ink: var(--stage-manual-test-ink);
+  --color-stage-manual-test-wash: var(--stage-manual-test-wash);
+  --color-stage-regression: var(--stage-regression);
+  --color-stage-regression-ink: var(--stage-regression-ink);
+  --color-stage-regression-wash: var(--stage-regression-wash);
+  --color-state-ok: var(--state-ok);
+  --color-state-ok-ink: var(--state-ok-ink);
+  --color-state-ok-wash: var(--state-ok-wash);
+  --color-state-attention: var(--state-attention);
+  --color-state-attention-ink: var(--state-attention-ink);
+  --color-state-attention-wash: var(--state-attention-wash);
+  --color-state-error: var(--state-error);
+  --color-state-error-ink: var(--state-error-ink);
+  --color-state-error-wash: var(--state-error-wash);
+  --color-limit-track: var(--limit-track);
+  --color-limit-normal: var(--limit-normal);
+  --color-limit-attention: var(--limit-attention);
+  --color-limit-critical: var(--limit-critical);
+
   --shadow-raised: var(--shadow-raised);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -193,7 +302,7 @@
   --color-muted-foreground: var(--ink-3);
   --color-accent: var(--ink-wash);
   --color-accent-foreground: var(--ink);
-  --color-destructive: var(--lane-github-ink);
+  --color-destructive: var(--state-error-ink);
   --color-destructive-foreground: var(--ground);
   --color-border: var(--line);
   --color-input: var(--line);

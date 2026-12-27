@@ -228,3 +228,10 @@ export const DocumentIcon = (p: IconProps) => (
     <path d="M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6" />
   </Stroke>
 );
+
+export const WarningIcon = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M12 4 2.5 20h19L12 4Z" />
+    <path d="M12 10v4.5M12 17.2v.1" />
+  </Stroke>
+);
