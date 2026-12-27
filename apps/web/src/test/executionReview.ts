@@ -5,7 +5,7 @@ export const REPORT_ARTIFACT_ID = "00000000-0000-4000-8000-0000000000f1";
 export const DECIDED_AT = new Date(2026, 11, 16, 14, 5).toISOString();
 
 export function roundOf(round: number, patch: Partial<ExecutionReviewRound> = {}): ExecutionReviewRound {
-  return { round, verdict: "approved", fulfilled: 4, pending: 0, blocked: 0, reportArtifactId: REPORT_ARTIFACT_ID, reportVersion: round, blockedReasons: [], ...patch };
+  return { round, verdict: "approved", fulfilled: 4, pending: 0, blocked: 0, reportArtifactId: REPORT_ARTIFACT_ID, reportVersion: round, reportVersionId: `00000000-0000-4000-8000-00000000f1${String(round).padStart(2, "0")}`, reportPath: "docs/specs/login/revisao.md", blockedReasons: [], ...patch };
 }
 
 export function executionReviewOf(patch: Partial<ExecutionReviewData> = {}): ExecutionReviewData {

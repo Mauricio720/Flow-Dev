@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { comprehensionView, experienceView, requestView, sourceView } from "@/test/comprehensionView";
 import { EXPERIENCE_TEXT, documentApi, openedMode, readyView, serveDocument } from "@/test/documentReading";
+import { steppedView } from "@/test/steppedExperience";
 import { P, T } from "@/test/tasks";
 import { MANIFEST_ID } from "@/test/taskSet";
 import { PLAN_NOTICE } from "../documentReadingCopy";
@@ -137,5 +138,74 @@ describe("DocumentReading: geração automática", () => {
     await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
     expect(await screen.findByText("A experiência ficou pronta.")).toBeTruthy();
     expect(within(document.body).queryByRole("alert")).toBeNull();
+  });
+});
+
+describe("DocumentReading: leitura em etapas", () => {
+  it("CA-04 começa na primeira etapa, mantém a etapa ao alternar com o Texto e volta ao início ao reabrir", async () => {
+    serveDocument(steppedView());
+    const { unmount } = render(reading());
+    expect(await screen.findByText("Etapa 1 de 3")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "2. O que muda" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Texto" }));
+    expect(screen.queryByText("Etapa 2 de 3")).toBeNull();
+    await userEvent.click(screen.getByRole("tab", { name: "Experiência" }));
+    expect(screen.getByText("Etapa 2 de 3")).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole("tab", { name: "Experiência" }));
+    unmount();
+    render(reading());
+    expect(await screen.findByText("Etapa 1 de 3")).toBeTruthy();
+  });
+});
+
+describe("DocumentReading: formato antigo", () => {
+  const oldView = (request: ReturnType<typeof requestView> | null = null) => ({ ...readyView(), oldFormat: true, request });
+  const newFormatButton = () => screen.queryByRole("button", { name: "Gerar no novo formato" });
+
+  it("CA-12 CA-14 avisa, gera só pelo botão, que some durante a geração e não volta no novo formato", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    serveDocument(oldView());
+    render(reading());
+    expect(await modeOf()).toBe("Experiência");
+    expect(screen.getByText("Esta experiência está no formato antigo, sem a leitura em etapas.")).toBeTruthy();
+    expect(documentApi.ensure.mutate).not.toHaveBeenCalled();
+    serveDocument(oldView(requestView({ state: "running" })));
+    await userEvent.click(newFormatButton()!);
+    expect(documentApi.generate.mutate).toHaveBeenCalledExactlyOnceWith(SOURCE);
+    await settle();
+    expect(newFormatButton()).toBeNull();
+    expect(screen.getByText(EXPERIENCE_TEXT)).toBeTruthy();
+    serveDocument(steppedView());
+    await act(async () => void vi.advanceTimersByTime(POLL_MS));
+    expect(await screen.findByText("Etapa 1 de 3")).toBeTruthy();
+    expect(newFormatButton()).toBeNull();
+  });
+
+  it("CA-14 na falha mantém a antiga, com o motivo e Tentar de novo no lugar do botão", async () => {
+    serveDocument(oldView(failedRequest));
+    render(reading());
+    await openedMode();
+    expect(screen.getByRole("alert").textContent).toBe("O limite de uso da assinatura acabou.");
+    expect(screen.getByText(EXPERIENCE_TEXT)).toBeTruthy();
+    expect(newFormatButton()).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    expect(documentApi.generate.mutate).toHaveBeenCalledWith(SOURCE);
+  });
+
+  it("CA-14 repete a geração quando o próprio pedido é recusado", async () => {
+    serveDocument(oldView());
+    documentApi.generate.mutate.mockRejectedValueOnce(new Error("fora"));
+    render(reading());
+    await openedMode();
+    await userEvent.click(newFormatButton()!);
+    await userEvent.click(await screen.findByRole("button", { name: "Tentar de novo" }));
+    expect(documentApi.generate.mutate).toHaveBeenCalledTimes(2);
+  });
+
+  it("CA-15 não oferece o botão no novo formato", async () => {
+    serveDocument(steppedView());
+    render(reading());
+    await openedMode();
+    expect(newFormatButton()).toBeNull();
   });
 });

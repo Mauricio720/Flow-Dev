@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { BLOCKED_TEXT, NEWER_VERSION, RequestNotice, RETRY, SOURCE_CHANGED, type AutomaticComprehension, type ComprehensionView } from "@/features/comprehension";
-import { DOCUMENT_ARRIVED, DOCUMENT_PREPARING, DOCUMENT_STATE_LABEL, DOCUMENT_TEXT_ONLY } from "../documentReadingCopy";
+import { DOCUMENT_ARRIVED, DOCUMENT_PREPARING, DOCUMENT_STATE_LABEL, DOCUMENT_TEXT_ONLY, GENERATE_NEW_FORMAT, OLD_FORMAT_NOTICE } from "../documentReadingCopy";
 
 type Props = { reading: AutomaticComprehension; arrived: boolean };
 
@@ -10,16 +10,19 @@ function stateText({ experience, source }: ComprehensionView) {
   return experience && !experience.readable ? NEWER_VERSION : null;
 }
 
+const offersNewFormat = ({ view, failure }: AutomaticComprehension) => Boolean(view?.oldFormat && !view.request && !failure);
+
 function noticeText({ reading, arrived }: Props) {
   const { view, busy } = reading;
   const text = view ? stateText(view) : null;
   if (text) return text;
-  if (arrived) return DOCUMENT_ARRIVED;
+  if (arrived && !view?.oldFormat) return DOCUMENT_ARRIVED;
+  if (offersNewFormat(reading)) return OLD_FORMAT_NOTICE;
   return busy && view && !view.request && !view.experience ? DOCUMENT_PREPARING : null;
 }
 
 export function DocumentState({ reading, arrived }: Props) {
-  const { view, failure, busy, retry } = reading;
+  const { view, failure, busy, retry, reformat } = reading;
   const request = view?.request ?? null;
   const text = noticeText({ reading, arrived });
   const failed = failure !== null || request?.state === "failed";
@@ -31,6 +34,7 @@ export function DocumentState({ reading, arrived }: Props) {
         {failure ? <p role="alert" className="text-sm text-destructive">{failure.message}</p> : null}
       </div>
       {failed ? <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void retry()}>{RETRY}</Button> : null}
+      {offersNewFormat(reading) ? <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void reformat()}>{GENERATE_NEW_FORMAT}</Button> : null}
     </div>
   );
 }

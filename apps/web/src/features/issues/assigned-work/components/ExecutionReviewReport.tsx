@@ -7,6 +7,7 @@ import { splitFrontmatter } from "../artifactMarkdown";
 import type { ExecutionReviewRound } from "../executionReviewContract";
 import { HIDE_REPORT_LABEL, REPORT_FAILED_NOTE, REPORT_LOADING_NOTE, VIEW_REPORT_LABEL } from "../executionReviewCopy";
 import type { TerminalScope } from "../terminalContract";
+import { RoundDocument } from "./RoundDocument";
 import { ReviewMarkdown } from "./ReviewMarkdown";
 
 type Props = { scope: TerminalScope; round: ExecutionReviewRound };
@@ -29,7 +30,7 @@ export function ExecutionReviewReport({ scope, round }: Props) {
       <Button type="button" variant="outline" disabled={report.phase === "loading"} aria-expanded={open} onClick={() => (open ? setReport({ phase: "closed" }) : void show())}>{open ? HIDE_REPORT_LABEL : VIEW_REPORT_LABEL}</Button>
       {report.phase === "loading" && <p role="status" className="text-sm text-ink-2">{REPORT_LOADING_NOTE}</p>}
       {report.phase === "failed" && <p role="alert" className="text-sm text-destructive">{REPORT_FAILED_NOTE}</p>}
-      {report.phase === "open" && <ReviewMarkdown source={splitFrontmatter(report.content).body} />}
+      {report.phase === "open" && <RoundDocument scope={scope} reportVersionId={round.reportVersionId}><ReviewMarkdown source={splitFrontmatter(report.content).body} /></RoundDocument>}
     </div>
   );
 }

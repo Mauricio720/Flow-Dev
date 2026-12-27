@@ -12,7 +12,7 @@ const QA = artifactOf({ id: "qa", path: "docs/qa.md", updatedAt: "2026-11-22T14:
 const NOTES = artifactOf({ id: "notes", path: "docs/notas.md", updatedAt: "2026-11-22T15:00:00.000Z" });
 
 function documentsOf(patch: Partial<SessionDocumentsInput> = {}) {
-  return sessionDocuments({ taskId: TASK_ID, artifacts: [SPEC, MANIFEST, TASK, REVIEW, QA, NOTES], view: viewOf(setOf([taskOf("01")]), [specOf()]), reviewRounds: [], qaRounds: [], ...patch });
+  return sessionDocuments({ taskId: TASK_ID, artifacts: [SPEC, MANIFEST, TASK, REVIEW, QA, NOTES], view: viewOf(setOf([taskOf("01")]), [specOf()]), reviewRounds: [], qaRounds: [], executionRounds: [], ...patch });
 }
 
 describe("CA-06 session documents", () => {
@@ -40,5 +40,17 @@ describe("CA-06 session documents", () => {
     const [first] = documentsOf({ artifacts: [SPEC] });
     const [second] = documentsOf({ artifacts: [{ ...SPEC, versions: 2 }] });
     expect(first!.revision).not.toBe(second!.revision);
+  });
+
+  it("CA-20 names the criteria and the execution review and keeps other files in text", () => {
+    const criteria = artifactOf({ id: "criteria", path: "docs/specs/login/criterios.md", versions: 3, updatedAt: "2026-11-22T16:00:00.000Z" });
+    const stray = artifactOf({ id: "stray", path: "docs/criterios.md", updatedAt: "2026-11-22T09:00:00.000Z" });
+    const executionRounds = [{ round: 1, reportPath: REVIEW.path, reportVersionId: "v1" }, { round: 2, reportPath: REVIEW.path, reportVersionId: "v2" }];
+    const documents = documentsOf({ artifacts: [criteria, REVIEW, stray], view: null, executionRounds });
+    expect(documents.map((item) => [item.label, item.document, item.version])).toEqual([
+      ["Critérios de aceite", { kind: "criteria", taskId: TASK_ID, id: "criteria" }, "3"],
+      ["Revisão da execução · rodada 2", { kind: "report", taskId: TASK_ID, id: "v2" }, "v2"],
+      ["criterios.md", null, stray.updatedAt],
+    ]);
   });
 });
