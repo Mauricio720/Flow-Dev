@@ -18,6 +18,7 @@ import { useReviewRequest } from "./useReviewRequest";
 import { useReviewRetryChoice } from "./useReviewRetryChoice";
 import { useReviewRounds } from "./useReviewRounds";
 import { useReviewStage, type ReviewStage } from "./useReviewStage";
+import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 
 const ACCEPTED_STATE = "accepted";
 const QA_GATE_STATES: readonly string[] = ["approved", ACCEPTED_STATE];
@@ -55,7 +56,7 @@ export function useReviewTab(input: Input): ReviewTabResult {
   if (!enabled) return { tab: null, open: false, accepted: false, ...gate };
   const bar = reviewBarContent({ ...input, stage, message, controls, retry });
   const subTabs = stage.view ? reviewSubTabs({ detail, view: stage.view, rounds }) : undefined;
-  const panel = subTabs || stage.failure ? null : <p role="status" className="text-sm text-ink-2">{REVIEW_LOADING}</p>;
+  const panel = subTabs || stage.failure ? null : <LoadingSkeleton label={REVIEW_LOADING} shape="document" />;
   const tab = { id: REVIEW_TAB_ID, label: REVIEW_TAB_LABEL, state: reviewTabState(cycle), bar, panel, subTabs };
   return { tab, open: cycle !== null && !reviewIsFinal(cycle.state), accepted: cycle?.state === ACCEPTED_STATE, ...gate };
 }

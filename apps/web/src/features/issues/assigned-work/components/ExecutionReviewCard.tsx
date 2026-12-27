@@ -8,7 +8,7 @@ import { ExecutionReviewReport } from "./ExecutionReviewReport";
 
 type Props = { scope: TerminalScope; view: ExecutionReviewData; decision: ExecutionReviewDecisionState };
 
-const FRAME = "space-y-3 rounded-xl border-2 border-clarify/40 bg-raised p-4";
+const FRAME = "space-y-2 rounded-xl border-2 border-clarify/40 bg-raised px-3 py-2";
 
 function BlockedReasons({ view }: { view: ExecutionReviewData }) {
   const reasons = blockedReasonsOf(view);
@@ -27,11 +27,13 @@ export function ExecutionReviewCard({ scope, view, decision }: Props) {
   const canDecide = view.actions.includes("accept") && view.actions.includes("guide");
   return (
     <section aria-label={EXECUTION_REVIEW_TITLE} className={FRAME}>
-      <h3 aria-live="polite" aria-atomic="true" className="text-[15px] font-semibold text-ink [overflow-wrap:anywhere]">{executionReviewHeadline(view)}</h3>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h3 aria-live="polite" aria-atomic="true" className="min-w-0 flex-1 basis-56 text-sm font-semibold text-ink [overflow-wrap:anywhere]">{executionReviewHeadline(view)}</h3>
+        {last && <ExecutionReviewReport key={`${last.reportArtifactId}:${last.reportVersion}`} scope={scope} round={last} />}
+      </div>
       {limit && <p role="status" className="text-sm font-medium text-clarify-ink">{limit}</p>}
       <BlockedReasons view={view} />
       {note && <p role="status" className="text-xs text-ink-3 [overflow-wrap:anywhere]">{note}</p>}
-      {last && <ExecutionReviewReport key={`${last.reportArtifactId}:${last.reportVersion}`} scope={scope} round={last} />}
       {canDecide && <ExecutionReviewDecision pending={decision.pending} error={decision.error} onAccept={() => void decision.accept()} onGuide={(guidance) => void decision.guide(guidance)} />}
     </section>
   );

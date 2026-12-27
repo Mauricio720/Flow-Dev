@@ -26,7 +26,7 @@ function AttachmentThumb({ attachment, onRemove }: { attachment: MessageAttachme
   return (
     <li className="group relative size-16 shrink-0 overflow-hidden rounded-md border border-line bg-surface">
       {attachment.isPdf ? <PdfPreview name={attachment.name} /> : <Image src={imageRoute(attachment.imageId)} alt={attachment.name} width={THUMB_SIZE} height={THUMB_SIZE} unoptimized className="size-full object-cover" />}
-      <button type="button" aria-label={`${removeLabel} ${attachment.name}`} title={removeLabel} onClick={onRemove} className="absolute top-1 right-1 grid size-5 place-items-center rounded-full bg-raised/90 text-ink shadow-raised hover:bg-raised focus-visible:outline-2 focus-visible:outline-project">
+      <button type="button" aria-label={`${removeLabel} ${attachment.name}`} title={removeLabel} onClick={onRemove} className="absolute top-1 right-1 grid size-5 place-items-center rounded-full bg-state-error text-raised shadow-raised hover:bg-state-error/90 focus-visible:outline-2 focus-visible:outline-project">
         <XIcon size={12} />
       </button>
     </li>

@@ -26,7 +26,7 @@ export function RegressionActions({ action, primary, controls, onMessage }: Prop
   };
   return (
     <>
-      <Button ref={trigger} type="button" size="sm" variant={primary ? "default" : "outline"} disabled={controls.busy} onClick={() => (confirm ? setConfirming(true) : void run())}>{REGRESSION_ACTION_LABEL[action]}</Button>
+      <Button ref={trigger} type="button" size="sm" variant={action === DESTRUCTIVE_ACTION ? "danger" : primary ? "default" : "outline"} disabled={controls.busy} onClick={() => (confirm ? setConfirming(true) : void run())}>{REGRESSION_ACTION_LABEL[action]}</Button>
       {confirming && confirm ? <ReviewConfirm message={confirm.message} confirmLabel={confirm.label} trigger={trigger} busy={controls.busy} destructive={action === DESTRUCTIVE_ACTION} onConfirm={() => void run()} onCancel={() => setConfirming(false)} /> : null}
     </>
   );

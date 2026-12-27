@@ -15,7 +15,7 @@ export function SessionTerminalButton({ sessionId, primary = false }: Props) {
   return (
     <Button type="button" size="sm" variant={primary ? "default" : "outline"} onClick={(event) => dialog.show(sessionId, event.currentTarget)}>
       {VIEW_TERMINAL_LABEL}
-      {status ? <>{" "}<span className="font-normal text-ink-2">· {status}</span></> : null}
+      {status ? <>{" "}<span className="font-normal opacity-80">· {status}</span></> : null}
     </Button>
   );
 }

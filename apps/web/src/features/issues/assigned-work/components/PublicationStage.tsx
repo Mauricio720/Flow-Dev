@@ -6,6 +6,7 @@ import type { TerminalScope } from "../terminalContract";
 import { ExecutionTime } from "./ExecutionTime";
 import { PublicationFacts } from "./PublicationFacts";
 import { PublicationResult } from "./PublicationResult";
+import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 
 type Props = { scope: TerminalScope; stage: PublicationStageState };
 
@@ -13,7 +14,7 @@ const Failure = ({ message }: { message: string }) => <p role="alert" className=
 
 export function PublicationStage({ scope, stage }: Props) {
   const { view, failure, branchWarning } = stage;
-  if (!view) return failure ? <Failure message={failure} /> : <p role="status" className="text-sm text-ink-2">{PUBLICATION_LOADING}</p>;
+  if (!view) return failure ? <Failure message={failure} /> : <LoadingSkeleton label={PUBLICATION_LOADING} shape="document" />;
   return (
     <section aria-label={PUBLICATION_STAGE_LABEL} className="space-y-8">
       {failure ? <Failure message={failure} /> : null}

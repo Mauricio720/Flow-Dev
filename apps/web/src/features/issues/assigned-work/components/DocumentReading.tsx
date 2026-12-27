@@ -11,6 +11,7 @@ import { hasReadableExperience } from "../documentReadingModel";
 import { useDocumentMode } from "../hooks/useDocumentMode";
 import { DocumentModeTabs, documentPanelId, documentTabId } from "./DocumentModeTabs";
 import { DocumentState } from "./DocumentState";
+import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 
 type Props = { projectId: string; document: WorkDocumentRef; version: string; notice?: string; onClose?: () => void; children: ReactNode };
 
@@ -43,7 +44,7 @@ function OpenDocument({ projectId, document, version, notice, onClose, children 
         {onClose ? <Button type="button" size="icon-sm" variant="ghost" aria-label={ARTIFACT_CLOSE_LABEL} onClick={onClose}><XIcon /></Button> : null}
       </div>
       <div id={documentPanelId(scopeId)} role="tabpanel" {...(mode ? { "aria-labelledby": documentTabId(scopeId, mode) } : { "aria-label": DOCUMENT_LOADING })}>
-        {mode === null ? <p role="status" className="text-sm text-ink-2">{DOCUMENT_LOADING}</p> : null}
+        {mode === null ? <LoadingSkeleton label={DOCUMENT_LOADING} shape="document" /> : null}
         {mode === "experience" ? <Experience reading={reading} notice={notice} step={step} onStep={setStep} /> : null}
         {mode === "text" ? children : null}
       </div>

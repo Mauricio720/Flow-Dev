@@ -31,7 +31,7 @@ export function IssueDeletionAction({ target, returnTo, onComplete }: Props) {
   const preview = state.preview;
   return (
     <>
-      <Button ref={trigger} type="button" variant="ghost" size="sm" onClick={() => setOpen(true)}>Excluir issue</Button>
+      <Button ref={trigger} type="button" variant="danger" size="sm" onClick={() => setOpen(true)}>Excluir issue</Button>
       {open && <dialog ref={dialog} open aria-modal="true" aria-labelledby="deletion-title" className="fixed inset-0 z-50 m-0 flex min-h-full w-full max-w-none items-center justify-center border-0 bg-black/40 p-3 backdrop:bg-black/40 sm:p-6">
         <section className="w-full max-w-lg space-y-5 rounded-xl border border-line bg-raised p-5 text-ink shadow-raised sm:p-6">
           <header className="space-y-2">

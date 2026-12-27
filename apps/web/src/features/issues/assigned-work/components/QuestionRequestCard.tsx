@@ -13,7 +13,7 @@ import { QuestionTabbedView } from "./QuestionTabs";
 type Props = { entry: QuestionEntry; agent?: string; canAnswer: boolean; busy: boolean; onAnswer: (requestId: string, answers: QuestionAnswers) => Promise<ActionResult> };
 
 const FRAME = "space-y-3 rounded-xl border-2 border-clarify/40 bg-raised p-4";
-const PENDING_FRAME = "flex min-h-0 flex-col gap-3 rounded-xl border-2 border-clarify/60 bg-raised p-3 shadow-raised sm:p-4";
+const PENDING_FRAME = "flex min-h-0 flex-1 flex-col gap-3 rounded-xl border-2 border-clarify/60 bg-raised p-3 shadow-raised sm:p-4";
 const FIRST_QUESTION = 0;
 
 function useQuestionForm(entry: QuestionEntry) {

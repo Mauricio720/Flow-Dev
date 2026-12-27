@@ -33,7 +33,7 @@ function EditActions({ editing, dirty, saving, onToggleEditing, onSave, onDiscar
   return (
     <>
       <Button type="button" variant="secondary" disabled={saving} onClick={onToggleEditing}>{editing ? <CheckIcon /> : <PencilIcon />}{editing ? "Concluir edição" : "Editar"}</Button>
-      {dirty && <Button type="button" variant="ghost" disabled={saving} onClick={onDiscard}>Descartar alterações</Button>}
+      {dirty && <Button type="button" variant="danger" disabled={saving} onClick={onDiscard}>Descartar alterações</Button>}
       {dirty && <Button type="button" disabled={saving} onClick={onSave}>Salvar</Button>}
     </>
   );

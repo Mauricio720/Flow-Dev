@@ -86,7 +86,7 @@ describe("OperatorStages tabs with tasks", () => {
     await userEvent.click(screen.getByRole("button", { name: "Ver terminal · Encerrada" }));
     await userEvent.click(within(terminalDialog()).getByRole("tab", { selected: false }));
     expect(within(terminalDialog()).getByText("Rodou: pnpm lint")).toBeTruthy();
-    await userEvent.click(within(terminalDialog()).getByRole("button", { name: "Fechar" }));
+    await userEvent.click(within(terminalDialog()).getByRole("button", { name: "Voltar ao trabalho" }));
     expect(screen.queryByRole("dialog", { name: "Terminal" })).toBeNull();
     expect(selectedTab()).toBe("TarefasEm andamento");
   });

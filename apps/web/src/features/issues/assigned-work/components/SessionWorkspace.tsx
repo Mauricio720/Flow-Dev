@@ -36,7 +36,7 @@ export function SessionWorkspace({ scope, session, reader, documents, onOpenSess
       {hasDocuments ? <SessionViewTabs view={view} awaiting={awaiting} onPick={setView} /> : null}
       <div className={cn("grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]", hasDocuments && SPLIT_GRID)}>
         <Pane view="conversation" hidden={hides("conversation")}>
-          <div className={cn("mx-auto flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-3 sm:px-5", !hasDocuments && "max-w-3xl")}>
+          <div className={cn("mx-auto flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-3 sm:px-5", !hasDocuments && (awaiting ? "max-w-6xl" : "max-w-4xl"))}>
             <SessionDialogPanel scope={scope} session={session} reader={reader} onOpenSession={onOpenSession} onAwaitingChange={setAwaiting} />
           </div>
         </Pane>

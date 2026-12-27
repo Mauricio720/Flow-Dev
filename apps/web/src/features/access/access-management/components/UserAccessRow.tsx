@@ -28,7 +28,7 @@ export function UserAccessRow({ user, selectedProjectId, assignedProjectIds, onC
       </span>
       <span className="flex gap-2">
         <Button type="button" size="sm" onClick={() => onChangeAccess(user.id, "assign")}>Atribuir</Button>
-        <Button type="button" variant="secondary" size="sm" disabled={!hasSelectedProject} onClick={() => onChangeAccess(user.id, "remove")}>Remover</Button>
+        <Button type="button" variant="danger" size="sm" disabled={!hasSelectedProject} onClick={() => onChangeAccess(user.id, "remove")}>Remover</Button>
       </span>
     </li>
   );

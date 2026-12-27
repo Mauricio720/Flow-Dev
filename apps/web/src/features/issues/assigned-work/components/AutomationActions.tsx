@@ -25,7 +25,7 @@ function CancelAction({ busy, onCancel }: Pick<Props, "busy" | "onCancel">) {
   };
   return (
     <>
-      <Button ref={trigger} type="button" size="sm" variant="ghost" disabled={busy} onClick={() => setConfirming(true)}>{AUTOMATION_CANCEL_LABEL}</Button>
+      <Button ref={trigger} type="button" size="sm" variant="danger" disabled={busy} onClick={() => setConfirming(true)}>{AUTOMATION_CANCEL_LABEL}</Button>
       {confirming ? <ReviewConfirm message={AUTOMATION_CANCEL_CONFIRM} confirmLabel={AUTOMATION_CANCEL_LABEL} cancelLabel={AUTOMATION_KEEP_LABEL} destructive trigger={trigger} onConfirm={confirm} onCancel={() => setConfirming(false)} /> : null}
     </>
   );

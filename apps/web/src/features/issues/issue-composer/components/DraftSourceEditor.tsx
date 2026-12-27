@@ -17,7 +17,7 @@ function SourceBadge({ source }: { source: SourceReference }) {
 }
 
 function RemoveButton({ label, onRemove }: { label: string; onRemove: () => void }) {
-  return <Button type="button" variant="ghost" size="icon" aria-label={label} onClick={onRemove} className="size-10 shrink-0 rounded-md"><XIcon /></Button>;
+  return <Button type="button" variant="danger-ghost" size="icon" aria-label={label} onClick={onRemove} className="size-10 shrink-0 rounded-md"><XIcon /></Button>;
 }
 
 export function RelevantContextEditor({ entries, onChange }: ContextProps) {

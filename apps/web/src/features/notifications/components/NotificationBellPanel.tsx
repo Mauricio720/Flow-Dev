@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 import { Button } from "@/components/ui/button";
 import type { NotificationInbox } from "../hooks/useNotificationInbox";
 import { INBOX_EMPTY_NOTE, INBOX_FAILURE_NOTE, INBOX_HEADING, INBOX_LOAD_MORE_LABEL, INBOX_LOADING_NOTE, INBOX_MARK_ALL_LABEL } from "../notificationsCopy";
@@ -6,7 +7,7 @@ import { NotificationBellItem } from "./NotificationBellItem";
 const NOTE_CLASS = "border-t border-line px-4 py-6 text-sm text-ink-3";
 
 function PanelNote({ list }: { list: NotificationInbox["list"] }) {
-  if (list.phase === "loading") return <p className={NOTE_CLASS}>{INBOX_LOADING_NOTE}</p>;
+  if (list.phase === "loading") return <LoadingSkeleton label={INBOX_LOADING_NOTE} shape="lines" className="border-t border-line px-4 py-4" />;
   if (list.phase === "failed") return <p role="alert" className={NOTE_CLASS}>{INBOX_FAILURE_NOTE}</p>;
   if (list.items.length === 0) return <p className={NOTE_CLASS}>{INBOX_EMPTY_NOTE}</p>;
   return null;

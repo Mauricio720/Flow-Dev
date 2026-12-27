@@ -42,7 +42,7 @@ export function RefinementReview({ fields, busy, failure, onApply, onDiscard }: 
       {failure && <p role="alert" className="text-sm text-destructive">{failureMessage(failure)}</p>}
       <div className="flex flex-wrap gap-2">
         <Button type="button" disabled={busy || selected.length === 0} onClick={() => onApply(selected)}>Aplicar selecionados</Button>
-        <Button type="button" variant="secondary" disabled={busy} onClick={onDiscard}>Descartar proposta</Button>
+        <Button type="button" variant="danger" disabled={busy} onClick={onDiscard}>Descartar proposta</Button>
       </div>
     </section>
   );

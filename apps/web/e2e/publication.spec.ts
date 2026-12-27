@@ -43,7 +43,7 @@ test("V-12 the operator publishes the approved work, sees the PR and removes the
   await publishDialog.getByLabel("Base do PR").fill("published-base");
   await publishDialog.getByRole("button", PUBLISH_BUTTON).click();
   await expect(page.getByText(PUBLICATION_SESSION_TEXT)).toBeVisible(WITHIN_TEN_SECONDS);
-  await page.getByRole("dialog", { name: "Terminal" }).getByRole("button", { name: "Fechar" }).click();
+  await page.getByRole("dialog", { name: "Terminal" }).getByRole("button", { name: "Voltar ao trabalho" }).click();
   await expectStageBarInViewport(page, "Worktree removido");
   await expect(stageBar(page).getByRole("link", { name: `PR #${PUBLISHED_PULL_NUMBER}` })).toHaveAttribute("href", `https://github.com/${project.repository}/pull/${PUBLISHED_PULL_NUMBER}`);
   await expect(page.getByText(PUBLISHED_COMMIT)).toBeVisible();

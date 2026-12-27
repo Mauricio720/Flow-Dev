@@ -45,7 +45,7 @@ test("V-12 the operator opens a direct session with another reviewer, fixes the 
   await expect(conversation.getByText(ROUND_ONE_FIX_REQUEST)).toBeVisible(WITHIN_TEN_SECONDS);
   await expect(conversation.getByText("Corrigi a pendência da revisão.")).toBeVisible(WITHIN_TEN_SECONDS);
   await expect(card.getByRole("heading", { name: "Revisão da execução · rodada 2 · Aprovada · 4 de 4 critérios cumpridos" })).toBeVisible(WITHIN_TEN_SECONDS);
-  await page.getByRole("dialog", { name: "Terminal" }).getByRole("button", { name: "Fechar" }).click();
+  await page.getByRole("dialog", { name: "Terminal" }).getByRole("button", { name: "Voltar ao trabalho" }).click();
   await page.reload();
   await expect(page.getByRole("tab", { name: /^Revisão/ })).toHaveCount(0);
   const publicationTab = page.getByRole("tab", { name: /^Publicação/ });

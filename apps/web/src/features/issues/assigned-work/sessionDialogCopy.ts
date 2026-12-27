@@ -3,7 +3,7 @@ import { routeTrail } from "./routeSwitchCopy";
 
 export const SESSION_DIALOG_TITLE = "Terminal";
 export const SESSION_DIALOG_TABS_LABEL = "Sessões do trabalho";
-export const SESSION_DIALOG_CLOSE_LABEL = "Fechar";
+export const SESSION_DIALOG_CLOSE_LABEL = "Voltar ao trabalho";
 export const SESSION_DIALOG_LOADING = "Carregando a sessão…";
 export const VIEW_TERMINAL_LABEL = "Ver terminal";
 

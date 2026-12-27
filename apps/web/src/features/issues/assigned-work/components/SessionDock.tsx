@@ -21,12 +21,12 @@ export function SessionDock({ agent, status, waiting, actions }: Props) {
   const others = waiting.length - 1;
   const controls = <SessionControls status={status} hasPendingRequest={current !== null} busy={actions.busy} onInterrupt={actions.interrupt} onEnd={actions.end} />;
   return (
-    <div className="flex min-h-0 flex-col gap-2">
-      <div role="group" aria-label={PENDING_REQUEST_LABEL} aria-live="polite" className="flex min-h-0 flex-col gap-2 empty:hidden">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <div role="group" aria-label={PENDING_REQUEST_LABEL} aria-live="polite" className="flex min-h-0 flex-1 flex-col gap-2 empty:hidden">
         {current && <RequestCard key={current.id} entry={current} agent={agent} actions={actions} />}
         {others > 0 && <p className="shrink-0 text-xs text-ink-2">{moreRequestsNote(others)}</p>}
       </div>
-      <SessionComposer agent={agent} busy={actions.busy} compact={current !== null} onSend={actions.send} controls={controls} />
+      <SessionComposer agent={agent} busy={actions.busy} compact onSend={actions.send} controls={controls} />
     </div>
   );
 }

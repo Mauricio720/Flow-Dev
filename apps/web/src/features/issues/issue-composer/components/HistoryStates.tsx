@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import type { TaskHistory } from "../hooks/useTaskHistory";
 import { failureMessage } from "../taskCopy";
+import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 
 const EMPTY_HISTORY = "Nenhuma tarefa salva neste projeto ainda. Use “Nova intenção” para descrever a primeira.";
 const FAILURE_NOTE = "Isso não significa que o projeto está sem tarefas.";
@@ -25,7 +26,7 @@ export function HistoryStates({ history }: { history: TaskHistory }) {
         </div>
       )}
       {ready && history.nextCursor && <Button type="button" variant="outline" size="sm" onClick={() => void history.loadMore()}>Carregar mais tarefas</Button>}
-      {history.status === "loading" && <p role="status">Carregando tarefas…</p>}
+      {history.status === "loading" && <LoadingSkeleton label="Carregando tarefas…" shape="rows" />}
     </div>
   );
 }

@@ -39,7 +39,7 @@ describe("ReviewStage content", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Ver terminal/ }));
     await act(async () => undefined);
     expect(taskApi.session.timeline.query).toHaveBeenLastCalledWith(expect.objectContaining({ sessionId: REVIEW_SESSION_ID }));
-    fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Voltar ao trabalho" }));
     await act(async () => { await vi.advanceTimersByTimeAsync(POLL_MS); });
     fireEvent.click(screen.getByRole("button", { name: /^Ver terminal/ }));
     await act(async () => undefined);

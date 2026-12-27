@@ -17,7 +17,9 @@ describe("SessionConversation connection feedback", () => {
     show();
     expect(screen.getByRole("status").textContent).toBe("Verificando estado da sessão…");
     expect(screen.queryByText("Em andamento")).toBeNull();
+    expect(screen.getByTestId("conversation-skeleton")).toBeDefined();
     await act(async () => resolve(timelineOf()));
+    expect(screen.queryByTestId("conversation-skeleton")).toBeNull();
     expect(screen.getByText("Em andamento").textContent).toBe("Em andamento");
     expect(screen.getByText(/Última consulta à sessão/).querySelector("time")?.dateTime).toBe("2026-11-25T17:00:00.000Z");
   });

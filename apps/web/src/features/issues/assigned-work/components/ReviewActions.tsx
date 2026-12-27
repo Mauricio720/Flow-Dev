@@ -33,7 +33,7 @@ export function ReviewActions({ detail, view, stage, refresh, controls, retryCho
     if (action === "view_terminal") return <ReviewSessionButton key={action} detail={detail} step={cycle?.step ?? null} onMissing={refresh} primary={model.primary === action} />;
     const requested = action as RequestedBarAction;
     const request = () => (action === CONFIRMED_ACTION ? controls.setConfirming(true) : void controls.run(REVIEW_REQUEST_OF[requested], action === RETRY_ACTION ? retryChoice : undefined));
-    return <Button key={action} ref={action === CONFIRMED_ACTION ? stopTrigger : undefined} type="button" size="sm" variant={model.primary === action ? "default" : "outline"} disabled={controls.busy} onClick={request}>{REVIEW_BAR_LABEL[requested]}</Button>;
+    return <Button key={action} ref={action === CONFIRMED_ACTION ? stopTrigger : undefined} type="button" size="sm" variant={REVIEW_REQUEST_OF[requested] === "stop" ? "danger" : model.primary === action ? "default" : "outline"} disabled={controls.busy} onClick={request}>{REVIEW_BAR_LABEL[requested]}</Button>;
   };
   return (
     <>

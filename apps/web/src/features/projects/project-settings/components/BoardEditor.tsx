@@ -32,7 +32,7 @@ export function BoardEditor({ project }: { project: Project }) {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" disabled={saving}>{saving ? "Salvando…" : "Salvar quadro"}</Button>
-          {editor.board && <Button type="button" variant="outline" disabled={saving} onClick={editor.unlink}>Desvincular quadro</Button>}
+          {editor.board && <Button type="button" variant="danger" disabled={saving} onClick={editor.unlink}>Desvincular quadro</Button>}
           {editor.status === "saved" && <p role="status" className="text-sm text-ink-2">{editor.board ? "Quadro salvo." : "Quadro desvinculado."}</p>}
         </div>
       </form>
