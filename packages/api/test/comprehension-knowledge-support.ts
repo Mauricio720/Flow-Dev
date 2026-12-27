@@ -31,3 +31,11 @@ export function compositionOf(statement: string, drawings: (string | Drawing)[] 
 export function contentOf(statement: string, drawings: (string | Drawing)[] = []): ExperienceContentV2 {
   return { version: 2, units: [readingUnit(statement, "Sempre rode os testes.")], ...compositionOf(statement, drawings) };
 }
+
+const claim = (text: string) => ({ text, unitIds: ["u1"] });
+
+export function steppedCompositionOf(statement: string, emptySteps = ["change", "screens", "rules", "pending", "coverage"]) {
+  const { plan, sections } = compositionOf(statement);
+  const goal = { statement: claim(statement), problem: null, audience: null, result: null, outOfScope: null };
+  return { plan, goal, sections: [{ ...sections[0]!, id: "goal" }], steps: [{ id: "goal", empty: false, summary: null }, ...emptySteps.map((id) => ({ id, empty: true, summary: null }))] };
+}

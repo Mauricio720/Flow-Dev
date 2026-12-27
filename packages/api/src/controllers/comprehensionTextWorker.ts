@@ -3,6 +3,7 @@ import type { ComprehensionRegistry } from "../application/comprehension/compreh
 import { moduleIdentity } from "../application/comprehension/composition/illustrationIdentity";
 import { CONTRACT_VERSION } from "../application/comprehension/experienceContent";
 import { illustrationModules } from "../application/comprehension/readableExperience";
+import { reusableReading } from "../application/comprehension/reusableReading";
 import type { ComprehensionClaim, StoredKnowledge } from "../application/database/dao/comprehensionWorkerDao";
 import { ComprehensionPipeline, type CompositionResult } from "../application/services/comprehension/comprehensionPipeline";
 import type { AgentSettingsService } from "../application/services/projects/agentSettingsService";
@@ -47,8 +48,9 @@ export class ComprehensionTextWorker {
 
   private async runStages(stage: StageRun) {
     const { claim, facts, pipeline, input } = stage;
-    facts.reusedReading = Boolean(claim.knowledge);
-    const reading = claim.knowledge ?? await timedStage(facts, "reading", () => this.read(stage));
+    const reused = reusableReading(claim.knowledge, input.profile);
+    facts.reusedReading = Boolean(reused);
+    const reading = reused ?? await timedStage(facts, "reading", () => this.read(stage));
     if (!reading || !await this.deps.claims.beginStage(claim, "composing")) return "stale";
     Object.assign(facts, { units: reading.units.length, discarded: reading.report.discardedUnits, uncovered: reading.report.uncovered.length });
     const composed = await timedStage(facts, "composing", () => pipeline.compose({ ...input, reading }));
@@ -60,7 +62,7 @@ export class ComprehensionTextWorker {
   private async read({ claim, pipeline, input }: StageRun) {
     if (!await this.deps.claims.beginStage(claim, "reading")) return null;
     const reading = await pipeline.read(input);
-    const knowledge: StoredKnowledge = { version: CONTRACT_VERSION, ...reading, choice: input.choice };
+    const knowledge: StoredKnowledge = { version: CONTRACT_VERSION, ...reading, choice: input.choice, roles: input.profile.roles.map(({ id }) => id) };
     if (!await this.deps.claims.saveKnowledge(claim, knowledge)) return null;
     claim.knowledge = knowledge;
     return knowledge;

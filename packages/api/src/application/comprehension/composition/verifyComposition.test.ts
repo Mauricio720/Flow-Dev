@@ -103,4 +103,11 @@ describe("verifyComposition", () => {
     expect(noLearning.kind).toBe("accepted");
     if (noLearning.kind === "accepted") expect(noLearning.report.discardedModules).toMatchObject([{ title: "Mapa", reason: "no_learning" }]);
   });
+
+  it("CA-16 checks a profile without a sequence as before and ignores steps", () => {
+    const output = { plan: { mentalModel: "Ideia", typicalMistake: null, questions: [question("q1")] }, sections: [{ ...section([text("m1")]), title: "Livre", opening: true }], steps: "qualquer" };
+    const result = verifyComposition({ output, units: [unit], report, files: [{ path: "guide.md", text: "Uma regra." }], profile: {} });
+    expect(result).toMatchObject({ kind: "accepted", content: { sections: [{ title: "Livre", opening: true }] } });
+    if (result.kind === "accepted") expect(result.content).not.toHaveProperty("steps");
+  });
 });

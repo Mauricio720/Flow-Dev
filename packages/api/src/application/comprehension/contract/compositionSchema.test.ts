@@ -36,8 +36,8 @@ function shapeDepth(node: Schema, definitions: Schema, seen = new Set<string>())
 }
 
 describe("composition schema", () => {
-  it("MC V-12a resolves all references and validates every strict object and tuple", () => {
-    const schema = compositionJsonSchema() as Schema;
+  it.each([false, true])("MC V-12a CA-01 resolves all references and validates every strict object and tuple (stepped: %s)", (stepped) => {
+    const schema = compositionJsonSchema(stepped) as Schema;
     const definitions = schema.$defs as Schema;
     const found = objects(schema, definitions);
     expect(found.length).toBeGreaterThan(20);
@@ -51,8 +51,13 @@ describe("composition schema", () => {
     expect(JSON.stringify(schema).length).toBeLessThan(100_000);
   });
 
-  it("MC V-12c counts only resolved object and list levels and stays within ten", () => {
-    const schema = compositionJsonSchema() as Schema;
+  it.each([false, true])("MC V-12c CA-01 counts only resolved object and list levels and stays within ten (stepped: %s)", (stepped) => {
+    const schema = compositionJsonSchema(stepped) as Schema;
     expect(shapeDepth(schema, schema.$defs as Schema)).toBe(10);
+  });
+
+  it("CA-16 asks for the steps only when the document has a sequence", () => {
+    expect(Object.keys((compositionJsonSchema() as Schema).properties as Schema)).toEqual(["plan", "sections"]);
+    expect(Object.keys((compositionJsonSchema(true) as Schema).properties as Schema)).toEqual(["plan", "sections", "goal", "steps"]);
   });
 });

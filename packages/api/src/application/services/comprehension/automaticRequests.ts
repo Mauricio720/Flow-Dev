@@ -1,8 +1,8 @@
 import { isAutomaticSource } from "../../comprehension/automaticSources";
 import { ComprehensionError } from "../../comprehension/comprehensionErrors";
 import type { SessionPrincipal } from "../../../context";
-import type { ExperienceKey } from "../../database/dao/comprehensionDao";
-import { resolveSource, textRequestOf, type ComprehensionDeps, type SourceInput } from "./comprehensionContext";
+import { resolveSource, textRequestOf, type ComprehensionDeps, type ResolvedSource, type SourceInput } from "./comprehensionContext";
+import { isOldFormat } from "../../comprehension/oldFormat";
 import { requestView } from "./comprehensionRequestView";
 
 export async function ensureText(deps: ComprehensionDeps, actor: SessionPrincipal, input: SourceInput) {
@@ -13,10 +13,10 @@ export async function ensureText(deps: ComprehensionDeps, actor: SessionPrincipa
   return request ? requestView(deps, request) : null;
 }
 
-export async function finishedAutomatically(deps: ComprehensionDeps, sourceType: string, key: ExperienceKey) {
-  if (!isAutomaticSource(sourceType)) return null;
+export async function finishedAutomatically(deps: ComprehensionDeps, sourceType: string, { key, profile }: ResolvedSource) {
+  if (!isAutomaticSource(sourceType) || !key) return null;
   const experience = await deps.dao.findByKey(key);
-  if (!experience?.content) return null;
+  if (!experience?.content || isOldFormat(experience, profile)) return null;
   const latest = (await deps.dao.latestRequests(experience.id)).find((request) => request.kind === "text");
   return latest?.state === "ready" ? latest : null;
 }

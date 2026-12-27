@@ -10,6 +10,6 @@ describe("SKILL_HUMAN_PROFILES", () => {
       ["instruction", ["context", "scope", "skills", "commands", "general"]],
     ]);
     expect(SKILL_HUMAN_PROFILES.every((profile) => profile.reading.length > 0 && profile.teaching.length > 0 && profile.questions.length > 0 && !profile.reportsState)).toBe(true);
-    expect([...DOCUMENT_PROFILES, ...SKILL_HUMAN_PROFILES].map((profile) => profile.id)).toEqual(["spec", "task", "review", "qa", "generic", "skill", "rule", "instruction"]);
+    expect([...DOCUMENT_PROFILES, ...SKILL_HUMAN_PROFILES].map((profile) => profile.id)).toEqual(["spec", "criteria", "task", "review", "qa", "regression", "generic", "skill", "rule", "instruction"]);
   });
 });

@@ -5,6 +5,8 @@ export { questionSchema } from "./plan";
 export type { Plan, Question } from "./plan";
 export { parseReading, readingJsonSchema } from "./readingSchema";
 export type { UnitV2, Sense, Claim, Aspect, Pane, ModuleBase } from "./unit";
+export type { Goal } from "./steps";
+export type { ReadingStep, StepDefinition } from "../readingSteps";
 export type { ExperienceReportV2 } from "./report";
 export type { ExperienceContentV2, Section } from "./content";
 export { compositionJsonSchema } from "./compositionSchema";

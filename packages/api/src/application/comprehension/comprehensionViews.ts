@@ -9,4 +9,4 @@ export type RequestView = { id: string; kind: "text" | "illustration"; state: "q
 export type IllustrationView = { key: string; imageId: string | null; altText: string | null; request: RequestView | null };
 export type ExperienceView = { id: string; outdated: boolean; readable: boolean; content: ExperienceContentV2 | null; report: ExperienceReportV2 | null; origin: ExperienceOrigin | null; literalPanes: string[]; files: SourceFile[]; generatedAt: string; illustrations: IllustrationView[] };
 export type SourceView = { title: string; profile: Pick<ComprehensionProfile, "id" | "roles">; files: SourceFile[]; unread: UnreadReference[]; relations: Relation[]; blocked: SourceBundle["blocked"] };
-export type ComprehensionView = { source: SourceView; state: ItemState; experience: ExperienceView | null; request: RequestView | null };
+export type ComprehensionView = { source: SourceView; state: ItemState; experience: ExperienceView | null; oldFormat: boolean; request: RequestView | null };

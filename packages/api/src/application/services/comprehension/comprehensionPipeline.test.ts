@@ -47,4 +47,19 @@ describe("ComprehensionPipeline", () => {
       expect(instance.seen).toHaveLength(0);
     }
   });
+
+  it("CA-10 CA-11 asks once more when a supported step is missing and then gives up with the reason", async () => {
+    const stepped = { ...profile, steps: [{ id: "goal", label: "Objetivo", roles: ["goal"], empty: "Sem objetivo.", guide: "Diga." }, { id: "rules", label: "Regras", roles: ["requirement"], empty: "Sem regras.", guide: "Mostre." }] };
+    const summary = { text: "Deve rodar.", unitIds: ["u1"] };
+    const missing = { ...valid, goal: null, sections: [{ ...valid.sections[0], id: "goal" }], steps: [{ id: "goal", empty: false, summary }, { id: "rules", empty: true, summary: null }] };
+    const second = { ...valid.sections[0]!, id: "rules", modules: [{ ...valid.sections[0]!.modules[0]!, id: "m2" }] };
+    const complete = { ...missing, sections: [...missing.sections, second], steps: [missing.steps[0], { id: "rules", empty: false, summary }] };
+    const input = { choice: { provider: "claude" as const, model: "sonnet", effort: "low" as const }, profile: stepped, files, unread: [], reading: { units: [unit], report }, signal: new AbortController().signal };
+    const recovered = gateway([missing, complete]);
+    expect(await recovered.pipeline.compose(input)).toMatchObject({ attempts: 2, content: { steps: [{ label: "Objetivo" }, { label: "Regras" }] } });
+    expect(recovered.seen[1]!.refusals.join(" ")).toContain("O documento trata de “Regras”");
+    const lost = gateway([missing]);
+    await expect(lost.pipeline.compose(input)).rejects.toMatchObject({ reason: "composition_invalid", details: { attempts: 2 } });
+    expect(lost.seen).toHaveLength(2);
+  });
 });
