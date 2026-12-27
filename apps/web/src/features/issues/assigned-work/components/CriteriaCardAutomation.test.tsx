@@ -8,7 +8,7 @@ import { CRITERIA_ID, criteriaOf, timelineOf } from "@/test/session";
 import { AGENTS, terminalRejection } from "@/test/terminal";
 import { APPROVED_AT } from "@/test/criteriaCard";
 import { useSessionDialog } from "../sessionDialogContext";
-import { AutomationArea } from "./AutomationArea";
+import { AutomationStartAction } from "./AutomationStartAction";
 import { AutomationScope } from "./AutomationScope";
 import { SessionDialogScope } from "./SessionDialogScope";
 
@@ -39,7 +39,7 @@ async function open({ criteria = criteriaOf(), operate = true, firstRead }: Opti
   const scope = { projectId: detail.task.projectId, taskId: detail.task.id };
   render(
     <AutomationScope detail={detail} enabled operate={operate} plan={null} reviewer={{ mode: "same" }} refresh={async () => undefined} focusTab={() => undefined}>
-      <AutomationArea />
+      <AutomationStartAction />
       <SessionDialogScope scope={scope} sessions={[SESSION]} reader={!operate}><Opener /></SessionDialogScope>
     </AutomationScope>,
   );

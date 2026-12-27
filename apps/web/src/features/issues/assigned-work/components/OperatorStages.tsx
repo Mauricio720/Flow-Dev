@@ -22,6 +22,7 @@ import { activeSessionTabIds, settledStageTabIds, withSessionAttention } from ".
 import { PLANNING_TAB_ID, QA_TAB_ID, REGRESSION_TAB_ID, REVIEW_TAB_ID, SPEC_TAB_ID, TASKS_TAB_ID, type StageTab } from "../stageTabs";
 import { workStarted } from "../workStarted";
 import { AutomationArea } from "./AutomationArea";
+import { AutomationStartAction } from "./AutomationStartAction";
 import { AutomationScope } from "./AutomationScope";
 import { SessionDialogScope } from "./SessionDialogScope";
 import { StageTabs } from "./StageTabs";
@@ -69,7 +70,7 @@ export function OperatorStages({ project, snapshot, refresh, onFailure }: Props)
     <OtherMachineContext.Provider value={claimed && elsewhere ? snapshot.view.machine.name : null}>
       <AutomationScope detail={detail} enabled={lifecycle === "approved"} operate={operate} plan={tasks.planSessions} reviewer={flow.view?.reviewer ?? null} refresh={refreshStages} focusTab={focusTab}>
         <SessionDialogScope scope={{ projectId: detail.task.projectId, taskId: detail.task.id }} sessions={sessions} reader={!operate} documents={documents}>
-          <StageTabs tabs={tabs} current={current} canAct={claimed} banner={<div className="flex flex-wrap items-start gap-2 empty:hidden">{limits ? <div className="min-w-0 flex-1 basis-96">{limits}</div> : null}<AutomationArea /></div>} focus={focus} />
+          <StageTabs tabs={tabs} current={current} canAct={claimed} banner={<div className="flex flex-wrap items-start gap-2 empty:hidden">{limits ? <div className="min-w-0 flex-1 basis-96">{limits}</div> : null}<AutomationArea /></div>} barAction={<AutomationStartAction />} focus={focus} />
         </SessionDialogScope>
       </AutomationScope>
     </OtherMachineContext.Provider>

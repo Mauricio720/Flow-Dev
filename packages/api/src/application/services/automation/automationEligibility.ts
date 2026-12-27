@@ -18,6 +18,10 @@ export function criteriaApprovalRequired(situation: AutomationSituation, work: A
   return automationEligibility(situation, work, { approvingCriteria: true }).available && !automationEligibility(situation, work).available;
 }
 
+export function planRequired(situation: AutomationSituation, work: AutomationWorkFacts) {
+  return situation.route === "plan" && work.planProblem !== null && workBlockReason(situation, work) === null;
+}
+
 function workBlockReason(situation: AutomationSituation, work: AutomationWorkFacts) {
   if (work.pullRequestOpened || situation.publication?.state === "opened") return "A PR já está aberta.";
   if (!work.planningApproved) return "Aprove o planejamento antes de automatizar.";
