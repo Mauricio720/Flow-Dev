@@ -6,8 +6,8 @@ import { useFlowPick } from "../hooks/useFlowPick";
 import type { StageSubTab, StageSubTabsConfig } from "../stageBarContract";
 
 const KEY_STEPS: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
-const LIST_FRAME = "flex gap-1 overflow-x-auto border-b border-line";
-const TAB_FRAME = "-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40";
+const LIST_FRAME = "flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--line)]";
+const TAB_FRAME = "whitespace-nowrap border-b-2 px-3 py-2 text-sm focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40";
 const SELECTED_TAB = "border-ink font-semibold text-ink";
 const IDLE_TAB = "border-transparent font-medium text-ink-2 hover:text-ink";
 
