@@ -10,6 +10,7 @@ import { ExperiencePanel } from "./ExperiencePanel";
 import { UnreadReferences } from "./limits/UnreadReferences";
 import { RelationList, type RenderRelation } from "./RelationList";
 import { SourceFiles } from "./SourceFiles";
+import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 
 export type ComprehensionPanelProps = { projectId: string; sourceType: string; sourceRef: string; initial?: ComprehensionView | null; renderRelation?: RenderRelation; onSourceMissing?: () => void; onStateChange?: (state: ComprehensionView["state"]) => void };
 
@@ -23,7 +24,7 @@ export function ComprehensionPanel({ projectId, sourceType, sourceRef, initial =
   const announceState = useEffectEvent((next: ComprehensionView["state"]) => onStateChange?.(next));
   useEffect(() => { if (state) announceState(state); }, [state, sourceRef]);
   const alert = failure ? <p role="alert" className="text-sm text-destructive">{failure.message}</p> : null;
-  if (!view) return failure ? <div className="space-y-2">{alert}<Button type="button" variant="outline" onClick={() => void reload()}>{RELOAD}</Button></div> : <p role="status" className="text-sm text-ink-2">{LOADING}</p>;
+  if (!view) return failure ? <div className="space-y-2">{alert}<Button type="button" variant="outline" onClick={() => void reload()}>{RELOAD}</Button></div> : <LoadingSkeleton label={LOADING} shape="document" />;
   const { experience, source } = view;
   return (
     <div className="space-y-6">

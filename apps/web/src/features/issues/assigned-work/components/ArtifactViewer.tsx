@@ -5,6 +5,7 @@ import { renderArtifactMarkdown, splitFrontmatter } from "../artifactMarkdown";
 import { READING_FRAME } from "../markdownFrame";
 import type { ArtifactViewerState } from "../hooks/useArtifactViewer";
 import { ArtifactVersionPicker } from "./ArtifactVersionPicker";
+import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 
 function FileMeta({ meta }: { meta: string }) {
   return (
@@ -18,7 +19,7 @@ function FileMeta({ meta }: { meta: string }) {
 export function ArtifactViewer({ viewer, closable = true }: { viewer: ArtifactViewerState; closable?: boolean }) {
   const { current, versions, loading, failure } = viewer;
   if (failure) return <p role="alert" className="text-sm text-destructive">{failure}</p>;
-  if (!current) return loading ? <p role="status" className="text-sm text-ink-2">{ARTIFACT_LOADING}</p> : null;
+  if (!current) return loading ? <LoadingSkeleton label={ARTIFACT_LOADING} shape="document" /> : null;
   const { meta, body } = splitFrontmatter(current.content);
   return (
     <article aria-busy={loading} className="overflow-hidden rounded-xl border border-line bg-raised">

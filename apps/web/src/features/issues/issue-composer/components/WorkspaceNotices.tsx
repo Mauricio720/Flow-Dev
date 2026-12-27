@@ -5,6 +5,7 @@ import type { AccessProblem } from "@/lib/tasks/taskFailure";
 import { failureMessage } from "../taskCopy";
 import Link from "next/link";
 import { projectIssuesPath } from "@/lib/navigation/projectRoutes";
+import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 
 const SESSION_NOTE = "Sua sessão expirou. Entre novamente para continuar; o que já foi salvo permanece na tarefa.";
 const REVOKED_NOTE = "Seu acesso a este projeto mudou. Escolha outro projeto para continuar.";
@@ -33,7 +34,7 @@ export function AccessNotice({ problem, returnPath }: AccessProps) {
 }
 
 export function StageLoading() {
-  return <p role="status" className="mx-auto w-full max-w-[960px] px-3 pt-10 text-sm text-ink-3 sm:px-6">Carregando tarefa…</p>;
+  return <LoadingSkeleton label="Carregando tarefa…" shape="document" className="mx-auto max-w-[960px] px-3 pt-10 sm:px-6" />;
 }
 
 export function StageFailure({ failure, onRetry }: LoadProps) {

@@ -5,6 +5,7 @@ import type { RepositoryCandidates } from "../hooks/useRepositoryCandidates";
 import { CandidateList } from "./CandidateList";
 import { DirectRepositoryInput } from "./DirectRepositoryInput";
 import { GithubFailure } from "./GithubFailure";
+import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 
 const SEARCH_ID = "repository-search";
 const SEARCH_MAX_LENGTH = 120;
@@ -21,7 +22,7 @@ export function RepositoryPicker({ candidates, onSelect, onPreview }: Props) {
       </div>
       {candidates.status === "failed" && <GithubFailure code={candidates.failureCode} onRetry={candidates.retry} />}
       {candidates.status === "ready" && <CandidateList candidates={candidates} onSelect={onSelect} />}
-      {loading && <p role="status" className="text-sm text-ink-3">Consultando repositórios no GitHub…</p>}
+      {loading && <LoadingSkeleton label="Consultando repositórios no GitHub…" shape="rows" />}
       <DirectRepositoryInput onPreview={onPreview} />
     </div>
   );

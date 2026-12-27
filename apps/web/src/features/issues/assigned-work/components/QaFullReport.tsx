@@ -1,6 +1,7 @@
 import { QA_CONTENT_FAILED, QA_FULL_REPORT_LABEL, QA_REPORT_LOADING, qaReportMissing, qaReportTooLarge } from "../qaCopy";
 import type { QaTab } from "../hooks/useQaTab";
 import { QaMarkdownView } from "./QaMarkdownView";
+import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 
 type Props = { round: number; path: string; report: QaTab["report"] };
 
@@ -9,7 +10,7 @@ const Note = ({ children, role }: { children: string; role: "status" | "alert" }
 
 export function QaFullReport({ round, path, report }: Props) {
   if (report.failed) return <Note role="alert">{QA_CONTENT_FAILED}</Note>;
-  if (!report.content) return <Note role="status">{QA_REPORT_LOADING}</Note>;
+  if (!report.content) return <LoadingSkeleton label={QA_REPORT_LOADING} shape="document" />;
   const body = report.content.report;
   if ("unavailable" in body) return <Note role="status">{body.unavailable === "too_large" ? qaReportTooLarge(body.path || path) : qaReportMissing(body.path || path)}</Note>;
   return (

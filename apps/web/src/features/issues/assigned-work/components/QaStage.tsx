@@ -12,6 +12,7 @@ import { QaChoiceSummary } from "./QaChoiceSummary";
 import { QaPlan } from "./QaPlan";
 import { QaReport } from "./QaReport";
 import { QaRoundList } from "./QaRoundList";
+import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 
 type Input = { view: QaGetView; stage: QaTab };
 type ScopedInput = Input & { scope: TerminalScope };
@@ -26,7 +27,7 @@ const Panel = ({ view, children }: { view: QaGetView; children: ReactNode }) => 
 function PlanPanel({ view, stage }: Input) {
   const { cycle } = view;
   if (!cycle) return <p className="text-sm text-ink-2">{QA_BAR_COPY.noPlan}</p>;
-  if (!planReady(cycle)) return <p role="status" className="text-sm text-ink-2">{QA_PLAN_LOADING}</p>;
+  if (!planReady(cycle)) return <LoadingSkeleton label={QA_PLAN_LOADING} shape="document" />;
   return <QaPlan plan={stage.plan} ready />;
 }
 

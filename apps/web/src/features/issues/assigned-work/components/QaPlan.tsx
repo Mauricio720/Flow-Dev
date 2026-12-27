@@ -2,6 +2,7 @@ import { QA_CONTENT_FAILED, QA_PLAN_EMPTY, QA_PLAN_GROUP_LABEL, QA_PLAN_HEADING,
 import type { QaPlanDocument } from "../qaContract";
 import type { QaTab } from "../hooks/useQaTab";
 import { QaMarkdownView } from "./QaMarkdownView";
+import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 
 type Props = { plan: QaTab["plan"]; ready: boolean };
 
@@ -25,7 +26,7 @@ function PlanGroup({ group, documents }: { group: QaPlanDocument["group"]; docum
 
 function PlanBody({ plan }: { plan: QaTab["plan"] }) {
   if (plan.failed) return <p role="alert" className="text-sm text-destructive">{QA_CONTENT_FAILED}</p>;
-  if (!plan.view) return <p role="status" className="text-sm text-ink-2">{QA_PLAN_LOADING}</p>;
+  if (!plan.view) return <LoadingSkeleton label={QA_PLAN_LOADING} shape="document" />;
   if (plan.view.documents.length === 0) return <p className="text-sm text-ink-2">{QA_PLAN_EMPTY}</p>;
   return <>{GROUP_ORDER.map((group) => <PlanGroup key={group} group={group} documents={plan.view!.documents.filter((document) => document.group === group)} />)}</>;
 }

@@ -6,6 +6,7 @@ import type { ProjectSelection } from "../hooks/useProjectSelection";
 import { CatalogEmpty } from "./CatalogEmpty";
 import { CatalogError } from "./CatalogStates";
 import { ProjectEntry } from "./ProjectEntry";
+import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 
 type Props = { catalog: Catalog; viewer: CatalogViewer; selection: ProjectSelection; connectionOf: (projectId: string) => ConnectionKind };
 
@@ -24,7 +25,7 @@ export function CatalogResults({ catalog, viewer, selection, connectionOf }: Pro
       {catalog.status === "failed" && <CatalogError onRetry={catalog.retry} />}
       {ready && catalog.items.length === 0 && <CatalogEmpty catalog={catalog} viewer={viewer} />}
       {ready && catalog.nextCursor && <Button type="button" variant="outline" className="mt-4" onClick={catalog.loadMore}>Carregar mais projetos</Button>}
-      {loading && <p role="status" className="mt-4 text-sm text-ink-3">Carregando projetos…</p>}
+      {loading && <LoadingSkeleton label="Carregando projetos…" shape="cards" className="mt-4" />}
     </div>
   );
 }

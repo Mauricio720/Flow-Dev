@@ -13,6 +13,7 @@ import { stateBar } from "../stageBarCopy";
 import { REGRESSION_TAB_ID, REGRESSION_TAB_LABEL, type StageTab } from "../stageTabs";
 import type { AgentOption, TerminalScope } from "../terminalContract";
 import { useRegressionTab, type RegressionTab } from "./useRegressionTab";
+import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 
 type Input = { detail: TaskDetail; enabled: boolean; reviewFinished: boolean; refreshKey: string; agents: AgentOption[]; reader: boolean; refresh: () => Promise<void> };
 type BarInput = Pick<Input, "detail" | "agents" | "reader" | "refresh"> & { stage: RegressionTab; message: string | null; onMessage: (message: string | null) => void };
@@ -34,7 +35,7 @@ function regressionBarContent({ detail, agents, reader, refresh, stage, message,
 
 function panelOf(scope: TerminalScope, stage: RegressionTab): ReactNode {
   if (stage.view) return <RegressionStage scope={scope} cycle={stage.view.cycle} stage={stage} />;
-  return stage.failure ? null : <p role="status" className="text-sm text-ink-2">{REGRESSION_LOADING}</p>;
+  return stage.failure ? null : <LoadingSkeleton label={REGRESSION_LOADING} shape="document" />;
 }
 
 export function useRegressionStageTab({ detail, enabled, reviewFinished, refreshKey, agents, reader, refresh }: Input): RegressionStageResult {

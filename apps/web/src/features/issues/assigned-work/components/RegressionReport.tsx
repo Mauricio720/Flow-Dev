@@ -4,6 +4,7 @@ import { REGRESSION_CONTENT_FAILED, REGRESSION_REPORT_HEADING, REGRESSION_REPORT
 import type { TerminalScope } from "../terminalContract";
 import { QaMarkdownView } from "./QaMarkdownView";
 import { RoundDocument } from "./RoundDocument";
+import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 
 type Props = { scope: TerminalScope; round: number; reportVersionId: string | null; report: RegressionTab["report"] };
 
@@ -11,7 +12,7 @@ const Note = ({ children, role }: { children: string; role: "status" | "alert" }
 
 function ReportText({ round, report }: Pick<Props, "round" | "report">) {
   if (report.failed) return <Note role="alert">{REGRESSION_CONTENT_FAILED}</Note>;
-  if (!report.content) return <Note role="status">{REGRESSION_REPORT_LOADING}</Note>;
+  if (!report.content) return <LoadingSkeleton label={REGRESSION_REPORT_LOADING} shape="document" />;
   const markdown = report.content.report;
   if (markdown === null) return <Note role="status">{REGRESSION_REPORT_UNAVAILABLE}</Note>;
   return <QaMarkdownView source={splitFrontmatter(markdown).body} reportPath="" round={round} images={[]} documentName={`regressao-rodada-${round}`} />;

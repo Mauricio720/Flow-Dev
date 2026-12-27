@@ -14,6 +14,7 @@ import { stateBar } from "../stageBarCopy";
 import { QA_TAB_ID, QA_TAB_LABEL, type StageTab } from "../stageTabs";
 import type { AgentOption } from "../terminalContract";
 import { useQaTab, type QaTab } from "./useQaTab";
+import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 
 const NO_ROUNDS: QaRoundView[] = [];
 type Input = { detail: TaskDetail; enabled: boolean; reviewApproved: boolean; reviewKey: string; agents: AgentOption[]; reader: boolean; refresh: () => Promise<void> };
@@ -41,7 +42,7 @@ export function useQaStageTab({ detail, enabled, reviewApproved, reviewKey, agen
   if (!enabled || !qaTabVisible({ cycle, reviewApproved })) return { tab: null, open: false, rounds };
   const bar = qaBarContent({ detail, agents, reader, refresh, stage, message, onMessage: setMessage });
   const subTabs = stage.view ? qaSubTabs({ scope, view: stage.view, stage }) : undefined;
-  const panel = subTabs || stage.failure ? null : <p role="status" className="text-sm text-ink-2">{QA_LOADING}</p>;
+  const panel = subTabs || stage.failure ? null : <LoadingSkeleton label={QA_LOADING} shape="document" />;
   const state = qaTabState(cycle);
   return { tab: { id: QA_TAB_ID, label: QA_TAB_LABEL, state, bar, panel, subTabs }, open: cycle !== null && !qaIsFinal(cycle.state), rounds };
 }

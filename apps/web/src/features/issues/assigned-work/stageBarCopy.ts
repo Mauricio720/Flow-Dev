@@ -35,5 +35,5 @@ export const PLANNING_BAR_COPY = {
 
 export const SPEC_BAR_COPY = { captured: "Spec capturada" } as const;
 export const TASKS_BAR_COPY = { subTabsLabel: "Seções de Tarefas" } as const;
-export const REVIEW_BAR_COPY = { subTabsLabel: "Seções da Revisão", noRounds: "Nenhuma rodada ainda." } as const;
+export const REVIEW_BAR_COPY = { subTabsLabel: "Seções da Revisão", noRounds: "Nenhuma rodada ainda.", noProgressTitle: "A revisão ainda não começou", noProgressHint: "O andamento e os lotes de correção aparecem aqui quando a primeira rodada começar." } as const;
 export const QA_BAR_COPY = { subTabsLabel: "Seções do QA", noRounds: "Nenhuma rodada ainda.", noPlan: "Nenhum plano ainda." } as const;
