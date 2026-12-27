@@ -12,6 +12,11 @@ export function workDocumentRef(document: WorkDocumentRef) {
   return parts.join(SEPARATOR);
 }
 
+export function deliveredDocumentRefs(taskId: string) {
+  const prefixes = (["spec", "criteria"] as const).map((kind) => `${kind}${SEPARATOR}${taskId}${SEPARATOR}`);
+  return { exact: workDocumentRef({ kind: "tasks", taskId }), prefixes };
+}
+
 export const SINGLE_TASK_REF_PREFIX = `task${SEPARATOR}`;
 
 export function parseWorkDocumentRef(ref: string): WorkDocumentRef | null {

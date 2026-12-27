@@ -71,7 +71,7 @@ test("CA-19 and CA-20 the acceptance criteria get their experience alone and ope
     await documents.getByRole("button", { name: "Critérios de aceite" }).click();
     await expect(mode(page, "Experiência")).toHaveAttribute("aria-selected", "true", { timeout: 1_000 });
   }).toPass({ timeout: GENERATION_TIMEOUT_MS });
-  await expect(page.getByText("Etapa 1 de 5")).toBeVisible();
+  await expect(page.getByText("Etapa 1 de 5")).toBeVisible({ timeout: GENERATION_TIMEOUT_MS });
   await expect(experience(page).getByRole("region", { name: "Objetivo" }).getByText(DIRECT_REVIEW_CRITERION)).toBeVisible();
   await expect(page.getByRole("button", { name: "Aprovar critérios" })).toBeEnabled();
   await clone.cleanup();

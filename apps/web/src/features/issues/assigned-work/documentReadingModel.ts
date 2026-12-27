@@ -14,4 +14,10 @@ export function isExperienceReady(view: ComprehensionView | null) {
   return !view.experience.outdated && view.experience.origin !== PARTIAL_ORIGIN;
 }
 
-export const openingMode = (view: ComprehensionView | null): DocumentMode => (isExperienceReady(view) ? "experience" : "text");
+function isExperienceComing(view: ComprehensionView | null) {
+  return view !== null && !view.source.blocked && view.request?.state !== "failed";
+}
+
+export function openingMode(view: ComprehensionView | null, awaitsExperience = false): DocumentMode {
+  return isExperienceReady(view) || (awaitsExperience && isExperienceComing(view)) ? "experience" : "text";
+}

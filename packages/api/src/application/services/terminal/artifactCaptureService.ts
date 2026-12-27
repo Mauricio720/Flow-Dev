@@ -17,16 +17,31 @@ export type CaptureInput = { sessionId: string; trigger: ArtifactCaptureTrigger;
 const EMPTY_SUMMARY: CaptureSummary = { files: 0, created: 0, failures: 0 };
 
 export class ArtifactCaptureService {
+  private readonly unannounced = new Map<string, CapturedVersion[]>();
+
   constructor(private readonly deps: ArtifactCaptureDeps) {}
 
+  async prepare(sessionId: string): Promise<void> {
+    const { outcome } = await this.captureNow({ sessionId, trigger: "stop" });
+    if (!outcome.created.length) return;
+    this.unannounced.set(sessionId, [...(this.unannounced.get(sessionId) ?? []), ...outcome.created]);
+    await this.deps.documents?.afterCapture(outcome);
+  }
+
   async capture(input: CaptureInput): Promise<CaptureSummary> {
+    const { summary, outcome } = await this.captureNow(input);
+    const prepared = this.unannounced.get(input.sessionId) ?? [];
+    this.unannounced.delete(input.sessionId);
+    await this.deps.notifications?.afterCapture({ ...outcome, created: [...prepared, ...outcome.created] });
+    await this.deps.documents?.afterCapture(outcome);
+    return summary;
+  }
+
+  private async captureNow(input: CaptureInput) {
     const capturedAt = (this.deps.now ?? (() => new Date()))();
     const created: CapturedVersion[] = [];
     const summary = await this.deps.dao.withCaptureLock(input.sessionId, (session, store) => this.captureLocked({ session, store, trigger: input.trigger, capturedAt, extra: input.extra ?? [], created }));
-    const outcome = { sessionId: input.sessionId, trigger: input.trigger, created };
-    await this.deps.notifications?.afterCapture(outcome);
-    await this.deps.documents?.afterCapture(outcome);
-    return summary ?? EMPTY_SUMMARY;
+    return { summary: summary ?? EMPTY_SUMMARY, outcome: { sessionId: input.sessionId, trigger: input.trigger, created } };
   }
 
   private async captureLocked(run: CaptureRun): Promise<CaptureSummary> {

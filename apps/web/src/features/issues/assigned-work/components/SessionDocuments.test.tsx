@@ -1,7 +1,8 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
-import { EXPERIENCE_TEXT, readyView, serveDocument } from "@/test/documentReading";
+import { comprehensionView, requestView } from "@/test/comprehensionView";
+import { EXPERIENCE_TEXT, openedMode, readyView, serveDocument } from "@/test/documentReading";
 import { sessionOf } from "@/test/execution";
 import { serveArtifacts, sessionDocumentOf, specDocumentOf } from "@/test/sessionDocuments";
 import { P, T } from "@/test/tasks";
@@ -45,6 +46,23 @@ describe("CA-07 documents that arrive with the session open", () => {
     rerender(workspace([{ ...SECOND, revision: "2" }, FIRST]));
     expect(isOpen(/Documento a/)).toBe(true);
     expect(within(item(/Documento b/)).getByText("Novo")).toBeTruthy();
+  });
+});
+
+describe("experience prepared by the session", () => {
+  it("opens the document in Experiência while it is prepared and fills it in place", async () => {
+    serveDocument(comprehensionView({ request: requestView({ state: "running" }) }));
+    render(workspace([specDocumentOf("s")]));
+    expect((await openedMode()).textContent).toBe("Experiência");
+    serveDocument(readyView());
+    await act(async () => void window.dispatchEvent(new Event("focus")));
+    expect(await screen.findByText(EXPERIENCE_TEXT)).toBeTruthy();
+  });
+
+  it("opens the text when the experience failed", async () => {
+    serveDocument(comprehensionView({ request: requestView({ state: "failed", reason: "usage_limit" }) }));
+    render(workspace([specDocumentOf("s")]));
+    expect((await openedMode()).textContent).toBe("Texto");
   });
 });
 
