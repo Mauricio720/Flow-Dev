@@ -53,9 +53,9 @@ export function AccessManagement({ initialPage, initialProjects }: { initialPage
   }
 
   return (
-    <section className="mx-auto w-full max-w-4xl px-6 py-12">
-      <p className="font-mono text-xs text-ink-3">ADMINISTRAÇÃO</p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight">Acesso aos projetos</h1>
+    <section className="mx-auto w-full max-w-[1280px] px-4 py-10 sm:px-6">
+      <p className="text-sm text-ink-3">ADMINISTRAÇÃO</p>
+      <h1 className="mt-1 text-3xl font-semibold tracking-tight">Acesso aos projetos</h1>
       <p className="mt-3 text-sm leading-6 text-ink-2">Atribua apenas projetos existentes a pessoas que já entraram no Flow Dev.</p>
       <AccessFilters search={search} onSearch={setSearch} projects={projects} selectedProject={selectedProject} onSelectProject={setSelectedProject} />
       {status && <p role="alert" className="mt-3 text-sm text-destructive">{status}</p>}

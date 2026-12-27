@@ -18,7 +18,7 @@ export function PlanEditorHost({ detail, set, reader }: Props) {
   const bar = tasksBarContent({ detail, view: viewOf(set), plan, run, reader, onOpened: async () => undefined });
   return (
     <>
-      <StageBar bar={bar} />
+      <StageBar stage={{ id: "tasks", label: "Tarefas", bar }} />
       <ExecutionPlanEditor detail={detail} set={set} reader={reader} state={plan} />
     </>
   );

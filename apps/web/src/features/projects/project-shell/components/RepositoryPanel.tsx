@@ -42,7 +42,7 @@ export function RepositoryPanel({ project }: { project: Project }) {
   const connection = useProjectConnection();
   const defaultBranch = useRepositoryContext(project.id, READABLE.includes(connection.kind));
   return (
-    <section aria-labelledby="repository-title" className="mt-8">
+    <section aria-labelledby="repository-title">
       <h2 id="repository-title" className="sr-only">Repositório do projeto</h2>
       <div className="grid gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)_minmax(0,1.5fr)]">
         <RepositoryFact project={project} defaultBranch={defaultBranch} />

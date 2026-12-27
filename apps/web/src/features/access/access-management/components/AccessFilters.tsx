@@ -16,33 +16,37 @@ type Props = {
 
 export function AccessFilters({ search, onSearch, projects, selectedProject, onSelectProject }: Props) {
   return (
-    <>
-      <Label className="mt-8 block" htmlFor="user-search">
-        Buscar usuário
-      </Label>
-      <Input
-        id="user-search"
-        value={search}
-        onChange={(event) => onSearch(event.target.value)}
-        maxLength={SEARCH_MAX_LENGTH}
-        placeholder="nome ou login do GitHub"
-        className="mt-2 h-11"
-      />
-      <Label className="mt-4 block" htmlFor="project-target">
-        Projeto
-      </Label>
-      <Select value={selectedProject} onValueChange={onSelectProject}>
-        <SelectTrigger id="project-target" className="mt-2 h-11 w-full">
-          <SelectValue placeholder="Selecione um projeto" />
-        </SelectTrigger>
-        <SelectContent>
-          {projects.map((project) => (
-            <SelectItem key={project.id} value={project.id}>
-              {project.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </>
+    <div className="mt-8 grid gap-4 rounded-xl border border-line bg-surface p-4 md:grid-cols-2">
+      <div className="min-w-0">
+        <Label className="block" htmlFor="user-search">
+          Buscar usuário
+        </Label>
+        <Input
+          id="user-search"
+          value={search}
+          onChange={(event) => onSearch(event.target.value)}
+          maxLength={SEARCH_MAX_LENGTH}
+          placeholder="nome ou login do GitHub"
+          className="mt-2 h-11"
+        />
+      </div>
+      <div className="min-w-0">
+        <Label className="block" htmlFor="project-target">
+          Projeto
+        </Label>
+        <Select value={selectedProject} onValueChange={onSelectProject}>
+          <SelectTrigger id="project-target" className="mt-2 h-11 w-full">
+            <SelectValue placeholder="Selecione um projeto" />
+          </SelectTrigger>
+          <SelectContent>
+            {projects.map((project) => (
+              <SelectItem key={project.id} value={project.id}>
+                {project.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    </div>
   );
 }

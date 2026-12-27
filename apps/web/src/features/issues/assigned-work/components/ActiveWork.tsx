@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import type { ActiveLoad } from "../contract";
 import { useActiveWork } from "../hooks/useActiveWork";
+import { actionFirst } from "../activeOrder";
 import { failureMessage } from "../taskCopy";
 import { ACTIVE_EMPTY, ACTIVE_SHARED_EMPTY } from "../workCopy";
 import { ActiveCounts } from "./ActiveCounts";
@@ -25,7 +26,7 @@ export function ActiveWork({ projectId, initial, viewerId }: Props) {
       </div>
       {active.failure && <p role="alert" className="px-5 py-5 text-sm text-ink-2">{failureMessage(active.failure)}</p>}
       {empty && <p role="status" className="px-5 py-6 text-sm text-ink-2">{active.filter === "mine" ? ACTIVE_EMPTY : ACTIVE_SHARED_EMPTY}</p>}
-      {active.items.length > 0 && <ul aria-label="Trabalho em andamento" className="space-y-3 bg-surface p-3 sm:p-4">{active.items.map((item) => <ActiveRow key={item.taskId} projectId={projectId} item={item} operator={item.operatorId === viewerId} />)}</ul>}
+      {active.items.length > 0 && <ul aria-label="Trabalho em andamento" className="space-y-3 bg-surface p-3 sm:p-4">{actionFirst(active.items, viewerId).map((item) => <ActiveRow key={item.taskId} projectId={projectId} item={item} operator={item.operatorId === viewerId} />)}</ul>}
       {active.nextCursor && <div className="border-t border-line px-5 py-3"><Button type="button" variant="outline" size="sm" disabled={active.busy} onClick={() => void active.loadMore()}>Carregar mais</Button></div>}
     </section>
   );

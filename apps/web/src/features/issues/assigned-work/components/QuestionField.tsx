@@ -23,7 +23,7 @@ export function QuestionField({ id, question, value = EMPTY_QUESTION, disabled, 
       {question.options.map((option) => (
         <QuestionOption key={option.label} name={id} question={question} option={option} checked={value.labels.includes(option.label)} disabled={disabled} onPick={() => onChange(pickOption(question, value, option.label))} />
       ))}
-      {question.allowOther !== false ? <label className="flex cursor-pointer items-start gap-3 rounded-md border border-line p-3 text-sm has-[:checked]:border-ink-3"><input type={inputType} name={id} value="__other__" checked={value.other} disabled={disabled} onChange={() => onChange(pickOther(question, value))} className="mt-1 size-4 accent-primary" /><span className="block font-medium text-ink">{OTHER_LABEL}</span></label> : null}
+      {question.allowOther !== false ? <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-line p-3 text-sm transition-colors hover:border-ink-3 has-[:checked]:border-project has-[:checked]:bg-project-wash"><input type={inputType} name={id} value="__other__" checked={value.other} disabled={disabled} onChange={() => onChange(pickOther(question, value))} className="mt-1 size-4 accent-primary" /><span className="block font-medium text-ink">{OTHER_LABEL}</span></label> : null}
       {value.other && question.allowOther !== false ? <OtherAnswer id={id} question={question} value={value} disabled={disabled} onChange={onChange} /> : null}
     </fieldset>
   );

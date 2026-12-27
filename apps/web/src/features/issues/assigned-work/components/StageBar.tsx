@@ -1,12 +1,19 @@
 "use client";
 
-import type { StageBarContent } from "../stageBarContract";
+import { cn } from "@/lib/utils";
 import { STAGE_BAR_LABEL } from "../stageBarCopy";
+import type { StageTab } from "../stageTabs";
+import { stageToneOf } from "../stageTone";
 
-export function StageBar({ bar }: { bar: StageBarContent }) {
+type Props = { stage: Pick<StageTab, "id" | "label" | "bar"> };
+
+export function StageBar({ stage }: Props) {
+  const { bar } = stage;
+  const tone = stageToneOf(stage.id);
   return (
-    <section aria-label={STAGE_BAR_LABEL} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line bg-surface px-3 py-2">
-      <div className="min-w-0 flex-1 basis-56 space-y-0.5">
+    <section aria-label={STAGE_BAR_LABEL} className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border bg-raised px-3 py-2", tone.frame)}>
+      <span className={cn("shrink-0 rounded-md px-2 py-0.5 text-xs font-medium", tone.chip)}>{stage.label}</span>
+      <div className="min-w-0 flex-1 basis-48 space-y-0.5">
         <p aria-live="polite" className="text-sm font-semibold leading-snug text-ink">{bar.headline}</p>
         {bar.detail ? <div className="text-xs leading-snug text-ink-2">{bar.detail}</div> : null}
       </div>

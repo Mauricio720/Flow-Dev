@@ -15,10 +15,10 @@ import { SessionConsumption } from "./SessionConsumption";
 import { SessionContinuationLinks } from "./SessionContinuationLinks";
 import { SessionConversation } from "./SessionConversation";
 
-type Props = { scope: TaskScope; session: ExecutionSession; reader: boolean; onOpenSession?: (sessionId: string) => void };
+type Props = { scope: TaskScope; session: ExecutionSession; reader: boolean; onOpenSession?: (sessionId: string) => void; onAwaitingChange?: (awaiting: boolean) => void };
 
 const PLAN_ITEM_PURPOSE = "plan_item";
-export const FLOW_DEV_RUNTIME = "flow_dev";
+const FLOW_DEV_RUNTIME = "flow_dev";
 const NO_OPEN = () => undefined;
 
 function TerminalRuntimeBody({ session, reader }: { session: ExecutionSession; reader: boolean }) {
@@ -31,7 +31,7 @@ function TerminalRuntimeBody({ session, reader }: { session: ExecutionSession; r
   );
 }
 
-function SessionHeading({ scope, session, onOpenSession }: Omit<Props, "reader">) {
+function SessionHeading({ scope, session, onOpenSession }: Omit<Props, "reader" | "onAwaitingChange">) {
   const choiceChange = switchChoiceChange(session.switchChoice);
   const choice = session.model && session.effort ? agentChoiceLabel({ agent: session.agent, model: session.model, effort: session.effort }) : null;
   const history = [`${session.userName} · ${sessionPurposeTitle(session)}`, choiceChange ?? choice].filter((part): part is string => Boolean(part)).join(" · ");
@@ -45,21 +45,22 @@ function SessionHeading({ scope, session, onOpenSession }: Omit<Props, "reader">
   );
 }
 
-function SessionBody({ scope, session, reader, onOpenSession }: Props) {
-  if (session.runtime !== FLOW_DEV_RUNTIME) {
-    return (
-      <div className="space-y-4">
-        <SessionHeading scope={scope} session={session} onOpenSession={onOpenSession} />
-        <TerminalRuntimeBody session={session} reader={reader} />
-        <SessionAttachmentList attachments={session.attachments} />
-      </div>
-    );
-  }
+function SessionIntro({ scope, session, onOpenSession }: Omit<Props, "reader" | "onAwaitingChange">) {
   return (
-    <div className="flex h-full flex-col gap-4">
+    <div className="space-y-2">
       <SessionHeading scope={scope} session={session} onOpenSession={onOpenSession} />
       <SessionAttachmentList attachments={session.attachments} />
-      <SessionConversation scope={{ ...scope, sessionId: session.id }} session={session} reader={reader} />
+    </div>
+  );
+}
+
+function SessionBody({ scope, session, reader, onOpenSession, onAwaitingChange }: Props) {
+  const intro = <SessionIntro scope={scope} session={session} onOpenSession={onOpenSession} />;
+  if (session.runtime === FLOW_DEV_RUNTIME) return <SessionConversation scope={{ ...scope, sessionId: session.id }} session={session} reader={reader} intro={intro} onAwaitingChange={onAwaitingChange} />;
+  return (
+    <div className="space-y-4">
+      {intro}
+      <TerminalRuntimeBody session={session} reader={reader} />
     </div>
   );
 }
@@ -68,7 +69,7 @@ export function SessionDialogPanel(props: Props) {
   return (
     <>
       <SessionConsumption taskId={props.scope.taskId} session={props.session} />
-      <div className="min-h-0 flex-1 overflow-y-auto"><SessionBody {...props} /></div>
+      <SessionBody {...props} />
     </>
   );
 }

@@ -1,6 +1,10 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import type { ProjectSeed, SeededUser } from "./fixtures/seed";
+import { commitBase, createGitRepository } from "./fixtures/gitRepository";
+import { ACCEPTANCE_SIZES } from "./fixtures/layoutChecks";
+import { seedApprovedRegression } from "./fixtures/regressionCycleSeed";
+import { seedAcceptedReviewCycle } from "./fixtures/reviewCycleSeed";
 import { expectStageBarInViewport, stageBar, stageTab } from "./fixtures/stageBar";
 import { LAYOUT_SESSION_COUNT, LAYOUT_TASKS_PER_SESSION, LAYOUT_TASK_FILES } from "./fixtures/stageLayoutSeed";
 import type { WorkSeed } from "./fixtures/workSeed";
@@ -81,4 +85,38 @@ test.describe("mobile 390x844", () => {
     await expect(stageTab(page, /^Planejamento/)).toHaveAttribute("aria-selected", "true");
     await expectPlanningBarInViewport(page, MOBILE);
   });
+});
+
+const FULL_FLOW_STAGES = [/^Planejamento/, /^Spec/, /^Tarefas/, /^Revisão/, /^QA/, /^Regressão/, /^Publicação/, /^Detalhes/];
+
+function clippedTexts(tablist: Element) {
+  return [...tablist.querySelectorAll("[role=tab] span:not([aria-hidden])")].filter((element) => element.scrollWidth > element.clientWidth + 1 && getComputedStyle(element).display !== "inline").map((element) => element.textContent);
+}
+
+test("CA-21 every stage of a full flow is written in full and the picked one comes into view", async ({ page, seed, workSeed, signInAs, db }, testInfo) => {
+  test.slow();
+  const operator = await seed.operator();
+  const project = await seed.project({ label: "Etapas", assignedTo: [operator] });
+  const clone = await createGitRepository(project.repository);
+  commitBase(clone.path);
+  const work = await workSeed.approvedWork(project, operator);
+  const target = { taskId: work.taskId, projectId: project.id };
+  await workSeed.specArtifact(target, { path: "docs/specs/envio/spec.md", content: "# Envio" });
+  await workSeed.taskSet(target, LAYOUT_TASK_FILES);
+  await seedAcceptedReviewCycle(db, target, operator);
+  await seedApprovedRegression(db, { work: target, operator, folder: clone.path });
+  await signInAs(page, operator);
+  for (const { name, width, height } of ACCEPTANCE_SIZES) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/projects/${project.id}/work/${work.taskId}`);
+    for (const stage of FULL_FLOW_STAGES) {
+      await stageTab(page, stage).focus();
+      await stageTab(page, stage).press("Enter");
+      await expect(stageTab(page, stage)).toBeInViewport({ ratio: 1 });
+    }
+    expect(await page.getByRole("tablist", STAGE_LIST).evaluate(clippedTexts)).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.screenshot({ path: testInfo.outputPath(`etapas-${name}.png`) });
+  }
+  await clone.cleanup();
 });

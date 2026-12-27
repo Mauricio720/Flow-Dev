@@ -2,10 +2,9 @@ import type { ExtraUsage } from "@/lib/agentAccounts/usageLimitsContract";
 import { dayMonth } from "@/lib/agentAccounts/usageLimitsTime";
 import { formatPercent } from "@/lib/agentAccounts/usageLimitsText";
 
-export { formatFailure, formatReadAt, formatResetsAt } from "@/lib/agentAccounts/usageLimitsTime";
-export { formatPercent, spokenWindow, usageStatusNote, windowLine } from "@/lib/agentAccounts/usageLimitsText";
+export { formatResetsAt } from "@/lib/agentAccounts/usageLimitsTime";
+export { formatPercent, spokenWindow } from "@/lib/agentAccounts/usageLimitsText";
 
-export const USAGE_WINDOWS_LABEL = "Janelas de limite";
 export const DEFAULT_LOGIN_TITLE = "Login padrão desta máquina";
 const EXTRA_USAGE_TITLE = "Uso adicional";
 const CREDITS_TITLE = "Créditos";

@@ -17,6 +17,7 @@ import { useTasksTab } from "../hooks/useTasksTab";
 import { workElsewhere } from "../machineModel";
 import { OtherMachineContext } from "../otherMachineContext";
 import { withoutIdleSessions } from "../idleTaskSessions";
+import { sessionDocuments } from "../sessionDocumentsModel";
 import { activeSessionTabIds, settledStageTabIds, withSessionAttention } from "../sessionStageModel";
 import { PLANNING_TAB_ID, QA_TAB_ID, REGRESSION_TAB_ID, REVIEW_TAB_ID, SPEC_TAB_ID, TASKS_TAB_ID, type StageTab } from "../stageTabs";
 import { workStarted } from "../workStarted";
@@ -62,11 +63,12 @@ export function OperatorStages({ project, snapshot, refresh, onFailure }: Props)
   const attention = withoutIdleSessions(sessions, tasks.idleSessionIds);
   const tabs = withExecutionReviewAttention(flow.view, withSessionAttention([planningTab, ...optional(tasks.specTab), ...optional(tasks.tab), ...optional(review.tab), ...optional(qa.tab), ...optional(manualTest.tab), ...optional(regression.tab), ...optional(publication.tab), details], attention, settledStageTabIds({ hasSpec: tasks.specTab !== null, hasSet: tasks.hasSet, tasksDone: tasks.tab?.state === "done", regressionDecided: regression.settled, sessions })));
   const current = initialTabId({ tabs, regressionOpen: regression.open, qaOpen: qa.open, reviewOpen: review.open, hasSet: tasks.hasSet, activeTabIds: activeSessionTabIds(sessions) });
+  const documents = sessionDocuments({ taskId: detail.task.id, artifacts: detail.execution.artifacts, view: tasks.view, reviewRounds: review.rounds, qaRounds: qa.rounds });
   const refreshStages = async () => { await refresh(); await publication.read(); };
   return (
     <OtherMachineContext.Provider value={claimed && elsewhere ? snapshot.view.machine.name : null}>
       <AutomationScope detail={detail} enabled={lifecycle === "approved"} operate={operate} plan={tasks.planSessions} reviewer={flow.view?.reviewer ?? null} refresh={refreshStages} focusTab={focusTab}>
-        <SessionDialogScope scope={{ projectId: detail.task.projectId, taskId: detail.task.id }} sessions={sessions} reader={!operate}>
+        <SessionDialogScope scope={{ projectId: detail.task.projectId, taskId: detail.task.id }} sessions={sessions} reader={!operate} documents={documents}>
           <StageTabs tabs={tabs} current={current} canAct={claimed} banner={<div className="flex flex-wrap items-start gap-2 empty:hidden">{limits ? <div className="min-w-0 flex-1 basis-96">{limits}</div> : null}<AutomationArea /></div>} focus={focus} />
         </SessionDialogScope>
       </AutomationScope>

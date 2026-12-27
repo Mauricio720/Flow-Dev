@@ -4,6 +4,7 @@ import { TASK_STATUS_INK, TASK_STATUS_LABEL, TASK_STATUS_NODE } from "@/componen
 import { projectIssuesPath, projectTaskPath } from "@/lib/navigation/projectRoutes";
 import type { TaskSummary } from "@/lib/tasks/contract";
 import { cn } from "@/lib/utils";
+import { actionFirst } from "../recentIntentsOrder";
 import type { RecentTasksLoad } from "../server/loadRecentTasks";
 import { OverviewPanel } from "./OverviewPanel";
 
@@ -41,7 +42,7 @@ function IntentList({ projectId, recent }: Props) {
   return (
     <ul aria-label="Intenções recentes" className="relative p-2">
       <span aria-hidden="true" className="absolute top-6 bottom-6 left-7 w-px bg-line" />
-      {recent.items.map((task) => <IntentRow key={task.id} task={task} />)}
+      {actionFirst(recent.items).map((task) => <IntentRow key={task.id} task={task} />)}
     </ul>
   );
 }

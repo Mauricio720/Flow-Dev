@@ -33,9 +33,9 @@ export function ShellHeader({ project, section, drawer }: Props) {
   const label = SHELL_MENUS.find((menu) => menu.section === section)!.label;
   const url = repositoryUrl(project);
   return (
-    <header className="relative flex h-auto min-h-12 shrink-0 flex-wrap items-center gap-2 border-b border-line bg-ground px-3 py-1 sm:h-12 sm:flex-nowrap sm:px-6 sm:py-0">
+    <header className="relative flex h-auto min-h-12 shrink-0 flex-wrap items-center gap-2 border-b border-line bg-ground px-3 py-1 sm:px-6 lg:h-12 lg:flex-nowrap lg:py-0">
       {drawer}
-      <nav aria-label="Trilha" className="order-last basis-full min-w-0 flex-1 sm:order-none sm:basis-auto">
+      <nav aria-label="Trilha" className="order-last basis-full min-w-0 flex-1 lg:order-none lg:basis-auto">
         <ol className="flex min-w-0 items-center gap-1.5 text-sm text-ink-3">
           <Crumb className="hidden md:flex"><Link href={PROJECTS_PATH} className="hover:text-ink">Projetos</Link></Crumb>
           <Crumb className="max-w-32 sm:max-w-40"><Link href={projectPath(project.id)} title={project.name} className="truncate hover:text-ink">{project.name}</Link></Crumb>

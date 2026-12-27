@@ -60,12 +60,13 @@ test("CA-01 CA-02 the operator sees the limits on every tab, opens them and reac
   await page.getByRole("tab", DETAILS_TAB).click();
   await page.getByRole("combobox", CLAUDE_ACCOUNT).selectOption({ label: "Pessoal · Logada" });
   const strip = page.getByRole("region", { name: "Limites das contas em uso" });
-  await expect(strip.getByText("Claude Code · Pessoal:")).toBeVisible();
-  await expect(strip.getByText("Janela de 5 h · 14% · Semana · 18%")).toBeVisible();
+  await expect(strip.getByRole("group", { name: "Claude Code · Pessoal" })).toBeVisible();
+  await expect(strip.getByRole("listitem", { name: /^Janela de 5 h, 14% usado/ })).toBeVisible();
+  await expect(strip.getByRole("listitem", { name: /^Semana, 18% usado/ })).toBeVisible();
   await page.getByRole("tab", PLANNING_TAB).click();
-  await expect(strip.getByText("Janela de 5 h · 14% · Semana · 18%")).toBeInViewport();
+  await expect(strip.getByRole("listitem", { name: /^Semana, 18% usado/ })).toBeInViewport();
   await strip.getByRole("button", { name: "Ver limites" }).press("Enter");
-  await expect(strip.getByText(/^Janela de 5 h · 14% · reinicia/)).toBeVisible();
+  await expect(strip.getByRole("listitem", { name: /^Janela de 5 h, 14% usado/ })).toBeVisible();
   await expect(strip.getByText(/^Lido /).first()).toBeVisible();
   await strip.getByRole("button", { name: "Trocar conta do Claude Code" }).click();
   await expect(page.getByRole("tab", DETAILS_TAB)).toHaveAttribute("aria-selected", "true");

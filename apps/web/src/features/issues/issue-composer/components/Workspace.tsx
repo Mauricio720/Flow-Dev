@@ -76,7 +76,7 @@ export function Workspace({ project, initial, canAuthor }: Props) {
   const returnPath = navigation.taskId ? projectTaskPath(project.id, navigation.taskId) : projectIssuesPath(project.id);
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <TopBar title={detail?.task.title || NEW_INTENT_TITLE} grid={grid} onToggleGrid={toggleGrid} rail={<RailDrawer open={railOpen} onOpenChange={setRailOpen}>{rail}</RailDrawer>} sources={<SourcesDrawer>{sources}</SourcesDrawer>} />
+      <TopBar title={detail?.task.title || NEW_INTENT_TITLE} status={detail?.task.status ?? null} grid={grid} onToggleGrid={toggleGrid} rail={<RailDrawer open={railOpen} onOpenChange={setRailOpen}>{rail}</RailDrawer>} sources={<SourcesDrawer>{sources}</SourcesDrawer>} />
       <p role="status" aria-label="Estado da tarefa" className="sr-only">{announcement}</p>
       <div className="grid min-h-0 flex-1 xl:grid-cols-[16rem_minmax(0,1fr)] 2xl:grid-cols-[16rem_minmax(0,1fr)_18rem]">
         <div className="hidden min-h-0 border-r border-line bg-surface xl:block">{rail}</div>

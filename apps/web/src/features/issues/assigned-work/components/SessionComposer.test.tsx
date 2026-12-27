@@ -66,4 +66,63 @@ describe("SessionComposer", () => {
     await userEvent.click(send());
     expect(onSend.mock.calls[0]![1]).not.toBe(onSend.mock.calls[1]![1]);
   });
+
+  it("CA-09 collapses to one line while a question waits, opens by keyboard and keeps the text", async () => {
+    const composer = (compact: boolean) => <SessionComposer busy={false} compact={compact} onSend={vi.fn()} />;
+    const { rerender } = render(composer(false));
+    fireEvent.change(field(), { target: { value: "Rode o lint" } });
+    rerender(composer(true));
+    expect(field().rows).toBe(1);
+    expect(screen.queryByRole("button", { name: "Enviar" })).toBeNull();
+    await userEvent.tab();
+    expect(document.activeElement).toBe(field());
+    expect(send().disabled).toBe(false);
+    expect(field().value).toBe("Rode o lint");
+    await userEvent.click(screen.getByRole("button", { name: "Recolher" }));
+    expect(screen.queryByRole("button", { name: "Enviar" })).toBeNull();
+    rerender(composer(false));
+    expect(send().disabled).toBe(false);
+    expect(field().value).toBe("Rode o lint");
+    expect(screen.queryByRole("button", { name: "Recolher" })).toBeNull();
+  });
+
+  describe("CA-09 question that arrives with the cursor already in the field", () => {
+    const composer = (compact: boolean) => <SessionComposer busy={false} compact={compact} onSend={vi.fn()} />;
+
+    async function writeThenAsk() {
+      const { rerender } = render(composer(false));
+      await userEvent.type(field(), "Rode");
+      rerender(composer(true));
+      expect(screen.queryByRole("button", { name: "Enviar" })).toBeNull();
+      expect(document.activeElement).toBe(field());
+    }
+
+    it("opens with a touch", async () => {
+      await writeThenAsk();
+      await userEvent.click(field());
+      expect(send().disabled).toBe(false);
+      expect(field().value).toBe("Rode");
+    });
+
+    it("opens when the person keeps typing", async () => {
+      await writeThenAsk();
+      await userEvent.keyboard(" o lint");
+      expect(send().disabled).toBe(false);
+      expect(field().value).toBe("Rode o lint");
+    });
+
+    it("collapses again for the next question after being opened", async () => {
+      const { rerender } = render(composer(true));
+      await userEvent.click(field());
+      rerender(composer(false));
+      rerender(composer(true));
+      expect(screen.queryByRole("button", { name: "Enviar" })).toBeNull();
+    });
+
+    it("does not offer to collapse when no question waits", async () => {
+      render(composer(false));
+      await userEvent.type(field(), "Rode");
+      expect(screen.queryByRole("button", { name: "Recolher" })).toBeNull();
+    });
+  });
 });

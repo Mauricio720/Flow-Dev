@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
-import { LIMITS_NOW, WEEK_WINDOW, readLimitsOf } from "@/test/agentAccounts";
+import { LIMITS_NOW, WEEK_WINDOW, readLimitsOf, shownLimits } from "@/test/agentAccounts";
 import { T } from "@/test/tasks";
 import { PERSONAL, chosen, defaultChoice, workAccountsOf, workLimitsOf } from "@/test/workAccounts";
 import { WorkAccountsScope } from "./WorkAccountsScope";
@@ -38,7 +38,7 @@ describe("V-11 limits of the chosen work account", () => {
     limits.mockResolvedValue(workLimitsOf());
     await renderSection();
     expect(limits).toHaveBeenCalledWith({ taskId: T });
-    expect(within(claudeSummary()).getByText("Janela de 5 h · 14% · Semana · 18%")).toBeDefined();
+    expect(shownLimits(claudeSummary())).toEqual(["Janela de 5 h · 14% · reinicia hoje às 18:49", "Semana · 18% · reinicia ter., 22/12 às 10:59"]);
     expect(within(claudeSummary()).getByText("Lido às 16:02")).toBeDefined();
     expect(screen.getByRole("group", { name: "Limites do Codex" }).textContent).toBe("Codex não encontrado nesta máquina");
   });
@@ -54,7 +54,7 @@ describe("V-11 limits of the chosen work account", () => {
     await settle();
     expect(set).toHaveBeenCalledWith({ taskId: T, provider: "claude", accountId: null, version: 1 });
     expect(limits).toHaveBeenCalledTimes(2);
-    expect(within(claudeSummary()).getByText("Semana · 40%")).toBeDefined();
+    expect(shownLimits(claudeSummary())).toEqual(["Semana · 40% · reinicia ter., 22/12 às 10:59"]);
     expect(claudeSummary().textContent).not.toContain("14%");
   });
 
@@ -67,6 +67,14 @@ describe("V-11 limits of the chosen work account", () => {
     expect(limits).toHaveBeenCalledTimes(1);
     await settle(1_000);
     expect(limits).toHaveBeenCalledTimes(2);
-    expect(within(claudeSummary()).getByText("Semana · 40%")).toBeDefined();
+    expect(shownLimits(claudeSummary())).toEqual(["Semana · 40% · reinicia ter., 22/12 às 10:59"]);
+  });
+
+  it("CA-17 keeps the bars next to a reading failure", async () => {
+    get.mockResolvedValue(PERSONAL_CHOSEN);
+    limits.mockResolvedValue(workLimitsOf({ claude: readLimitsOf({ failedAt: "2026-12-16T18:00:00.000Z", failure: "tempo esgotado" }) }));
+    await renderSection();
+    expect(shownLimits(claudeSummary())).toHaveLength(2);
+    expect(within(claudeSummary()).getByText("Não foi possível atualizar às 15:00: tempo esgotado")).toBeDefined();
   });
 });

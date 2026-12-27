@@ -10,6 +10,18 @@ const show = () => render(<ExperienceSections {...sectionsProps(content)} />);
 const node = (name: string) => [...document.querySelectorAll<HTMLButtonElement>("button[data-emphasis]")].find((button) => button.textContent === name)!;
 const emphasisOf = () => Object.fromEntries([...document.querySelectorAll("button[data-emphasis]")].map((button) => [button.textContent, button.getAttribute("data-emphasis")]));
 
+class PanelObserver {
+  static width = 0;
+  constructor(private readonly notify: (entries: { contentRect: { width: number } }[]) => void) {}
+  observe() { this.notify([{ contentRect: { width: PanelObserver.width } }]); }
+  disconnect() {}
+}
+
+function stubPanelWidth(width: number) {
+  PanelObserver.width = width;
+  vi.stubGlobal("ResizeObserver", PanelObserver);
+}
+
 afterEach(() => vi.unstubAllGlobals());
 
 describe("mapa", () => {
@@ -26,8 +38,8 @@ describe("mapa", () => {
     expect(links).toEqual(["Controller → Serviço · condição: se houver regra", "Serviço → DAO"]);
   });
 
-  it("MC V-08e em tela estreita mostra lista por região, sem o desenho", () => {
-    vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+  it("MC V-08e CA-12 em painel estreito mostra lista por região, sem o desenho", () => {
+    stubPanelWidth(300);
     const { container } = show();
     const entry = within(screen.getByRole("list", { name: "Aplicação" })).getByText("Serviço").closest("li")!;
     expect(entry.textContent).toContain("Controller → Serviço · condição: se houver regra");

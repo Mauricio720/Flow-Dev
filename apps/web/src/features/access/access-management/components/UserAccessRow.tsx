@@ -22,7 +22,7 @@ export function UserAccessRow({ user, selectedProjectId, assignedProjectIds, onC
   const hasSelectedProject = selectedProjectId !== "" && assignedProjectIds.includes(selectedProjectId);
   return (
     <li className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
-      <span>
+      <span className="min-w-0 [overflow-wrap:anywhere]">
         <span className="block font-medium">{userLabel(user)}</span>
         <span className="font-mono text-xs text-ink-3">{userDetails(user)}</span>
       </span>

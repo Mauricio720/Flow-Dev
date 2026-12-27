@@ -42,9 +42,9 @@ function Criteria({ unitIds, access }: { unitIds: string[]; access: ModuleAccess
 export function StoryboardFrame({ frame, access }: { frame: Frame; access: ModuleAccess }) {
   const facts = [[ACTOR_LABEL, frame.actor], [ACTION_LABEL, frame.action], [OBSERVABLE_LABEL, frame.observable]] as const;
   return (
-    <div className="space-y-3">
+    <div className="@container space-y-3">
       <p className="flex items-center gap-2 text-sm font-semibold text-ink">{frame.title}<EvidenceButton label={frame.title} unitIds={frame.unitIds} access={access} /></p>
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid gap-3 @xl:grid-cols-2">
         <Drawing elements={frame.elements} />
         <dl className="max-w-[65ch] space-y-2">
           {facts.map(([label, value]) => <div key={label}><dt className="text-xs text-ink-3">{label}</dt><dd className="max-w-[65ch] text-sm text-ink-2 [overflow-wrap:anywhere]">{value}</dd></div>)}

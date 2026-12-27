@@ -13,6 +13,7 @@ import { QuestionTabbedView } from "./QuestionTabs";
 type Props = { entry: QuestionEntry; agent?: string; canAnswer: boolean; busy: boolean; onAnswer: (requestId: string, answers: QuestionAnswers) => Promise<ActionResult> };
 
 const FRAME = "space-y-3 rounded-xl border-2 border-clarify/40 bg-raised p-4";
+const PENDING_FRAME = "flex min-h-0 flex-col gap-3 rounded-xl border-2 border-clarify/60 bg-raised p-3 shadow-raised sm:p-4";
 const FIRST_QUESTION = 0;
 
 function useQuestionForm(entry: QuestionEntry) {
@@ -47,8 +48,8 @@ function QuestionResponseForm({ entry, busy, onAnswer }: Pick<Props, "entry" | "
       {question && <QuestionTabbedView idPrefix={id} questions={entry.questions} selected={form.selected} onSelect={form.setSelected} answeredAt={(index) => isQuestionAnswered(entry.questions[index]!, form.answers)}>
         <QuestionField key={`${questionKey(question)}-${form.selected}`} id={`${id}-${form.selected}`} question={question} value={form.answers[questionKey(question)]} disabled={busy} onChange={(next) => form.change(form.selected, next)} />
       </QuestionTabbedView>}
-      {failure && <p role="alert" className="text-sm text-destructive">{failure}</p>}
-      <Button type="button" disabled={busy || !isComplete(entry.questions, form.answers)} onClick={() => void submit()}>{SUBMIT_ANSWERS_LABEL}</Button>
+      {failure && <p role="alert" className="shrink-0 text-sm text-destructive">{failure}</p>}
+      <Button type="button" className="shrink-0 self-start max-sm:w-full" disabled={busy || !isComplete(entry.questions, form.answers)} onClick={() => void submit()}>{SUBMIT_ANSWERS_LABEL}</Button>
     </>
   );
 }
@@ -56,5 +57,5 @@ function QuestionResponseForm({ entry, busy, onAnswer }: Pick<Props, "entry" | "
 export function QuestionRequestCard({ entry, agent = "claude", canAnswer, busy, onAnswer }: Props) {
   const label = questionLabelFor(agent);
   if (entry.status !== "pending" || !canAnswer) return <section aria-label={label} className={FRAME}><QuestionSummary entry={entry} /></section>;
-  return <section aria-label={label} className={FRAME}><QuestionResponseForm entry={entry} busy={busy} onAnswer={onAnswer} /></section>;
+  return <section aria-label={label} className={PENDING_FRAME}><QuestionResponseForm entry={entry} busy={busy} onAnswer={onAnswer} /></section>;
 }

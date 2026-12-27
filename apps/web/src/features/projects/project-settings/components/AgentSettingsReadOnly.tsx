@@ -26,7 +26,7 @@ function AgentSummary({ agent }: { agent: AgentSettingView }) {
 
 export function AgentSettingsReadOnly({ agents }: { agents: AgentSettingView[] }) {
   return (
-    <section aria-labelledby="settings-agents" className="mt-10 flex flex-col gap-4">
+    <section aria-labelledby="settings-agents" className="flex flex-col gap-4">
       <h2 id="settings-agents" className="text-[15px] font-semibold">{AGENTS_HEADING}</h2>
       <p className="max-w-xl text-sm leading-6 text-ink-2">{AGENTS_INTRO}</p>
       {agents.map((agent) => <AgentSummary key={agent.agent} agent={agent} />)}

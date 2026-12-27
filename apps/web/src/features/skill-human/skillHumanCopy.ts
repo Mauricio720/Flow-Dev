@@ -26,3 +26,4 @@ export const GROUP_TEXT: Record<GuideType, { title: string; empty: string; folde
 };
 
 export const searchedText = (folders: string) => `O Flow Dev procura em ${folders}.`;
+export const ITEM_NAV_LABEL = "Itens do Skill Human";

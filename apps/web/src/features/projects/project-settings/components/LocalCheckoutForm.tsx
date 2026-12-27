@@ -29,8 +29,8 @@ export function LocalCheckoutForm({ checkout }: { checkout: LocalCheckoutEditor 
       <LinkedFolder saved={checkout.saved} />
       <div className="flex flex-col gap-2">
         <label htmlFor={FIELD_ID} className="text-sm font-medium">{LOCAL_CHECKOUT_FIELD_LABEL}</label>
-        <div className="flex gap-2">
-          <input id={FIELD_ID} type="text" value={checkout.path} onChange={(event) => checkout.edit(event.target.value)} placeholder={LOCAL_CHECKOUT_PLACEHOLDER} disabled={busy} className="h-10 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-[15px]" />
+        <div className="flex flex-wrap gap-2">
+          <input id={FIELD_ID} type="text" value={checkout.path} onChange={(event) => checkout.edit(event.target.value)} placeholder={LOCAL_CHECKOUT_PLACEHOLDER} disabled={busy} className="h-10 min-w-0 flex-1 basis-60 rounded-lg border border-line bg-surface px-3 text-[15px]" />
           <Button type="button" variant="outline" disabled={busy} onClick={() => void checkout.pick()}>{LOCAL_CHECKOUT_PICK_LABEL}</Button>
         </div>
         {checkout.status === "picking" && <p role="status" className="text-sm text-ink-2">{LOCAL_CHECKOUT_PICKING_LABEL}</p>}

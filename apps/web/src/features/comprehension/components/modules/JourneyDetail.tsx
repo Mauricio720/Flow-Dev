@@ -19,10 +19,10 @@ export function JourneyDetail({ module, step, access }: Props) {
   const labelOf = (id: string) => module.steps.find((item) => item.id === id)?.label ?? id;
   const branches = module.edges.filter((edge) => edge.from === step.id).map((edge) => flowBranchText(edge.label, labelOf(edge.to)));
   return (
-    <div className="space-y-3">
+    <div className="@container space-y-3">
       <p className="flex items-center gap-2 text-sm font-semibold text-ink">{step.label}<span className="text-xs font-normal text-ink-2">{SENSE_LABEL[step.sense]}</span><EvidenceButton label={step.label} unitIds={step.unitIds} access={access} /></p>
       <p className="max-w-[65ch] text-sm text-ink-2 [overflow-wrap:anywhere]">{step.detail}</p>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 @lg:grid-cols-3">
         <DetailList label={FLOW_INPUTS} items={step.inputs} />
         <DetailList label={FLOW_OUTPUTS} items={step.outputs} />
         <DetailList label={FLOW_BRANCHES} items={branches} />

@@ -6,6 +6,7 @@ import { QaSessionButton } from "../components/QaSessionButton";
 import { qaSubTabs } from "../components/QaStage";
 import type { TaskDetail } from "../contract";
 import { qaBar } from "../qaBarModel";
+import type { QaRoundView } from "../qaContract";
 import { QA_LOADING } from "../qaCopy";
 import { qaIsFinal, qaTabState, qaTabVisible } from "../qaModel";
 import type { StageBarContent } from "../stageBarContract";
@@ -14,6 +15,7 @@ import { QA_TAB_ID, QA_TAB_LABEL, type StageTab } from "../stageTabs";
 import type { AgentOption } from "../terminalContract";
 import { useQaTab, type QaTab } from "./useQaTab";
 
+const NO_ROUNDS: QaRoundView[] = [];
 type Input = { detail: TaskDetail; enabled: boolean; reviewApproved: boolean; reviewKey: string; agents: AgentOption[]; reader: boolean; refresh: () => Promise<void> };
 type BarInput = Pick<Input, "detail" | "agents" | "reader" | "refresh"> & { stage: QaTab; message: string | null; onMessage: (message: string | null) => void };
 
@@ -30,15 +32,16 @@ function qaBarContent({ detail, agents, reader, refresh, stage, message, onMessa
   return { headline: model.headline, detail: detailText, message: notice, primary };
 }
 
-export function useQaStageTab({ detail, enabled, reviewApproved, reviewKey, agents, reader, refresh }: Input): { tab: StageTab | null; open: boolean } {
+export function useQaStageTab({ detail, enabled, reviewApproved, reviewKey, agents, reader, refresh }: Input): { tab: StageTab | null; open: boolean; rounds: QaRoundView[] } {
   const scope = { projectId: detail.task.projectId, taskId: detail.task.id };
   const stage = useQaTab(scope, reviewKey, enabled);
   const [message, setMessage] = useState<string | null>(null);
   const cycle = stage.view?.cycle ?? null;
-  if (!enabled || !qaTabVisible({ cycle, reviewApproved })) return { tab: null, open: false };
+  const rounds = cycle?.rounds ?? NO_ROUNDS;
+  if (!enabled || !qaTabVisible({ cycle, reviewApproved })) return { tab: null, open: false, rounds };
   const bar = qaBarContent({ detail, agents, reader, refresh, stage, message, onMessage: setMessage });
   const subTabs = stage.view ? qaSubTabs({ scope, view: stage.view, stage }) : undefined;
   const panel = subTabs || stage.failure ? null : <p role="status" className="text-sm text-ink-2">{QA_LOADING}</p>;
   const state = qaTabState(cycle);
-  return { tab: { id: QA_TAB_ID, label: QA_TAB_LABEL, state, bar, panel, subTabs }, open: cycle !== null && !qaIsFinal(cycle.state) };
+  return { tab: { id: QA_TAB_ID, label: QA_TAB_LABEL, state, bar, panel, subTabs }, open: cycle !== null && !qaIsFinal(cycle.state), rounds };
 }
