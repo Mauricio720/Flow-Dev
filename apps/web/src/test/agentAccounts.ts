@@ -18,3 +18,12 @@ export function readLimitsOf(changes: Partial<ReadUsageLimits> = {}): ReadUsageL
   const limits = { available: true as const, windows: [FIVE_HOUR_WINDOW, WEEK_WINDOW], extra: null };
   return { state: "read", limits, readAt: "2026-12-16T19:02:00.000Z", failedAt: null, failure: null, ...changes };
 }
+
+function shownText(item: Element) {
+  const shown = [...item.querySelectorAll("[aria-hidden] span")].filter((part) => part.children.length === 0);
+  return shown.map((part) => part.textContent).join(" · ");
+}
+
+export function shownLimits(container: Element) {
+  return [...container.querySelectorAll("li[data-level]")].map(shownText);
+}

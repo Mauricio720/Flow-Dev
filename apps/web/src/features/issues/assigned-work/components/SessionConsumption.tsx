@@ -11,10 +11,10 @@ type Props = { taskId: string; session: ExecutionSession };
 export function SessionConsumption({ taskId, session }: Props) {
   const limits = useSessionLimits(taskId, session.id);
   return (
-    <section aria-label={SESSION_CONSUMPTION_LABEL} className="flex shrink-0 flex-wrap gap-x-8 gap-y-2 rounded-xl border border-line bg-surface px-4 py-3">
+    <section aria-label={SESSION_CONSUMPTION_LABEL} className="flex shrink-0 flex-wrap gap-x-6 gap-y-2 rounded-xl border border-line bg-surface px-3 py-2.5">
       <SessionTokenUsage session={session} />
       {limits && (
-        <div role="group" aria-label={SESSION_LIMITS_HEADING} className="min-w-0 space-y-0.5">
+        <div role="group" aria-label={SESSION_LIMITS_HEADING} className="min-w-0 flex-1 basis-64 space-y-1">
           <p className="text-xs font-medium text-ink-2">{SESSION_LIMITS_HEADING}</p>
           <LimitDetails state={limits} />
         </div>

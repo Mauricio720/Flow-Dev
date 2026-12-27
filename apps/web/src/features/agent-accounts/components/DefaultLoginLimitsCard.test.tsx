@@ -2,7 +2,7 @@ import { act, render, screen, within } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { AccountUsageLimits } from "@/lib/agentAccounts/usageLimitsContract";
 import { trpc } from "@/lib/trpc/client";
-import { LIMITS_NOW, WEEK_WINDOW, accountOf, readLimitsOf } from "@/test/agentAccounts";
+import { LIMITS_NOW, WEEK_WINDOW, accountOf, readLimitsOf, shownLimits } from "@/test/agentAccounts";
 import { AgentAccountsPage } from "./AgentAccountsPage";
 
 const limits = vi.mocked(trpc.agentAccounts.limits.query);
@@ -30,7 +30,7 @@ describe("V-10i default login card", () => {
   it("shows the Claude windows without identity and tells that Codex is missing", async () => {
     limits.mockResolvedValue(limitsOf());
     const card = await renderPage();
-    expect(within(providerOf(card, "Claude Code")).getByText("Semana · 40% · reinicia ter., 22/12 às 10:59")).toBeDefined();
+    expect(shownLimits(providerOf(card, "Claude Code"))).toEqual(["Semana · 40% · reinicia ter., 22/12 às 10:59"]);
     expect(within(providerOf(card, "Codex")).getByText("Codex não encontrado nesta máquina")).toBeDefined();
     expect(card.textContent).not.toContain("@");
     expect(card.textContent).not.toContain("Plano");
@@ -48,7 +48,7 @@ describe("V-10i default login card", () => {
     limits.mockResolvedValue(limitsOf({ accounts: [{ accountId: "a1", ...readLimitsOf() }, { accountId: "a2", ...readLimitsOf() }] }));
     await renderPage([personal, loggedOut]);
     const row = (name: string) => within(screen.getByRole("list", { name: "Contas cadastradas" })).getByRole("listitem", { name });
-    expect(within(row("Pessoal")).getByText("Semana · 18% · reinicia ter., 22/12 às 10:59")).toBeDefined();
+    expect(shownLimits(row("Pessoal"))).toContain("Semana · 18% · reinicia ter., 22/12 às 10:59");
     expect(within(row("Trabalho")).getByText("Faça login para ver os limites")).toBeDefined();
     expect(row("Trabalho").textContent).not.toContain("%");
   });

@@ -28,7 +28,7 @@ describe("account limits in the work screen", () => {
     await mount();
     expect(screen.getByTestId("stage-fixed-area").contains(await screen.findByRole("region", STRIP))).toBe(true);
     await openDetails();
-    expect(within(screen.getByRole("region", STRIP)).getByText("Claude Code · Pessoal:")).toBeDefined();
+    expect(within(screen.getByRole("region", STRIP)).getByText("Claude Code · Pessoal")).toBeDefined();
   });
 
   it("CA-06 shows no strip to a reader", async () => {
@@ -58,7 +58,7 @@ describe("account limits in the work screen", () => {
     limits.mockResolvedValue(workLimitsOf({ claude: { state: "needs_login" } }));
     await userEvent.selectOptions(screen.getByRole("combobox", { name: "Conta do Claude Code" }), "Trabalho · Deslogada");
     const strip = within(screen.getByRole("region", STRIP));
-    expect(await strip.findByText("Claude Code · Trabalho:")).toBeDefined();
+    expect(await strip.findByText("Claude Code · Trabalho")).toBeDefined();
     expect(await strip.findByText(/Faça login para ver os limites/)).toBeDefined();
   });
 });

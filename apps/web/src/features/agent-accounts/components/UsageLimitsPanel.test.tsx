@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { UsageLimitsState } from "@/lib/agentAccounts/usageLimitsContract";
-import { FIVE_HOUR_WINDOW, LIMITS_NOW, WEEK_WINDOW, readLimitsOf } from "@/test/agentAccounts";
+import { FIVE_HOUR_WINDOW, LIMITS_NOW, WEEK_WINDOW, readLimitsOf, shownLimits } from "@/test/agentAccounts";
 import { UsageLimitsPanel } from "./UsageLimitsPanel";
 
 beforeAll(() => { process.env.TZ = "America/Sao_Paulo"; });
@@ -19,7 +19,7 @@ function textOf(state: UsageLimitsState) {
 }
 
 function visibleWindows() {
-  return screen.getAllByRole("listitem").map((item) => item.querySelector("[aria-hidden]")?.textContent);
+  return shownLimits(document.body);
 }
 
 describe("usage limits panel", () => {
@@ -32,7 +32,7 @@ describe("usage limits panel", () => {
   it("V-10c shows only the 30-day window of a free Codex account", () => {
     const month = { label: "30 dias", usedPercent: 100, resetsAt: "2027-01-01T12:00:00.000Z", minutes: 43_200 };
     render(<UsageLimitsPanel state={readLimitsOf({ limits: { available: true, windows: [month], extra: null } })} />);
-    expect(visibleWindows()).toEqual(["30 dias · 100% · reinicia sex., 01/01 às 09:00"]);
+    expect(visibleWindows()).toEqual(["30 dias · Crítico · 100% · reinicia sex., 01/01 às 09:00"]);
     expect(document.body.textContent).not.toContain("Janela de 5 h");
     expect(document.body.textContent).not.toContain("Semana");
   });
@@ -65,7 +65,7 @@ describe("usage limits panel", () => {
   it("V-10h names each window in full, with the percent also in text", () => {
     render(<UsageLimitsPanel state={readLimitsOf({ limits: { available: true, windows: [FIVE_HOUR_WINDOW, WEEK_WINDOW], extra: null } })} />);
     const week = screen.getByRole("listitem", { name: "Semana, 18% usado, reinicia terça-feira, 22 de dezembro, às 10:59" });
-    expect(week.textContent).toContain("Semana · 18%");
+    expect(shownLimits(week.parentElement!)[1]).toContain("Semana · 18%");
     expect(screen.getByRole("listitem", { name: "Janela de 5 h, 14% usado, reinicia quarta-feira, 16 de dezembro, às 18:49" })).toBeDefined();
   });
 

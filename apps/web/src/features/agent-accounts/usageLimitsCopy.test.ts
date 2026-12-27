@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { formatPercent, formatResetsAt, windowLine } from "./usageLimitsCopy";
+import { formatPercent, formatResetsAt, spokenWindow } from "./usageLimitsCopy";
 
 const NOW = new Date("2026-12-16T19:02:00.000Z");
 
@@ -17,7 +17,7 @@ describe("V-10a reset time in the browser time zone", () => {
 
   it("drops the reset part when there is no time", () => {
     expect(formatResetsAt(null, NOW)).toBeNull();
-    expect(windowLine({ label: "Semana", usedPercent: 18, resetsAt: null, minutes: 10_080 }, NOW)).toBe("Semana · 18%");
+    expect(spokenWindow({ label: "Semana", usedPercent: 18, resetsAt: null, minutes: 10_080 })).toBe("Semana, 18% usado");
   });
 });
 

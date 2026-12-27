@@ -13,7 +13,7 @@ export function SessionTokenUsage({ session }: { session: ExecutionSession }) {
   return (
     <div className="space-y-0.5 text-xs text-ink-2 tabular-nums">
       <p className="font-medium">{SESSION_TOKENS_LABEL}</p>
-      <p><strong className="text-2xl font-semibold text-ink">{tokenTotalText(session.tokens)}</strong> {TOKENS_TOTAL_SUFFIX}</p>
+      <p><strong className="text-lg font-semibold text-ink">{tokenTotalText(session.tokens)}</strong> {TOKENS_TOTAL_SUFFIX}</p>
       <p>{tokenBreakdownText(session.tokens)}</p>
     </div>
   );
