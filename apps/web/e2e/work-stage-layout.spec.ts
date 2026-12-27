@@ -55,6 +55,16 @@ async function fillFourSessions(page: Page) {
   }
 }
 
+async function expectDialogOverFixedArea(page: Page, viewport: Viewport) {
+  const session = page.getByRole("listitem", { name: `Sessão ${LAYOUT_SESSION_COUNT}` });
+  await session.getByRole("button", { name: "Adicionar tarefas" }).click();
+  const dialog = page.getByRole("dialog", { name: `Tarefas da Sessão ${LAYOUT_SESSION_COUNT}` });
+  expect(await dialog.boundingBox()).toMatchObject({ x: 0, y: 0, width: viewport.width });
+  const tablist = (await page.getByRole("tablist", STAGE_LIST).boundingBox())!;
+  const center = { x: tablist.x + tablist.width / 2, y: tablist.y + tablist.height / 2 };
+  expect(await dialog.evaluate((element, point) => element.contains(document.elementFromPoint(point.x, point.y)), center)).toBe(true);
+}
+
 test.describe("desktop 1280x720", () => {
   test.use({ viewport: DESKTOP });
 
@@ -74,6 +84,7 @@ test.describe("desktop 1280x720", () => {
     await expect(page.getByRole("tablist", STAGE_LIST)).toBeInViewport();
     await expect(stageBar(page)).toBeInViewport();
     await expectFixedAreaFits(page, DESKTOP);
+    await expectDialogOverFixedArea(page, DESKTOP);
   });
 });
 
