@@ -40,6 +40,6 @@ export function seedSessionLimits(sql: Sql) {
 
 export async function expectConsumptionInViewport(page: Page) {
   await expect(consumption(page).getByText(/^Tokens/)).toBeInViewport();
-  await expect(consumption(page).getByText(/^Janela de 5 h · 14% · reinicia/)).toBeInViewport();
-  await expect(consumption(page).getByText(/^Semana · 18% · reinicia/)).toBeInViewport();
+  await expect(consumption(page).getByRole("listitem", { name: /^Janela de 5 h, 14% usado/ })).toBeInViewport();
+  await expect(consumption(page).getByRole("listitem", { name: /^Semana, 18% usado/ })).toBeInViewport();
 }

@@ -16,7 +16,7 @@ test("V-12a a person registers, verifies and removes an AI account from the shel
   const project = await seed.project({ label: "Contas", assignedTo: [person] });
   await signInAs(page, person);
   await page.goto(`/projects/${project.id}`);
-  await page.getByRole("link", { name: "Contas de IA" }).click();
+  await page.getByRole("link", { name: "Contas de IA", exact: true }).click();
   await expect(page).toHaveURL(/\/settings\/ai-accounts$/);
   const form = page.getByRole("form", { name: "Cadastrar conta" });
   await form.getByLabel("Provedor").selectOption({ label: "Claude Code" });
@@ -41,10 +41,10 @@ test("V-13a V-13b the owner sees the limits of an account and of the default log
   await signInAs(page, ana);
   await page.goto(AI_ACCOUNTS_PATH);
   const row = page.getByRole("listitem", { name: "Pessoal" });
-  await expect(row.getByText(/^Janela de 5 h · 14% · reinicia /)).toBeVisible();
-  await expect(row.getByText(/^Semana · 18% · reinicia /)).toBeVisible();
+  await expect(row.getByRole("listitem", { name: /^Janela de 5 h, 14% usado/ })).toBeVisible();
+  await expect(row.getByRole("listitem", { name: /^Semana, 18% usado/ })).toBeVisible();
   await expect(row.getByText(/^Lido às \d{2}:\d{2}$/)).toBeVisible();
-  await expect(defaultLoginCard(page).getByText(/^Semana · 40% · reinicia /)).toBeVisible();
+  await expect(defaultLoginCard(page).getByRole("listitem", { name: /^Semana, 40% usado/ })).toBeVisible();
 });
 
 test("V-13c another person sees the default login and none of someone else's accounts", async ({ page, seed, db, signInAs }) => {
@@ -55,7 +55,7 @@ test("V-13c another person sees the default login and none of someone else's acc
   await seedDefaultClaudeLimits(db, [weekWindow(DEFAULT_WEEK_PERCENT)]);
   await signInAs(page, bruno);
   await page.goto(AI_ACCOUNTS_PATH);
-  await expect(defaultLoginCard(page).getByText(/^Semana · 40% · reinicia /)).toBeVisible();
+  await expect(defaultLoginCard(page).getByRole("listitem", { name: /^Semana, 40% usado/ })).toBeVisible();
   await expect(page.getByRole("listitem", { name: "Pessoal" })).toHaveCount(0);
-  await expect(page.getByText(/Janela de 5 h · 14%|Semana · 18%/)).toHaveCount(0);
+  await expect(page.getByRole("listitem", { name: /^(Janela de 5 h, 14%|Semana, 18%)/ })).toHaveCount(0);
 });
