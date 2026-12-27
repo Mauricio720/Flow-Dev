@@ -8,7 +8,7 @@ export const criteriaProfile: ComprehensionProfile = {
   questions: ["Para que este trabalho serve?", "O que muda em relação a hoje?", "O que precisa ser verdade para aceitar?", "O que nenhum teste prova?"],
   reportsState: true, opensWithGoal: true,
   steps: [
-    { id: "goal", label: "Objetivo", roles: ["goal"], empty: "O documento não diz o objetivo.", guide: "Preencha `goal`; módulos aqui são só apoio, como a ilustração do modelo mental." },
+    { id: "goal", label: "Objetivo", roles: ["goal"], empty: "O documento não diz o objetivo.", guide: "Preencha `goal` e traga a ilustração do modelo mental; outros módulos aqui são só apoio." },
     { id: "change", label: "O que muda", roles: ["change"], empty: "O documento não diz o que muda.", guide: "Mostre o que a pessoa vai perceber de diferente, comparando hoje e depois quando o documento permitir." },
     { id: "accepted", label: "O que será aceito", roles: ["accepted"], empty: "O documento não define critérios.", guide: "Mostre todos os critérios, agrupados por assunto, dizendo em palavras o que cada um exige." },
     PENDING_STEP,
