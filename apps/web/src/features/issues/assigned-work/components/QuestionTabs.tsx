@@ -38,7 +38,7 @@ export function QuestionTabs({ idPrefix, questions, selected, onSelect, answered
     document.getElementById(questionTabId(idPrefix, target))?.focus();
   };
   return (
-    <div role="tablist" aria-label={QUESTION_TABS_LABEL} onKeyDown={move} className="flex gap-1 overflow-x-auto rounded-lg border border-line bg-surface p-1">
+    <div role="tablist" aria-label={QUESTION_TABS_LABEL} onKeyDown={move} className="flex shrink-0 gap-1 overflow-x-auto rounded-lg border border-line bg-surface p-1">
       {questions.map((question, index) => (
         <button key={`${idPrefix}-${index}`} id={questionTabId(idPrefix, index)} type="button" role="tab" aria-selected={index === selected} aria-controls={questionPanelId(idPrefix)} tabIndex={index === selected ? 0 : -1} aria-label={tabName(question, index, answeredAt)} onClick={() => onSelect(index)} className={cn(TAB_FRAME, index === selected ? SELECTED_TAB : IDLE_TAB)}>
           {answeredAt && <TabStatusMark answered={answeredAt(index)} />}
@@ -49,14 +49,16 @@ export function QuestionTabs({ idPrefix, questions, selected, onSelect, answered
   );
 }
 
+const SCROLL_AREA = "min-h-0 overflow-y-auto overscroll-contain px-0.5";
+
 type ViewProps = Props & { children: ReactNode };
 
 export function QuestionTabbedView({ children, ...tabs }: ViewProps) {
-  if (tabs.questions.length < 2) return <div>{children}</div>;
+  if (tabs.questions.length < 2) return <div className={SCROLL_AREA}>{children}</div>;
   return (
-    <div className="space-y-3">
+    <div className="flex min-h-0 flex-col gap-3">
       <QuestionTabs {...tabs} />
-      <div id={questionPanelId(tabs.idPrefix)} role="tabpanel" aria-labelledby={questionTabId(tabs.idPrefix, tabs.selected)}>{children}</div>
+      <div id={questionPanelId(tabs.idPrefix)} role="tabpanel" aria-labelledby={questionTabId(tabs.idPrefix, tabs.selected)} className={SCROLL_AREA}>{children}</div>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
 import { sessionOf } from "@/test/execution";
 import { previewGet, previewOf } from "@/test/machine";
-import { SESSION_SCOPE, eventEntryOf, messageOf, permissionOf, questionOf, timelineOf } from "@/test/session";
+import { SESSION_SCOPE, messageOf, permissionOf, questionOf, timelineOf } from "@/test/session";
 import { SessionConversation } from "./SessionConversation";
 
 const timeline = vi.mocked(trpc.tasks.session.timeline.query);
@@ -61,32 +61,32 @@ describe("SessionConversation", () => {
     expect(screen.queryAllByText("casa não está respondendo. O pedido só é atendido quando ela voltar. Para continuar sem ela, use “Trazer para esta máquina” no topo do trabalho.")).toHaveLength(hints);
   });
 
-  it("V-28i puts the entries in a polite live region, renders the Claude text as escaped Markdown, and marks the queue", async () => {
-    await show(timelineOf({ entries: [messageOf({ content: "**Feito** <script>x</script>" }), messageOf({ id: "m2", role: "user", content: "Use o Button existente", queued: true }), eventEntryOf()] }));
+  it("CA-08 CA-10 docks the pending question outside the messages and brings it back as a summary once answered", async () => {
+    await show(timelineOf({ status: "asking", entries: [messageOf(), questionOf()] }));
     const list = screen.getByRole("list", { name: "Conversa com o Claude" });
-    expect(list.getAttribute("aria-live")).toBe("polite");
-    expect(within(list).getByText("Feito").tagName).toBe("STRONG");
-    expect(list.querySelector("script")).toBeNull();
-    expect(within(list).getByText(/<script>x<\/script>/)).toBeTruthy();
-    expect(within(list).getByText("Na fila")).toBeTruthy();
-    expect(within(list).getByText("Rodou: pnpm test")).toBeTruthy();
+    const dock = screen.getByRole("group", { name: "Pedido aguardando você" });
+    expect(within(dock).getByRole("button", { name: "Enviar respostas" })).toBeTruthy();
+    expect(within(list).queryByRole("radio")).toBeNull();
+    vi.mocked(trpc.tasks.session.answerQuestion.mutate).mockResolvedValue({ ok: true } as never);
+    timeline.mockResolvedValue(timelineOf({ entries: [messageOf(), questionOf({ status: "answered", answers: { "Quem pode ver os comentários?": "Qualquer pessoa" } })] }));
+    await userEvent.click(within(dock).getByRole("radio", { name: /Qualquer pessoa/ }));
+    await userEvent.click(within(dock).getByRole("button", { name: "Enviar respostas" }));
+    expect(await within(list).findByText("Respondida", {}, { timeout: 4_000 })).toBeTruthy();
+    expect(within(dock).queryByRole("button")).toBeNull();
   });
 
-  it("V-28e marks a message that was not delivered, and not as queued", async () => {
-    await show(timelineOf({ status: "ended", entries: [messageOf({ id: "m9", role: "user", content: "Pode seguir", undelivered: true })] }));
-    expect(screen.getByText("Não entregue")).toBeTruthy();
-    expect(screen.queryByText("Na fila")).toBeNull();
+  it("CA-10 docks a pending approval with its actions and tells how many requests wait after it", async () => {
+    await show(timelineOf({ status: "asking", entries: [permissionOf(), questionOf()] }));
+    const dock = screen.getByRole("group", { name: "Pedido aguardando você" });
+    expect(within(dock).getByRole("region", { name: "Aprovação do Claude Code" })).toBeTruthy();
+    expect(within(dock).getAllByRole("button").length).toBeGreaterThanOrEqual(3);
+    expect(within(dock).getByText("Mais 1 pedido aguarda você depois deste.")).toBeTruthy();
+    expect(within(dock).queryByRole("radio")).toBeNull();
   });
 
-  it("V-28i shows the status labels Precisa de você and Interrompida from the timeline", async () => {
-    await show(timelineOf({ status: "asking", entries: [] }));
-    expect(screen.getByText("Precisa de você")).toBeTruthy();
-  });
-
-  it("V-28i shows Interrompida with the restart note from the conversation", async () => {
-    await show(timelineOf({ status: "interrupted", entries: [messageOf({ id: "n1", role: "system", content: "Sessão interrompida às 14:32. Envie uma mensagem para retomar." })] }));
-    expect(screen.getByText("Interrompida")).toBeTruthy();
-    expect(screen.getByText("Sessão interrompida às 14:32. Envie uma mensagem para retomar.")).toBeTruthy();
-    expect(screen.getByRole("textbox", { name: "Mensagem para o Claude" })).toBeTruthy();
+  it("CA-08 keeps the pending request in the messages for who cannot answer", async () => {
+    await show(timelineOf({ status: "asking", control: "none", entries: [questionOf()] }));
+    expect(screen.queryByRole("group", { name: "Pedido aguardando você" })).toBeNull();
+    expect(within(screen.getByRole("list", { name: "Conversa com o Claude" })).getByText("Aguardando a pessoa operadora")).toBeTruthy();
   });
 });

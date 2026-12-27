@@ -62,13 +62,17 @@ describe("SessionDialog", () => {
     expect(document.activeElement).toBe(button);
   });
 
-  it("closes when the click lands outside the panel and stays open on clicks inside it", async () => {
-    await mount("running", [runningSession()]);
-    await userEvent.click(screen.getByRole("button", { name: /^Ver terminal/ }));
+  it("CA-03 switches between sessions and closes by the button, giving the focus back", async () => {
+    await mount("running", [runningSession(), sessionOf({ id: "s8", purpose: "review", openedAt: "2026-11-21T10:00:00.000Z" })]);
+    const button = screen.getByRole("button", { name: /^Ver terminal/ });
+    await userEvent.click(button);
     const dialog = screen.getByRole("dialog", { name: "Terminal" });
-    await userEvent.click(within(dialog).getByText("Conta: Trabalho"));
-    expect(screen.getByRole("dialog", { name: "Terminal" })).toBeTruthy();
-    await userEvent.click(dialog);
+    await userEvent.click(within(dialog).getByRole("tab", { name: /^Revisão/ }));
+    expect(within(dialog).getByRole("tab", { selected: true }).textContent).toContain("Revisão");
+    expect(within(dialog).queryByText("Rodou: git status")).toBeNull();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Fechar" }));
     expect(screen.queryByRole("dialog", { name: "Terminal" })).toBeNull();
+    await act(async () => { await new Promise((resolve) => requestAnimationFrame(resolve)); });
+    expect(document.activeElement).toBe(button);
   });
 });

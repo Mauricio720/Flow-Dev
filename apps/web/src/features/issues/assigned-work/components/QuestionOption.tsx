@@ -6,7 +6,7 @@ type Props = { name: string; question: QuestionItem; option: QuestionItem["optio
 export function QuestionOption({ name, question, option, checked, disabled, onPick }: Props) {
   const inputType = question.multiSelect ? "checkbox" : "radio";
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-md border border-line p-3 text-sm has-[:checked]:border-ink-3">
+    <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-line p-3 text-sm transition-colors hover:border-ink-3 has-[:checked]:border-project has-[:checked]:bg-project-wash">
       <input type={inputType} name={name} value={option.label} checked={checked} disabled={disabled} onChange={onPick} className="mt-1 size-4 accent-primary" />
       <span className="min-w-0 space-y-1">
         <span className="block font-medium text-ink">{option.label}</span>

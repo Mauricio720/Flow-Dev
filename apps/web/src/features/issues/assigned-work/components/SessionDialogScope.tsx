@@ -4,12 +4,14 @@ import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import type { ExecutionSession } from "../executionContract";
 import { SessionDialogContext, type SessionDialogControl } from "../sessionDialogContext";
 import type { TaskScope } from "../sessionContract";
+import type { SessionDocument } from "../sessionDocumentsModel";
 import { SessionDialog } from "./SessionDialog";
 
-type Props = { scope: TaskScope; sessions: ExecutionSession[]; reader: boolean; children: ReactNode };
+type Props = { scope: TaskScope; sessions: ExecutionSession[]; reader: boolean; documents?: SessionDocument[]; children: ReactNode };
+const NO_DOCUMENTS: SessionDocument[] = [];
 type Opened = { sessionId: string; nonce: number };
 
-export function SessionDialogScope({ scope, sessions, reader, children }: Props) {
+export function SessionDialogScope({ scope, sessions, reader, documents = NO_DOCUMENTS, children }: Props) {
   const [opened, setOpened] = useState<Opened | null>(null);
   const returnTo = useRef<HTMLElement | null>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
@@ -27,7 +29,7 @@ export function SessionDialogScope({ scope, sessions, reader, children }: Props)
   return (
     <SessionDialogContext.Provider value={control}>
       {children}
-      {opened ? <SessionDialog key={opened.nonce} scope={scope} sessions={sessions} initialId={opened.sessionId} reader={reader} trigger={trigger} onClose={close} /> : null}
+      {opened ? <SessionDialog key={opened.nonce} scope={scope} sessions={sessions} initialId={opened.sessionId} reader={reader} documents={documents} trigger={trigger} onClose={close} /> : null}
     </SessionDialogContext.Provider>
   );
 }
