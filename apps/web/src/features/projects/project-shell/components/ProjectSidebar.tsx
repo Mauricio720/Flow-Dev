@@ -11,7 +11,7 @@ type Props = { project: Project; section: ShellSection; connection: ConnectionKi
 
 export function ProjectSidebar({ project, section, connection, isAdmin, limits }: Props) {
   return (
-    <div className="flex h-full flex-col gap-4 overflow-y-auto p-3">
+    <div className="relative flex h-full flex-col gap-4 overflow-y-auto p-3">
       <Link href={PROJECTS_PATH} aria-label="Flow Dev, catálogo de projetos" className="flex h-9 w-fit items-center gap-2 rounded-md px-1.5 text-[15px] font-semibold tracking-[-0.01em]">
         <FlowMark />
         Flow Dev
