@@ -14,8 +14,8 @@ export function CaseDetail({ entry, access }: { entry: CaseEntry; access: Module
     [SITUATION_LABEL, STATE_LABEL[entry.state]],
   ] as const;
   return (
-    <div className="space-y-2 border-l-2 border-ink-3 pl-3">
-      <dl className="grid gap-2 sm:grid-cols-2">
+    <div className="@container space-y-2 border-l-2 border-ink-3 pl-3">
+      <dl className="grid gap-2 @lg:grid-cols-2">
         {facts.map(([label, value]) => <div key={label}><dt className="text-xs text-ink-3">{label}</dt><dd className="max-w-[65ch] text-sm text-ink-2 [overflow-wrap:anywhere]">{value ?? NOT_INFORMED}</dd></div>)}
       </dl>
       <EvidenceButton label={item.title} unitIds={[item.mainUnitId, ...item.unitIds]} access={access} />

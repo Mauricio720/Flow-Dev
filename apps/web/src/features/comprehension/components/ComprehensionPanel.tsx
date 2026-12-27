@@ -11,14 +11,17 @@ import { UnreadReferences } from "./limits/UnreadReferences";
 import { RelationList, type RenderRelation } from "./RelationList";
 import { SourceFiles } from "./SourceFiles";
 
-export type ComprehensionPanelProps = { projectId: string; sourceType: string; sourceRef: string; initial?: ComprehensionView | null; renderRelation?: RenderRelation; onSourceMissing?: () => void };
+export type ComprehensionPanelProps = { projectId: string; sourceType: string; sourceRef: string; initial?: ComprehensionView | null; renderRelation?: RenderRelation; onSourceMissing?: () => void; onStateChange?: (state: ComprehensionView["state"]) => void };
 
 const SOURCE_MISSING = "source_missing";
 
-export function ComprehensionPanel({ projectId, sourceType, sourceRef, initial = null, renderRelation, onSourceMissing }: ComprehensionPanelProps) {
+export function ComprehensionPanel({ projectId, sourceType, sourceRef, initial = null, renderRelation, onSourceMissing, onStateChange }: ComprehensionPanelProps) {
   const { view, failure, busy, reload, generate, cancel, redoIllustration } = useComprehension({ projectId, sourceType, ref: sourceRef }, initial);
   const leaveWhenMissing = useEffectEvent(() => onSourceMissing?.());
   useEffect(() => { if (failure?.reason === SOURCE_MISSING) leaveWhenMissing(); }, [failure]);
+  const state = view?.state;
+  const announceState = useEffectEvent((next: ComprehensionView["state"]) => onStateChange?.(next));
+  useEffect(() => { if (state) announceState(state); }, [state, sourceRef]);
   const alert = failure ? <p role="alert" className="text-sm text-destructive">{failure.message}</p> : null;
   if (!view) return failure ? <div className="space-y-2">{alert}<Button type="button" variant="outline" onClick={() => void reload()}>{RELOAD}</Button></div> : <p role="status" className="text-sm text-ink-2">{LOADING}</p>;
   const { experience, source } = view;

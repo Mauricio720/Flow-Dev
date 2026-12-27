@@ -17,9 +17,9 @@ export function SimulationModule({ module, access, selection, onChange }: Props)
     onChange({ ...current, [conditionId]: optionIds });
   };
   return (
-    <div className="min-w-0 space-y-4">
+    <div className="@container min-w-0 space-y-4">
       <p className="text-xs text-ink-3">{SIMULATION_NOTICE}</p>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 @lg:grid-cols-2">
         {module.conditions.map((condition) => <ConditionField key={condition.id} condition={condition} selected={current[condition.id] ?? []} onChange={change(condition.id)} />)}
       </div>
       <div role="region" aria-label={SIMULATION_RESULT_LABEL} aria-live="polite" className="border-t border-line pt-3">
