@@ -7,10 +7,11 @@ import type { PlannedSetReader } from "./plannedSetReader";
 
 const MAX_DOCUMENT_BYTES = 200 * 1024;
 const SPEC_PROFILE = "spec";
+const CRITERIA_PROFILE = "criteria";
 const TASK_PROFILE = "task";
 
 type FoundDocument = { title: string; profile: string; files: DocumentText[] };
-type ReadableDao = Pick<WorkDocumentDao, "spec" | "plannedTask" | "report">;
+type ReadableDao = Pick<WorkDocumentDao, "spec" | "criteria" | "plannedTask" | "report">;
 
 export class WorkDocumentReader {
   constructor(private readonly documents: ReadableDao, private readonly sets: Pick<PlannedSetReader, "read">) {}
@@ -23,6 +24,7 @@ export class WorkDocumentReader {
   private async find(document: WorkDocumentRef): Promise<FoundDocument | null> {
     if (document.kind === "tasks") return plannedSetDocument(await this.sets.read(document.taskId));
     if (document.kind === "spec") return singleDocument(SPEC_PROFILE, await this.documents.spec(document));
+    if (document.kind === "criteria") return singleDocument(CRITERIA_PROFILE, await this.documents.criteria(document));
     if (document.kind === "task") return singleDocument(TASK_PROFILE, await this.documents.plannedTask(document));
     const report = await this.documents.report(document);
     return report && singleDocument(report.kind, report);

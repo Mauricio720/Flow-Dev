@@ -11,9 +11,11 @@ import { regressionProfile } from "./cycleProfiles/regressionProfile";
 import { failReviewTurn } from "./reviewStepTurnFailure";
 import type { WorkNotificationRecorder } from "../notifications/workNotificationRecorder";
 import { recordReviewOutcome } from "./reviewNotification";
+import type { WorkDocumentRounds } from "../work-documents/workDocumentRounds";
+import { recordReviewedRound } from "./reviewedRoundRecorder";
 
 type RegressionTurnDao = Pick<ReviewCycleWorkerDao, "sessionTurn" | "openRound" | "recordReview" | "recordExecution" | "transition">;
-export type RegressionStepTurnDeps = { cycles: RegressionTurnDao; loader: Pick<RegressionStageLoader, "load" | "execution">; finisher: Pick<ReviewCycleFinisher, "finish">; messenger: Pick<ReviewMessenger, "send">; code: Pick<WorkCodeService, "updatedFromBase">; now: () => Date; log: SessionLog; notifications?: WorkNotificationRecorder };
+export type RegressionStepTurnDeps = { cycles: RegressionTurnDao; loader: Pick<RegressionStageLoader, "load" | "execution">; finisher: Pick<ReviewCycleFinisher, "finish">; messenger: Pick<ReviewMessenger, "send">; code: Pick<WorkCodeService, "updatedFromBase">; now: () => Date; log: SessionLog; notifications?: WorkNotificationRecorder; documents?: Pick<WorkDocumentRounds, "reportRecorded"> };
 
 export class RegressionStepTurn {
   constructor(private readonly deps: RegressionStepTurnDeps) {}
@@ -38,8 +40,7 @@ export class RegressionStepTurn {
   private async recordStage(cycle: ReviewCycleRecord, stage: "aprovada" | "quebras", reportPath: string, reportVersionId: string) {
     const at = this.deps.now();
     const next = turnTransition(cycle, stage);
-    await this.deps.cycles.openRound({ cycleId: cycle.id, number: cycle.round, reviewSessionId: cycle.reviewSessionId, executeSessionId: cycle.executeSessionId });
-    await this.deps.cycles.recordReview({ cycleId: cycle.id, number: cycle.round, verdict: next.verdict!, reportPath, reportVersionId, reviewSessionId: cycle.reviewSessionId!, reviewedAt: at });
+    await recordReviewedRound(this.deps, { cycle, reportPath, reportVersionId, verdict: next.verdict!, at });
     const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: next.state, stepRole: next.role, round: next.round, stepStartedAt: null, endedAt: next.ends ? at : undefined, failure: null } });
     if (!updated) return;
     logStageRead(this.deps.log, { cycle, role: cycle.stepRole, sessionId: cycle.reviewSessionId!, stage, reportPath, at });

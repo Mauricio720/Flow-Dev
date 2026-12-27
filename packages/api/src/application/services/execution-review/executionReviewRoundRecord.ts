@@ -25,6 +25,7 @@ export class ExecutionReviewRoundRecorder {
     const recorded = await this.deps.reviews.recordRound({ reviewId: review.id, report, nextState: step.state, effects });
     if (!recorded) return;
     this.deps.log.info("execution_review.round_recorded", reviewLogFields(review, { verdict, ...counts }));
+    await this.deps.documents?.reportRecorded({ cycle: { taskId: review.taskId, projectId: session.projectId }, reportVersionId: captured.report.versionId });
     await this.afterRecorded({ review, session, verdict, blockedByLimit });
   }
 

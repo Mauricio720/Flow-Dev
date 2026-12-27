@@ -33,8 +33,8 @@ export async function endedTurnWithoutReportOf(database: Database, sessionId: st
 export async function capturedReportOf(database: Database, taskId: string, path: string): Promise<CapturedReport | null> {
   const [artifact] = await database.select({ id: taskArtifacts.id, version: taskArtifacts.latestVersion }).from(taskArtifacts).where(and(eq(taskArtifacts.taskId, taskId), eq(taskArtifacts.relativePath, path), isNull(taskArtifacts.lastFailure), gt(taskArtifacts.latestVersion, NO_VERSION))).limit(1);
   if (!artifact) return null;
-  const [row] = await database.select({ content: taskArtifactVersions.content }).from(taskArtifactVersions).where(and(eq(taskArtifactVersions.artifactId, artifact.id), eq(taskArtifactVersions.version, artifact.version))).limit(1);
-  return row ? { artifactId: artifact.id, version: artifact.version, content: row.content } : null;
+  const [row] = await database.select({ id: taskArtifactVersions.id, content: taskArtifactVersions.content }).from(taskArtifactVersions).where(and(eq(taskArtifactVersions.artifactId, artifact.id), eq(taskArtifactVersions.version, artifact.version))).limit(1);
+  return row ? { artifactId: artifact.id, version: artifact.version, versionId: row.id, content: row.content } : null;
 }
 
 export async function reportContentOf(database: Database, artifactId: string, version: number): Promise<string | null> {

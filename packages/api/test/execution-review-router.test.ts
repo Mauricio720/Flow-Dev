@@ -53,7 +53,7 @@ describe("tasks.executionReview", () => {
     await recordBlockedRound(world);
     const { caller } = routerFor(world);
     const input = { projectId: world.setup.project.id, taskId: world.setup.taskId };
-    const expected = { sessionId: world.session.id, state: "blocked", reviewer: { mode: "same" }, rounds: [{ round: 1, verdict: "blocked", fulfilled: 3, pending: 0, blocked: 1, reportArtifactId: world.reportArtifact.id, reportVersion: 1, blockedReasons: [{ id: "CA-04", reason: "evidência de CA-04" }] }], decision: null, roundLimit: null };
+    const expected = { sessionId: world.session.id, state: "blocked", reviewer: { mode: "same" }, rounds: [{ round: 1, verdict: "blocked", fulfilled: 3, pending: 0, blocked: 1, reportArtifactId: world.reportArtifact.id, reportVersion: 1, reportVersionId: expect.any(String), reportPath: world.reportArtifact.relativePath, blockedReasons: [{ id: "CA-04", reason: "evidência de CA-04" }] }], decision: null, roundLimit: null };
     expect(await caller(world.setup.ownerId).get(input)).toEqual({ ...expected, actions: ["accept", "guide"] });
     expect(await caller(world.setup.readerId).get(input)).toEqual({ ...expected, actions: [] });
   });

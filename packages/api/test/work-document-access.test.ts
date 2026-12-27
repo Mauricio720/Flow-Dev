@@ -13,7 +13,7 @@ import { seedImage } from "./comprehension-service-support";
 import { contentOf } from "./comprehension-knowledge-support";
 import { addPublishedTask } from "./planning-support";
 import { closeTaskFixture } from "./task-api-support";
-import { documentWorld, inputOf, requestsOf, saveReport, saveSpec, specInput, SPEC_TEXT, type DocumentWorld } from "./work-document-support";
+import { documentWorld, inputOf, requestsOf, saveSpec, saveVersion, specInput, SPEC_TEXT, type DocumentWorld } from "./work-document-support";
 
 afterEach(closeTaskFixture);
 
@@ -49,20 +49,21 @@ describe("work document access", () => {
     expect(await requestsOf(world)).toEqual([]);
   });
 
-  it("CA-10 refuses documents of another work, another project and other stages", async () => {
+  it("CA-10 refuses documents of another work, another project and other kinds", async () => {
     const world = await documentWorld();
     const { taskId, projectId } = world.work;
     const otherTask = await addPublishedTask(world.setup);
     const otherProject = await world.setup.createProject({ githubId: "404", nodeId: "R_404", owner: "acme", name: "other", visibility: "private", archived: false }, "Gamma");
     const other = await saveSpec(world, SECRET_TEXT, { taskId: otherTask, projectId });
     const own = await saveSpec(world);
-    const regression = await saveReport(world, "regression", SECRET_TEXT);
+    const secret = await saveVersion(world, { path: "docs/notas.md", skill: "spec-writer", content: SECRET_TEXT });
     const readsEverything = createWorkDocumentSource(world.database, { requireRead: async () => ({}) as never });
     await expect(readsEverything.resolve(world.owner, { projectId: otherProject.id, ref: specInput(world, own.artifactId).ref })).rejects.toMatchObject({ reason: "task_unavailable" });
     const attempts = [
       specInput(world, other.artifactId),
       inputOf(world, { kind: "task", taskId, id: own.artifactId }),
-      inputOf(world, { kind: "report", taskId, id: regression.versionId }),
+      inputOf(world, { kind: "criteria", taskId, id: secret.artifactId }),
+      inputOf(world, { kind: "report", taskId, id: secret.versionId }),
       { ...specInput(world, own.artifactId), ref: "spec:invalido" },
     ];
     for (const input of attempts) {

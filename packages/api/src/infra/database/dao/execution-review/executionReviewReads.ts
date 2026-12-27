@@ -1,7 +1,7 @@
-import { and, desc, eq, ne, type SQL } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, ne, type SQL } from "drizzle-orm";
 import type { ExecutionReviewRecord, ExecutionReviewRoundRecord, ExecutionReviewState, ExecutionReviewVerdict } from "../../../../application/database/dao/executionReviewDao";
 import type { Database } from "../../client";
-import { taskExecutionReviewRounds, taskExecutionReviews, taskTerminalSessions, users } from "../../schema";
+import { taskArtifacts, taskArtifactVersions, taskExecutionReviewRounds, taskExecutionReviews, taskTerminalSessions, users } from "../../schema";
 
 const ROUTE_PURPOSE = "route";
 const LAUNCH_FAILED_STATUS = "launch_failed";
@@ -28,6 +28,8 @@ export async function findLatestReviewForTask(database: Database, taskId: string
 }
 
 export async function listReviewRounds(database: Database, reviewId: string): Promise<ExecutionReviewRoundRecord[]> {
-  const rows = await database.select().from(taskExecutionReviewRounds).where(eq(taskExecutionReviewRounds.reviewId, reviewId)).orderBy(taskExecutionReviewRounds.round);
+  const rounds = taskExecutionReviewRounds;
+  const reportVersion = and(eq(taskArtifactVersions.artifactId, rounds.reportArtifactId), eq(taskArtifactVersions.version, rounds.reportVersion));
+  const rows = await database.select({ ...getTableColumns(rounds), reportVersionId: taskArtifactVersions.id, reportPath: taskArtifacts.relativePath }).from(rounds).innerJoin(taskArtifacts, eq(taskArtifacts.id, rounds.reportArtifactId)).leftJoin(taskArtifactVersions, reportVersion).where(eq(taskExecutionReviewRounds.reviewId, reviewId)).orderBy(taskExecutionReviewRounds.round);
   return rows.map((row) => ({ ...row, verdict: row.verdict as ExecutionReviewVerdict }));
 }
