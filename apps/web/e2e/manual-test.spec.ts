@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { createGitRepository } from "./fixtures/gitRepository";
 import { COMPLETE_LAST_TASK, MANUAL_TEST_SESSION, MANUAL_TEST_STEPS, MANUAL_TEST_TASK_FILES, MANUAL_TEST_URL, launcherCallsFor } from "./fixtures/manualTestSeed";
+import { planRegion, sessionCard, taskItem } from "./fixtures/planSteps";
 import { writeSessionScript } from "./fixtures/sessionScript";
 import { stageBar, stageTab } from "./fixtures/stageBar";
 
@@ -20,12 +21,9 @@ async function linkClone(page: Page, projectId: string, path: string) {
 
 async function runLastTask(page: Page) {
   await stageTab(page, /^Tarefas/).click();
-  await page.getByRole("tab", { name: "Plano de execução", exact: true }).click();
-  const plan = page.getByRole("region", { name: "Plano de execução" });
-  await plan.getByRole("button", { name: "Nova sessão" }).click();
-  const unassigned = plan.getByRole("region", { name: "Sem sessão" });
-  await unassigned.getByRole("listitem").filter({ hasText: "Tarefa 05" }).dragTo(plan.getByRole("listitem", { name: "Sessão 1" }).getByRole("heading"));
-  await expect(plan.getByRole("listitem", { name: "Sessão 1" }).getByText("Tarefa 05")).toBeVisible();
+  await planRegion(page).getByRole("button", { name: "Nova sessão" }).click();
+  await taskItem(page, "05").dragTo(sessionCard(page, 1).getByRole("heading"));
+  await expect(sessionCard(page, 1).getByText("Tarefa 05")).toBeVisible();
   await stageBar(page).getByRole("button", { name: "Salvar" }).click();
   await stageBar(page).getByRole("button", { name: "Executar o plano" }).click();
 }

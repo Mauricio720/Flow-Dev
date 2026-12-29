@@ -5,7 +5,9 @@ import { linkClone, startSession } from "./fixtures/conversationSteps";
 import { DIRECT_REVIEW_CRITERION, DIRECT_REVIEW_ROUTE_SCRIPT } from "./fixtures/directExecutionReviewScripts";
 import { expectEvidenceInDocument, expectNoSideScroll, expectReadsInSteps, experience, mode, step, widthOf } from "./fixtures/documentReadingChecks";
 import { createGitRepository } from "./fixtures/gitRepository";
+import { markTask, pageScroll, taskItem } from "./fixtures/planSteps";
 import { writeSessionScript } from "./fixtures/sessionScript";
+import { LAYOUT_TASK_FILES } from "./fixtures/stageLayoutSeed";
 import { DOCUMENT_LIMIT, DOCUMENT_PATH, DOCUMENT_TEXT } from "./fixtures/workDocumentScripts";
 
 const DESKTOP = { width: 1440, height: 900 };
@@ -75,4 +77,28 @@ test("CA-19 and CA-20 the acceptance criteria get their experience alone and ope
   await expect(experience(page).getByRole("region", { name: "Objetivo" }).getByText(DIRECT_REVIEW_CRITERION)).toBeVisible();
   await expect(page.getByRole("button", { name: "Aprovar critérios" })).toBeEnabled();
   await clone.cleanup();
+});
+
+test("CA-09 a task opens over the stage and closes with Escape, back where the operator was", async ({ page, seed, workSeed, signInAs }, testInfo) => {
+  const operator = await seed.operator();
+  const project = await seed.project({ label: "Painel", assignedTo: [operator] });
+  const work = await workSeed.approvedWork(project, operator);
+  await workSeed.taskSet({ taskId: work.taskId, projectId: project.id }, LAYOUT_TASK_FILES);
+  await signInAs(page, operator);
+  await page.setViewportSize(DESKTOP);
+  await page.goto(`/projects/${project.id}/work/${work.taskId}`);
+  await stageTab(page, /^Tarefas/).click();
+  await markTask(page, "02");
+  const row = taskItem(page, "09").getByRole("button");
+  await row.scrollIntoViewIfNeeded();
+  const scrolled = await pageScroll(page);
+  await row.click();
+  const dialog = page.getByRole("dialog", { name: /^09 — / });
+  await expect(dialog.getByRole("article")).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("documento.png") });
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(row).toBeFocused();
+  await expect(taskItem(page, "02").getByRole("checkbox")).toBeChecked();
+  expect(await pageScroll(page)).toBe(scrolled);
 });
