@@ -1,7 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { reportV2, sectionsProps } from "@/test/comprehensionV2";
+import type { Module } from "@flow-dev/api";
+import { moduleBase, reportV2, section, sectionsProps, textModule } from "@/test/comprehensionV2";
 import { steppedContent } from "@/test/steppedExperience";
 import { ExperienceSections } from "../ExperienceSections";
 
@@ -69,6 +70,19 @@ describe("StepReading", () => {
     expect(more.contains(within(panel).getByText("Corpo de Detalhe dois."))).toBe(true);
     await userEvent.click(within(panel).getByText("Ver mais (2)"));
     expect(more.open).toBe(true);
+  });
+
+  it("deixa a ilustração e o gráfico à vista, inclusive no Objetivo, e recolhe só o apoio em texto", async () => {
+    const picture: Module = { ...moduleBase("i1", "Um farol"), type: "illustration", key: "i1", purpose: "Guiar", scene: "Um farol", analogy: [] };
+    const chart: Module = { ...moduleBase("c1", "Prazos"), type: "chart", form: "bars", unit: "dias", total: null, points: [{ label: "Hoje", value: 3, unitIds: ["u1"] }] };
+    const sections = [section("goal", [textModule("t1", "Apoio"), picture]), section("change", [textModule("m1", "Hoje e depois"), textModule("m2", "Detalhe"), chart])];
+    render(<ExperienceSections {...sectionsProps(steppedContent({ sections }))} />);
+    const goal = step("Objetivo");
+    expect(within(goal).getByRole("article", { name: "Um farol" }).closest("details")).toBeNull();
+    expect(within(goal).getByText("Ver mais (1)")).toBeTruthy();
+    await userEvent.click(button("2. O que muda"));
+    expect(within(step("O que muda")).getByRole("article", { name: "Prazos" }).closest("details")).toBeNull();
+    expect(within(step("O que muda")).getByText("Ver mais (1)")).toBeTruthy();
   });
 
   it("CA-09 mantém fechados e consultáveis a fonte e os limites em qualquer etapa", async () => {

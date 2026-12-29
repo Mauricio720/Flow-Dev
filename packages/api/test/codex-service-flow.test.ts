@@ -1,9 +1,9 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
-import { taskArtifacts, taskArtifactVersions, taskTerminalMessages, taskTerminalSessions } from "../src/infra/database/schema";
+import { comprehensionRequests, taskArtifacts, taskArtifactVersions, taskTerminalMessages, taskTerminalSessions } from "../src/infra/database/schema";
 import { DrizzleSessionControlDao } from "../src/infra/database/dao/terminal/drizzleSessionControlDao";
 import { codexWorkerFlow } from "./support/codexWorkerFlowSupport";
 import { flowDevWorld, HOST_ID, insertPendingRequest, requestRow, sessionRowOf } from "./session-interaction-support";
@@ -28,7 +28,10 @@ describe("Codex worker service flow", () => {
     try {
       await worker.supervisor.tick();
       await waitFor(record, "turn/start");
-      await waitForStatus(setup, session.id, "waiting");
+      await vi.waitFor(async () => expect(await setup.database.select().from(comprehensionRequests)).toMatchObject([{ state: "queued" }]), { timeout: 5_000 });
+      await expect(sessionRowOf(setup, session.id)).resolves.toMatchObject({ status: "running" });
+      await setup.database.update(comprehensionRequests).set({ state: "ready" });
+      await vi.waitFor(async () => expect((await sessionRowOf(setup, session.id)).status).toBe("waiting"), { timeout: 8_000 });
       await worker.idle();
       await expect(sessionRowOf(setup, session.id)).resolves.toMatchObject({ status: "waiting", claudeSessionId: "thread-flow", agentVersion: "0.159.3", model: "model-1", effort: "high" });
       expect((await readFile(record, "utf8")).includes("thread/start")).toBe(true);

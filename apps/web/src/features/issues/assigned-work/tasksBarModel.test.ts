@@ -29,6 +29,14 @@ describe("tasksBar", () => {
     expect(withRun({ state: "completed", currentItemId: null })).toMatchObject({ headline: "Plano concluído", primary: null });
   });
 
+  it("keeps the first sentence of a long pause in the headline and the rest in the note, also for a reader", () => {
+    const reason = "Nenhuma sessão pode começar. A Sessão 1 foi interrompida. A Sessão 2 aguarda a Sessão 1.";
+    const plan = planOf([planItemOf(ITEM, ["task_01"], { started: true })], { run: run({ state: "paused", reason }) });
+    const split = { headline: "Pausada: Nenhuma sessão pode começar.", note: "A Sessão 1 foi interrompida. A Sessão 2 aguarda a Sessão 1." };
+    expect(tasksBar(input({ plan }))).toMatchObject(split);
+    expect(tasksBar(input({ plan, reader: true }))).toMatchObject({ ...split, primary: null, secondary: ["view_terminal"] });
+  });
+
   it("V-02e shows unsaved changes with Salvar and Recarregar o plano and never offers to run", () => {
     expect(tasksBar(input({ dirty: true }))).toEqual({ headline: "Alterações não salvas", primary: "save", secondary: ["reload"] });
   });

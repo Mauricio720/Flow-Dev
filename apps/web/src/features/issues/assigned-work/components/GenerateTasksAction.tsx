@@ -22,7 +22,7 @@ export function GenerateTasksAction({ detail, specs, onOpened, regenerate }: Pro
   const offered = regenerate ? specsOfFolderFirst(specs, regenerate.folder) : specs;
   return (
     <>
-      {stage === "confirming" && regenerate ? <RegenerateTasksConfirm folder={regenerate.folder} onConfirm={() => setStage("dialog")} onCancel={close} /> : <Button ref={trigger} type="button" size="sm" onClick={() => setStage(regenerate ? "confirming" : "dialog")}>{regenerate ? REGENERATE_TASKS_LABEL : GENERATE_TASKS_LABEL}</Button>}
+      {stage === "confirming" && regenerate ? <RegenerateTasksConfirm folder={regenerate.folder} onConfirm={() => setStage("dialog")} onCancel={close} /> : <Button ref={trigger} type="button" size="sm" variant={regenerate ? "outline" : "default"} onClick={() => setStage(regenerate ? "confirming" : "dialog")}>{regenerate ? REGENERATE_TASKS_LABEL : GENERATE_TASKS_LABEL}</Button>}
       {stage === "dialog" && <TerminalLaunchDialog projectId={detail.task.projectId} taskId={detail.task.id} purpose={{ kind: "generate_tasks", specs: offered }} trigger={trigger} onClose={close} onOpened={(result) => { dialog?.show(result.sessionId, trigger.current); void onOpened(); }} />}
     </>
   );

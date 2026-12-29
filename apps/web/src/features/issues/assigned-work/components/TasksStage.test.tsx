@@ -1,9 +1,13 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
 import { EXPERIENCE_TEXT, documentApi, openedRefs, readyView, serveDocument } from "@/test/documentReading";
 import { artifactOf, detailWith, sessionOf } from "@/test/execution";
+import { planOf } from "@/test/plan";
+import { taskBox } from "@/test/planEditor";
 import { P, T } from "@/test/tasks";
+import { mountTasksTab } from "@/test/tasksTab";
 import { FOLDER, MANIFEST_ID, setOf, taskOf, viewOf } from "@/test/taskSet";
 import { TasksStage } from "./TasksStage";
 
@@ -112,12 +116,31 @@ describe("TasksStage", () => {
       expect(screen.getByRole("note").textContent).toContain("A situação atual está na lista de tarefas.");
       expect(screen.getByRole("list", { name: "Tarefas" })).toBeTruthy();
     };
+    const close = () => fireEvent.click(screen.getByRole("button", { name: "Fechar o artefato" }));
     await open("Visão geral");
+    expect(screen.getByRole("dialog", { name: "Visão geral" })).toBeTruthy();
+    close();
     await open(/^01 — Tarefa 01/);
     expect(openedRefs()).toEqual([`work-document tasks:${T}`, `work-document task:${T}:${one.artifactId}`]);
     expect(trpc.tasks.artifacts.get.query).toHaveBeenCalledWith({ ...SCOPE, artifactId: MANIFEST_ID });
-    fireEvent.click(screen.getByRole("button", { name: "Fechar o artefato" }));
+    close();
     expect(screen.queryByText(EXPERIENCE_TEXT)).toBeNull();
+  });
+
+  it("CA-09 opens the task over the page, closes with Escape and gives the focus back, keeping the marks", async () => {
+    vi.mocked(trpc.tasks.artifacts.list.query).mockResolvedValue([]);
+    vi.mocked(trpc.tasks.artifacts.get.query).mockResolvedValue({ path: `${FOLDER}/task_01.md`, version: 1, skill: "spec-to-tasks", sessionId: null, capturedAt: "2026-11-23T10:00:00.000Z", content: "Texto guardado" });
+    vi.useRealTimers();
+    await mountTasksTab({ view: viewOf(setOf([taskOf("01"), taskOf("02")])), plan: planOf([], { unassigned: ["task_01", "task_02"] }) });
+    await userEvent.click(taskBox("02"));
+    const row = screen.getByRole("button", { name: /^01 — Tarefa 01/ });
+    await userEvent.click(row);
+    const dialog = await screen.findByRole("dialog", { name: "01 — Tarefa 01" });
+    expect(document.activeElement).toBe(within(dialog).getByRole("heading", { name: "01 — Tarefa 01" }));
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(row));
+    expect(taskBox("02").checked).toBe(true);
   });
 
   describe("with an unreadable set", () => {

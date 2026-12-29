@@ -18,6 +18,7 @@ export const AUTOMATION_ANSWER_HEADLINE = "Aguardando sua resposta";
 export const AUTOMATION_DONE_HEADLINE = "PR aberta";
 export const AUTOMATION_PR_LINK_LABEL = "Abrir a PR";
 export const AUTOMATION_CONVERSATION_LABEL = "Ver conversa";
+export const AUTOMATION_MORE_LABEL = "Opções";
 export const AUTOMATION_EVENTS_LABEL = "O que aconteceu na automação";
 export const AUTOMATION_FAILED = "Não foi possível concluir agora. Tente de novo.";
 

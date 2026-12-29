@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
@@ -30,6 +30,7 @@ async function mountOnOtherMachine() {
   await act(async () => undefined);
 }
 
+const openOptions = () => userEvent.click(within(banner()).getByRole("button", { name: "Opções" }));
 const tab = (name: RegExp) => screen.getByRole("tab", { name });
 
 describe("OperatorStages automation", () => {
@@ -58,6 +59,28 @@ describe("OperatorStages automation", () => {
     expect(automate()).toBeTruthy();
   });
 
+  it("offers the automation in the stage bar, beside the action of the stage", async () => {
+    await mount(automationDataOf(null));
+    expect(within(screen.getByRole("region", { name: "Estado e ações da etapa" })).getByRole("button", { name: "Automatizar até a PR" })).toBeTruthy();
+  });
+
+  it("keeps the action in sight with the reason while the plan is incomplete and frees it when the plan is saved", async () => {
+    const reason = "Distribua todas as tarefas nas sessões do plano. Falta: 01.";
+    await mount(automationDataOf(null, { eligibility: { available: false, reason }, requiresPlan: true }));
+    planGet.mockResolvedValue({ ...planOf([]), version: 1 });
+    expect(automate()?.hasAttribute("disabled")).toBe(true);
+    expect(screen.getByText(reason).id).toBe(automate()?.getAttribute("aria-describedby"));
+    await userEvent.click(tab(/^Tarefas/));
+    await userEvent.click(screen.getByRole("button", { name: "Uma sessão por tarefa" }));
+    await userEvent.click(screen.getByRole("button", { name: "Refazer sessões" }));
+    expect(screen.getByText("O plano tem mudança não salva. Salve ou descarte no plano antes de automatizar.")).toBeTruthy();
+    vi.mocked(trpc.tasks.plan.save.mutate).mockResolvedValue({ version: 9 });
+    planGet.mockResolvedValue({ ...planOf([planItemOf("a", ["task_01"])]), version: 9 });
+    automationApi.get.query.mockResolvedValue(automationDataOf(null));
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(automate()?.hasAttribute("disabled")).toBe(false));
+  });
+
   it("V-12j does not offer the automation on another machine", async () => {
     await mountOnOtherMachine();
     expect(automate()).toBeNull();
@@ -71,8 +94,9 @@ describe("OperatorStages automation", () => {
 
   it("V-12k disables the confirmation while the plan has an unsaved change", async () => {
     await mount(automationDataOf(null));
-    await userEvent.click(tab(/^Plano/));
+    await userEvent.click(tab(/^Tarefas/));
     await userEvent.click(screen.getByRole("button", { name: "Uma sessão por tarefa" }));
+    await userEvent.click(screen.getByRole("button", { name: "Refazer sessões" }));
     await userEvent.click(automate()!);
     const dialog = within(screen.getByRole("dialog", { name: "Automatizar até a PR" }));
     expect(dialog.getByRole("status").textContent).toBe("O plano tem mudança não salva. Salve ou descarte no plano antes de automatizar.");
@@ -82,6 +106,7 @@ describe("OperatorStages automation", () => {
 
   it("V-12l locks the started stages while editing and keeps the later ones editable", async () => {
     await mount(automationDataOf(automationOf({ stage: "review", lockedStages: ["execution", "review"], config: automationConfigOf({ roundLimit: 5 }) })));
+    await openOptions();
     await userEvent.click(within(banner()).getByRole("button", { name: "Alterar" }));
     const dialog = within(screen.getByRole("dialog", { name: "Alterar a automação" }));
     expect((dialog.getByRole("group", { name: "Revisão" }) as HTMLFieldSetElement).disabled).toBe(true);
@@ -93,6 +118,8 @@ describe("OperatorStages automation", () => {
 
   it("V-12l cancels only after the confirmation", async () => {
     await mount(automationDataOf(automationOf()));
+    expect(within(banner()).queryByRole("button", { name: "Cancelar automação" })).toBeNull();
+    await openOptions();
     await userEvent.click(within(banner()).getByRole("button", { name: "Cancelar automação" }));
     expect(automationApi.cancel.mutate).not.toHaveBeenCalled();
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancelar automação" }));
@@ -116,6 +143,7 @@ describe("OperatorStages automation", () => {
 
   it("V-12m returns the focus to the cancel button after closing its confirmation with Escape", async () => {
     await mount(automationDataOf(automationOf()));
+    await openOptions();
     const opener = within(banner()).getByRole("button", { name: "Cancelar automação" });
     opener.focus();
     await userEvent.keyboard("{Enter}");

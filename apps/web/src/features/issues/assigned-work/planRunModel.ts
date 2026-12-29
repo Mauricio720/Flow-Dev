@@ -4,11 +4,17 @@ import { COMPLETED_TEXT, RUNNING_TEXT, pausedByText, pausedReasonText, runningSe
 const COMPLETED = "completed";
 const PAUSED = "paused";
 const FIRST_POSITION = 1;
+const FIRST_SENTENCE = /^([\s\S]+?\.)\s+([A-ZÀ-Ý][\s\S]*)$/;
 
 export function canRunPlan(view: PlanView, dirty: boolean) {
   if (dirty) return false;
   if (view.run && view.run.state !== COMPLETED) return false;
   return view.items.some((item) => !item.started);
+}
+
+export function splitRunStatus(text: string): { headline: string; note: string | null } {
+  const [, headline, note] = FIRST_SENTENCE.exec(text) ?? [];
+  return headline && note ? { headline, note } : { headline: text, note: null };
 }
 
 export function runStatusText(view: PlanView): string | null {

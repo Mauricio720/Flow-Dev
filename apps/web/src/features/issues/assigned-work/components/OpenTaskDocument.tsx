@@ -14,9 +14,9 @@ export function OpenTaskDocument({ scope, set, artifacts, viewer }: Props) {
   const { artifactId } = viewer;
   if (!artifactId) return null;
   const document = openedDocument({ taskId: scope.taskId, set, artifacts, artifactId });
-  if (!document) return <ArtifactViewer viewer={viewer} />;
+  if (!document) return <ArtifactViewer viewer={viewer} closable={false} />;
   return (
-    <DocumentReading projectId={scope.projectId} document={document} version={openedVersion({ set, artifacts, artifactId })} notice={isSetReadable(set) ? PLAN_NOTICE : UNREADABLE_PLAN_NOTICE} onClose={viewer.close}>
+    <DocumentReading projectId={scope.projectId} document={document} version={openedVersion({ set, artifacts, artifactId })} notice={isSetReadable(set) ? PLAN_NOTICE : UNREADABLE_PLAN_NOTICE}>
       <ArtifactViewer viewer={viewer} closable={false} />
     </DocumentReading>
   );

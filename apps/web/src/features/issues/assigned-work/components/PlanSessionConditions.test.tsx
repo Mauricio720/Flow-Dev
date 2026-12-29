@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { planItemOf, planOf } from "@/test/plan";
-import { mountEditor, sessionCard } from "@/test/planEditor";
+import { mountEditor, moveTo, openOptions, sessionCard } from "@/test/planEditor";
 import { setOf, taskOf } from "@/test/taskSet";
 
 const A = "00000000-0000-4000-8000-0000000000e1";
@@ -16,6 +16,8 @@ beforeEach(() => void vi.useFakeTimers({ shouldAdvanceTime: true }));
 describe("PlanSessionConditions", () => {
   it("V-08f offers earlier sessions only, unchecked, and shows the condition once checked", async () => {
     await mountEditor(three(), false, FLAT);
+    await openOptions(1);
+    await openOptions(3);
     expect(within(sessionCard(1)).queryByRole("group", { name: "Começa depois de" })).toBeNull();
     const group = within(sessionCard(3)).getByRole("group", { name: "Começa depois de" });
     const boxes = within(group).getAllByRole("checkbox") as HTMLInputElement[];
@@ -30,6 +32,18 @@ describe("PlanSessionConditions", () => {
     await mountEditor(plan, false, set);
     expect(within(sessionCard(2)).getByText("Aguarda a tarefa 01 (Sessão 1)")).toBeTruthy();
     expect(within(sessionCard(3)).getByText("Aguarda as tarefas 01, 04, 06 (Sessões 1 e 2 e sem sessão)")).toBeTruthy();
+  });
+
+  it("CA-10 warns as soon as a task is before the one it depends on, without blocking, and stops when it is fixed", async () => {
+    const set = setOf([taskOf("01"), taskOf("02", { dependsOn: ["task_01"] }), taskOf("03")]);
+    const warning = "A tarefa 02 depende da 01, que está numa sessão posterior.";
+    await mountEditor(three(), false, set);
+    expect(screen.queryByText(warning)).toBeNull();
+    await moveTo(["01"], /^Sessão 3/);
+    expect(within(sessionCard(2)).getByText(warning)).toBeTruthy();
+    expect(within(sessionCard(3)).getByText("Tarefa 01")).toBeTruthy();
+    await moveTo(["02"], /^Sessão 3/);
+    expect(screen.queryByText(warning)).toBeNull();
   });
 
   it("V-08h shows a saved session blocked by an earlier session", async () => {

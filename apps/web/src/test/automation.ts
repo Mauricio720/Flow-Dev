@@ -16,5 +16,5 @@ export function automationOf(patch: Partial<AutomationView> = {}): AutomationVie
 }
 
 export function automationDataOf(automation: AutomationView | null, patch: Partial<AutomationData> = {}): AutomationData {
-  return { eligibility: { available: true, reason: null }, requiresCriteriaApproval: false, route: "plan", defaults: automationConfigOf(), automation, ...patch };
+  return { eligibility: { available: true, reason: null }, requiresCriteriaApproval: false, requiresPlan: false, route: "plan", defaults: automationConfigOf(), automation, ...patch };
 }

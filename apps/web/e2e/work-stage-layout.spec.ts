@@ -3,6 +3,7 @@ import { expect, test } from "./fixtures";
 import type { ProjectSeed, SeededUser } from "./fixtures/seed";
 import { commitBase, createGitRepository } from "./fixtures/gitRepository";
 import { ACCEPTANCE_SIZES } from "./fixtures/layoutChecks";
+import { markTask, moveTasks, sessionCard, taskList } from "./fixtures/planSteps";
 import { seedApprovedRegression } from "./fixtures/regressionCycleSeed";
 import { seedAcceptedReviewCycle } from "./fixtures/reviewCycleSeed";
 import { expectStageBarInViewport, stageBar, stageTab } from "./fixtures/stageBar";
@@ -15,7 +16,6 @@ const MAX_FIXED_AREA_SHARE = 0.35;
 const REVIEW_HEADLINE = "Revisar a rota e aprovar o planejamento";
 const APPROVE = { name: "Aprovar planejamento" };
 const STAGE_LIST = { name: "Etapas do trabalho" };
-const PLAN_SUB_TAB = { name: "Plano de execução", exact: true };
 const FIXED_AREA_TEST_ID = "stage-fixed-area";
 
 type Viewport = { width: number; height: number };
@@ -44,15 +44,29 @@ async function expectPlanningBarInViewport(page: Page, viewport: Viewport) {
   expect(pageWidth).toBeLessThanOrEqual(viewport.width);
 }
 
+const tasksOfSession = (session: number) => Array.from({ length: LAYOUT_TASKS_PER_SESSION }, (_unused, offset) => String((session - 1) * LAYOUT_TASKS_PER_SESSION + offset + 1).padStart(2, "0"));
+
 async function fillFourSessions(page: Page) {
-  const plan = page.getByRole("region", { name: "Plano de execução" });
-  for (let session = 1; session <= LAYOUT_SESSION_COUNT; session += 1) await plan.getByRole("button", { name: "Nova sessão" }).click();
-  for (let session = 1; session <= LAYOUT_SESSION_COUNT; session += 1) {
-    await plan.getByRole("listitem", { name: `Sessão ${session}` }).getByRole("button", { name: "Adicionar tarefas" }).click();
-    const dialog = page.getByRole("dialog", { name: `Tarefas da Sessão ${session}` });
-    for (let offset = 1; offset <= LAYOUT_TASKS_PER_SESSION; offset += 1) await dialog.getByRole("checkbox", { name: new RegExp(`^${String((session - 1) * LAYOUT_TASKS_PER_SESSION + offset).padStart(2, "0")} — `) }).check();
-    await dialog.getByRole("button", { name: "Aplicar" }).click();
-  }
+  for (let session = 1; session <= LAYOUT_SESSION_COUNT; session += 1) await moveTasks(page, tasksOfSession(session), /^Nova sessão$/);
+}
+
+async function expectDialogOverFixedArea(page: Page, viewport: Viewport) {
+  await taskList(page).getByRole("button").first().click();
+  const dialog = page.getByRole("dialog", { name: /^01 — / });
+  expect(await dialog.boundingBox()).toMatchObject({ x: 0, y: 0, width: viewport.width });
+  const tablist = (await page.getByRole("tablist", STAGE_LIST).boundingBox())!;
+  const center = { x: tablist.x + tablist.width / 2, y: tablist.y + tablist.height / 2 };
+  expect(await dialog.evaluate((element, point) => element.contains(document.elementFromPoint(point.x, point.y)), center)).toBe(true);
+}
+
+async function expectTasksBesideLastSession(page: Page) {
+  const fixedArea = (await page.getByTestId(FIXED_AREA_TEST_ID).boundingBox())!;
+  const panel = (await page.getByRole("region", { name: "Conjunto de tarefas" }).boundingBox())!;
+  const session = (await sessionCard(page, LAYOUT_SESSION_COUNT).boundingBox())!;
+  expect(panel.y).toBeGreaterThanOrEqual(fixedArea.y + fixedArea.height);
+  expect(panel.x + panel.width).toBeLessThanOrEqual(session.x);
+  await expect(page.getByRole("button", { name: "Mover para…" })).toBeInViewport({ ratio: 1 });
+  await expect(taskList(page).getByRole("listitem").last()).toBeInViewport();
 }
 
 test.describe("desktop 1280x720", () => {
@@ -64,16 +78,21 @@ test.describe("desktop 1280x720", () => {
     await expectPlanningBarInViewport(page, DESKTOP);
   });
 
-  test("V-11c keeps the stage list and the bar in the viewport at the last of 4 sessions of a 12-task plan", async ({ page, seed, workSeed, signInAs }) => {
+  test("V-11c, CA-01 and CA-02 keeps the stage list, the bar and the tasks in the viewport at the last of 4 sessions of a 12-task plan", async ({ page, seed, workSeed, signInAs }, testInfo) => {
     await openWork(page, { seeds: { seed, workSeed, signInAs }, planning: "approved", withTasks: true });
     await stageTab(page, /^Tarefas/).click();
-    await page.getByRole("tab", PLAN_SUB_TAB).click();
     await fillFourSessions(page);
-    await page.getByRole("listitem", { name: `Sessão ${LAYOUT_SESSION_COUNT}` }).scrollIntoViewIfNeeded();
-    await expect(page.getByRole("listitem", { name: "Sessão 1" })).not.toBeInViewport();
+    await page.screenshot({ path: testInfo.outputPath("tarefas-topo.png") });
+    await sessionCard(page, LAYOUT_SESSION_COUNT).scrollIntoViewIfNeeded();
+    await page.mouse.move(DESKTOP.width - 200, DESKTOP.height - 100);
+    await page.mouse.wheel(0, DESKTOP.height * 4);
+    await expect(sessionCard(page, 1)).not.toBeInViewport();
+    await expectTasksBesideLastSession(page);
+    await page.screenshot({ path: testInfo.outputPath("tarefas-fim.png") });
     await expect(page.getByRole("tablist", STAGE_LIST)).toBeInViewport();
     await expect(stageBar(page)).toBeInViewport();
     await expectFixedAreaFits(page, DESKTOP);
+    await expectDialogOverFixedArea(page, DESKTOP);
   });
 });
 
@@ -84,6 +103,18 @@ test.describe("mobile 390x844", () => {
     await openWork(page, { seeds: { seed, workSeed, signInAs }, planning: "review", withTasks: false });
     await expect(stageTab(page, /^Planejamento/)).toHaveAttribute("aria-selected", "true");
     await expectPlanningBarInViewport(page, MOBILE);
+  });
+
+  test("CA-14 moves the tasks by the menu, with no horizontal scroll", async ({ page, seed, workSeed, signInAs }, testInfo) => {
+    await openWork(page, { seeds: { seed, workSeed, signInAs }, planning: "approved", withTasks: true });
+    await stageTab(page, /^Tarefas/).click();
+    await moveTasks(page, ["01", "02", "12"], /^Nova sessão$/);
+    await markTask(page, "03");
+    await page.screenshot({ path: testInfo.outputPath("tarefas-390.png") });
+    await moveTasks(page, ["04"], /^Sessão 1/);
+    await expect(sessionCard(page, 1).getByRole("listitem")).toHaveCount(5);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(MOBILE.width);
+    await page.screenshot({ path: testInfo.outputPath("tarefas-390-inteira.png"), fullPage: true });
   });
 });
 

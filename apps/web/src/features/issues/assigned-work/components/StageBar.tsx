@@ -1,13 +1,14 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { STAGE_BAR_LABEL } from "../stageBarCopy";
 import type { StageTab } from "../stageTabs";
 import { stageToneOf } from "../stageTone";
 
-type Props = { stage: Pick<StageTab, "id" | "label" | "bar"> };
+type Props = { stage: Pick<StageTab, "id" | "label" | "bar">; action?: ReactNode };
 
-export function StageBar({ stage }: Props) {
+export function StageBar({ stage, action = null }: Props) {
   const { bar } = stage;
   const tone = stageToneOf(stage.id);
   return (
@@ -17,7 +18,7 @@ export function StageBar({ stage }: Props) {
         <p aria-live="polite" className="text-sm font-semibold leading-snug text-ink">{bar.headline}</p>
         {bar.detail ? <div className="text-xs leading-snug text-ink-2">{bar.detail}</div> : null}
       </div>
-      {bar.primary || bar.secondary ? <div className="flex flex-wrap items-center gap-2">{bar.secondary}{bar.primary}</div> : null}
+      <div className="flex flex-wrap items-center gap-2 empty:hidden">{bar.secondary}{action}{bar.primary}</div>
       {bar.message ? <div className="basis-full text-sm">{bar.message}</div> : null}
     </section>
   );

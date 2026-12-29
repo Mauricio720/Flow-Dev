@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { createGitRepository } from "./fixtures/gitRepository";
 import { expectStageBarInViewport, stageBar, stageTab } from "./fixtures/stageBar";
+import { sessionCard } from "./fixtures/planSteps";
 import { writeSessionScript } from "./fixtures/sessionScript";
 import { EXECUTION_SCRIPT, GENERATION_SCRIPT, SPEC_PATH } from "./fixtures/taskPlanScripts";
 
@@ -30,10 +31,10 @@ async function generateTasks(page: Page) {
 }
 
 async function planOneSessionPerTask(page: Page) {
-  await page.getByRole("tab", { name: "Plano de execução", exact: true }).click();
   await page.getByRole("button", { name: "Uma sessão por tarefa" }).click();
-  await page.getByRole("region", { name: "Plano de execução" }).getByLabel("Modelo").nth(1).selectOption("sonnet");
-  await page.getByRole("region", { name: "Plano de execução" }).getByLabel("Esforço").nth(1).selectOption("high");
+  await sessionCard(page, 2).getByRole("button", { name: "Alterar o agente da Sessão 2" }).click();
+  await sessionCard(page, 2).getByLabel("Modelo").selectOption("sonnet");
+  await sessionCard(page, 2).getByLabel("Esforço").selectOption("high");
   await stageBar(page).getByRole("button", { name: "Salvar" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Bloqueada: aguardando 01 (Pendente)" })).toBeVisible();
 }
@@ -55,7 +56,6 @@ test.fixme("V-41 the operator generates the tasks, plans one session per task, r
   await page.getByRole("button", { name: "Iniciar", exact: true }).click();
   await page.getByRole("dialog", { name: "Iniciar a sessão do plano" }).getByRole("button", START_SESSION).click();
   await expect(page.getByText("Pronta", { exact: true })).toBeVisible(WITHIN_TEN_SECONDS);
-  await page.getByRole("tab", { name: "Tarefas", exact: true }).click();
   await expect(page.getByRole("button", { name: /^01 — Tarefa 01 .* Concluída$/ })).toBeVisible(WITHIN_TEN_SECONDS);
   await clone.cleanup();
 });

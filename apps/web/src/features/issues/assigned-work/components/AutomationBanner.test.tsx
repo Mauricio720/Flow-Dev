@@ -69,7 +69,14 @@ describe("AutomationBanner", () => {
     expect(screen.getByText("Aguardando sua resposta")).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "Ver conversa" }));
     expect(spies.onShowSession).toHaveBeenCalledWith("s1");
+    expect(screen.queryByRole("listitem")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Opções" }));
     expect(screen.getByRole("listitem").textContent).toMatch(/^Ressalvas da Revisão aceitas pela automação · Revisão · rodada 2 · 26\/12/);
+  });
+
+  it("says which session holds the plan", () => {
+    render(<AutomationBanner {...handlers()} automation={automationOf()} reader={false} busy={false} failure={null} waitNote="O plano espera outra sessão." />);
+    expect(screen.getByText("O plano espera outra sessão.").closest('[aria-live="polite"]')).toBeTruthy();
   });
 
   it("V-12f gives a reader the state without any action in a polite live region", () => {

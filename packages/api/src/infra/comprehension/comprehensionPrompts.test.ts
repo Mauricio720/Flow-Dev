@@ -35,6 +35,8 @@ describe("comprehension prompts", () => {
     expect(positions).toEqual([...positions].sort((left, right) => left - right));
     expect(spec.split("\n").find((line) => line.startsWith("3. "))).toContain("prévia de telas (`screens`)");
     expect(spec.split("\n").find((line) => line.startsWith("2. "))).toContain("Compare hoje e depois");
+    expect(spec.split("\n").find((line) => line.startsWith("1. "))).toContain("ilustração do modelo mental");
+    expect(spec).toContain("Prefira mostrar a descrever");
     expect(compositionPrompt({ ...base, profile })).not.toContain("Sequência de leitura");
   });
 });

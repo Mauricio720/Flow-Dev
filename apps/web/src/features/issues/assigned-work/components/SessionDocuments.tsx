@@ -17,7 +17,7 @@ function OpenSessionDocument({ scope, item }: OpenProps) {
   useEffect(() => load(item.id), [item.id, item.revision]);
   const text = <ArtifactViewer viewer={viewer} closable={false} />;
   if (!item.document) return text;
-  return <DocumentReading projectId={scope.projectId} document={item.document} version={item.version}>{text}</DocumentReading>;
+  return <DocumentReading projectId={scope.projectId} document={item.document} version={item.version} awaitsExperience>{text}</DocumentReading>;
 }
 
 export function SessionDocuments({ scope, state }: { scope: TerminalScope; state: SessionDocumentsState }) {

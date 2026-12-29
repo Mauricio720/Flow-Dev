@@ -5,6 +5,7 @@ export const ARTIFACT_LOAD_FAILED = "Não foi possível carregar o artefato agor
 export const ARTIFACT_LOADING = "Carregando o artefato…";
 export const ARTIFACT_CONTENT_LABEL = "Conteúdo do artefato";
 export const ARTIFACT_CLOSE_LABEL = "Fechar o artefato";
+export const ARTIFACT_CLOSE_TEXT = "Fechar";
 export const ARTIFACT_META_LABEL = "Metadados do arquivo";
 
 const SKILL_LABELS = new Map([["plano-de-execucao", "Plano de execução"]]);

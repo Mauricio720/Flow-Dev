@@ -13,7 +13,7 @@ import { DocumentModeTabs, documentPanelId, documentTabId } from "./DocumentMode
 import { DocumentState } from "./DocumentState";
 import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 
-type Props = { projectId: string; document: WorkDocumentRef; version: string; notice?: string; onClose?: () => void; children: ReactNode };
+type Props = { projectId: string; document: WorkDocumentRef; version: string; notice?: string; awaitsExperience?: boolean; onClose?: () => void; children: ReactNode };
 
 type Step = { experienceId: string; index: number };
 type ExperienceProps = { reading: AutomaticComprehension; notice?: string; step: Step | null; onStep: (step: Step) => void };
@@ -31,10 +31,10 @@ function Experience({ reading, notice, step, onStep }: ExperienceProps) {
   );
 }
 
-function OpenDocument({ projectId, document, version, notice, onClose, children }: Props) {
+function OpenDocument({ projectId, document, version, notice, awaitsExperience, onClose, children }: Props) {
   const scopeId = useId();
   const reading = useAutomaticComprehension({ projectId, sourceType: WORK_DOCUMENT_SOURCE, ref: workDocumentRef(document) }, version);
-  const { mode, pick, arrived } = useDocumentMode(reading);
+  const { mode, pick, arrived } = useDocumentMode(reading, awaitsExperience);
   const [step, setStep] = useState<Step | null>(null);
   return (
     <div className="min-w-0 space-y-4">

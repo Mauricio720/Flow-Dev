@@ -5,7 +5,7 @@ import { lockedStages } from "./automationConfigChange";
 
 export type AutomationEventView = { kind: string; stage: AutomationStage; round: number | null; detail: string | null; actorId: string | null; createdAt: string };
 export type AutomationView = Omit<AutomationRecord, "createdAt" | "updatedAt" | "endedAt"> & { round: number | null; lockedStages: AutomationStage[]; needsAnswer: boolean; sessionId: string | null; pause: { code: string; reason: string; by: string | null; decideAt: AutomationStage | null } | null; prUrl: string | null; events: AutomationEventView[] };
-export type AutomationGetView = { eligibility: { available: boolean; reason: string | null }; requiresCriteriaApproval: boolean; route: "plan" | "direct"; defaults: AutomationRecord["config"]; automation: AutomationView | null };
+export type AutomationGetView = { eligibility: { available: boolean; reason: string | null }; requiresCriteriaApproval: boolean; requiresPlan: boolean; route: "plan" | "direct"; defaults: AutomationRecord["config"]; automation: AutomationView | null };
 
 export function automationView(record: AutomationRecord, events: AutomationEventRecord[] = [], situation?: AutomationSituation): AutomationView {
   return { ...record, round: roundAt(record.stage, situation), lockedStages: lockedStages(record.stage), needsAnswer: situation?.needsAnswer ?? false, sessionId: situation?.sessionId ?? null, pause: record.state === "paused" ? { code: record.pauseCode!, reason: record.pauseReason!, by: record.pausedBy, decideAt: decidedInStage(record) ? record.stage : null } : null, prUrl: situation?.publication?.prUrl ?? null, events: events.map((event) => ({ ...event, createdAt: event.createdAt.toISOString() })) };

@@ -3,11 +3,10 @@
 import { useAutomationContext, type AutomationContextValue } from "../automationContext";
 import type { AutomationView } from "../automationContract";
 import { AUTOMATION_EDIT_LABEL, AUTOMATION_EDIT_SUBMIT_LABEL, AUTOMATION_EDIT_TITLE } from "../automationCopy";
-import { offersAutomationButton, stageTabOf } from "../automationModel";
+import { stageTabOf } from "../automationModel";
 import { useSessionDialog } from "../sessionDialogContext";
 import { AutomationBanner } from "./AutomationBanner";
 import { AutomationFormAction } from "./AutomationFormAction";
-import { AutomationStartAction } from "./AutomationStartAction";
 
 function RunningAutomation({ context, automation }: { context: AutomationContextValue; automation: AutomationView }) {
   const dialog = useSessionDialog();
@@ -17,17 +16,12 @@ function RunningAutomation({ context, automation }: { context: AutomationContext
     if (automation.sessionId) showSession(automation.sessionId);
   };
   const edit = <AutomationFormAction automation={context} label={AUTOMATION_EDIT_LABEL} title={AUTOMATION_EDIT_TITLE} submitLabel={AUTOMATION_EDIT_SUBMIT_LABEL} defaults={automation.config} lockedStages={automation.lockedStages} onSubmit={context.update} />;
-  return <AutomationBanner automation={automation} reader={!context.operate} busy={context.busy} failure={context.failure} editAction={edit} onPause={() => void context.pause()} onResume={() => void context.resume()} onCancel={() => void context.cancel()} onShowStage={showStage} onShowSession={showSession} />;
+  return <AutomationBanner automation={automation} reader={!context.operate} busy={context.busy} failure={context.failure} waitNote={context.waitNote} editAction={edit} onPause={() => void context.pause()} onResume={() => void context.resume()} onCancel={() => void context.cancel()} onShowStage={showStage} onShowSession={showSession} />;
 }
 
 export function AutomationArea() {
   const context = useAutomationContext();
   if (!context?.view) return null;
   const { automation } = context.view;
-  return (
-    <>
-      {automation ? <RunningAutomation context={context} automation={automation} /> : null}
-      {context.operate && offersAutomationButton(context.view) ? <AutomationStartAction automation={context} /> : null}
-    </>
-  );
+  return automation ? <RunningAutomation context={context} automation={automation} /> : null;
 }

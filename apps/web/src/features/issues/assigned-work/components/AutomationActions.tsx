@@ -31,15 +31,22 @@ function CancelAction({ busy, onCancel }: Pick<Props, "busy" | "onCancel">) {
   );
 }
 
-export function AutomationActions(props: Props) {
-  const { automation, editAction, onShowSession } = props;
+export function AutomationMainActions(props: Props) {
+  const { automation, onShowSession } = props;
   const sessionId = automation.needsAnswer ? automation.sessionId : null;
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <>
       {sessionId ? <Button type="button" size="sm" onClick={() => onShowSession(sessionId)}>{AUTOMATION_CONVERSATION_LABEL}</Button> : null}
       <MainAction {...props} />
+    </>
+  );
+}
+
+export function AutomationOtherActions({ busy, editAction, onCancel }: Pick<Props, "busy" | "editAction" | "onCancel">) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
       {editAction}
-      <CancelAction busy={props.busy} onCancel={props.onCancel} />
+      <CancelAction busy={busy} onCancel={onCancel} />
     </div>
   );
 }
