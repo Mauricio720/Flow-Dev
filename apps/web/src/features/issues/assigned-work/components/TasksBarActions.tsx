@@ -13,6 +13,7 @@ import type { StageBarContent } from "../stageBarContract";
 import type { TaskSetView } from "../taskSetContract";
 import { specBar, tasksBar, type TasksBarAction, type TasksBarModel } from "../tasksBarModel";
 import { formatMoment } from "@/lib/tasks/formatMoment";
+import { ExpandableNote } from "./ExpandableNote";
 import { GenerateTasksAction } from "./GenerateTasksAction";
 import { ManualStageAction } from "./ManualStageAction";
 import { SessionTerminalButton } from "./SessionTerminalButton";
@@ -46,7 +47,8 @@ function failureMessage({ plan, run }: TasksBarContext): ReactNode {
 function assemble(model: TasksBarModel, context: TasksBarContext, purposes = GENERATE_PURPOSES): StageBarContent {
   const followRun = purposes === GENERATE_PURPOSES;
   const secondary = model.secondary.map((action) => <Fragment key={action}>{renderAction(action, context, { purposes, primary: false, followRun })}</Fragment>);
-  return { headline: model.headline, message: failureMessage(context), primary: renderAction(model.primary, context, { purposes, primary: true, followRun }), secondary };
+  const detail = model.note ? <ExpandableNote key={model.note} text={model.note} /> : undefined;
+  return { headline: model.headline, detail, message: failureMessage(context), primary: renderAction(model.primary, context, { purposes, primary: true, followRun }), secondary };
 }
 
 export function tasksBarContent(context: TasksBarContext): StageBarContent {

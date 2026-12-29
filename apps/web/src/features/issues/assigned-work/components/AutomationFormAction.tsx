@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentProps } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import type { AutomationContextValue } from "../automationContext";
@@ -9,9 +9,9 @@ import { AutomationForm, type AutomationFormProps } from "./AutomationForm";
 import { StartFormDialog } from "./StartFormDialog";
 
 type FormSettings = Pick<AutomationFormProps, "defaults" | "lockedStages" | "submitLabel" | "onSubmit">;
-type Props = FormSettings & { label: string; title: string; automation: AutomationContextValue; className?: string };
+type Props = FormSettings & { label: string; title: string; automation: AutomationContextValue; variant?: ComponentProps<typeof Button>["variant"] };
 
-export function AutomationFormAction({ label, title, automation, className, ...settings }: Props) {
+export function AutomationFormAction({ label, title, automation, variant = "outline", ...settings }: Props) {
   const [opened, setOpened] = useState<{ host: HTMLDialogElement | null } | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const { view, plan, agents, reviewer, busy, showStage } = automation;
@@ -27,7 +27,7 @@ export function AutomationFormAction({ label, title, automation, className, ...s
   ) : null;
   return (
     <>
-      <Button ref={trigger} type="button" size="sm" variant="outline" className={className} onClick={(event) => setOpened({ host: event.currentTarget.closest("dialog") })}>{label}</Button>
+      <Button ref={trigger} type="button" size="sm" variant={variant} onClick={(event) => setOpened({ host: event.currentTarget.closest("dialog") })}>{label}</Button>
       {dialog && opened?.host ? createPortal(dialog, opened.host) : dialog}
     </>
   );

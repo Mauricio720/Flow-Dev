@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
+import { buildDocumentPreparation } from "./documentPreparationComposition";
 import { InflightTracker } from "../application/services/terminal/inflightTracker";
 import { PendingRequestRegistry } from "../application/services/terminal/pendingRequestRegistry";
 import { RequestCancellation } from "../application/services/terminal/requestCancellation";
 import { SessionExitHandling } from "../application/services/terminal/sessionExit";
 import { SessionHandleRegistry } from "../application/services/terminal/sessionHandleRegistry";
-import { SessionHandlerFactory } from "../application/services/terminal/sessionHandlers";
+import { SessionHandlerFactory, type HandlerFactoryDeps } from "../application/services/terminal/sessionHandlers";
 import { ConsoleSessionLog, type SessionLog } from "../application/services/terminal/sessionLog";
 import type { SessionPermissions } from "../application/services/terminal/sessionPermissions";
 import { SessionRecorder } from "../application/services/terminal/sessionRecorder";
@@ -52,7 +53,7 @@ import { SessionLimitSwitch } from "../application/services/terminal/sessionLimi
 import { createAccountSwitchService } from "./accountSwitchComposition";
 
 type Database = ReturnType<typeof requireDatabase>;
-export type WorkerOverrides = DetectorOverrides & { runtimes?: SessionRuntimes; messages?: SessionMessageDao; permissions?: SessionPermissions; env?: NodeJS.ProcessEnv; now?: () => Date; hostId?: string; workerId?: string; log?: SessionLog; secretAnswerSql?: postgres.Sql; codexProbe?: CodexCatalogProbe; tools?: ToolLocator; reviewCycles?: ReviewCycleWorkerDao; accountGate?: SessionAccountGate; usageProbes?: UsageWorkerInput["probes"] };
+export type WorkerOverrides = DetectorOverrides & { runtimes?: SessionRuntimes; messages?: SessionMessageDao; permissions?: SessionPermissions; env?: NodeJS.ProcessEnv; now?: () => Date; hostId?: string; workerId?: string; log?: SessionLog; secretAnswerSql?: postgres.Sql; codexProbe?: CodexCatalogProbe; tools?: ToolLocator; reviewCycles?: ReviewCycleWorkerDao; accountGate?: SessionAccountGate; preparation?: HandlerFactoryDeps["preparation"]; usageProbes?: UsageWorkerInput["probes"] };
 
 export function buildWorkerParts(database: Database, overrides: WorkerOverrides) {
   const env = overrides.env ?? process.env;
@@ -84,7 +85,7 @@ export function buildWorkerParts(database: Database, overrides: WorkerOverrides)
   const secretAnswerListener = overrides.secretAnswerSql ? new PostgresSecretAnswerListener(overrides.secretAnswerSql, (delivery) => secretAnswerReceiver.receive(delivery)) : null;
   const events = createTerminalEventController(database, { env, hostId: identity.hostId });
   const recorder = new SessionRecorder({ messages, events, ...buildSessionDetectors({ database, messages, events, log, now, overrides }), log });
-  const handlers = new SessionHandlerFactory({ recorder, permissions: overrides.permissions ?? broker, onExit: (session, outcome) => exit.handle(session, outcome), onAgentVersion: (sessionId, version) => sessions.markAgentVersion?.(sessionId, version) ?? Promise.resolve(), tokens: usage.tokens, log });
+  const handlers = new SessionHandlerFactory({ recorder, permissions: overrides.permissions ?? broker, onExit: (session, outcome) => exit.handle(session, outcome), onAgentVersion: (sessionId, version) => sessions.markAgentVersion?.(sessionId, version) ?? Promise.resolve(), tokens: usage.tokens, preparation: overrides.preparation ?? buildDocumentPreparation(database, { events, messages, hostId: identity.hostId, now, log }), log });
   const hosts = new DrizzleSessionHostDao(database);
   const reviewCycles = overrides.reviewCycles ?? new DrizzleReviewCycleWorkerDao(database);
   const reviewClaims = new DrizzleIssueClaimDao(database);

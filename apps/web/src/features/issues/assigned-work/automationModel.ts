@@ -1,7 +1,9 @@
 import { fieldErrorsOf } from "@/lib/tasks/taskFailure";
 import { trpcData } from "@/lib/trpc/error";
+import type { AutomationPlanSessions } from "./automationContext";
 import type { AutomationData, AutomationOutcome, AutomationStage, AutomationView } from "./automationContract";
 import { AUTOMATION_ANSWER_HEADLINE, AUTOMATION_DONE_HEADLINE, AUTOMATION_FAILED, AUTOMATION_PAUSED_PREFIX, AUTOMATION_RUNNING_PREFIX, AUTOMATION_STAGE_NAMES } from "./automationCopy";
+import { UNSAVED_PLAN_REASON } from "./automationFormCopy";
 import { PUBLICATION_TAB_ID, QA_TAB_ID, REGRESSION_TAB_ID, REVIEW_TAB_ID, TASKS_TAB_ID } from "./stageTabs";
 
 const STAGE_TABS: Record<AutomationStage, string> = { execution: TASKS_TAB_ID, review: REVIEW_TAB_ID, qa: QA_TAB_ID, regression: REGRESSION_TAB_ID, publication: PUBLICATION_TAB_ID };
@@ -17,6 +19,11 @@ export function offersAutomation(data: AutomationData | null): boolean {
 
 export function offersAutomationButton(data: AutomationData | null): boolean {
   return offersAutomation(data) && !data?.requiresCriteriaApproval;
+}
+
+export function automationPlanReason(data: AutomationData | null, plan: AutomationPlanSessions | null): string | null {
+  if (!data?.requiresPlan || !plan || isAutomationActive(data.automation)) return null;
+  return plan.dirty ? UNSAVED_PLAN_REASON : data.eligibility.reason;
 }
 
 export function automationHeadline(automation: AutomationView): string {

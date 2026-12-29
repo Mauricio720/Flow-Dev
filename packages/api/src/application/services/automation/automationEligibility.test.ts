@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { criteriaApprovalRequired } from "./automationEligibility";
+import { criteriaApprovalRequired, planRequired } from "./automationEligibility";
 import type { AutomationSituation } from "./automationSituationTypes";
 import type { AutomationWorkFacts } from "./automationWorkFacts";
 
@@ -26,5 +26,23 @@ describe("criteria approval requirement", () => {
 
   it("is never required on the planned route", () => {
     expect(criteriaApprovalRequired({ ...DIRECT, route: "plan" }, PENDING)).toBe(false);
+  });
+});
+
+describe("plan requirement", () => {
+  const PLAN = { ...DIRECT, route: "plan" } as AutomationSituation;
+  const UNDISTRIBUTED: AutomationWorkFacts = { ...PENDING, planProblem: "Distribua todas as tarefas nas sessões do plano. Falta: 04." };
+
+  it("is required when the plan is the only thing that keeps the automation off", () => {
+    expect(planRequired(PLAN, UNDISTRIBUTED)).toBe(true);
+  });
+
+  it.each<[string, AutomationSituation, Partial<AutomationWorkFacts>]>([
+    ["a complete plan", PLAN, { planProblem: null }],
+    ["an opened pull request", PLAN, { pullRequestOpened: true }],
+    ["an offline service", PLAN, { serviceRunning: false }],
+    ["direct execution", DIRECT, {}],
+  ])("is not required with %s", (_case, situation, facts) => {
+    expect(planRequired(situation, { ...UNDISTRIBUTED, ...facts })).toBe(false);
   });
 });

@@ -67,6 +67,8 @@ for (const { name, width, height } of ACCEPTANCE_SIZES) {
     await page.screenshot({ path: testInfo.outputPath("pergunta.png") });
     if (wide) await expectSideBySide(page, width);
     else await openDocumentTab(page);
+    await expect(page.getByRole("tab", { name: "Experiência", exact: true })).toHaveAttribute("aria-selected", "true", WITHIN_TEN_SECONDS);
+    await page.getByRole("tab", { name: "Texto", exact: true }).click();
     await expect(documentText(page)).toBeVisible(WITHIN_TEN_SECONDS);
     await readExperience(page, testInfo);
     if (!wide) await sessionView(page, /^Conversa/).click();

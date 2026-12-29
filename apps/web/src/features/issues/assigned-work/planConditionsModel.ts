@@ -1,5 +1,5 @@
 import type { EditableItem, EditablePlan } from "./planContract";
-import { NO_SESSION_PLACE, afterText, sessionTitle, waitTasksText } from "./planCopy";
+import { NO_SESSION_PLACE, afterText, orderConflictText, sessionTitle, waitTasksText } from "./planCopy";
 import type { TaskItem } from "./taskSetContract";
 
 const FIRST_POSITION = 1;
@@ -31,4 +31,13 @@ export function waitsForTasksText(item: EditableItem, plan: EditablePlan, tasks:
     return position >= FIRST_POSITION ? position : null;
   });
   return waitTasksText(numbers, placesText(positions));
+}
+
+export function orderConflictTexts(item: EditableItem, plan: EditablePlan, tasks: TaskItem[]) {
+  const later = new Set(plan.items.slice(positionOf(plan, item.key)).flatMap((candidate) => candidate.taskIds));
+  const numberOf = (taskId: string) => tasks.find((task) => task.id === taskId)?.number ?? taskId;
+  return item.taskIds.flatMap((taskId) => {
+    const dependencies = tasks.find((task) => task.id === taskId)?.dependsOn ?? [];
+    return dependencies.filter((dependency) => later.has(dependency)).map((dependency) => orderConflictText(numberOf(taskId), numberOf(dependency)));
+  });
 }

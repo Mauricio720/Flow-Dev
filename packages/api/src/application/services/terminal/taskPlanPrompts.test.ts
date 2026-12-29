@@ -8,6 +8,7 @@ describe("task plan prompts", () => {
   it("V-37c builds the generation prompt with the spec path, exactly as the spec words it", () => {
     const prompt = buildGenerationPrompt("docs/specs/login/spec.md");
     expect(prompt).toContain("/flow-dev:spec-to-tasks Quebre em tarefas a spec docs/specs/login/spec.md.");
+    expect(prompt).toContain("não pergunte como continuar nem ofereça implementar");
     expect(prompt).toContain(FEATURE_TESTS_RULE);
     expect(prompt).toContain(TASKS_WITHOUT_FULL_SUITE_RULE);
   });

@@ -38,6 +38,10 @@ export class TerminalEventController {
     return { captureTrigger: plan?.captureTrigger ?? null };
   }
 
+  prepare(sessionId: string): Promise<void> {
+    return this.deps.capture.prepare(sessionId);
+  }
+
   async capture(sessionId: string, trigger: ArtifactCaptureTrigger, extra: CaptureCandidate[] = []): Promise<void> {
     try {
       await this.deps.capture.capture({ sessionId, trigger, extra });

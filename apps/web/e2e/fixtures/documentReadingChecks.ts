@@ -23,7 +23,6 @@ export async function expectReadsInSteps(page: Page) {
 }
 
 export async function expectEvidenceInDocument(page: Page) {
-  await page.getByText("Ver mais (1)").click();
   await experience(page).getByRole("radio", { name: "Há tasks pendentes" }).check();
   await page.getByRole("button", { name: "Evidências de A revisão é interrompida" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Ver na fonte" }).click();

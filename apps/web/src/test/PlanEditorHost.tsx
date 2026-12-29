@@ -1,4 +1,4 @@
-import { ExecutionPlanEditor } from "@/features/issues/assigned-work/components/ExecutionPlanEditor";
+import { TasksWorkspace } from "@/features/issues/assigned-work/components/TasksWorkspace";
 import { StageBar } from "@/features/issues/assigned-work/components/StageBar";
 import { tasksBarContent } from "@/features/issues/assigned-work/components/TasksBarActions";
 import type { TaskDetail } from "@/features/issues/assigned-work/contract";
@@ -19,7 +19,7 @@ export function PlanEditorHost({ detail, set, reader }: Props) {
   return (
     <>
       <StageBar stage={{ id: "tasks", label: "Tarefas", bar }} />
-      <ExecutionPlanEditor detail={detail} set={set} reader={reader} state={plan} />
+      <TasksWorkspace detail={detail} set={set} plan={{ state: plan, reader }} onOpen={() => undefined} />
     </>
   );
 }

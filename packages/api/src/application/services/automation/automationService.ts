@@ -1,6 +1,6 @@
 import type { AutomationDao, AutomationRecord } from "../../database/dao/automationDao";
 import { automationLog, automationLogEntry } from "./automationLog";
-import { automationEligibility, criteriaApprovalRequired } from "./automationEligibility";
+import { automationEligibility, criteriaApprovalRequired, planRequired } from "./automationEligibility";
 import { validateAutomationStart } from "./automationStartChecks";
 import { automationView, type AutomationGetView, type AutomationView } from "./automationView";
 import { TaskError } from "../tasks/taskErrors";
@@ -17,7 +17,7 @@ export class AutomationService {
     const [situation, work, latest] = await Promise.all([this.deps.situations.read(input), this.deps.readiness.read(input), this.deps.automations.findLatest(input.taskId)]);
     const defaults = await this.deps.defaults({ ...input, route: situation.route, previous: latest?.config ?? null });
     const shown = latest && latest.state !== "cancelled" ? latest : null;
-    return { eligibility: automationEligibility(situation, work, { approvingCriteria: true }), requiresCriteriaApproval: criteriaApprovalRequired(situation, work), route: situation.route, defaults, automation: shown ? automationView(shown, await this.deps.automations.events(shown.id), situation) : null };
+    return { eligibility: automationEligibility(situation, work, { approvingCriteria: true }), requiresCriteriaApproval: criteriaApprovalRequired(situation, work), requiresPlan: planRequired(situation, work), route: situation.route, defaults, automation: shown ? automationView(shown, await this.deps.automations.events(shown.id), situation) : null };
   }
   async start(input: StartInput): Promise<AutomationView> {
     const existing = await this.findStarted(input);

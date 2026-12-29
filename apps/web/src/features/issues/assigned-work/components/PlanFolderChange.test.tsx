@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
-import { OPUS_MEDIUM_INPUT, SCOPE, dragOnto, mountEditor, sessionCard, taskRow } from "@/test/planEditor";
+import { OPUS_MEDIUM_INPUT, SCOPE, dragOnto, listedTask, mountEditor, sessionCard } from "@/test/planEditor";
 import { planItemOf, planOf } from "@/test/plan";
 
 const save = vi.mocked(trpc.tasks.plan.save.mutate);
@@ -15,7 +15,7 @@ describe("plan of another task folder", () => {
   it("tells which folder changed and lets the operator adopt the new one, saving the empty plan with the version read", async () => {
     save.mockResolvedValue({ version: 4 });
     await mountEditor(changedPlan());
-    expect(screen.getByRole("status").textContent).toBe(NOTICE);
+    expect(screen.getByText(NOTICE).getAttribute("role")).toBe("status");
     await userEvent.click(screen.getByRole("button", { name: "Usar as tarefas de docs/specs/other" }));
     expect(save).toHaveBeenCalledWith({ ...SCOPE, version: 3, items: [] });
   });
@@ -24,7 +24,7 @@ describe("plan of another task folder", () => {
     save.mockResolvedValue({ version: 4 });
     await mountEditor(changedPlan());
     await userEvent.click(screen.getByRole("button", { name: "Nova sessão" }));
-    dragOnto(taskRow(screen.getByRole("region", { name: "Sem sessão" }), "Esquema"), sessionCard(1));
+    dragOnto(listedTask("Esquema"), sessionCard(1));
     await userEvent.click(screen.getByRole("button", { name: "Usar as tarefas de docs/specs/other" }));
     expect(save).toHaveBeenCalledWith({ ...SCOPE, version: 3, items: [{ taskIds: ["task_01"], choice: OPUS_MEDIUM_INPUT, after: [] }] });
   });

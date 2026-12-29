@@ -10,6 +10,7 @@ export const NO_TASKS_IDLE_HINT = "Use Gerar tarefas para quebrar a spec aprovad
 export const NO_TASKS_RUNNING_TITLE = "Gerando as tarefas…";
 export const NO_TASKS_RUNNING_HINT = "O agente está quebrando a spec em tarefas. Elas aparecem aqui assim que forem capturadas; acompanhe pelo terminal.";
 export const OVERVIEW_LABEL = "Visão geral";
+export const DOCUMENT_TITLE_FALLBACK = "Documento";
 export const TASK_FILE_MISSING = "Arquivo da tarefa não capturado";
 export const TASK_WITHOUT_TITLE = "Sem título";
 export const TASK_SET_LOADING = "Carregando as tarefas…";
@@ -17,10 +18,8 @@ export const TASK_SET_LOAD_FAILED = "Não foi possível carregar as tarefas agor
 export const NO_DEPENDENCY_MARK = "—";
 export const FOLDER_FILES_HEADING = "Arquivos da pasta";
 export const TASK_SET_HEADING = "Conjunto de tarefas";
-export const TASK_COLUMNS = { task: "Tarefa", area: "Área", dependsOn: "Depende de", mini: "Mini", status: "Estado" } as const;
-export const COMPLEXITY_LABEL = new Map([["low", "baixa"], ["medium", "média"], ["high", "alta"]]);
 
-export const complexityText = (complexity: string) => `complexidade ${COMPLEXITY_LABEL.get(complexity) ?? complexity}`;
+export const miniText = (done: number, total: number) => `${done}/${total} mini`;
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 export function taskSetSummaryText(input: { total: number; completed: number; miniDone: number; miniTotal: number }) {
