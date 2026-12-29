@@ -38,7 +38,7 @@ beforeEach(() => {
 describe("PlanSessionCard states and start", () => {
   it("V-40q announces the blocked session with the missing task, asks to confirm and opens the dialog forcing the start", async () => {
     await mount(planOf([planItemOf(ITEM, ["task_02"], { state: "blocked", blockedBy: [{ taskId: "task_01", status: "in_progress" }] })]));
-    expect(screen.getByRole("status").textContent).toBe("Bloqueada: aguardando 01 (Em andamento)");
+    expect(screen.getByText("Bloqueada: aguardando 01 (Em andamento)").getAttribute("role")).toBe("status");
     await userEvent.click(screen.getByRole("button", { name: "Iniciar mesmo assim" }));
     expect(screen.getByRole("alert").textContent).toContain("A sessão depende de tarefas ou sessões não concluídas: 01. Iniciar mesmo assim?");
     await userEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Iniciar mesmo assim" }));
@@ -85,7 +85,7 @@ describe("PlanSessionCard states and start", () => {
   it("V-40r shows a ready session with Iniciar and a completed one without it", async () => {
     await mount(planOf([planItemOf(ITEM, ["task_01"], { state: "ready" }), planItemOf("00000000-0000-4000-8000-0000000000e2", ["task_03"], { state: "done", started: true })]));
     expect(screen.getByText("Pronta")).toBeTruthy();
-    expect(screen.getByText("Concluída")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Plano de execução" })).getByText("Concluída")).toBeTruthy();
     expect(screen.getAllByRole("button", { name: /^Iniciar/ })).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Iniciar" })).toBeTruthy();
   });
@@ -94,5 +94,22 @@ describe("PlanSessionCard states and start", () => {
     await mount(planOf([planItemOf(ITEM, ["task_01"], { state: "ready" })], { canEdit: false }));
     expect(screen.getByText("Pronta")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Iniciar/ })).toBeNull();
+  });
+
+  it("CA-12 folds the model and the options, and keeps the conditions, the state and the start in sight", async () => {
+    await mount(planOf([planItemOf("00000000-0000-4000-8000-0000000000e2", ["task_01"]), planItemOf(ITEM, ["task_02"], { state: "blocked", blockedBy: [{ taskId: "task_01", status: "in_progress" }] })]));
+    const card = within(screen.getByRole("listitem", { name: "Sessão 2" }));
+    expect(card.getByText("Claude Code · Opus · Máximo")).toBeTruthy();
+    expect(card.queryByLabelText("Modelo")).toBeNull();
+    for (const name of ["Subir", "Descer", "Remover sessão"]) expect(card.queryByRole("button", { name })).toBeNull();
+    expect(card.queryByRole("group", { name: "Começa depois de" })).toBeNull();
+    expect(card.getByText("Aguarda a tarefa 01 (Sessão 1)")).toBeTruthy();
+    expect(card.getByText("Bloqueada: aguardando 01 (Em andamento)")).toBeTruthy();
+    expect(card.getByRole("button", { name: "Iniciar mesmo assim" })).toBeTruthy();
+    await userEvent.click(card.getByRole("button", { name: "Alterar o agente da Sessão 2" }));
+    expect(card.getByLabelText("Modelo")).toBeTruthy();
+    await userEvent.click(card.getByRole("button", { name: "Opções da Sessão 2" }));
+    for (const name of ["Subir", "Descer", "Remover sessão"]) expect(card.getByRole("button", { name })).toBeTruthy();
+    expect(card.getByRole("group", { name: "Começa depois de" })).toBeTruthy();
   });
 });

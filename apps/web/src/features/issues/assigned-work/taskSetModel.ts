@@ -1,4 +1,4 @@
-import { NO_DEPENDENCY_MARK, TASK_FILE_MISSING, TASK_STATUS_LABEL, TASK_WITHOUT_TITLE } from "./taskSetCopy";
+import { DOCUMENT_TITLE_FALLBACK, NO_DEPENDENCY_MARK, OVERVIEW_LABEL, TASK_FILE_MISSING, TASK_STATUS_LABEL, TASK_WITHOUT_TITLE } from "./taskSetCopy";
 import type { SpecItem, TaskItem, TaskSetData, TaskSetView } from "./taskSetContract";
 
 const TASK_ID_PREFIX = "task_";
@@ -48,4 +48,13 @@ const SPEC_FILE_NAME = "spec.md";
 export function specsOfFolderFirst(specs: SpecItem[], folder: string): SpecItem[] {
   const folderSpecPath = folder === "" ? SPEC_FILE_NAME : `${folder}/${SPEC_FILE_NAME}`;
   return [...specs.filter((spec) => spec.path === folderSpecPath), ...specs.filter((spec) => spec.path !== folderSpecPath)];
+}
+
+type DocumentTitleInput = { set: TaskSetData; artifacts: { id: string; path: string }[]; artifactId: string };
+
+export function documentTitle({ set, artifacts, artifactId }: DocumentTitleInput) {
+  if (artifactId === set.manifestArtifactId) return OVERVIEW_LABEL;
+  const task = set.tasks.find((candidate) => candidate.artifactId === artifactId);
+  if (task) return `${task.number} — ${taskTitle(task)}`;
+  return artifacts.find((artifact) => artifact.id === artifactId)?.path ?? DOCUMENT_TITLE_FALLBACK;
 }

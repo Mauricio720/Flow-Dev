@@ -10,7 +10,7 @@ import type { TaskSetView } from "../taskSetContract";
 import type { TerminalScope } from "../terminalContract";
 import { specBarContent, tasksBarContent, type TasksBarContext } from "../components/TasksBarActions";
 import { SpecStage } from "../components/SpecStage";
-import { tasksSubTabs } from "../components/TasksSubTabs";
+import { TasksStage } from "../components/TasksStage";
 import { useExecutionPlan } from "./useExecutionPlan";
 import { usePlanRun } from "./usePlanRun";
 import { useTaskSet } from "./useTaskSet";
@@ -41,7 +41,8 @@ export function useTasksTab({ detail, approved, reader, refresh }: Input): Tasks
   if (!hasTasksTab(view)) return NONE;
   const context: TasksBarContext = { detail, view, plan, run, reader, onOpened: reload };
   const state = tasksTabState(view);
-  const tab: StageTab = { id: TASKS_TAB_ID, label: TASKS_TAB_LABEL, state, panel: null, bar: tasksBarContent(context), subTabs: tasksSubTabs({ ...context, scope, source: set }) };
+  const panel = <TasksStage scope={scope} detail={detail} source={set} plan={{ state: plan, reader, onOpened: reload }} />;
+  const tab: StageTab = { id: TASKS_TAB_ID, label: TASKS_TAB_LABEL, state, panel, bar: tasksBarContent(context) };
   const specTab = view.specs.length === 0 ? null : specTabOf(scope, context);
   const idleSessionIds = idleTaskSessionIds({ sessions: detail.execution.sessions, readable, run: plan.view?.run });
   const planSessions = plan.view ? { choices: plan.view.items.map((item) => item.choice), dirty: plan.dirty, revision: planRevision(plan.view) } : null;

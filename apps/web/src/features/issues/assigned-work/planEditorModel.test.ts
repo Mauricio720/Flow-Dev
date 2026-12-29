@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { EditableItem, EditablePlan } from "./planContract";
-import { allInOne, assignedIds, moveTask, onePerTask, sameChoiceForAll, sessionOf, setChoice, toSaveInput } from "./planEditorModel";
+import { allInOne, assignedIds, onePerTask, sameChoiceForAll, sessionOf, setChoice, toSaveInput } from "./planEditorModel";
+import { moveTasks } from "./planMoveModel";
 
 const OPUS_MAX = { agent: "claude", model: "opus", effort: "max" } as const;
 const HAIKU_MEDIUM = { agent: "claude", model: "haiku", effort: "medium" } as const;
@@ -33,18 +34,41 @@ describe("planEditorModel", () => {
 
   it("V-07b moves a task out of its session and keeps the session, now empty, in the draft", () => {
     const plan = planOf([item("a", ["task_01"]), item("b", ["task_02"]), item("c", ["task_03"])]);
-    const unassigned = moveTask(plan, "task_02", { kind: "none" });
+    const unassigned = moveTasks(plan, ["task_02"], { kind: "none" });
     expect(unassigned.items.map((entry) => entry.taskIds)).toEqual([["task_01"], [], ["task_03"]]);
     expect(assignedIds(unassigned).has("task_02")).toBe(false);
-    expect(moveTask(unassigned, "task_02", { kind: "item", key: "b" }).items.map((entry) => entry.taskIds)).toEqual([["task_01"], ["task_02"], ["task_03"]]);
+    expect(moveTasks(unassigned, ["task_02"], { kind: "item", key: "b" }).items.map((entry) => entry.taskIds)).toEqual([["task_01"], ["task_02"], ["task_03"]]);
   });
 
   it("V-07c moves a task between sessions keeping the tasks in number order, and does not touch a started session", () => {
     const plan = planOf([item("a", ["task_02"]), item("b", ["task_01", "task_03"]), item("s", ["task_09"], { started: true })]);
-    const moved = moveTask(plan, "task_01", { kind: "item", key: "a" });
+    const moved = moveTasks(plan, ["task_01"], { kind: "item", key: "a" });
     expect(moved.items.map((entry) => entry.taskIds)).toEqual([["task_01", "task_02"], ["task_03"], ["task_09"]]);
-    expect(moveTask(plan, "task_09", { kind: "none" })).toBe(plan);
-    expect(moveTask(plan, "task_01", { kind: "item", key: "s" })).toBe(plan);
+    expect(moveTasks(plan, ["task_09"], { kind: "none" })).toBe(plan);
+    expect(moveTasks(plan, ["task_01"], { kind: "item", key: "s" })).toBe(plan);
+  });
+
+  it("CA-05 moves several tasks at once to a session, to a single new one at the end and to none", () => {
+    const plan = planOf([item("a", ["task_01"], { choice: SONNET_HIGH }), item("b", ["task_03"], { choice: HAIKU_MEDIUM })]);
+    const lists = (target: Parameters<typeof moveTasks>[2]) => moveTasks(plan, ["task_04", "task_01", "task_02", "task_01"], target).items.map((entry) => entry.taskIds);
+    expect(lists({ kind: "item", key: "b" })).toEqual([[], ["task_01", "task_02", "task_03", "task_04"]]);
+    expect(lists({ kind: "new" })).toEqual([[], ["task_03"], ["task_01", "task_02", "task_04"]]);
+    expect(lists({ kind: "none" })).toEqual([[], ["task_03"]]);
+    expect(moveTasks(plan, ["task_01"], { kind: "new" }).items[2]!.choice).toEqual(HAIKU_MEDIUM);
+  });
+
+  it("CA-08 leaves out the tasks of a started session, and refuses it as the destination", () => {
+    const plan = planOf([item("s", ["task_01"], { started: true }), item("b", ["task_02"])]);
+    expect(moveTasks(plan, ["task_01", "task_03"], { kind: "item", key: "b" }).items.map((entry) => entry.taskIds)).toEqual([["task_01"], ["task_02", "task_03"]]);
+    expect(moveTasks(plan, ["task_02"], { kind: "item", key: "s" })).toBe(plan);
+    expect(moveTasks(plan, ["task_01"], { kind: "new" })).toBe(plan);
+  });
+
+  it("keeps the same plan when nothing would change place, or when the session is gone", () => {
+    const plan = planOf([item("a", ["task_01"])]);
+    expect(moveTasks(plan, ["task_01"], { kind: "item", key: "a" })).toBe(plan);
+    expect(moveTasks(plan, ["task_02"], { kind: "none" })).toBe(plan);
+    expect(moveTasks(plan, ["task_02"], { kind: "item", key: "gone" })).toBe(plan);
   });
 
   it("finds the session of a task and changes the choice of one session that was not started", () => {

@@ -1,5 +1,6 @@
 import type { EditableItem, EditablePlan } from "./planContract";
-import { emptySession, moveTask, newItemChoice, nextKey } from "./planEditorModel";
+import { emptySession, newItemChoice, nextKey } from "./planEditorModel";
+import { moveTasks } from "./planMoveModel";
 
 const FIRST_POSITION = 1;
 
@@ -21,7 +22,7 @@ export function addEmptySession(plan: EditablePlan): EditablePlan {
 }
 
 export function removeFromSession(plan: EditablePlan, taskId: string): EditablePlan {
-  return moveTask(plan, taskId, { kind: "none" });
+  return moveTasks(plan, [taskId], { kind: "none" });
 }
 
 export function removeSession(plan: EditablePlan, key: string): EditablePlan {

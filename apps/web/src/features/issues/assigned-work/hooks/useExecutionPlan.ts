@@ -13,7 +13,9 @@ export function useExecutionPlan(scope: TerminalScope, options: { enabled: boole
   const saving = usePlanPersistence({ scope, onSaved: () => setDraft(null), onSettled: read });
   const plan = draft ?? (view ? toEditable(view) : null);
   const edit = (change: (current: EditablePlan) => EditablePlan) => {
-    if (plan) setDraft(change(plan));
+    if (!plan) return;
+    const changed = change(plan);
+    if (changed !== plan) setDraft(changed);
   };
   const save = async () => {
     if (draft) await saving.persist(draft);

@@ -70,8 +70,9 @@ describe("OperatorStages automation", () => {
     planGet.mockResolvedValue({ ...planOf([]), version: 1 });
     expect(automate()?.hasAttribute("disabled")).toBe(true);
     expect(screen.getByText(reason).id).toBe(automate()?.getAttribute("aria-describedby"));
-    await userEvent.click(tab(/^Plano/));
+    await userEvent.click(tab(/^Tarefas/));
     await userEvent.click(screen.getByRole("button", { name: "Uma sessão por tarefa" }));
+    await userEvent.click(screen.getByRole("button", { name: "Refazer sessões" }));
     expect(screen.getByText("O plano tem mudança não salva. Salve ou descarte no plano antes de automatizar.")).toBeTruthy();
     vi.mocked(trpc.tasks.plan.save.mutate).mockResolvedValue({ version: 9 });
     planGet.mockResolvedValue({ ...planOf([planItemOf("a", ["task_01"])]), version: 9 });
@@ -93,8 +94,9 @@ describe("OperatorStages automation", () => {
 
   it("V-12k disables the confirmation while the plan has an unsaved change", async () => {
     await mount(automationDataOf(null));
-    await userEvent.click(tab(/^Plano/));
+    await userEvent.click(tab(/^Tarefas/));
     await userEvent.click(screen.getByRole("button", { name: "Uma sessão por tarefa" }));
+    await userEvent.click(screen.getByRole("button", { name: "Refazer sessões" }));
     await userEvent.click(automate()!);
     const dialog = within(screen.getByRole("dialog", { name: "Automatizar até a PR" }));
     expect(dialog.getByRole("status").textContent).toBe("O plano tem mudança não salva. Salve ou descarte no plano antes de automatizar.");

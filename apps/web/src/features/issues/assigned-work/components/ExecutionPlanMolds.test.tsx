@@ -2,12 +2,10 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { planItemOf, planOf } from "@/test/plan";
-import { applyChoice, dragOnto, mountEditor, openSessionTasks, removeFromSession, sessionCard, taskChoice, taskRow, twoSessions } from "@/test/planEditor";
+import { listedTask, mountEditor, openChoice, openOptions, removeFromSession, sessionCard, titlesIn, twoSessions } from "@/test/planEditor";
 
 const ALL_TASKS = ["task_01", "task_02", "task_03", "task_04"];
-const EMPTY_TEXT = "Sem tarefas. Arraste tarefas para cá ou use Adicionar tarefas.";
-const TITLES = ["Esquema", "Rotas", "Tela", "Docs"];
-const titlesIn = (container: HTMLElement) => TITLES.filter((title) => within(container).queryByText(title));
+const EMPTY_TEXT = "Sem tarefas. Marque tarefas na lista e use Mover para…, ou arraste-as para cá.";
 const headings = () => within(screen.getByRole("list", { name: "Sessões do plano" })).getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent);
 const addSession = () => userEvent.click(screen.getByRole("button", { name: "Nova sessão" }));
 
@@ -23,6 +21,7 @@ describe("ExecutionPlanEditor with sessions as molds", () => {
     for (const position of [1, 2]) {
       const card = within(sessionCard(position));
       expect(card.getByText(EMPTY_TEXT)).toBeTruthy();
+      await openChoice(position);
       expect((card.getByLabelText("Modelo") as HTMLSelectElement).value).toBe("opus");
       expect((card.getByLabelText("Esforço") as HTMLSelectElement).value).toBe("medium");
     }
@@ -34,16 +33,10 @@ describe("ExecutionPlanEditor with sessions as molds", () => {
     expect(screen.queryAllByRole("combobox").filter((field) => field.getAttribute("aria-label")?.startsWith("Sessão"))).toEqual([]);
   });
 
-  it("V-08c drops a task on a session and adds tasks through Adicionar tarefas, and Sem sessão goes away", async () => {
-    await mountEditor(planOf([], { unassigned: ALL_TASKS }));
-    await addSession();
-    await addSession();
-    dragOnto(taskRow(screen.getByRole("region", { name: "Sem sessão" }), "Esquema"), screen.getByRole("listitem", { name: "Sessão 1" }));
-    await openSessionTasks(2);
-    for (const number of ["02", "03", "04"]) await userEvent.click(taskChoice(number));
-    await applyChoice();
-    expect([titlesIn(sessionCard(1)), titlesIn(sessionCard(2))]).toEqual([["Esquema"], ["Rotas", "Tela", "Docs"]]);
-    expect(screen.queryByRole("region", { name: "Sem sessão" })).toBeNull();
+  it("CA-07 has no Adicionar tarefas and no dialog to choose the tasks", async () => {
+    await mountEditor();
+    await openOptions(1);
+    expect(screen.queryByRole("button", { name: /Adicionar tarefas/ })).toBeNull();
   });
 
   it("V-08d removes tasks keeping the empty session, and removes a whole session", async () => {
@@ -51,13 +44,16 @@ describe("ExecutionPlanEditor with sessions as molds", () => {
     await removeFromSession(2, "Rotas");
     await removeFromSession(2, "Docs");
     expect(within(sessionCard(2)).getByText(EMPTY_TEXT)).toBeTruthy();
-    expect(titlesIn(screen.getByRole("region", { name: "Sem sessão" }))).toEqual(["Rotas", "Docs"]);
+    for (const title of ["Rotas", "Docs"]) expect(within(listedTask(title)).getByText("Sem sessão")).toBeTruthy();
+    await openOptions(2);
     await userEvent.click(within(sessionCard(2)).getByRole("button", { name: "Remover sessão" }));
     expect(headings()).toEqual(["Sessão 1"]);
   });
 
-  it("V-08e reorders by keyboard, disables the moves past the ends and names the drop targets", async () => {
+  it("V-08e and CA-13 reorders and removes sessions by keyboard and disables the moves past the ends", async () => {
     await mountEditor(twoSessions());
+    await openOptions(1);
+    await openOptions(2);
     const firstUp = within(sessionCard(1)).getByRole("button", { name: "Subir" }) as HTMLButtonElement;
     const lastDown = within(sessionCard(2)).getByRole("button", { name: "Descer" }) as HTMLButtonElement;
     expect([firstUp.disabled, lastDown.disabled]).toEqual([true, true]);
@@ -65,7 +61,8 @@ describe("ExecutionPlanEditor with sessions as molds", () => {
     await userEvent.keyboard("{Enter}");
     expect([titlesIn(sessionCard(1)), titlesIn(sessionCard(2))]).toEqual([["Rotas", "Docs"], ["Esquema", "Tela"]]);
     expect(screen.getByRole("listitem", { name: "Sessão 1" })).toBeTruthy();
-    await removeFromSession(1, "Rotas");
-    expect(screen.getByRole("region", { name: "Sem sessão" })).toBeTruthy();
+    within(sessionCard(2)).getByRole("button", { name: "Remover sessão" }).focus();
+    await userEvent.keyboard("{Enter}");
+    expect(headings()).toEqual(["Sessão 1"]);
   });
 });

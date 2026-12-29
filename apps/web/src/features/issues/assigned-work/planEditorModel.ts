@@ -64,23 +64,6 @@ export function sessionOf(plan: EditablePlan, taskId: string): MoveTarget {
   return holder ? { kind: "item", key: holder.key } : { kind: "none" };
 }
 
-function without(items: EditableItem[], taskId: string) {
-  return items.map((item) => (item.started ? item : { ...item, taskIds: item.taskIds.filter((id) => id !== taskId) }));
-}
-
-function added(items: EditableItem[], taskId: string, target: MoveTarget): EditableItem[] {
-  if (target.kind === "none") return items;
-  return items.map((item) => (item.key === target.key ? { ...item, taskIds: [...item.taskIds, taskId].sort() } : item));
-}
-
-export function moveTask(plan: EditablePlan, taskId: string, target: MoveTarget): EditablePlan {
-  const holder = plan.items.find((item) => item.taskIds.includes(taskId));
-  const destination = target.kind === "item" ? plan.items.find((item) => item.key === target.key) : null;
-  if (holder?.started || destination?.started) return plan;
-  if (target.kind === "item" && !destination) return plan;
-  return { ...plan, items: added(without(plan.items, taskId), taskId, target) };
-}
-
 function afterPositions(item: EditableItem, items: EditableItem[]) {
   return item.after.map((key) => items.findIndex((candidate) => candidate.key === key) + FIRST_POSITION).filter((position) => position >= FIRST_POSITION);
 }

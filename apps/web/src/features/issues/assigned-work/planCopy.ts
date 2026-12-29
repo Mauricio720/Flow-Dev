@@ -1,5 +1,11 @@
 export const PLAN_HEADING = "Plano de execução";
 export const PLAN_LIST_LABEL = "Sessões do plano";
+export const NO_SESSIONS_TEXT = "Nenhuma sessão ainda. Crie a primeira abaixo ou monte o plano de uma vez.";
+export const NO_SESSIONS_READER_TEXT = "Nenhuma sessão ainda.";
+export const NEW_SESSION_HINT = "ou solte tarefas aqui para criar uma com elas";
+export const SESSION_OPTIONS_LABEL = "Opções";
+export const CHANGE_CHOICE_LABEL = "Alterar";
+export const REBUILD_LABEL = "Refazer sessões";
 export const SHORTCUTS_LABEL = "Atalhos do plano";
 export const SHORTCUT_ALL_IN_ONE = "Todas numa sessão";
 export const SHORTCUT_ONE_PER_TASK = "Uma sessão por tarefa";
@@ -8,16 +14,13 @@ export const APPLY_LABEL = "Aplicar";
 export const SAVE_LABEL = "Salvar";
 export const SAVING_LABEL = "Salvando…";
 export const RELOAD_LABEL = "Recarregar o plano";
-export const NO_SESSION_LABEL = "Sem sessão";
 export const NEW_SESSION_LABEL = "Nova sessão";
-export const CHOOSE_TASKS_LABEL = "Adicionar tarefas";
-export const EMPTY_SESSION_TEXT = "Sem tarefas. Arraste tarefas para cá ou use Adicionar tarefas.";
+export const EMPTY_SESSION_TEXT = "Sem tarefas. Marque tarefas na lista e use Mover para…, ou arraste-as para cá.";
 export const REMOVE_FROM_SESSION_LABEL = "Remover da sessão";
 export const REMOVE_SESSION_LABEL = "Remover sessão";
 export const MOVE_UP_LABEL = "Subir";
 export const MOVE_DOWN_LABEL = "Descer";
 export const CANCEL_LABEL = "Cancelar";
-export const UNASSIGNED_HEADING = "Sem sessão";
 export const STALE_NOTICE = "As tarefas mudaram desde que o plano foi salvo. Revise o plano.";
 export const PLAN_LOAD_FAILED = "Não foi possível carregar o plano agora. Tentaremos de novo.";
 export const PLAN_SAVE_FAILED = "Não foi possível salvar o plano agora. Tente de novo.";
@@ -27,10 +30,11 @@ export const UNSAVED_NOTE = "Alterações não salvas";
 export const sessionCountText = (count: number) => `${count} ${count === 1 ? "sessão" : "sessões"}`;
 
 export const sessionTitle = (position: number) => `Sessão ${position}`;
-export const sessionTasksTitle = (position: number) => `Tarefas da Sessão ${position}`;
-export const taskChoiceLabel = (number: string, title: string) => `${number} — ${title}`;
-export const inSessionText = (position: number) => `Está na Sessão ${position}`;
-export const startedPlaceText = (position: number) => `Sessão ${position} · ${STARTED_NOTE}`;
+
+export const sessionOptionsLabel = (position: number) => `${SESSION_OPTIONS_LABEL} da Sessão ${position}`;
+export const changeChoiceLabel = (position: number) => `${CHANGE_CHOICE_LABEL} o agente da Sessão ${position}`;
+export const rebuildText = (count: number) => (count === 1 ? "1 sessão não iniciada será refeita. A divisão de tarefas e as condições atuais se perdem." : `${count} sessões não iniciadas serão refeitas. A divisão de tarefas e as condições atuais se perdem.`);
+export const orderConflictText = (task: string, dependency: string) => `A tarefa ${task} depende da ${dependency}, que está numa sessão posterior.`;
 
 export const START_LABEL = "Iniciar";
 export const START_ANYWAY_LABEL = "Iniciar mesmo assim";

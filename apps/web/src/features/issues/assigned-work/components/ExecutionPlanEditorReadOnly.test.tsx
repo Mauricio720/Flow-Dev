@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
 import { planItemOf, planOf } from "@/test/plan";
-import { OPUS_MAX_INPUT, A, B, SCOPE, mountEditor, twoSessions } from "@/test/planEditor";
+import { OPUS_MAX_INPUT, A, B, SCOPE, listedTask, mountEditor, openChoice, twoSessions } from "@/test/planEditor";
 
 const save = vi.mocked(trpc.tasks.plan.save.mutate);
 
@@ -16,6 +16,7 @@ describe("ExecutionPlanEditor shortcuts and read-only", () => {
     save.mockResolvedValue({ version: 4 });
     await mountEditor(planOf([planItemOf(A, ["task_01"], { started: true, state: "running" }), planItemOf(B, ["task_02"])], { unassigned: ["task_03", "task_04"] }));
     await userEvent.click(screen.getByRole("button", { name: "Todas numa sessão" }));
+    await userEvent.click(screen.getByRole("button", { name: "Refazer sessões" }));
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
     await waitFor(() => expect(save).toHaveBeenCalledOnce());
     expect(save.mock.calls[0]![0]).toEqual({ ...SCOPE, version: 3, items: [{ id: A, taskIds: ["task_01"], choice: OPUS_MAX_INPUT, after: [] }, { taskIds: ["task_02", "task_03", "task_04"], choice: OPUS_MAX_INPUT, after: [] }] });
@@ -28,14 +29,17 @@ describe("ExecutionPlanEditor shortcuts and read-only", () => {
     await userEvent.selectOptions(within(group).getByLabelText("Modelo"), "haiku");
     await userEvent.selectOptions(within(group).getByLabelText("Esforço"), "medium");
     await userEvent.click(within(group).getByRole("button", { name: "Aplicar" }));
-    for (const model of screen.getAllByLabelText("Modelo").filter((field) => !group.contains(field))) expect((model as HTMLSelectElement).value).toBe("haiku");
+    for (const position of [1, 2]) await openChoice(position);
+    expect(screen.getAllByLabelText("Modelo").map((field) => (field as HTMLSelectElement).value)).toEqual(["haiku", "haiku"]);
   });
 
-  it("V-40p shows the plan read-only without edit, with no selector, shortcut, save or start button", async () => {
+  it("V-40p and CA-15 shows the plan read-only without edit, with no selector, shortcut, save or start button", async () => {
     await mountEditor(planOf([planItemOf(A, ["task_01"]), planItemOf(B, ["task_02"], { state: "blocked", blockedBy: [{ taskId: "task_01", status: "pending" }] })], { canEdit: false }));
-    expect(screen.getByText("Sessão 1")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Sessão 1" })).toBeTruthy();
     expect(screen.getAllByText("Claude Code · Opus · Máximo")).toHaveLength(2);
-    expect(screen.getByText("Esquema")).toBeTruthy();
+    expect(within(listedTask("Esquema")).getByText("Sessão 1")).toBeTruthy();
+    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
+    expect(document.querySelectorAll('[draggable="true"]')).toHaveLength(0);
     expect(screen.queryAllByRole("combobox")).toHaveLength(0);
     expect(screen.queryByRole("group", { name: "Atalhos do plano" })).toBeNull();
     expect(within(screen.getByRole("region", { name: "Plano de execução" })).queryByRole("button")).toBeNull();
