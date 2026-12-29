@@ -53,6 +53,12 @@ export const PlusIcon = (p: IconProps) => (
   </Stroke>
 );
 
+export const GripIcon = (p: IconProps) => (
+  <Stroke strokeWidth={2.5} {...p}>
+    <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />
+  </Stroke>
+);
+
 export const GridIcon = (p: IconProps) => (
   <Stroke {...p}>
     <path d="M4 4h16v16H4zM4 12h16M12 4v16" />
