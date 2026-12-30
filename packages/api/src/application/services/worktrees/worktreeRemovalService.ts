@@ -7,8 +7,9 @@ import type { WorktreeManager } from "../../worktrees/worktreeManager";
 import { TaskError } from "../tasks/taskErrors";
 import { branchWarningOf, cleanupWarningOf, folderRefusedMessage, gitRemovalBlock, removalStateBlock } from "./worktreeRemovalRules";
 import { effectiveChoice, worktreeTargetOf } from "./worktreeRules";
+import type { BaseBackupCleanup } from "./baseBackupCleanup";
 
-export type WorktreeRemovalDeps = { choices: Pick<WorktreeChoiceDao, "state" | "markRemoved">; publications: Pick<PublicationDao, "latestForTask">; reviews: Pick<ReviewCycleDao, "findOpen">; sessions: Pick<TerminalExecutionDao, "sessionsOf">; worktrees: Pick<WorktreeManager, "removal" | "remove"> };
+export type WorktreeRemovalDeps = { choices: Pick<WorktreeChoiceDao, "state" | "markRemoved">; publications: Pick<PublicationDao, "latestForTask">; reviews: Pick<ReviewCycleDao, "findOpen">; sessions: Pick<TerminalExecutionDao, "sessionsOf">; worktrees: Pick<WorktreeManager, "removal" | "remove">; backups: Pick<BaseBackupCleanup, "forFolder"> };
 const OPENED_STATE = "opened";
 
 export type WorktreeRemovalTarget = { taskId: string; issueNumber: number; checkoutRoot: string };
@@ -31,6 +32,7 @@ export class WorktreeRemovalService {
     const result = await this.deps.worktrees.remove(target);
     if (result.kind === "refused") throw blocked(folderRefusedMessage(result.gitReason));
     await this.deps.choices.markRemoved({ taskId: input.taskId, actorId: input.actorId, at: input.at });
+    await this.deps.backups.forFolder({ taskId: input.taskId, checkoutRoot: input.checkoutRoot });
     const warnings = [result.branchDeleted ? null : branchWarningOf(target.branch, result.gitReason), result.cleanupFailure ? cleanupWarningOf(result.cleanupFailure) : null].filter((warning) => warning !== null);
     return { branchDeleted: result.branchDeleted, branchWarning: warnings.length > 0 ? warnings.join(" ") : null };
   }

@@ -33,6 +33,8 @@ export function taskErrorMessage(reason: TaskError["reason"], fieldErrors?: Reco
   if (reason === "regression_cycle_changed") return "A Regressão mudou. Veja o estado atual.";
   if (reason === "publication_unavailable") return publicationBlockMessage(fieldErrors?.blockReason);
   if (reason === "publication_base_invalid") return fieldErrors?.baseBranch ?? "A base do PR é inválida.";
+  if (reason === "publication_base_conflict") return `A base conflita com o trabalho nos arquivos:\n${fieldErrors?.files ?? ""}`;
+  if (reason === "publication_base_unavailable") return "Não foi possível conferir a base. Tente de novo.";
   if (reason === "publication_folder_busy") return "Há uma sessão ativa nesta pasta; encerre-a antes de publicar";
   if (reason === "publication_branch_exists") return "A branch flow/issue já existe. Troque para ela ou remova a branch antes de publicar.";
   if (reason === "publication_branch_failed") return "Não foi possível criar a branch de publicação. Confira o clone e tente de novo.";

@@ -11,8 +11,7 @@ export async function requireValidBase(input: { baseBranch: string; branch: stri
   if (!(await input.origins.isValidBranchName({ checkoutRoot: input.checkoutRoot, name: input.baseBranch }))) throw new TaskError("publication_base_invalid", { baseBranch: "Informe uma branch válida para a base do PR." });
 }
 
-export async function checkPublicationStart(input: { task: StageTask; branch: string; baseBranch: string; origins: BranchOriginReader; branches: CheckoutBranchPreparer; hasActiveSessionAtPath: (path: string) => Promise<boolean> }) {
-  await requireValidBase({ baseBranch: input.baseBranch, branch: input.branch, checkoutRoot: input.task.checkoutRoot, origins: input.origins });
+export async function checkPublicationStart(input: { task: StageTask; branch: string; branches: CheckoutBranchPreparer; hasActiveSessionAtPath: (path: string) => Promise<boolean> }) {
   if (input.task.mode !== "checkout" || !input.task.checkoutPath) return { branchCreated: false };
   if (await input.hasActiveSessionAtPath(input.task.checkoutPath)) throw new TaskError("publication_folder_busy");
   const plan = await input.branches.inspect({ path: input.task.checkoutPath, branch: input.branch });
