@@ -354,7 +354,7 @@ Erros novos: `regression_cycle_active`, `regression_gate_closed` e `regression_c
 - **Data:** 2026-12-24, a pedido da operadora, depois das Regressões das Issues #57 e #60.
 - **Decisão:** a Regressão roda só testes unitários e de integração. O e2e completo roda fora do fluxo, na branch base, uma vez por dia ou antes de uma entrega maior. Onde este documento fala em "suíte completa", vale essa definição.
 - **Por quê:** nas duas issues o e2e completo não achou nenhuma quebra causada pela feature e tomou a maior parte do tempo. O defeito real da #60 veio dos testes unitários.
-- **Atualização da branch:** antes de cada rodada, e antes de gravar o código de referência (BR-04), o sistema busca a base no GitHub e avança a branch da worktree só com fast-forward. Se a branch já tem commits próprios, se há mudança pendente no mesmo arquivo ou se o GitHub não responde, nada muda e a rodada segue. O clone da operadora nunca é alterado.
+- **Atualização da branch (substituída em 2026-12-29):** antes de cada rodada, e antes de gravar o código de referência (BR-04), o sistema busca a base no GitHub e a integra à branch da worktree. A regra original avançava só com fast-forward e seguia sem atualizar quando havia commits próprios ou mudança pendente; hoje a integração cobre esses casos e a IA resolve o conflito com a base, conforme `docs/specs/conflitos-antes-da-publicacao/spec.md`. Sem resposta do GitHub, a rodada segue. O clone da operadora nunca é alterado.
 - **Comparação:** a base de BR-02 é o commit de onde a branch saiu, para que uma falha já corrigida na base não conte como quebra da feature.
 - **Risco aceito:** uma quebra de tela fora da feature pode aparecer só depois do merge.
 
@@ -439,3 +439,4 @@ Nenhuma. Decisões da operadora em 2026-12-23: todas as execuções da suíte v�
 
 - 2026-12-23 — Criação da spec.
 - 2026-12-24 — DEC-05: Regressão sem o e2e completo e com a branch atualizada antes da rodada; BR-01 com economia de e2e em todas as etapas.
+- 2026-12-29 — DEC-05: o avanço só com fast-forward dá lugar à integração da base com resolução de conflito pela IA (`docs/specs/conflitos-antes-da-publicacao/spec.md`, Issue #76).
