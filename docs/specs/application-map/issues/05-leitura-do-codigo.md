@@ -42,6 +42,7 @@ Pronto quando:
 ## Restrições
 
 - Um adaptador só: TypeScript com Next.js, tRPC e Drizzle.
+- Usar ts-morph na leitura, instalado só em `packages/api`.
 - Sem sincronização automática.
 - Sem alterar o mapa sem revisão.
 - Seguir `docs/specs/application-map/arquitetura.md`, produzido na AM-01.
@@ -49,6 +50,7 @@ Pronto quando:
 ## Contexto relevante
 
 - A pasta local do projeto é registrada por pessoa, projeto e máquina. (packages/api/src/infra/database/schema/projectLocalCheckouts.ts:5)
+- A conferência da pasta devolve a branch, mas o commit só quando não há branch; a leitura precisa obtê-lo. (packages/api/src/application/services/projects/localCheckoutService.ts:12)
 - A Skill Human já lê a pasta local do projeto com conferência de que o arquivo está dentro dela. (packages/api/src/infra/skill-human/fsGuideFolderReader.ts:11)
 - Já existe uma máscara para valores com formato de segredo. (packages/api/src/application/comprehension/secretMask.ts:8)
 - O schema do banco do Flow Dev é escrito em Drizzle, em arquivos TypeScript por assunto. (packages/api/src/infra/database/schema/tasks/records.ts:5)
@@ -56,4 +58,5 @@ Pronto quando:
 
 ## Considerações de produto
 
+- O ts-morph traz o próprio TypeScript, diferente do usado no monorepo: conferir que os arquivos são lidos igual.
 - A pasta de cada pessoa pode estar em um commit diferente: definir se a leitura vale só para a branch principal.
