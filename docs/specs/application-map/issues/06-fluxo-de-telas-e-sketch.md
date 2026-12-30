@@ -16,7 +16,8 @@ Pronto quando:
 
 **Telas e modelo**
 
-- Dá para criar jornadas e telas, posicioná-las e reabri-las.
+- Telas e componentes entram como tipos novos no conjunto fechado de entidades.
+- Dá para criar jornadas e telas, posicioná-las e reabri-las. Mover uma tela no canvas não gera revisão.
 - A estrutura da tela fica separada da fidelidade e do modo de desenhar.
 - Cada componente tem ID próprio, que não muda ao mover ou renomear.
 - Uma tela com componentes é desenhada como sketch dentro do nó.
