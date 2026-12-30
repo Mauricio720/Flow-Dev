@@ -1,8 +1,8 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import type { SaveWorktreeChoice, WorktreeChoiceDao, WorktreeChoiceState } from "../../../../application/database/dao/worktreeChoiceDao";
 import type { WorktreeMode } from "../../../../application/worktrees/worktreeChoice";
 import type { Database } from "../../client";
-import { taskTerminalSessions, taskWorktreeChoices, users } from "../../schema";
+import { taskBaseIntegrations, taskTerminalSessions, taskWorktreeChoices, users } from "../../schema";
 
 async function hasOpenedSession(database: Database, taskId: string) {
   const filter = and(eq(taskTerminalSessions.taskId, taskId), isNull(taskTerminalSessions.launchFailedAt));
@@ -13,9 +13,11 @@ async function hasOpenedSession(database: Database, taskId: string) {
 export async function readWorktreeChoiceState(database: Database, taskId: string): Promise<WorktreeChoiceState> {
   const [joined] = await database.select({ row: taskWorktreeChoices, name: users.name, displayName: users.displayName }).from(taskWorktreeChoices).leftJoin(users, eq(users.id, taskWorktreeChoices.removedBy)).where(eq(taskWorktreeChoices.taskId, taskId)).limit(1);
   const opened = await hasOpenedSession(database, taskId);
+  const [integration] = await database.select({ result: taskBaseIntegrations.result, failure: taskBaseIntegrations.failure, baseBranch: taskBaseIntegrations.baseBranch }).from(taskBaseIntegrations).where(and(eq(taskBaseIntegrations.taskId, taskId), eq(taskBaseIntegrations.moment, "start"))).orderBy(desc(taskBaseIntegrations.createdAt)).limit(1);
   const row = joined?.row;
   const choice = row ? { mode: row.mode as WorktreeMode, chosenByUserId: row.chosenByUserId, chosenAt: row.chosenAt, removedAt: row.removedAt, removedBy: row.removedBy } : null;
-  return { choice, opened, removedAt: row?.removedAt ?? null, removedBy: row?.removedBy ?? null, removedByName: joined?.displayName ?? joined?.name ?? null };
+  const baseStart = integration?.result === "unavailable" ? { kind: "unverified" as const, baseBranch: integration.baseBranch } : integration?.result === "kept_local" && integration.failure === "diverged" ? { kind: "diverged" as const, baseBranch: integration.baseBranch } : null;
+  return { choice, opened, removedAt: row?.removedAt ?? null, removedBy: row?.removedBy ?? null, removedByName: joined?.displayName ?? joined?.name ?? null, baseStart };
 }
 
 export class DrizzleWorktreeChoiceDao implements WorktreeChoiceDao {

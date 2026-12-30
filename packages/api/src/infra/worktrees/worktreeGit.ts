@@ -10,7 +10,7 @@ const ENTRY_SEPARATOR = "\n\n";
 const LINE_SEPARATOR = "\n";
 
 type WorktreeEntry = { path: string | null; branch: string | null; prunable: boolean };
-export type AddWorktreeInput = { root: string; path: string; branch: string; branchExists: boolean };
+export type AddWorktreeInput = { root: string; path: string; branch: string; branchExists: boolean; startPoint?: string };
 
 export async function addWorktreeFromRef(input: { root: string; path: string; branch: string; ref: string }) {
   const result = await runGit(input.root, ["worktree", "add", "--track", "-b", input.branch, input.path, input.ref], WORKTREE_ADD_TIMEOUT_MS);
@@ -44,7 +44,7 @@ export async function branchCheckoutPath(root: string, input: { branch: string; 
 export async function addWorktree(input: AddWorktreeInput) {
   await runGit(input.root, ["worktree", "prune"]);
   const source = input.branchExists ? null : await runGit(input.root, ["symbolic-ref", "--quiet", "--short", "HEAD"]);
-  const args = input.branchExists ? ["worktree", "add", input.path, input.branch] : ["worktree", "add", "-b", input.branch, input.path, "HEAD"];
+  const args = input.branchExists ? ["worktree", "add", input.path, input.branch] : ["worktree", "add", "-b", input.branch, input.path, input.startPoint ?? "HEAD"];
   const result = await runGit(input.root, args, WORKTREE_ADD_TIMEOUT_MS);
   if (result.ok && source?.ok && source.stdout.trim()) await runGit(input.root, ["config", `branch.${input.branch}.flowbase`, source.stdout.trim()]);
   return result.ok;

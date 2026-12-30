@@ -42,8 +42,8 @@ describe("worktree choice after the planning approval", () => {
 
   it("V-W02 starts without a choice and lets the operator choose and change it before the first session", async () => {
     const world = await worktreeWorld(null);
-    expect(await detailOf(world)).toEqual({ mode: null, locked: false, branch: ISSUE_BRANCH, chosenAt: null });
-    expect(await choose(world, "worktree")).toEqual({ mode: "worktree", locked: false, branch: ISSUE_BRANCH, chosenAt: HARNESS_NOW.toISOString() });
+    expect(await detailOf(world)).toEqual({ mode: null, locked: false, branch: ISSUE_BRANCH, chosenAt: null, baseStart: null });
+    expect(await choose(world, "worktree")).toEqual({ mode: "worktree", locked: false, branch: ISSUE_BRANCH, chosenAt: HARNESS_NOW.toISOString(), baseStart: null });
     expect(await choose(world, "checkout")).toMatchObject({ mode: "checkout", locked: false });
     expect(await detailOf(world)).toMatchObject({ mode: "checkout", locked: false });
     expect(await world.setup.database.select().from(taskWorktreeChoices)).toHaveLength(1);

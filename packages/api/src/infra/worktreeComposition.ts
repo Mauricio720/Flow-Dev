@@ -12,6 +12,9 @@ import { createPublicationStageLoader, createWorktreeRemovalService } from "./pu
 import { ExecGitCheckoutInspector } from "./terminal/execGitCheckoutInspector";
 import { GitWorktreeManager } from "./worktrees/gitWorktreeManager";
 import { GitRemoteBranchReader } from "./worktrees/gitRemoteBranchReader";
+import { GitBaseBranchSource } from "./worktrees/gitBaseBranchSource";
+import { GitWorktreeStartPoint } from "./worktrees/gitWorktreeStartPoint";
+import { DrizzleBaseIntegrationDao } from "./database/dao/worktrees/drizzleBaseIntegrationDao";
 import { GitWorktreeTransferPreparer } from "./worktrees/gitWorktreeTransferPreparer";
 import { machineIdentity } from "./terminal/machineIdentity";
 import { createMachineBoundAuthorization } from "./machineComposition";
@@ -21,7 +24,8 @@ export type WorktreeOverrides = { workAuthorization?: Pick<WorkAuthorization, "r
 
 export function createSessionFolderService(database: Database) {
   const inspector = new ExecGitCheckoutInspector();
-  return new SessionFolderService({ choices: new DrizzleWorktreeChoiceDao(database), worktrees: new GitWorktreeManager(inspector), remote: new GitRemoteBranchReader(), transfer: new GitWorktreeTransferPreparer(inspector) });
+  const baseSource = new GitBaseBranchSource();
+  return new SessionFolderService({ choices: new DrizzleWorktreeChoiceDao(database), worktrees: new GitWorktreeManager(inspector), remote: new GitRemoteBranchReader(), transfer: new GitWorktreeTransferPreparer(inspector), startPoints: new GitWorktreeStartPoint(baseSource), integrations: new DrizzleBaseIntegrationDao(database) });
 }
 
 function createWorktreeChoiceService(database: Database, overrides: WorktreeOverrides) {

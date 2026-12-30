@@ -29,7 +29,7 @@ export class GitWorktreeManager implements WorktreeManager {
   async ensure(target: WorktreeTarget): Promise<WorktreeEnsureResult> {
     const inspection = await this.inspect(target);
     if (inspection.kind === "conflict" || inspection.kind === "branch_busy") return inspection;
-    if (inspection.kind === "missing") await addWorktree({ root: target.checkoutRoot, path: target.path, branch: target.branch, branchExists: inspection.branchExists });
+    if (inspection.kind === "missing") await addWorktree({ root: target.checkoutRoot, path: target.path, branch: target.branch, branchExists: inspection.branchExists, startPoint: target.startPoint });
     if ((await this.folderOf(target)).kind !== "ready") return FAILED;
     const copied = await copyMissingEnvFiles(target.checkoutRoot, target.path).then(() => true, () => false);
     if (!copied) return FAILED;
