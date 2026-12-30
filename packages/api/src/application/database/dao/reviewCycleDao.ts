@@ -4,6 +4,7 @@ import type { CycleStepRole, ReviewAction, ReviewCycleKind, ReviewCycleState, Re
 import type { ReviewCycleView } from "../../services/review/reviewCycleView";
 import type { ReviewBasis } from "../../services/review/reviewBasis";
 import type { FixChoices } from "../../services/review/reviewFixChoices";
+import type { BaseIntegrationFile, BaseIntegrationResult, ConflictingPullRequest } from "./baseIntegrationDao";
 
 export type ReviewCycleRecord = {
   id: string; taskId: string; projectId: string; hostId: string; startedBy: string; requestKey: string; codeTree: string | null;
@@ -20,7 +21,8 @@ export type CycleAgentChange = { reviewer: AgentChoice; executor: AgentChoice; c
 export type ReviewRoundView = { number: number; verdict: ReviewVerdict | null; reportPath: string | null; reportArtifactId: string | null; reviewSessionId: string | null; executeSessionId: string | null };
 export type ReviewStepView = { role: ReviewRole; sessionId: string | null; sessionStatus: TerminalSessionStatus | null };
 
-export type RegressionCycleView = ReviewCycleView & { endedByName: string | null };
+export type IntegrationView = { id: string; baseBranch: string; baseSha: string | null; result: BaseIntegrationResult; files: BaseIntegrationFile[]; extraFiles: string[]; pullRequests: ConflictingPullRequest[] | null; failure: string | null; at: string };
+export type RegressionCycleView = Omit<ReviewCycleView, "rounds"> & { endedByName: string | null; stepRole: CycleStepRole; integration: IntegrationView | null; rounds: (ReviewCycleView["rounds"][number] & { integration: IntegrationView | null })[] };
 
 export interface ReviewCycleDao {
   findOpen(taskId: string): Promise<ReviewCycleRecord | null>;

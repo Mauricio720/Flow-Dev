@@ -25,4 +25,19 @@ describe("regression cycle rules", () => {
     expect(applyRegressionAction({ state: "failed", role: "regression", round: 3 }, "retry")).toMatchObject({ state: "reviewing", role: "regression", round: 3 });
     for (const state of ["reviewing", "executing", "failed"] as const) expect(applyRegressionAction({ state, role: "regression", round: 3 }, "stop")).toMatchObject({ state: "stopped", round: 3, ends: true });
   });
+  it("V-05j retries and stops a failed integration, but cannot accept it", () => {
+    const failed = { state: "failed", role: "integrate", round: 2 } as const;
+    expect(allowedRegressionActions(failed.state, failed.role)).toEqual(["retry", "stop"]);
+    expect(applyRegressionAction(failed, "retry")).toMatchObject({ state: "reviewing", role: "regression", round: 2 });
+    expect(applyRegressionAction(failed, "stop")).toMatchObject({ state: "stopped", ends: true });
+    expect(() => applyRegressionAction(failed, "accept")).toThrow(new TaskError("review_action_invalid"));
+  });
+  it("V-05k moves the integration step from executing and refuses it while reviewing", () => {
+    const running = { state: "executing", role: "integrate", round: 2 } as const;
+    expect(applyRegressionStage(running, "integrada")).toEqual({ state: "reviewing", role: "regression", round: 2, verdict: null, ends: false });
+    expect(applyRegressionStage(running, "bloqueada")).toEqual({ state: "failed", role: "integrate", round: 2, verdict: null, ends: false });
+    expect(applyRegressionStage({ ...running, state: "failed" }, "integrada")).toMatchObject({ state: "reviewing", role: "regression", round: 2 });
+    for (const stage of ["integrada", "bloqueada"] as const) expect(() => applyRegressionStage({ ...running, state: "reviewing" }, stage)).toThrow(new TaskError("review_action_invalid"));
+    expect(() => applyRegressionStage(running, "aprovada")).toThrow(new TaskError("review_action_invalid"));
+  });
 });

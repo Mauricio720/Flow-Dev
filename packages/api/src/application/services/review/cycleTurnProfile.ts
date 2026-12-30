@@ -22,7 +22,7 @@ function reviewStage(stage: ReviewStage | QaStage | RegressionStage): ReviewStag
 }
 
 function regressionStage(stage: ReviewStage | QaStage | RegressionStage): RegressionStage {
-  if (stage === "aprovada" || stage === "quebras" || stage === "bloqueada" || stage === "regressao") return stage;
+  if (stage === "aprovada" || stage === "quebras" || stage === "bloqueada" || stage === "regressao" || stage === "integrada") return stage;
   throw new TaskError("review_action_invalid");
 }
 

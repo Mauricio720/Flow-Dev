@@ -1,13 +1,14 @@
-import type { ReviewCycleRecord } from "../../database/dao/reviewCycleDao";
-import type { ReviewCycleWorkerDao } from "../../database/dao/reviewCycleWorkerDao";
-import type { WorkCodeService } from "../worktrees/workCodeService";
-import type { ReviewStepOpen } from "./reviewStepOpen";
+import type { WorkBaseService } from "../worktrees/workBaseService";
 import { regressionProfile } from "./cycleProfiles/regressionProfile";
+import { blockRound, type IntegrationStep } from "./regressionIntegrationStep";
 
-export async function openRegressionStep(input: { cycle: ReviewCycleRecord; cycles: Pick<ReviewCycleWorkerDao, "transition">; code: Pick<WorkCodeService, "updatedFromBase">; open: Pick<ReviewStepOpen, "open">; now: () => Date }) {
+export type RegressionMessenger = IntegrationStep["messenger"];
+
+export async function openRegressionStep(input: IntegrationStep & { base: Pick<WorkBaseService, "integrate"> }) {
   const { cycle } = input;
-  const codeTree = await input.code.updatedFromBase({ taskId: cycle.taskId, projectId: cycle.projectId });
-  const updated = await input.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: cycle.state, stepRole: cycle.stepRole, round: cycle.round, stepStartedAt: cycle.stepStartedAt, codeTree } });
+  const result = await input.base.integrate({ taskId: cycle.taskId, projectId: cycle.projectId, cycleId: cycle.id, round: cycle.round, actorId: cycle.startedBy });
+  if (result.kind !== "ready") return blockRound(input, result);
+  const updated = await input.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: "reviewing", stepRole: "regression", round: cycle.round, stepStartedAt: cycle.stepStartedAt, codeTree: result.codeTree } });
   if (!updated) return null;
   const prompt = regressionProfile.prompts.regressionRunPrompt({ folder: updated.tasksFolder, round: updated.round, date: input.now() });
   return input.open.open({ cycle: updated, role: "regression", reportPath: "", prompt });

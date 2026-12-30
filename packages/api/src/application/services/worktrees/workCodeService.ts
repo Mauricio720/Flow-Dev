@@ -1,4 +1,3 @@
-import type { BaseBranchUpdater } from "../../worktrees/baseBranchUpdater";
 import type { CodeFingerprintReader } from "../../worktrees/codeFingerprint";
 import { worktreeTargetOf } from "./worktreeRules";
 
@@ -7,19 +6,11 @@ type WorkCodeTask = { issueNumber: number | null; repository: { owner: string; n
 type WorkCodeTaskReader = (input: WorkCodeScope) => Promise<WorkCodeTask | null>;
 
 export class WorkCodeService {
-  constructor(private readonly tasks: WorkCodeTaskReader, private readonly fingerprint: CodeFingerprintReader, private readonly base: BaseBranchUpdater) {}
+  constructor(private readonly tasks: WorkCodeTaskReader, private readonly fingerprint: CodeFingerprintReader) {}
 
   async current(input: WorkCodeScope): Promise<string | null> {
     const task = await this.tasks(input);
     return task ? this.read(task) : null;
-  }
-
-  async updatedFromBase(input: WorkCodeScope): Promise<string | null> {
-    const task = await this.tasks(input);
-    if (!task) return null;
-    const target = this.targetOf(task);
-    if (target && task.checkoutRoot) await this.base.update({ checkoutRoot: task.checkoutRoot, path: target.path, branch: target.branch, repository: `${task.repository.owner}/${task.repository.name}` });
-    return this.read(task);
   }
 
   private read(task: WorkCodeTask) {

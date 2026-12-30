@@ -3,7 +3,7 @@ import type { ReviewCycleWorkerDao, ReviewSessionTurn } from "../../database/dao
 import type { ReviewCycleFinisher } from "./reviewCycleFinisher";
 import type { RegressionStageLoader } from "./regressionStageLoader";
 import type { ReviewMessenger } from "./reviewMessenger";
-import type { WorkCodeService } from "../worktrees/workCodeService";
+import type { WorkBaseService } from "../worktrees/workBaseService";
 import type { SessionLog } from "../terminal/sessionLog";
 import { logStageRead } from "./reviewLog";
 import { turnTransition } from "./cycleTurnProfile";
@@ -13,15 +13,21 @@ import type { WorkNotificationRecorder } from "../notifications/workNotification
 import { recordReviewOutcome } from "./reviewNotification";
 import type { WorkDocumentRounds } from "../work-documents/workDocumentRounds";
 import { recordReviewedRound } from "./reviewedRoundRecorder";
+import type { WorkBaseResolution } from "../worktrees/workBaseResolution";
+import type { ReviewStepOpen } from "./reviewStepOpen";
+import { blockRound } from "./regressionIntegrationStep";
+import { runIntegrationTurn } from "./regressionIntegrationTurn";
+import { completedAfter } from "./regressionTurnCompletion";
 
 type RegressionTurnDao = Pick<ReviewCycleWorkerDao, "sessionTurn" | "openRound" | "recordReview" | "recordExecution" | "transition">;
-export type RegressionStepTurnDeps = { cycles: RegressionTurnDao; loader: Pick<RegressionStageLoader, "load" | "execution">; finisher: Pick<ReviewCycleFinisher, "finish">; messenger: Pick<ReviewMessenger, "send">; code: Pick<WorkCodeService, "updatedFromBase">; now: () => Date; log: SessionLog; notifications?: WorkNotificationRecorder; documents?: Pick<WorkDocumentRounds, "reportRecorded"> };
+export type RegressionStepTurnDeps = { cycles: RegressionTurnDao; loader: Pick<RegressionStageLoader, "load" | "execution" | "integration">; finisher: Pick<ReviewCycleFinisher, "finish">; messenger: Pick<ReviewMessenger, "send">; open: Pick<ReviewStepOpen, "open">; base: Pick<WorkBaseService, "integrate">; resolution?: Pick<WorkBaseResolution, "complete" | "restore">; now: () => Date; log: SessionLog; notifications?: WorkNotificationRecorder; documents?: Pick<WorkDocumentRounds, "reportRecorded"> };
 
 export class RegressionStepTurn {
   constructor(private readonly deps: RegressionStepTurnDeps) {}
 
   async run(cycle: ReviewCycleRecord) {
     if (!cycle.stepStartedAt || cycle.pendingAction) return;
+    if (cycle.stepRole === "integrate") return runIntegrationTurn(this.deps, cycle, (turn, reason) => this.fail(cycle, turn, reason));
     if (cycle.stepRole === "execute") return this.execution(cycle);
     if (!cycle.reviewSessionId) return;
     const turn = await this.deps.cycles.sessionTurn(cycle.reviewSessionId);
@@ -33,6 +39,7 @@ export class RegressionStepTurn {
       return this.fail(cycle, turn, `A Regressão não conseguiu rodar a suíte: ${loaded.reason ?? "motivo não informado"}`);
     }
     if (loaded.stage === "regressao") return this.fail(cycle, turn, "A sessão da Regressão devolveu uma etapa de execução.");
+    if (loaded.stage === "integrada") return this.fail(cycle, turn, "A sessão da Regressão devolveu uma etapa de integração.");
     if (!loaded.reportPath || !loaded.reportVersionId) return this.fail(cycle, turn, "O relatório de Regressão não foi capturado.");
     await this.recordStage(cycle, loaded.stage, loaded.reportPath, loaded.reportVersionId);
   }
@@ -57,8 +64,12 @@ export class RegressionStepTurn {
     if (loaded.stage !== "regressao") return this.fail(cycle, turn, "A sessão de correção terminou sem devolver o ciclo à Regressão.");
     const at = this.deps.now();
     const next = turnTransition(cycle, loaded.stage);
-    const codeTree = await this.deps.code.updatedFromBase({ taskId: cycle.taskId, projectId: cycle.projectId });
-    const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: next.state, stepRole: next.role, round: next.round, stepStartedAt: at, codeTree, failure: null } });
+    const integrated = await this.deps.base.integrate({ taskId: cycle.taskId, projectId: cycle.projectId, cycleId: cycle.id, round: next.round, actorId: cycle.startedBy });
+    if (integrated.kind !== "ready") {
+      await this.deps.cycles.recordExecution({ cycleId: cycle.id, number: cycle.round, executeSessionId: cycle.executeSessionId, executedAt: at });
+      return void await blockRound({ cycle, cycles: this.deps.cycles, open: this.deps.open, messenger: this.deps.messenger, now: this.deps.now }, integrated, { round: next.round });
+    }
+    const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: next.state, stepRole: next.role, round: next.round, stepStartedAt: at, codeTree: integrated.codeTree, failure: null } });
     if (!updated) return;
     logStageRead(this.deps.log, { cycle, role: "execute", sessionId: cycle.executeSessionId!, stage: loaded.stage, reportPath: null, at });
     await this.deps.cycles.recordExecution({ cycleId: cycle.id, number: cycle.round, executeSessionId: cycle.executeSessionId, executedAt: at });
@@ -68,12 +79,9 @@ export class RegressionStepTurn {
     await this.deps.messenger.send({ cycle: updated, role: "regression", sessionId: updated.reviewSessionId, content, round: updated.round, startedAt: at });
   }
 
-  private fail(cycle: ReviewCycleRecord, turn: ReviewSessionTurn, reason: string) {
-    const sessionId = cycle.stepRole === "execute" ? cycle.executeSessionId! : cycle.reviewSessionId!;
-    return failReviewTurn({ cycles: this.deps.cycles, cycle, sessionId, reason, turnEndedAt: turn.lastTurnEndedAt!, at: this.deps.now(), log: this.deps.log, notifications: this.deps.notifications });
+  private async fail(cycle: ReviewCycleRecord, turn: ReviewSessionTurn, reason: string) {
+    const sessionId = cycle.stepRole === "execute" || cycle.stepRole === "integrate" ? cycle.executeSessionId! : cycle.reviewSessionId!;
+    await failReviewTurn({ cycles: this.deps.cycles, cycle, sessionId, reason, turnEndedAt: turn.lastTurnEndedAt!, at: this.deps.now(), log: this.deps.log, notifications: this.deps.notifications });
+    await this.deps.resolution?.restore({ taskId: cycle.taskId, projectId: cycle.projectId, cycleId: cycle.id, failure: reason, operatorId: cycle.startedBy });
   }
-}
-
-function completedAfter(turn: ReviewSessionTurn | null, startedAt: Date): turn is ReviewSessionTurn {
-  return Boolean(turn && !turn.pending && turn.lastTurnEndedAt && turn.lastTurnEndedAt > startedAt);
 }

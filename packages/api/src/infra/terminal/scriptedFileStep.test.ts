@@ -54,12 +54,14 @@ describe("scripted write_file step", () => {
     expect(context.exits).toHaveLength(1);
   });
 
-  it("takes the path from a prompt line when the step names its prefix", async () => {
+  it("takes the path and the content value from a prompt line when the step names its prefix", async () => {
     const context = await scene();
-    const runtime = new ScriptedSessionRuntime({ script: [{ kind: "write_file", path: "sem-relatorio.md", pathFromPrompt: "Relatório: ", content: "status: OPENED" }] });
+    const runtime = new ScriptedSessionRuntime({ script: [{ kind: "write_file", path: "sem-relatorio.md", pathFromPrompt: "Relatório: ", content: "status: OPENED" }, { kind: "write_file", path: "etapa.md", valueFromPrompt: "Relatório: ", content: "relatorio: {{value}}" }, { kind: "write_file", path: "sem-linha.md", valueFromPrompt: "ausente: ", content: "{{value}}" }] });
     await startWith(runtime, context, "Publique.\nRelatório: .flow-spec/publicacao/p1.md").settled();
     expect(await readFile(join(context.clone, ".flow-spec/publicacao/p1.md"), "utf8")).toBe("status: OPENED");
     await expect(stat(join(context.clone, "sem-relatorio.md"))).rejects.toThrow();
+    expect(await readFile(join(context.clone, "etapa.md"), "utf8")).toBe("relatorio: .flow-spec/publicacao/p1.md");
+    expect(await readFile(join(context.clone, "sem-linha.md"), "utf8")).toBe("{{value}}");
   });
 
   it("V-11a writes the exact PNG bytes of an explicit base64 step and emits no text event", async () => {

@@ -16,6 +16,7 @@ export type OrphanDeps = {
   log: SessionLog;
   sessions?: Pick<TerminalSessionDao, "findById">;
   notifications?: WorkNotificationRecorder;
+  restart?: { continueSession(sessionId: string): Promise<boolean> };
 };
 
 export class OrphanRecoveryStep implements TickStep {
@@ -38,6 +39,7 @@ export class OrphanRecoveryStep implements TickStep {
     await this.deps.cancellation.cancelAll(sessionId);
     await this.deps.messages.insertSystemMessage({ sessionId, content: interruptedAtNote(this.deps.now()), occurredAt: this.deps.now() });
     if (!session || session.interruptRequestedAt || session.endRequestedAt) return;
+    if (!usageNote && await this.deps.restart?.continueSession(sessionId)) return;
     const limited = Boolean(usageNote && isUsageLimitNote(usageNote.content));
     await this.deps.notifications?.record({ code: limited ? "EV-20" : "EV-21", projectId: session.projectId, taskId: session.taskId, occurrence: session.id, refs: { sessionId: session.id }, ...(limited ? { detail: { kind: "text", text: usageNote!.content } } : {}) });
   }

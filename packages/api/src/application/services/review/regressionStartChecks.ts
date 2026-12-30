@@ -36,7 +36,7 @@ export function requireRegressionChoices(deps: RegressionChoiceDeps, input: { ta
 }
 
 export async function requireRegressionAction(code: Pick<WorkCodeService, "current">, cycle: ReviewCycleRecord, action: ReviewAction) {
-  if (!regressionProfile.rules.allowedActions(cycle.state).includes(action)) throw new TaskError("review_action_invalid");
+  if (!regressionProfile.rules.allowedActions(cycle.state, cycle.stepRole === "integrate" ? cycle.stepRole : "regression").includes(action)) throw new TaskError("review_action_invalid");
   if (!isDecidedRegression(cycle.state)) return;
   if (action !== "accept" || (await regressionCodeSituation(code, cycle)) !== "changed") throw new TaskError("review_action_invalid");
 }

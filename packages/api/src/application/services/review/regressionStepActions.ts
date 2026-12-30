@@ -1,16 +1,19 @@
 import type { ReviewCycleRecord } from "../../database/dao/reviewCycleDao";
-import type { ReviewCycleWorkerDao, ReviewSessionTurn } from "../../database/dao/reviewCycleWorkerDao";
+import type { ReviewCycleWorkerDao } from "../../database/dao/reviewCycleWorkerDao";
 import type { ReviewStepOpen } from "./reviewStepOpen";
 import type { ReviewMessenger } from "./reviewMessenger";
 import type { WorkCodeService } from "../worktrees/workCodeService";
+import type { WorkBaseService } from "../worktrees/workBaseService";
 import { cycleAction } from "./cycleProfiles/engineProfile";
 import { regressionProfile } from "./cycleProfiles/regressionProfile";
 import type { SessionLog } from "../terminal/sessionLog";
 import { logReview } from "./reviewLog";
+import { blockRound } from "./regressionIntegrationStep";
+import { needsReplacement } from "./sessionReplacement";
 
 const NEXT_ROUND_OFFSET = 1;
 const NEXT_ATTEMPT_OFFSET = 1;
-export type RegressionStepActionsDeps = { cycles: Pick<ReviewCycleWorkerDao, "roundReviewReport" | "previousReportPath" | "sessionTurn" | "transition">; open: Pick<ReviewStepOpen, "open">; messenger: Pick<ReviewMessenger, "send">; code: Pick<WorkCodeService, "current" | "updatedFromBase">; finish: (cycle: ReviewCycleRecord, at: Date) => Promise<void>; now: () => Date; log: SessionLog };
+export type RegressionStepActionsDeps = { cycles: Pick<ReviewCycleWorkerDao, "roundReviewReport" | "previousReportPath" | "sessionTurn" | "transition" | "openRound">; open: Pick<ReviewStepOpen, "open">; messenger: Pick<ReviewMessenger, "send">; code: Pick<WorkCodeService, "current">; base: Pick<WorkBaseService, "integrate">; finish: (cycle: ReviewCycleRecord, at: Date) => Promise<void>; now: () => Date; log: SessionLog };
 
 export class RegressionStepActions {
   constructor(private readonly deps: RegressionStepActionsDeps) {}
@@ -51,15 +54,13 @@ export class RegressionStepActions {
     const replace = needsReplacement(sessionId, turn);
     const at = this.deps.now();
     const next = cycleAction(cycle, "retry");
-    const codeTree = cycle.stepRole === "regression" ? await this.deps.code.updatedFromBase({ taskId: cycle.taskId, projectId: cycle.projectId }) : undefined;
+    const integrated = cycle.stepRole === "execute" ? null : await this.deps.base.integrate({ taskId: cycle.taskId, projectId: cycle.projectId, cycleId: cycle.id, round: cycle.round, actorId: cycle.startedBy });
+    if (integrated && integrated.kind !== "ready") return void await blockRound({ cycle, cycles: this.deps.cycles, open: this.deps.open, messenger: this.deps.messenger, now: this.deps.now }, integrated, { replaceRegression: replace });
+    const codeTree = integrated?.codeTree;
     const updated = await this.deps.cycles.transition({ cycleId: cycle.id, revision: cycle.revision, next: { state: next.state, stepRole: next.role, round: next.round, stepStartedAt: at, failure: null, attempt: cycle.attempt + NEXT_ATTEMPT_OFFSET, ...(codeTree !== undefined ? { codeTree } : {}), ...(replace ? cycle.stepRole === "execute" ? { executeSessionId: null } : { reviewSessionId: null } : {}) } });
     if (!updated) return;
     const content = cycle.stepRole === "execute" ? regressionProfile.prompts.regressionFixPrompt({ folder: updated.tasksFolder, reportPath: reportPath! }) : regressionProfile.prompts.regressionRunPrompt({ folder: updated.tasksFolder, round: updated.round, date: at });
     if (replace || !sessionId) return void await this.deps.open.open({ cycle: updated, role: updated.stepRole, reportPath: reportPath ?? "", prompt: content });
     await this.deps.messenger.send({ cycle: updated, role: updated.stepRole, sessionId, content, round: updated.round, startedAt: at });
   }
-}
-
-function needsReplacement(sessionId: string | null, turn: ReviewSessionTurn | null) {
-  return !sessionId || !turn || turn.status === "ended" || turn.status === "launch_failed" || turn.accountChanged;
 }
