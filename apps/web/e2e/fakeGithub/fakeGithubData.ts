@@ -48,6 +48,10 @@ export class FakeGithubData {
   }
 }
 
+export function openPullRequests() {
+  return [];
+}
+
 export function repositoryRest(row: RepositoryRow) {
   const isPrivate = row.visibility !== "public";
   return { id: Number(row.githubId), node_id: row.nodeId, name: row.name, full_name: `${row.owner}/${row.name}`, owner: { login: row.owner }, private: isPrivate, visibility: row.visibility, archived: row.archived, default_branch: "main", permissions: { admin: true, maintain: true, push: true, triage: true, pull: true } };
