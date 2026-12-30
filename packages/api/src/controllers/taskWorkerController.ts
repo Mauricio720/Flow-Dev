@@ -40,7 +40,10 @@ export class TaskWorkerController {
   async run(signal: AbortSignal) {
     const cursor: SlotCursor = { next: 0 };
     while (!signal.aborted) {
-      const processed = await this.tick(cursor, signal);
+      const processed = await this.tick(cursor, signal).catch((error: unknown) => {
+        console.error("[tasks-worker] loop failed", loopFailure(error));
+        return false;
+      });
       if (!processed) await delay(QUEUE_POLL_MS, signal);
     }
   }
@@ -69,5 +72,10 @@ function withAuthorChoices(envelope: GenerationEnvelope, currentDraft: IssueDraf
   return { ...envelope, result: { ...envelope.result, draft: keepLabels(keepPriorityPoints(envelope.result.draft, currentDraft), currentDraft) } };
 }
 function failureDetail(error: unknown) { return error instanceof TaskError ? `${error.reason}${error.cause instanceof Error ? `: ${error.cause.message}` : ""}` : error; }
+function loopFailure(error: unknown) {
+  if (!(error instanceof Error)) return { errorName: typeof error };
+  const source = error.cause instanceof Error ? error.cause : error;
+  return { errorName: source.name, code: "code" in source ? source.code : undefined };
+}
 function safeReason(error: unknown) { return error instanceof TaskError ? withFailureDetail(error.reason, agentFailureDetail(error)) : "provider_unavailable"; }
 function delay(milliseconds: number, signal: AbortSignal) { return new Promise<void>((resolve) => { const timer = setTimeout(resolve, milliseconds); signal.addEventListener("abort", () => { clearTimeout(timer); resolve(); }, { once: true }); }); }

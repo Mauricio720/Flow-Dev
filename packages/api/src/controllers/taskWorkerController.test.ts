@@ -23,4 +23,24 @@ describe("durable task worker", () => {
     await new TaskWorkerController(operations as never, author as never, claim.workerId).tick();
     expect(operations.completeGeneration).toHaveBeenCalledWith(claim, expect.objectContaining({ result: { status: "draft_ready", draft: { ...generated, priorityPoints: 4, labels: ["generica"] } } }));
   });
+  it("keeps polling after the queue read fails and settles the waiting request", async () => {
+    vi.useFakeTimers();
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const abort = new AbortController();
+    const connectionLost = new Error("Failed query", { cause: Object.assign(new Error("closed"), { code: "CONNECTION_CLOSED" }) });
+    const operations = { claim: vi.fn().mockRejectedValueOnce(connectionLost).mockResolvedValueOnce(claim).mockResolvedValue(null), generationInput: vi.fn().mockResolvedValue(input), completeGeneration: vi.fn(), failGeneration: vi.fn(), heartbeat: vi.fn() };
+    const author = { generate: vi.fn().mockResolvedValue(result) };
+    try {
+      const running = new TaskWorkerController(operations as never, author as never, claim.workerId).run(abort.signal);
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(operations.completeGeneration).toHaveBeenCalledWith(claim, result);
+      expect(log).toHaveBeenCalledWith("[tasks-worker] loop failed", { errorName: "Error", code: "CONNECTION_CLOSED" });
+      abort.abort();
+      await running;
+    } finally {
+      abort.abort();
+      vi.useRealTimers();
+      log.mockRestore();
+    }
+  });
 });
