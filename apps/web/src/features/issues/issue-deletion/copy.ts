@@ -10,6 +10,7 @@ const REASON_COPY: Record<string, string> = {
   unknown_stop: "O Flow Dev ainda não confirmou a interrupção do trabalho. A issue foi mantida.",
   uncertain_publication: "O resultado da publicação ainda é incerto. A issue foi mantida para recuperação.",
   repository_access_lost: "Seu acesso ao repositório mudou. A issue foi mantida para recuperação.",
+  local_cleanup_failed: "Não foi possível remover o histórico do Flow Dev. Tente novamente; se continuar, veja o log do worker de exclusão.",
   stale_fence: "O trabalho mudou durante a exclusão. Atualize o estado antes de tentar novamente.",
   forbidden: "Você não tem permissão para excluir esta issue.",
 };

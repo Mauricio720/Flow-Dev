@@ -36,6 +36,7 @@ export async function seedSpecFlowTask(database: Fixture["database"], client: Fi
   await sql`update tasks set planning_operation_id = ${planningOperation} where id = ${ids.task}`;
   await sql`insert into task_planning_decisions (id, task_id, publication_attempt_id, requester_user_id, operation_id, execution_id, recommended_route, selected_route, decision_source, complexity, summary, reasons, uncertainties) values (${decision}, ${ids.task}, ${ids.publication}, ${input.authorId}, ${planningOperation}, ${crypto.randomUUID()}, 'tech_spec', 'tech_spec', 'AI', 'low', 'summary', '["reason"]', '[]')`;
   await sql`update task_planning_decisions set status = 'approved', approved_by_user_id = ${input.authorId}, approved_at = now() where id = ${decision}`;
+  await sql`insert into task_operations (id, task_id, kind, state, initiated_session_id, base_task_version, source_format_version, source_snapshot_id, requester_user_id, input_hash) values (${crypto.randomUUID()}, ${ids.task}, 'plan', 'succeeded', '00000000-0000-4000-8000-000000000091', 1, 2, ${ids.snapshot}, ${input.authorId}, ${"c".repeat(64)})`;
   const workflow = crypto.randomUUID();
   await sql`insert into task_spec_workflows (id, task_id, project_id, author_user_id, publication_id, planning_decision_id, selected_route, current_stage, state) values (${workflow}, ${ids.task}, ${input.projectId}, ${input.authorId}, ${ids.publication}, ${decision}, 'tech_spec', 'tech_spec', 'failed')`;
   const workspace = crypto.randomUUID();

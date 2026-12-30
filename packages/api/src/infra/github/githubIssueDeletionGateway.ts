@@ -49,7 +49,12 @@ export class GitHubHttpIssueDeletionGateway implements GitHubIssueDeletionGatewa
   }
 
   async inspect(token: string, issueNodeId: string, expected?: InspectExpectation): Promise<IssueFacts | ProviderFailure> {
-    const data = await this.graphql<RawInspect>(token, INSPECT_QUERY, { id: issueNodeId });
+    let data: RawInspect;
+    try {
+      data = await this.graphql<RawInspect>(token, INSPECT_QUERY, { id: issueNodeId });
+    } catch (error) {
+      return mapGraphqlError(error);
+    }
     const node = data.node;
     if (!node || node.__typename !== "Issue") return { kind: "invalid_target" };
     if (!node.id || node.number === null || node.number === undefined) return { kind: "invalid_target" };

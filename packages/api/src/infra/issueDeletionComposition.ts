@@ -53,9 +53,10 @@ export function createIssueDeletionServices(database: ReturnType<typeof requireD
   const access = overrides.access ?? createDeletionAccess(database);
   const provider = overrides.provider ?? createDeletionProvider(database);
   const terminalFiles = overrides.terminalFiles ?? new TerminalTaskFilesPurger(new DrizzleTerminalAttachmentDao(database), new DiskAttachmentFileStore());
-  const stop = new CoordinatedDeletionStop({ dao, log: new ConsoleSessionLog() });
+  const log = new ConsoleSessionLog();
+  const stop = new CoordinatedDeletionStop({ dao, log });
   const service = new IssueDeletionService({ dao, access, provider, clock });
-  const worker = new IssueDeletionWorker({ dao, access, provider, stop, owner: `deletion:${randomUUID()}`, clock, leaseMs: overrides.leaseMs ?? 60_000, terminalFiles });
+  const worker = new IssueDeletionWorker({ dao, access, provider, stop, owner: `deletion:${randomUUID()}`, clock, leaseMs: overrides.leaseMs ?? 60_000, log, terminalFiles });
   return { dao, access, provider, stop, service, worker };
 }
 

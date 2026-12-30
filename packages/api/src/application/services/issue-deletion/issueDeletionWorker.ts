@@ -3,6 +3,9 @@ import type { DeletionAccess, DeletionProvider, TerminalFilesPurger } from "./de
 import type { DeletionStopCoordinator } from "./deletionStop";
 import type { DeletionFailureReason, DeletionOperation } from "./issueDeletionContracts";
 import { IssueDeletionError } from "./issueDeletionErrors";
+import { errorFields, type SessionLog } from "../terminal/sessionLog";
+
+const CLEANING_LOCAL_STATE = "cleaning_local";
 
 export type IssueDeletionWorkerDeps = {
   dao: IssueDeletionDao;
@@ -12,6 +15,7 @@ export type IssueDeletionWorkerDeps = {
   owner: string;
   clock: () => Date;
   leaseMs: number;
+  log: SessionLog;
   terminalFiles?: TerminalFilesPurger;
 };
 
@@ -192,7 +196,9 @@ export class IssueDeletionWorker {
       await this.recover(claim, reason, error.retryAfterSeconds);
       return;
     }
-    await this.recover(claim, "provider_unavailable", undefined);
+    const cause = error instanceof Error && error.cause ? error.cause : error;
+    this.deps.log.error("issueDeletion.step_failed", { operation: claim.operation.id, state: claim.operation.state, ...errorFields(cause) });
+    await this.recover(claim, claim.operation.state === CLEANING_LOCAL_STATE ? "local_cleanup_failed" : "provider_unavailable", undefined);
   }
 
   private targetOf(operation: DeletionOperation) {

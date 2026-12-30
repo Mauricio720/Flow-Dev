@@ -77,8 +77,9 @@ function deps(dao: FakeDao, providerOverride: Partial<DeletionProvider> = {}, ac
     absence: vi.fn(async () => ({ ok: true as const, value: "absent" as const })),
     ...providerOverride,
   };
-  const worker = new IssueDeletionWorker({ dao: dao as unknown as IssueDeletionDao, access, provider, stop: stop as never, owner: "worker", clock: () => now, leaseMs: 60_000 });
-  return { worker, provider, stop };
+  const log = { info: vi.fn(), error: vi.fn() };
+  const worker = new IssueDeletionWorker({ dao: dao as unknown as IssueDeletionDao, access, provider, stop: stop as never, owner: "worker", clock: () => now, leaseMs: 60_000, log });
+  return { worker, provider, stop, log };
 }
 
 async function drain(worker: IssueDeletionWorker, limit = 20) {
@@ -136,6 +137,15 @@ describe("IssueDeletionWorker", () => {
     expect(op.state).toBe("cleaning_local");
     expect(op.state).not.toBe("completed");
     expect(dao.patches.length).toBe(0);
+  });
+
+  it("reports a local cleanup failure as local and logs its cause", async () => {
+    const dao = new FakeDao([operation({ taskId: "t1", state: "cleaning_local", remotePresence: "absent", workStopped: true })]);
+    dao.purgeTaskAndComplete = async () => { throw new Error("Failed query", { cause: new Error("violates foreign key") }); };
+    const { worker, log } = deps(dao);
+    await worker.tick();
+    expect([...dao.operations.values()][0]).toMatchObject({ state: "recoverable", reason: "local_cleanup_failed", remotePresence: "absent" });
+    expect(log.error).toHaveBeenCalledWith("issueDeletion.step_failed", expect.objectContaining({ state: "cleaning_local", error: "violates foreign key" }));
   });
 
   it("keeps stopped work stopped through recoverable retry resume", async () => {

@@ -54,7 +54,7 @@ export class DeletionWorld {
 
   private handleInspect() {
     const issue = this.issue;
-    if (!issue) return Response.json({ data: { node: null } });
+    if (!issue) return Response.json({ data: { node: null }, errors: [{ type: "NOT_FOUND" }] });
     return Response.json({
       data: { node: { __typename: "Issue", id: issue.nodeId, number: issue.number, title: issue.title, viewerCanDelete: issue.viewerCanDelete, author: issue.authorDatabaseId === null ? null : { __typename: "User", databaseId: issue.authorDatabaseId, login: "author" }, repository: { id: issue.repositoryNodeId, databaseId: issue.repositoryId, name: issue.repositoryName, owner: { login: issue.owner } } } },
     });

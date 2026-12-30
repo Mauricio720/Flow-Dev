@@ -19,6 +19,7 @@ export type IssueDeletionReason =
   | "unknown_stop"
   | "uncertain_publication"
   | "repository_access_lost"
+  | "local_cleanup_failed"
   | "stale_fence"
   | "service_unavailable";
 

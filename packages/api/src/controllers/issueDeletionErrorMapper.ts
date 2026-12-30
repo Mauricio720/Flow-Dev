@@ -24,6 +24,7 @@ const CODES: Record<IssueDeletionReason, Code> = {
   unknown_stop: "CONFLICT",
   uncertain_publication: "CONFLICT",
   repository_access_lost: "PRECONDITION_FAILED",
+  local_cleanup_failed: "SERVICE_UNAVAILABLE",
   stale_fence: "CONFLICT",
   service_unavailable: "SERVICE_UNAVAILABLE",
 };

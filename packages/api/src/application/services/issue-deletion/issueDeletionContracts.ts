@@ -18,6 +18,7 @@ export type DeletionFailureReason =
   | "unknown_stop"
   | "uncertain_publication"
   | "repository_access_lost"
+  | "local_cleanup_failed"
   | "stale_fence";
 
 export type DeletionStatus = {

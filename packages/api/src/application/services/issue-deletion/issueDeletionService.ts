@@ -13,6 +13,9 @@ export type IssueDeletionServiceDeps = {
   clock?: () => Date;
 };
 
+const RECOVERABLE_STATE = "recoverable";
+const ABSENT_PRESENCE = "absent";
+
 type Authority = { allowed: boolean; reason: DeletionFailureReason | "forbidden" | null };
 
 export class IssueDeletionService {
@@ -52,9 +55,12 @@ export class IssueDeletionService {
     const bound = await this.deps.dao.byRequestKey(actor.userId, input.requestKey);
     if (bound && bound.id !== operation.id) throw new IssueDeletionError("conflict");
     if (operation.state === "completed") return this.toStatus(operation);
-    const resume = await this.resumeState(operation);
-    const current = await this.deps.dao.resume({ operationId: operation.id, state: resume });
-    return this.toStatus(current);
+    return this.resume(operation);
+  }
+
+  private async resume(operation: DeletionOperation): Promise<DeletionStatus> {
+    const state = await this.resumeState(operation);
+    return this.toStatus(await this.deps.dao.resume({ operationId: operation.id, state }));
   }
 
   private async previewTask(actor: SessionPrincipal, target: Extract<DeletionTarget, { kind: "task" }>): Promise<DeletionPreview> {
@@ -68,7 +74,7 @@ export class IssueDeletionService {
     const fingerprint = taskFingerprint({ projectId: target.projectId, taskId: target.taskId, repositoryId: facts.repositoryId, repositoryNodeId: facts.repositoryNodeId, issueNodeId: facts.issueNodeId, destinations });
     let canDelete: boolean;
     let deleteReason: DeletionPreview["deleteReason"] = null;
-    const authority = await this.taskAuthority(actor, facts, isAdmin);
+    const authority = await this.deletionAuthority(actor, facts, isAdmin);
     canDelete = authority.allowed;
     deleteReason = authority.reason;
     return { target, title: facts.title, repository: `${binding.owner}/${binding.name}`, issueNumber: facts.issueNumber, destinations, canDelete, fingerprint, deleteReason };
@@ -98,7 +104,7 @@ export class IssueDeletionService {
     if (!binding) throw new IssueDeletionError("target_unavailable");
     const facts = await this.deps.dao.taskFacts(target.projectId, target.taskId);
     if (!facts) throw new IssueDeletionError("target_unavailable");
-    const authority = await this.taskAuthority(actor, facts, await this.deps.access.isAdmin(actor));
+    const authority = await this.deletionAuthority(actor, facts, await this.deps.access.isAdmin(actor));
     if (!authority.allowed) throw new IssueDeletionError("forbidden");
     const bound = await this.deps.dao.byRequestKey(actor.userId, input.requestKey);
     if (bound) {
@@ -111,7 +117,7 @@ export class IssueDeletionService {
     if (fingerprint !== input.fingerprint) throw new IssueDeletionError("precondition_failed");
     if (facts.pendingDeletion) {
       const existing = await this.deps.dao.activeForTask(facts.taskId);
-      if (existing) return this.toStatus(existing);
+      if (existing) return existing.state === RECOVERABLE_STATE ? this.resume(existing) : this.toStatus(existing);
     }
     const { operation } = await this.deps.dao.reserve({
       projectId: target.projectId,
@@ -148,6 +154,12 @@ export class IssueDeletionService {
       remotePresence: "present",
     });
     return this.toStatus(operation);
+  }
+
+  private async deletionAuthority(actor: SessionPrincipal, facts: TaskDeletionFacts, isAdmin: boolean): Promise<Authority> {
+    const pending = facts.pendingDeletion ? await this.deps.dao.activeForTask(facts.taskId) : null;
+    if (pending && await this.canInspect(actor, pending)) return { allowed: true, reason: null };
+    return this.taskAuthority(actor, facts, isAdmin);
   }
 
   private async taskAuthority(actor: SessionPrincipal, facts: TaskDeletionFacts, isAdmin: boolean): Promise<Authority> {
@@ -195,6 +207,7 @@ export class IssueDeletionService {
       const publication = await this.deps.dao.publicationState(operation.taskId);
       if (publication.unresolved) return "reconciling";
     }
+    if (operation.remotePresence === ABSENT_PRESENCE) return "cleaning_local";
     if (operation.issueNodeId) return operation.remotePresence === "unknown" ? "verifying_remote" : "deleting_remote";
     return "cleaning_local";
   }

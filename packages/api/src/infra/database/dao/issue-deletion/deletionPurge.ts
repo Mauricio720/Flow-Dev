@@ -52,6 +52,7 @@ export const CLEANUP_STEPS: CleanupStep[] = [
   { table: "task_evidence", description: "Generation evidence", run: (db, taskId) => db.execute(sql`DELETE FROM task_evidence WHERE task_id = ${taskId}`) },
   { table: "task_tool_activity", description: "Generation tool activity", run: (db, taskId) => db.execute(sql`DELETE FROM task_tool_activity WHERE task_id = ${taskId}`) },
   { table: "task_tool_calls", description: "Generation tool calls", run: (db, taskId) => db.execute(sql`DELETE FROM task_tool_calls WHERE task_id = ${taskId}`) },
+  { table: "task_operations", description: "Planning operations before the issue snapshots they were based on", run: (db, taskId) => db.execute(sql`DELETE FROM task_operations WHERE task_id = ${taskId} AND kind = 'plan'`) },
   { table: "task_issue_claim_attempts", description: "Claim attempts", run: (db, taskId) => db.execute(sql`DELETE FROM task_issue_claim_attempts WHERE source_id IN (SELECT id FROM task_issue_sources WHERE task_id = ${taskId})`) },
   { table: "task_issue_claims", description: "Issue claims", run: (db, taskId) => db.execute(sql`DELETE FROM task_issue_claims WHERE task_id = ${taskId}`) },
   { table: "task_issue_snapshots", description: "Issue snapshots", run: (db, taskId) => db.execute(sql`DELETE FROM task_issue_snapshots WHERE task_id = ${taskId}`) },

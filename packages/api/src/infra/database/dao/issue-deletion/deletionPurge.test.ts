@@ -43,6 +43,7 @@ describe("deletion cleanup planner", () => {
     before("task_issue_sources", "task_publication_attempts");
     before("task_publication_attempts", "task_operations");
     before("task_operations", "task_draft_revisions");
+    expect(order.indexOf("task_operations")).toBeLessThan(order.indexOf("task_issue_snapshots"));
     before("task_draft_revisions", "tasks");
     before("task_messages", "tasks");
     before("task_planning_decisions", "task_operations");

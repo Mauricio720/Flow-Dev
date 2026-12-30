@@ -41,7 +41,7 @@ export async function issueDeletionFixture() {
   const stop = new CoordinatedDeletionStop({ dao, log: new ConsoleSessionLog() });
   const service = new IssueDeletionService({ dao, access, provider, clock: () => clock.now });
   const { terminalEnv, terminalFiles } = await terminalDeletionState(base.database);
-  const worker = new IssueDeletionWorker({ dao, access, provider, stop, owner: "test-worker", clock: () => clock.now, leaseMs: 60_000, terminalFiles });
+  const worker = new IssueDeletionWorker({ dao, access, provider, stop, owner: "test-worker", clock: () => clock.now, leaseMs: 60_000, log: new ConsoleSessionLog(), terminalFiles });
   const controller = new IssueDeletionController(service);
   const caller = (userId: string, sessionId: string | null = SESSION) => createIssueDeletionRouter(controller).createCaller({ principal: sessionId ? { userId, sessionId } : null, requestId: "issue-deletion-test" });
   const drain = async (limit = 30) => { for (let index = 0; index < limit; index += 1) { if (!(await worker.tick())) break; } };

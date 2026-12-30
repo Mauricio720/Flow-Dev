@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { githubRepositoryAuthorizations, taskExecutionRuns, tasks } from "../src/infra/database/schema";
+import { githubRepositoryAuthorizations, issueDeletionOperations, taskExecutionRuns, tasks } from "../src/infra/database/schema";
 import { issueDeletionFixture, closeIssueDeletion, resetIssueDeletion, seedRun, seedTask, type IssueDeletionFixture } from "./issue-deletion-support";
 
 let f: IssueDeletionFixture;
@@ -86,6 +86,21 @@ describe("issueDeletion linked recovery", () => {
     const status = await f.caller(f.member.id).status({ operationId: linked.status.operationId });
     expect(status).toMatchObject({ state: "recoverable", reason: "repository_access_lost", remotePresence: "unknown" });
     expect(await f.database.select().from(tasks).where(eq(tasks.id, linked.taskId))).toHaveLength(1);
+  });
+
+  it("resumes from a reopened page when the Issue is already gone from GitHub", async () => {
+    const linked = await linkedTask();
+    await f.drain(3);
+    f.world.issue = null;
+    await f.database.update(issueDeletionOperations).set({ state: "recoverable", reason: "provider_unavailable", remotePresence: "absent" }).where(eq(issueDeletionOperations.id, linked.status.operationId));
+    const target = { kind: "task" as const, projectId: f.project.id, taskId: linked.taskId };
+    const preview = await f.caller(f.member.id).preview(target);
+    expect(preview.canDelete).toBe(true);
+    const resumed = await f.caller(f.member.id).start({ target, fingerprint: preview.fingerprint, requestKey: crypto.randomUUID() });
+    expect(resumed).toMatchObject({ operationId: linked.status.operationId, state: "cleaning_local" });
+    await f.drain();
+    expect((await f.caller(f.member.id).status({ operationId: resumed.operationId })).state).toBe("completed");
+    expect(await f.database.select().from(tasks).where(eq(tasks.id, linked.taskId))).toHaveLength(0);
   });
 
   it("IT-050 never removes worktree references or sends branch and PR mutations on retry", async () => {
