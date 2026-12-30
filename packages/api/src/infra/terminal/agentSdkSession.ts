@@ -1,9 +1,9 @@
-import { query, type CanUseTool, type PermissionResult, type Query } from "@anthropic-ai/claude-agent-sdk";
-import type { AppliedChoice, RuntimeExit, RuntimeHandle, RuntimeHandlers } from "../../application/terminal/agentSessionRuntime";
-import type { PermissionMode } from "../../application/terminal/sessionInteraction";
-import { errorFields, type SessionLog } from "../../application/services/terminal/sessionLog";
+import { query, type Query } from "@anthropic-ai/claude-agent-sdk";
+import type { AppliedChoice, RuntimeExit, RuntimeHandle } from "../../application/terminal/agentSessionRuntime";
+import { errorFields } from "../../application/services/terminal/sessionLog";
 import { UserMessageQueue } from "./agentSdkMessageStream";
-import { buildHooks } from "./agentSdkHooks";
+import type { AgentSdkDeps, AgentSdkSetup } from "./agentSdkSessionTypes";
+import { buildToolControls } from "./agentSdkToolControls";
 import { agentSdkExit } from "./agentSdkExit";
 import { AgentSdkChoice } from "./agentSdkChoice";
 import { AgentSdkObserver } from "./agentSdkObserver";
@@ -11,9 +11,6 @@ import { assistantErrorExit, assistantTextOf, initSessionId } from "./agentSdkMe
 import { buildQueryOptions } from "./agentSdkQueryOptions";
 import { StderrTail } from "./agentSdkStderrTail";
 import { sessionEndHook, sessionStartHook } from "./syntheticHooks";
-
-export type AgentSdkSetup = { sessionId: string; cwd: string; contextDir: string; permissionMode: PermissionMode; handlers: RuntimeHandlers; firstMessage: string; resumeId?: string; model?: string; effort?: string; credentialHome?: string };
-export type AgentSdkDeps = { locate: () => Promise<string | null>; env: NodeJS.ProcessEnv; log: SessionLog };
 
 export class AgentSdkSession implements RuntimeHandle {
   private readonly queue = new UserMessageQueue();
@@ -26,12 +23,14 @@ export class AgentSdkSession implements RuntimeHandle {
   private readonly stderrTail = new StderrTail();
   private readonly finished: Promise<void>;
   private readonly choice: AgentSdkChoice;
+  private readonly controls: ReturnType<typeof buildToolControls>;
   readonly applyChoice = (choice: AppliedChoice) => this.choice.apply(this.current, choice);
 
   constructor(private readonly setup: AgentSdkSetup, private readonly deps: AgentSdkDeps) {
     this.choice = new AgentSdkChoice({ model: setup.model, effort: setup.effort });
+    this.controls = buildToolControls({ sessionId: setup.sessionId, handlers: setup.handlers, log: deps.log, heavySlots: deps.heavySlots });
     this.queue.push(setup.firstMessage);
-    this.finished = this.run();
+    this.finished = this.run().finally(() => this.controls.gate?.close());
   }
 
   push(text: string) {
@@ -40,6 +39,7 @@ export class AgentSdkSession implements RuntimeHandle {
 
   async interrupt() {
     await this.current?.interrupt();
+    await this.controls.gate?.leaveForeground();
   }
 
   async close() {
@@ -58,7 +58,7 @@ export class AgentSdkSession implements RuntimeHandle {
     try {
       const claudePath = await this.deps.locate();
       if (!claudePath) throw new Error("Claude Code não encontrado no PATH");
-      const options = buildQueryOptions({ cwd: this.setup.cwd, contextDir: this.setup.contextDir, permissionMode: this.setup.permissionMode, claudePath, env: this.deps.env, canUseTool: this.canUseTool, hooks: buildHooks((payload) => this.setup.handlers.onHook(payload)), resumeId: this.setup.resumeId, model: this.setup.model, effort: this.setup.effort, credentialHome: this.setup.credentialHome, stderr: (data) => this.stderrTail.remember(data) });
+      const options = buildQueryOptions({ cwd: this.setup.cwd, contextDir: this.setup.contextDir, permissionMode: this.setup.permissionMode, claudePath, env: this.deps.env, ...this.controls.options, resumeId: this.setup.resumeId, model: this.setup.model, effort: this.setup.effort, credentialHome: this.setup.credentialHome, stderr: (data) => this.stderrTail.remember(data) });
       this.current = query({ prompt: this.queue, options });
       for await (const message of this.current) this.handle(message);
       this.finish(this.closing ? { kind: "ended" } : { kind: "crashed", detail: "O Claude Code encerrou sem pedido" });
@@ -71,6 +71,7 @@ export class AgentSdkSession implements RuntimeHandle {
   private handle(message: Parameters<typeof initSessionId>[0]) {
     const id = initSessionId(message);
     this.observer.observe(message);
+    this.controls.gate?.observe(message);
     if (id && this.claudeSessionId === null) this.announceStart(id);
     const exit = assistantErrorExit(message, this.spoke);
     const text = exit?.kind === "failed" ? null : assistantTextOf(message);
@@ -88,8 +89,6 @@ export class AgentSdkSession implements RuntimeHandle {
     this.claudeSessionId = claudeSessionId;
     this.setup.handlers.onHook(sessionStartHook({ claudeSessionId, cwd: this.setup.cwd, source: this.setup.resumeId ? "resume" : "startup" }));
   }
-
-  private readonly canUseTool: CanUseTool = async (toolName, input, options) => (await this.setup.handlers.onPermission({ toolName, input, toolUseId: options.toolUseID, suggestions: options.suggestions ?? [] })) as PermissionResult;
 
   private finish(outcome: RuntimeExit) {
     if (this.exited) return;

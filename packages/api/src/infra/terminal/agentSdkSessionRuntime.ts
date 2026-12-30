@@ -1,10 +1,11 @@
 import type { AgentSessionRuntime, RuntimeResumeInput, RuntimeStartInput } from "../../application/terminal/agentSessionRuntime";
 import { CLAUDE_BINARY } from "../../application/terminal/toolLocator";
 import type { SessionLog } from "../../application/services/terminal/sessionLog";
+import type { SlotPool } from "../machine/heavySlots";
 import type { PathToolLocator } from "./pathToolLocator";
 import { AgentSdkSession } from "./agentSdkSession";
 
-export type AgentSdkRuntimeDeps = { locator: Pick<PathToolLocator, "locate">; env: NodeJS.ProcessEnv; log: SessionLog };
+export type AgentSdkRuntimeDeps = { locator: Pick<PathToolLocator, "locate">; env: NodeJS.ProcessEnv; log: SessionLog; heavySlots?: SlotPool };
 
 export class AgentSdkSessionRuntime implements AgentSessionRuntime {
   constructor(private readonly deps: AgentSdkRuntimeDeps) {}
@@ -20,6 +21,6 @@ export class AgentSdkSessionRuntime implements AgentSessionRuntime {
   }
 
   private sessionDeps() {
-    return { locate: () => this.deps.locator.locate(CLAUDE_BINARY), env: this.deps.env, log: this.deps.log };
+    return { locate: () => this.deps.locator.locate(CLAUDE_BINARY), env: this.deps.env, log: this.deps.log, heavySlots: this.deps.heavySlots };
   }
 }

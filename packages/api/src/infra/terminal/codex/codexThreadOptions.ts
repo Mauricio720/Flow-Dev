@@ -1,5 +1,6 @@
 import type { RuntimeChoice } from "../../../application/terminal/agentSessionRuntime";
 import type { PermissionMode } from "../../../application/terminal/sessionInteraction";
+import { codexHeavyCommandGuidance } from "./codexHeavyCommandGuidance";
 import type { ThreadResumeRequest, ThreadStartRequest, TurnStartRequest } from "./protocol/codexMethods";
 
 export const CODEX_QUESTION_TOOL_ENABLED = true;
@@ -13,6 +14,6 @@ function policyOf(mode: PermissionMode) {
 export function codexThreadOptions(input: { cwd: string; choice: RuntimeChoice; permissionMode: PermissionMode; requestUserInput?: boolean }): CodexThreadOptions {
   const policy = policyOf(input.permissionMode);
   const config = { features: { default_mode_request_user_input: input.requestUserInput ?? CODEX_QUESTION_TOOL_ENABLED } };
-  const shared = { cwd: input.cwd, model: input.choice.model, ...policy, config };
+  const shared = { cwd: input.cwd, model: input.choice.model, ...policy, config, developerInstructions: codexHeavyCommandGuidance() };
   return { start: { ...shared, ephemeral: false }, resume: shared, turn: { model: input.choice.model, effort: input.choice.effort } };
 }

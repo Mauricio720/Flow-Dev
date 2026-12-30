@@ -18,4 +18,10 @@ describe("Codex thread options", () => {
     expect(options).toMatchObject({ start: { model: CHOICE.model, ephemeral: false, config: { features: { default_mode_request_user_input: true } } }, resume: { model: CHOICE.model, config: { features: { default_mode_request_user_input: true } } }, turn: CHOICE });
     expect(codexThreadOptions({ cwd: "/clone", choice: CHOICE, permissionMode: "bypass", requestUserInput: false }).start.config).toEqual({ features: { default_mode_request_user_input: false } });
   });
+
+  it("tells new and resumed sessions to run heavy commands through the machine queue", () => {
+    const { start, resume } = codexThreadOptions({ cwd: "/clone", choice: CHOICE, permissionMode: "bypass" });
+    expect(start.developerInstructions).toContain("resources/heavy-command/run.mjs");
+    expect(resume.developerInstructions).toBe(start.developerInstructions);
+  });
 });
