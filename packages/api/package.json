@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "env -u LD_PRELOAD sh -c 'tsx watch --env-file=../../apps/web/.env.local src/cli/tasksWorker.ts & tsx watch --env-file=../../apps/web/.env.local src/cli/issueDeletionWorker.ts & tsx --env-file=../../apps/web/.env.local src/cli/terminalSessionsWorker.ts & tsx --env-file=../../apps/web/.env.local src/cli/notificationsWorker.ts & trap \"kill 0\" EXIT INT TERM; wait'",
+    "start": "env -u LD_PRELOAD DATABASE_POOL_MAX=20 node --import tsx --env-file=../../apps/web/.env.local src/cli/allWorkers.ts",
     "sessions:worker": "tsx --env-file=../../apps/web/.env.local src/cli/terminalSessionsWorker.ts",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",

@@ -1,7 +1,7 @@
-import { pathToFileURL } from "node:url";
 import { createProductionNotificationDispatcher, createProductionTelegramResolutionSync, createProductionTelegramUpdateLoop, notificationEmailConfigured, telegramNotificationConfigured } from "../infra/notificationComposition";
 import type { NotificationDispatcher } from "../application/services/notifications/notificationDispatcher";
 import { createInboxMaintenance } from "../infra/notificationInboxComposition";
+import { isMainModule, shutdownSignal } from "./workerProcess";
 
 const POLL_INTERVAL_MS = 5_000;
 type Log = (entry: Record<string, string>) => void;
@@ -60,19 +60,16 @@ function delay(duration: number, signal: AbortSignal) {
   });
 }
 
-async function main() {
+export async function runNotificationsService(signal: AbortSignal) {
   const configured = notificationEmailConfigured();
   const telegramConfigured = telegramNotificationConfigured();
-  const abort = new AbortController();
-  process.once("SIGINT", () => abort.abort());
-  process.once("SIGTERM", () => abort.abort());
   logNotificationConfiguration(configured, (entry) => process.stderr.write(`${JSON.stringify(entry)}\n`));
   logTelegramConfiguration(telegramConfigured, (entry) => process.stderr.write(`${JSON.stringify(entry)}\n`));
   const log: Log = (entry) => process.stderr.write(`${JSON.stringify(entry)}\n`);
   const telegram = createProductionTelegramUpdateLoop((event, fields = {}) => log({ event, ...fields }));
   const resolutionSync = createProductionTelegramResolutionSync((event, fields = {}) => log({ event, ...fields }));
   const dispatcher = withInboxMaintenance(createProductionNotificationDispatcher(), createInboxMaintenance(), log);
-  await runNotificationWorker({ worker: dispatcher, signal: abort.signal, log, telegram: telegram ?? undefined, resolutionSync: resolutionSync ?? undefined });
+  await runNotificationWorker({ worker: dispatcher, signal, log, telegram: telegram ?? undefined, resolutionSync: resolutionSync ?? undefined });
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+if (isMainModule(import.meta.url)) await runNotificationsService(shutdownSignal());

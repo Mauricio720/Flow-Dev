@@ -29,6 +29,12 @@ As skills locais ficam em `.agents/skills/<nome>/SKILL.md`; o Claude encontra as
 
 Em uma funcionalidade tRPC ponta a ponta, combine `nextjs-folder-structure` para o frontend, `trpc-nextjs` para a fronteira de transporte e `layered-backend` para a lógica e os dados.
 
+## Como rodar a aplicação
+
+- `pnpm start` é o modo de uso diário. Ele refaz o build só quando o código ou o `.env.local` mudou, sobe a web em produção e roda os quatro workers em um processo. Mudanças no código só aparecem depois de reiniciar.
+- `pnpm dev` é para alterar o próprio Flow Dev: tem recarga automática e gasta bem mais memória. Não rode os dois ao mesmo tempo.
+- Nas sessões abertas pelo Flow Dev, testes, typecheck, lint e build esperam vaga em uma fila da máquina: 1 vaga até 16 GB e 2 em 32 GB. `FLOW_DEV_HEAVY_COMMANDS` no `apps/web/.env.local` muda o limite.
+
 ## Verificação
 
 Execute as verificações pertinentes à mudança. Os comandos do monorepo são `pnpm lint`, `pnpm typecheck` e `pnpm build`; confira os scripts de cada pacote antes de escolher. Reporte o que foi executado e qualquer limitação.
@@ -55,7 +61,7 @@ Fora do fluxo das issues, na `main`:
 Em qualquer momento:
 
 - Antes do primeiro Playwright da sessão (e depois de cada migration nova), rode `pnpm --dir apps/web e2e:prepare`; detalhes na skill `e2e-environment`. Spec pulado não conta como verificado.
-- Não aumente `testTimeout` nem reduza workers para contornar lentidão; investigue a causa.
+- Não aumente `testTimeout` nem reduza workers para contornar lentidão; investigue a causa. O número padrão de workers vem da memória da máquina (`packages/api/src/infra/machine/machineCapacity.ts`); para uma rodada com mais, use `VITEST_MAX_WORKERS` ou `--workers` do Playwright.
 - `pnpm --dir packages/api test:integration` sobe sozinho um PostgreSQL descartável em memória (precisa de `pg_config`, `initdb` e `pg_ctl` instalados) e leva cerca de um minuto. Não defina `TEST_DATABASE_URL` localmente: com ela a suíte usa o servidor indicado e fica várias vezes mais lenta.
 
 ## Migrations na main
