@@ -1,5 +1,6 @@
 import "./e2e/fixtures/loadE2eEnvironment";
 import { defineConfig, devices } from "@playwright/test";
+import { e2eWorkers } from "../../packages/api/src/infra/machine/machineCapacity";
 import { e2eServerEnvironment } from "./e2e/fixtures/serverEnvironment";
 
 const DEFAULT_BASE_URL = "http://127.0.0.1:3100";
@@ -10,6 +11,7 @@ export default defineConfig({
   testDir: "./e2e",
   globalSetup: "./e2e/globalSetup.ts",
   fullyParallel: true,
+  workers: e2eWorkers(),
   forbidOnly: !!process.env.CI,
   reporter: "list",
   use: { baseURL, trace: "retain-on-failure" },
