@@ -16,6 +16,7 @@ import { withExecutionReviewAttention } from "../executionReviewModel";
 import { useTasksTab } from "../hooks/useTasksTab";
 import { workElsewhere } from "../machineModel";
 import { OtherMachineContext } from "../otherMachineContext";
+import { RegressionRerunContext } from "../regressionRerunContext";
 import { withoutIdleSessions } from "../idleTaskSessions";
 import { sessionDocuments } from "../sessionDocumentsModel";
 import { activeSessionTabIds, settledStageTabIds, withSessionAttention } from "../sessionStageModel";
@@ -70,7 +71,9 @@ export function OperatorStages({ project, snapshot, refresh, onFailure }: Props)
     <OtherMachineContext.Provider value={claimed && elsewhere ? snapshot.view.machine.name : null}>
       <AutomationScope detail={detail} enabled={lifecycle === "approved"} operate={operate} plan={tasks.planSessions} reviewer={flow.view?.reviewer ?? null} refresh={refreshStages} focusTab={focusTab}>
         <SessionDialogScope scope={{ projectId: detail.task.projectId, taskId: detail.task.id }} sessions={sessions} reader={!operate} documents={documents}>
-          <StageTabs tabs={tabs} current={current} canAct={claimed} banner={<div className="flex flex-wrap items-start gap-2 empty:hidden">{limits ? <div className="min-w-0 flex-1 basis-96">{limits}</div> : null}<AutomationArea /></div>} barAction={<AutomationStartAction />} focus={focus} />
+          <RegressionRerunContext.Provider value={regression.rerun}>
+            <StageTabs tabs={tabs} current={current} canAct={claimed} banner={<div className="flex flex-wrap items-start gap-2 empty:hidden">{limits ? <div className="min-w-0 flex-1 basis-96">{limits}</div> : null}<AutomationArea /></div>} barAction={<AutomationStartAction />} focus={focus} />
+          </RegressionRerunContext.Provider>
         </SessionDialogScope>
       </AutomationScope>
     </OtherMachineContext.Provider>

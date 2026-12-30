@@ -12,7 +12,7 @@ import type { ReviewStepGuards } from "./reviewStepGuards";
 const ZERO_DURATION_MS = 0;
 const FIRST_ROUND = 1;
 
-export type ReviewCycleStepDeps = { cycles: Pick<ReviewCycleWorkerDao, "listForHost">; open: Pick<ReviewStepOpen, "openMissing">; actions: Pick<ReviewStepActions, "run">; guards: Pick<ReviewStepGuards, "run">; failure: Pick<ReviewStepFailure, "run">; turn: Pick<ReviewStepTurn, "run">; regression?: { run(cycle: ReviewCycleRecord): Promise<void> }; hostId: string; log: SessionLog };
+export type ReviewCycleStepDeps = { cycles: Pick<ReviewCycleWorkerDao, "listForHost">; open: Pick<ReviewStepOpen, "openMissing">; actions: Pick<ReviewStepActions, "run">; guards: Pick<ReviewStepGuards, "run">; failure: Pick<ReviewStepFailure, "run">; turn: Pick<ReviewStepTurn, "run">; regression?: { run(cycle: ReviewCycleRecord): Promise<void> }; abandoned?: { run(): Promise<void> }; hostId: string; log: SessionLog };
 
 export class ReviewCycleStep implements TickStep {
   readonly name = "review";
@@ -20,6 +20,7 @@ export class ReviewCycleStep implements TickStep {
   constructor(private readonly deps: ReviewCycleStepDeps) {}
 
   async run() {
+    await this.deps.abandoned?.run();
     const cycles = await this.deps.cycles.listForHost(this.deps.hostId);
     for (const cycle of cycles) {
       if (await this.deps.guards.run(cycle)) continue;

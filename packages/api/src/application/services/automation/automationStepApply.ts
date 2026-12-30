@@ -45,7 +45,7 @@ export class AutomationStepApply {
       await this.deps.retry.record(record, { next, round });
       return this.moves.report(record, { event: "retried", code: action, round });
     }
-    const rerun = action === null && decision.stage === "regression" && isRegressionRerun(situation.regression);
+    const rerun = action === null && decision.stage === "regression" && isRegressionRerun(situation.regression, Boolean(situation.baseConflict));
     const event: NewAutomationEvent | undefined = rerun ? { kind: "retried", stage: "regression", round, detail: REGRESSION_RERUN_DETAIL, actorId: null } : undefined;
     if (publicationId || event) await this.deps.automations.transition({ id: record.id, revision: record.revision, next, event });
     if (action) return this.moves.report(record, { event: "requested", code: action, round });
@@ -54,6 +54,7 @@ export class AutomationStepApply {
 
   private async fail({ record, decision, situation }: Applied, error: unknown) {
     this.moves.report(record, { event: "step_failed", code: automationCauseCode(error) });
+    if (error instanceof TaskError && error.reason === "publication_base_conflict") return;
     if (error instanceof TaskError) return this.moves.pause(record, "work_changed", error.fieldErrors?.message ?? taskErrorMessage(error.reason, error.fieldErrors));
     if (record.stageRetries > 0) return this.moves.pause(record, "stage_failed", START_FAILED_REASON);
     const round = cycleOf(decision.stage, situation)?.round ?? null;

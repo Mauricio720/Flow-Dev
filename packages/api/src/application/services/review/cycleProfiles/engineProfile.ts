@@ -20,7 +20,7 @@ export function cycleAction(cycle: ReviewCycleRecord, action: ReviewAction) {
 }
 
 export function regressionRole(role: CycleStepRole): RegressionRole {
-  if (role === "regression" || role === "execute") return role;
+  if (role === "regression" || role === "execute" || role === "integrate") return role;
   throw new TaskError("review_action_invalid");
 }
 

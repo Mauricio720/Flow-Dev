@@ -44,6 +44,8 @@ function taskErrorCode(reason: TaskError["reason"]): "BAD_REQUEST" | "CONFLICT" 
   if (["qa_sessions_open", "qa_gate_closed", "regression_gate_closed", "review_direct_in_execution"].includes(reason)) return "PRECONDITION_FAILED";
   if (reason === "publication_unavailable") return "PRECONDITION_FAILED";
   if (reason === "publication_base_invalid") return "BAD_REQUEST";
+  if (reason === "publication_base_conflict") return "PRECONDITION_FAILED";
+  if (reason === "publication_base_unavailable") return "PRECONDITION_FAILED";
   if (reason === "publication_folder_busy" || reason === "publication_branch_exists") return "CONFLICT";
   if (reason === "publication_branch_failed" || reason === "publication_origin_unrecorded") return "PRECONDITION_FAILED";
   if (reason === "provider_rate_limited" || reason === "planning_capacity" || reason === "planning_rate_limited") return "TOO_MANY_REQUESTS";

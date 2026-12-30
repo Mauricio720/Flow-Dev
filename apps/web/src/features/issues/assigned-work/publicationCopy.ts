@@ -27,6 +27,13 @@ export const AGENT_LEGEND = "Agente da publicação";
 export const COMMITS_HEADING = "Commits";
 export const LEFT_OUT_HEADING = "Deixados de fora";
 export const LAST_OPENED_LABEL = "Último PR aberto";
+export const RERUN_REGRESSION_LABEL = "Rodar a Regressão de novo";
+export const BASE_REFUSED_NOTE = "Nada foi publicado.";
+export const BASE_UNAVAILABLE_MESSAGE = "Não foi possível conferir a base. Tente de novo.";
+export const baseConflictHeading = (base: string) => `A base ${base} conflita com o trabalho`;
+export const openedInConflictHeading = (base: string) => `O PR abriu em conflito com a base ${base}`;
+export const BASE_WARNING_NOTE = "É só um aviso: a publicação segue.";
+export const BASE_UNCHECKED_WARNING = "A base não foi conferida.";
 
 const BLOCK_REASON_TEXT: Record<PublicationBlockReason, string> = {
   work_closed: "O trabalho local foi encerrado",

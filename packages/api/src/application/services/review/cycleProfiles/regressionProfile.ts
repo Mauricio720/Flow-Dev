@@ -16,6 +16,7 @@ export const regressionProfile: RegressionProfile = {
   roles: {
     regression: { purpose: "regression", stages: ["aprovada", "quebras", "bloqueada"], documentPath: stageDocumentPath },
     execute: { purpose: "regression_execute", stages: ["regressao"], documentPath: stageDocumentPath },
+    integrate: { purpose: "regression_execute", stages: ["integrada", "bloqueada"], documentPath: stageDocumentPath },
   },
   stageDocumentPath,
   readStage: readRegressionStage,

@@ -1,26 +1,17 @@
-import type { ReviewCycleWorkerDao } from "../../database/dao/reviewCycleWorkerDao";
 import type { ReviewCycleRecord } from "../../database/dao/reviewCycleDao";
 import type { CycleStepRole, ReviewRole } from "./reviewCycleTypes";
-import type { AgentChoice } from "../../terminal/sessionAgentCatalog";
-import type { SessionLauncher } from "../terminal/sessionLauncher";
-import type { SessionLog } from "../terminal/sessionLog";
 import { caveatsPrompt, executeInitialPrompt, reviewInitialPrompt } from "./reviewPrompts";
 import { elapsedMs, logReview } from "./reviewLog";
 import { reviewOpenRequestKey } from "./reviewRequestKeys";
-import type { ReviewStepFailure } from "./reviewStepFailure";
-import { withDirectContract, type ReviewContractSource } from "./reviewDirectContract";
+import { withDirectContract } from "./reviewDirectContract";
 import { qaExecutionInitialPrompt, qaPlanningPrompt } from "./cycleProfiles/qaPrompts";
 import { cycleProfile } from "./cycleProfiles/engineProfile";
-import type { ReviewFixBatchDao } from "../../database/dao/reviewFixBatchDao";
-import type { WorkCodeService } from "../worktrees/workCodeService";
 import { openRegressionStep } from "./regressionStepOpen";
+import type { ReviewStepOpenDeps, ReviewStepOpenInput } from "./reviewStepOpenTypes";
 import { openMissingBatch } from "./reviewStepOpenBatch";
 import { regressionProfile } from "./cycleProfiles/regressionProfile";
 
 const CURRENT_ROUND_OFFSET = 1;
-
-export type ReviewStepOpenDeps = { cycles: Pick<ReviewCycleWorkerDao, "setSession" | "openRound" | "previousReportPath" | "roundVerdict" | "transition">; batches?: Pick<ReviewFixBatchDao, "runningBatch" | "listLabels" | "replaceRunningBatchSession" | "setLabelSession">; launcher: Pick<SessionLauncher, "launch">; failure: Pick<ReviewStepFailure, "failOpen">; code: Pick<WorkCodeService, "updatedFromBase">; hostId: string; now: () => Date; log: SessionLog; contracts?: ReviewContractSource };
-export type ReviewStepOpenInput = { cycle: ReviewCycleRecord; role: CycleStepRole; reportPath: string; prompt?: string; choice?: AgentChoice };
 
 export class ReviewStepOpen {
   constructor(private readonly deps: ReviewStepOpenDeps) {}
@@ -40,7 +31,7 @@ export class ReviewStepOpen {
   }
   async openMissing(cycle: ReviewCycleRecord): Promise<string | null> {
     const role = cycle.stepRole;
-    if (cycle.kind === "regression" && role === "regression") return this.openRegression(cycle);
+    if (cycle.kind === "regression" && (role === "regression" || role === "integrate")) return this.openRegression(cycle);
     if (role === "review") return this.open({ cycle, role, reportPath: "" });
     if (role === "qa_plan") return this.open({ cycle, role, reportPath: "", prompt: qaPlanningPrompt({ folder: cycle.tasksFolder }) });
     if (role === "qa") return cycle.reviewSessionId;
@@ -58,7 +49,8 @@ export class ReviewStepOpen {
   }
 
   private async openRegression(cycle: ReviewCycleRecord) {
-    return openRegressionStep({ cycle, cycles: this.deps.cycles, code: this.deps.code, open: this, now: this.deps.now });
+    if (!this.deps.base) return null;
+    return openRegressionStep({ cycle, cycles: this.deps.cycles, base: this.deps.base, open: this, messenger: this.deps.messenger, now: this.deps.now });
   }
   private openRegressionFix(cycle: ReviewCycleRecord, reportPath: string) {
     const prompt = regressionProfile.prompts.regressionFixPrompt({ folder: cycle.tasksFolder, reportPath });
@@ -96,5 +88,5 @@ export class ReviewStepOpen {
 }
 
 function isReviewSessionRole(role: CycleStepRole): role is ReviewRole | "qa_plan" | "qa" {
-  return role !== "execute";
+  return role !== "execute" && role !== "integrate";
 }

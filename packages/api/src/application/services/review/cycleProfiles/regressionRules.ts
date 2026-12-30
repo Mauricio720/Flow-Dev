@@ -13,16 +13,17 @@ function transition(state: ReviewCycleState, role: RegressionRole, round: number
 
 function invalid(): never { throw new TaskError("review_action_invalid"); }
 
-export function allowedRegressionActions(state: ReviewCycleState): ReviewAction[] {
+export function allowedRegressionActions(state: ReviewCycleState, role: RegressionRole = "regression"): ReviewAction[] {
+  if (state === "failed" && role === "integrate") return ["retry", "stop"];
   return [...(ACTIONS[state] ?? [])];
 }
 
 export function applyRegressionAction(position: RegressionPosition, action: ReviewAction): CycleTransition {
-  if (!allowedRegressionActions(position.state).includes(action)) return invalid();
+  if (!allowedRegressionActions(position.state, position.role).includes(action)) return invalid();
   if (action === "stop") return transition("stopped", position.role, position.round, null, true);
   if (action === "accept") return transition("accepted", position.role, position.round, null, true);
   if (action === "fix") return transition("executing", "execute", position.round);
-  if (position.state === "failed") return transition(position.role === "execute" ? "executing" : "reviewing", position.role, position.round);
+  if (position.state === "failed") return transition(position.role === "execute" ? "executing" : "reviewing", position.role === "integrate" ? "regression" : position.role, position.round);
   return transition("reviewing", "regression", position.round + 1);
 }
 
@@ -34,6 +35,8 @@ function regressionStage(position: RegressionPosition, stage: RegressionStage): 
 }
 
 export function applyRegressionStage(position: RegressionPosition, stage: RegressionStage): CycleTransition {
+  if (position.role === "integrate" && stage === "integrada" && (position.state === "executing" || position.state === "failed")) return transition("reviewing", "regression", position.round);
+  if (position.role === "integrate" && stage === "bloqueada" && position.state === "executing") return transition("failed", "integrate", position.round);
   if (position.role === "execute" && stage === "regressao" && (position.state === "executing" || position.state === "failed")) return transition("reviewing", "regression", position.round + 1);
   if (position.role === "regression" && (position.state === "reviewing" || position.state === "failed") && stage !== "regressao") return regressionStage(position, stage);
   return invalid();

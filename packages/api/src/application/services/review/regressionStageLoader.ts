@@ -1,13 +1,15 @@
 import type { ReviewCycleRecord } from "../../database/dao/reviewCycleDao";
 import type { ReviewCycleWorkerDao, ReviewSessionTurn } from "../../database/dao/reviewCycleWorkerDao";
 import type { CheckoutFileReader } from "../../terminal/checkoutFileReader";
+import type { BaseIntegrationDao } from "../../database/dao/baseIntegrationDao";
 import type { CaptureCandidate } from "../terminal/artifactCapturePlan";
+import { integrationReportPath } from "./cycleProfiles/integrationReportPath";
 import { readRegressionStage, type RegressionStageReadInput, type RegressionStageReadResult } from "./cycleProfiles/regressionStageValidation";
 import { regressionStageDocumentPath } from "./cycleProfiles/regressionStageDocumentPath";
 
 const REGRESSION_SKILL = "spec-conformance";
 export type LoadedRegressionStage = Exclude<RegressionStageReadResult, { ok: true }> | (Extract<RegressionStageReadResult, { ok: true }> & { reportVersionId: string | null });
-export type RegressionStageLoaderDeps = { cycles: Pick<ReviewCycleWorkerDao, "previousReportPaths" | "reportVersionId">; files: CheckoutFileReader; captureStop: (sessionId: string, extra: CaptureCandidate[]) => Promise<void> };
+export type RegressionStageLoaderDeps = { cycles: Pick<ReviewCycleWorkerDao, "previousReportPaths" | "reportVersionId">; files: CheckoutFileReader; captureStop: (sessionId: string, extra: CaptureCandidate[]) => Promise<void>; integrations: Pick<BaseIntegrationDao, "listForCycle"> };
 
 export class RegressionStageLoader {
   constructor(private readonly deps: RegressionStageLoaderDeps) {}
@@ -17,6 +19,26 @@ export class RegressionStageLoader {
     const document = await this.deps.files.read({ checkoutPath: turn.checkoutPath, path: documentPath });
     const result = readRegressionStage({ role: "execute", folder: cycle.tasksFolder, stepStartedAt: cycle.stepStartedAt!, sessionId: cycle.executeSessionId!, edits: turn.edits, modifiedAt: document.kind === "content" ? { [documentPath]: document.modifiedAt } : {}, content: document.kind === "content" ? document.content : null, reportContent: null, previousReportPaths: [] });
     return result;
+  }
+
+  async integration(cycle: ReviewCycleRecord, turn: ReviewSessionTurn) {
+    const documentPath = regressionStageDocumentPath(cycle.tasksFolder);
+    const document = await this.deps.files.read({ checkoutPath: turn.checkoutPath, path: documentPath });
+    const content = document.kind === "content" ? document.content : null;
+    const modifiedAt = document.kind === "content" ? { [documentPath]: document.modifiedAt } : {};
+    const reportPath = await this.integrationReportOf(cycle);
+    const report = reportPath ? await this.deps.files.read({ checkoutPath: turn.checkoutPath, path: reportPath }) : null;
+    if (reportPath && report?.kind === "content") modifiedAt[reportPath] = report.modifiedAt;
+    const reportContent = report?.kind === "content" ? report.content : null;
+    const result = readRegressionStage({ role: "integrate", folder: cycle.tasksFolder, stepStartedAt: cycle.stepStartedAt!, sessionId: cycle.executeSessionId!, edits: turn.edits, modifiedAt, content, reportContent, previousReportPaths: [], integrationReportPath: reportPath });
+    if (!result.ok) return result;
+    return { ...result, reportContent: result.stage === "integrada" ? reportContent : null };
+  }
+
+  private async integrationReportOf(cycle: ReviewCycleRecord) {
+    const records = await this.deps.integrations.listForCycle(cycle.id);
+    const open = records.find((record) => record.result === "resolving");
+    return open ? integrationReportPath(cycle.tasksFolder, open.id) : null;
   }
 
   async load(cycle: ReviewCycleRecord, turn: ReviewSessionTurn): Promise<LoadedRegressionStage> {

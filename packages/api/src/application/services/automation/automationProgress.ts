@@ -28,7 +28,8 @@ function qaComplete(qa: CycleSituation | null, priorEnd: Date | null) {
 
 function regressionComplete(situation: AutomationSituation) {
   const regression = situation.regression;
-  return (regression?.state === "approved" || regression?.state === "accepted") && regression.code === "current";
+  if (!(regression?.state === "approved" || regression?.state === "accepted") || regression.code !== "current") return false;
+  return !situation.baseConflict || !regression.endedAt || situation.baseConflict.at <= regression.endedAt;
 }
 
 export function priorEnd(situation: AutomationSituation) {

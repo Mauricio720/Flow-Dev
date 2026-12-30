@@ -6,8 +6,10 @@ import type { PublicationOutcome } from "./publicationReport";
 import type { WorkNotificationRecorder } from "../notifications/workNotificationRecorder";
 import { recordPublicationOutcome } from "./publicationNotification";
 import type { PublicationWorktreeCleanup } from "./publicationWorktreeCleanup";
+import type { PublicationOpenedCheck } from "./publicationOpenedCheck";
+import type { BaseBackupCleanup } from "../worktrees/baseBackupCleanup";
 
-export type PublicationFinisherDeps = { publications: Pick<PublicationDao, "finish">; controls: Pick<SessionControlDao, "requestEnd">; files: PublicationReportFiles; log: Pick<PublicationLog, "finished">; notifications?: WorkNotificationRecorder; worktreeCleanup?: Pick<PublicationWorktreeCleanup, "afterOpened"> };
+export type PublicationFinisherDeps = { publications: Pick<PublicationDao, "finish">; controls: Pick<SessionControlDao, "requestEnd">; files: PublicationReportFiles; log: Pick<PublicationLog, "finished">; notifications?: WorkNotificationRecorder; worktreeCleanup?: Pick<PublicationWorktreeCleanup, "afterOpened">; openedCheck?: Pick<PublicationOpenedCheck, "check">; backups?: Pick<BaseBackupCleanup, "forWork"> };
 
 const OPENED_STATE = "opened";
 
@@ -21,7 +23,13 @@ export class PublicationFinisher {
     await this.deps.files.remove({ folder, publicationId: record.id });
     if (record.sessionId) await this.deps.controls.requestEnd(record.sessionId, at);
     this.deps.log.finished({ publicationId: record.id, taskId: record.taskId, sessionId: record.sessionId, state: outcome.state, durationMs: Math.max(0, at.getTime() - record.startedAt.getTime()), reason: outcome.category });
-    if (outcome.state === OPENED_STATE) await this.deps.worktreeCleanup?.afterOpened(record);
+    if (outcome.state === OPENED_STATE) await this.afterOpened(record);
     return true;
+  }
+
+  private async afterOpened(record: PublicationRecord) {
+    await this.deps.openedCheck?.check({ taskId: record.taskId, projectId: record.projectId, publicationId: record.id, baseBranch: record.baseBranch });
+    await this.deps.backups?.forWork({ taskId: record.taskId, projectId: record.projectId });
+    await this.deps.worktreeCleanup?.afterOpened(record);
   }
 }

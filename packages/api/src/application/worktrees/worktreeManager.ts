@@ -1,4 +1,4 @@
-export type WorktreeTarget = { checkoutRoot: string; path: string; branch: string };
+export type WorktreeTarget = { checkoutRoot: string; path: string; branch: string; startPoint?: string };
 export type WorktreeFolder = { kind: "ready"; path: string; branch: string | null; detachedSha: string | null; dirty: boolean };
 export type WorktreeConflict = { kind: "conflict" };
 export type WorktreeBranchBusy = { kind: "branch_busy"; busyPath: string };

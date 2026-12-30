@@ -17,7 +17,7 @@ import { OwnershipFenceStep } from "../application/services/terminal/ownershipFe
 import { DrizzleOwnedSessionsDao } from "./database/dao/machines/drizzleOwnedSessionsDao";
 import { requireDatabase, requireSql } from "./database/client";
 import { killChildProcesses } from "./terminal/killChildProcesses";
-import { buildReviewStep } from "./reviewStepComposition";
+import { buildIntegrationRestart, buildReviewStep } from "./reviewStepComposition";
 import { buildExecutionReviewStep } from "./executionReviewStepComposition";
 import { buildPublicationStep } from "./publicationStepComposition";
 import { buildManualTestGuideStep } from "./manualTestGuideStepComposition";
@@ -38,7 +38,7 @@ function buildSteps(parts: WorkerParts) {
   const guideGate = new AutomationGuideGate();
   return [
     new OwnershipFenceStep({ registry, sessions: new DrizzleOwnedSessionsDao(parts.database), cancellation, hostId: identity.hostId, log }),
-    new OrphanRecoveryStep({ control, messages, cancellation, identity, now, log, sessions: parts.sessions, notifications: parts.notifications }),
+    new OrphanRecoveryStep({ control, messages, cancellation, identity, now, log, sessions: parts.sessions, notifications: parts.notifications, restart: buildIntegrationRestart(parts) }),
     new OpeningStep({ control, starter, identity, log }),
     new SessionResumeStep({ status, messages, runtimes, handlers, registry, context, exit: parts.exit, cancellation, identity, now, log, accountGate }),
     new MessageDeliveryStep({ registry, messages, sessions: parts.sessions, status, cancellation, flush: () => handlers.flush(), now, log }),

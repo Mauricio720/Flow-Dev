@@ -1,40 +1,14 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { taskArtifactVersions, taskReviewCycles, taskReviewRounds, taskTerminalSessions, tasks } from "../src/infra/database/schema";
+import { taskReviewCycles, taskReviewRounds, taskTerminalSessions, tasks } from "../src/infra/database/schema";
 import { applyMigration, testDatabase } from "./database";
 import { closeTaskFixture } from "./task-api-support";
-import { artifactWorld, sessionValues, versionValues, world } from "./terminal-tracking-support";
+import { artifactWorld, sessionValues, world } from "./terminal-tracking-support";
+import { cycleValues, seedRollbackRows, violated } from "./review-cycles-migration-support";
 
 afterEach(closeTaskFixture);
 
 const LEGACY_TABLES = ["task_execution_plans", "task_execution_runs", "task_execution_actions"];
-type World = Awaited<ReturnType<typeof world>>;
-
-function cycleValues({ setup }: World, overrides: Record<string, unknown> = {}) {
-  return { taskId: setup.taskId, projectId: setup.project.id, hostId: "host-test", startedBy: setup.ownerId, requestKey: crypto.randomUUID(), reviewerAgent: "claude", reviewerModel: "opus", reviewerEffort: "max", executorAgent: "codex", executorModel: "gpt-5-codex", executorEffort: "high", tasksFolder: "docs/specs/test", partial: false, ...overrides } as never;
-}
-
-async function violated(operation: Promise<unknown>) {
-  try {
-    await operation;
-    return null;
-  } catch (error) {
-    return (error as { cause?: { constraint_name?: string } }).cause?.constraint_name ?? "other";
-  }
-}
-
-async function seedRollbackRows(context: Awaited<ReturnType<typeof artifactWorld>>) {
-  const { setup, artifact, decisionId } = context;
-  const [version] = await setup.database.insert(taskArtifactVersions).values(versionValues(artifact.id)).returning();
-  const [review] = await setup.database.insert(taskTerminalSessions).values(sessionValues(setup, decisionId, { purpose: "review" })).returning();
-  const [execute] = await setup.database.insert(taskTerminalSessions).values(sessionValues(setup, decisionId, { purpose: "review_execute" })).returning();
-  const [cycle] = await setup.database.insert(taskReviewCycles).values(cycleValues({ setup, decisionId }, { reviewSessionId: review!.id, executeSessionId: execute!.id })).returning();
-  await setup.database.update(taskTerminalSessions).set({ reviewCycleId: cycle!.id }).where(eq(taskTerminalSessions.id, review!.id));
-  await setup.database.update(taskTerminalSessions).set({ reviewCycleId: cycle!.id }).where(eq(taskTerminalSessions.id, execute!.id));
-  await setup.database.insert(taskReviewRounds).values({ cycleId: cycle!.id, number: 1, reviewSessionId: review!.id, executeSessionId: execute!.id, verdict: "rejected", reportPath: "reviews/review-004.md", reportVersionId: version!.id });
-  return { cycleId: cycle!.id, sessionIds: [review!.id, execute!.id] };
-}
-
 describe("0053 review cycles migration", () => {
   it("V-13a preserves all task_execution columns across the migration", async () => {
     const before = await testDatabase(false, "0053_review_cycles");
@@ -54,6 +28,7 @@ describe("0053 review cycles migration", () => {
     const context = await artifactWorld();
     const { setup } = context;
     const { sessionIds } = await seedRollbackRows(context);
+    await applyMigration(setup.client, "0079_base_integrations_rollback");
     await applyMigration(setup.client, "0063_review_fix_batches_rollback");
     await applyMigration(setup.client, "0061_qa_cycles_rollback");
     await applyMigration(setup.client, "0053_review_cycles_rollback");
@@ -65,6 +40,7 @@ describe("0053 review cycles migration", () => {
     await applyMigration(setup.client, "0053_review_cycles");
     await applyMigration(setup.client, "0061_qa_cycles");
     await applyMigration(setup.client, "0063_review_fix_batches");
+    await applyMigration(setup.client, "0079_base_integrations");
     const reapplied = await setup.client`select to_regclass('task_review_cycles') as cycles, to_regclass('task_review_rounds') as rounds`;
     expect(reapplied[0]).toEqual({ cycles: "task_review_cycles", rounds: "task_review_rounds" });
   });

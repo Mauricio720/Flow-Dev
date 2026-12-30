@@ -20,11 +20,12 @@ export function decideRegression(input: DecisionInput): AutomationDecision {
 }
 
 export function rerunsExhausted(input: DecisionInput) {
-  return input.regressionReruns >= RERUN_LIMIT && isRegressionRerun(input.situation.regression);
+  return input.regressionReruns >= RERUN_LIMIT && isRegressionRerun(input.situation.regression, Boolean(input.situation.baseConflict));
 }
 
 export function rerunPause(input: DecisionInput) {
-  const reason = input.situation.regression?.code === "unknown" ? UNKNOWN_CODE_REASON : CHANGED_AGAIN_REASON;
+  const files = input.situation.baseConflict?.files;
+  const reason = files?.length ? `A base conflitou novamente nos arquivos: ${files.join(", ")}.` : input.situation.regression?.code === "unknown" ? UNKNOWN_CODE_REASON : CHANGED_AGAIN_REASON;
   return pause("regression", "stage_failed", reason);
 }
 

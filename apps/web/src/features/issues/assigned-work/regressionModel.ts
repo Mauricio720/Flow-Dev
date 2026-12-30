@@ -1,3 +1,4 @@
+import { INTEGRATION_FAILED, INTEGRATION_RESOLVING } from "./integrationCopy";
 import { blockReasonText } from "./publicationCopy";
 import type { RegressionCycleView, RegressionGetView, RegressionRoundView, RegressionState } from "./regressionContract";
 import { REGRESSION_NOT_STARTED, REGRESSION_STATE_LABEL } from "./regressionCopy";
@@ -9,7 +10,13 @@ const TAB_STATE: Record<RegressionState, StageTabState> = { reviewing: "current"
 
 export const regressionIsFinal = (state: RegressionState) => FINAL_STATES.includes(state);
 export const regressionIsDecided = (state: RegressionState) => DECIDED_STATES.includes(state);
-export const regressionStateLabel = (cycle: RegressionCycleView | null) => (cycle ? REGRESSION_STATE_LABEL[cycle.state] : REGRESSION_NOT_STARTED);
+export const regressionIsIntegrating = (cycle: RegressionCycleView) => cycle.stepRole === "integrate" && (cycle.state === "executing" || cycle.state === "failed");
+
+export function regressionStateLabel(cycle: RegressionCycleView | null) {
+  if (!cycle) return REGRESSION_NOT_STARTED;
+  if (!regressionIsIntegrating(cycle)) return REGRESSION_STATE_LABEL[cycle.state];
+  return cycle.state === "failed" ? INTEGRATION_FAILED : INTEGRATION_RESOLVING;
+}
 export const regressionTabVisible = (input: { cycle: RegressionCycleView | null; reviewFinished: boolean }) => input.cycle !== null || input.reviewFinished;
 export const regressionStateKey = (cycle: RegressionCycleView | null) => (cycle ? `${cycle.id}:${cycle.state}:${cycle.code}` : "none");
 

@@ -1,4 +1,4 @@
-import type { WorktreeBase, WorktreeFolderPreview, WorktreeMode } from "./worktreeContract";
+import type { WorktreeBase, WorktreeBaseStart, WorktreeFolderPreview, WorktreeMode } from "./worktreeContract";
 
 export const WORKTREE_SECTION_TITLE = "Onde trabalhar";
 export const WORKTREE_LEGEND = "Onde as sessões deste trabalho rodam";
@@ -14,6 +14,10 @@ export const CHOICE_FAILED_MESSAGE = "Não foi possível salvar a escolha agora.
 export const WORKTREE_FOLDER_LABEL = "Worktree";
 export const BASE_DIRTY_WARNING = "As mudanças não commitadas da pasta configurada não vão para o worktree.";
 export const CHOICE_MISSING_IN_DIALOG = "Escolha onde trabalhar, com ou sem worktree, na etapa Planejamento antes de iniciar a primeira sessão.";
+export const BASE_START_NOTICE: Record<WorktreeBaseStart["kind"], (branch: string) => string> = {
+  unverified: (branch) => `Não foi possível conferir a branch ${branch} no GitHub. A worktree foi criada a partir da pasta configurada.`,
+  diverged: (branch) => `A branch ${branch} da pasta configurada e a branch do GitHub divergiram. A worktree foi criada a partir da pasta configurada.`,
+};
 
 export function headBaseAcceptanceLabel(branch: string | null) {
   return `Aceito criar a branch ${branch ?? NEW_BRANCH_FALLBACK} a partir do commit atual da pasta configurada`;

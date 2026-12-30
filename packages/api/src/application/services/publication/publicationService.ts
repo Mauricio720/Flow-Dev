@@ -8,15 +8,16 @@ import { publicationBranch } from "./publicationDefaults";
 import { launchPublication } from "./publicationLaunch";
 import { publicationView } from "./publicationView";
 import type { PublicationStageLoader } from "./publicationStageLoader";
-import { checkPublicationStart } from "./publicationStartChecks";
+import { checkPublicationStart, requireValidBase } from "./publicationStartChecks";
 import type { PublicationStage, PublicationView } from "./publicationTypes";
 import type { PublicationFinishedEvent } from "./publicationLog";
 import type { PublicationBlockReason } from "./publicationRules";
 import type { WorkNotificationRecorder } from "../notifications/workNotificationRecorder";
 import type { WorkMachineClaims } from "../machines/workMachineClaims";
+import type { PublicationBaseCheck } from "./publicationBaseCheck";
 
 export type PublicationStartInput = { taskId: string; projectId: string; actorId: string; requestKey: string; baseBranch: string; choice: AgentChoice };
-export type PublicationServiceDeps = { stageLoader: PublicationStageLoader; publications: PublicationDao; branches: CheckoutBranchPreparer; origins: BranchOriginReader; launcher: Pick<SessionLauncher, "launch">; hasActiveSessionAtPath: (path: string) => Promise<boolean>; logStarted: (event: { publicationId: string; taskId: string; sessionId: string | null; agent: string; branchCreated: boolean }) => void; logFinished: (event: PublicationFinishedEvent) => void; hostId: string; machineClaims: WorkMachineClaims; now: () => Date; notifications?: WorkNotificationRecorder };
+export type PublicationServiceDeps = { stageLoader: PublicationStageLoader; publications: PublicationDao; branches: CheckoutBranchPreparer; origins: BranchOriginReader; launcher: Pick<SessionLauncher, "launch">; hasActiveSessionAtPath: (path: string) => Promise<boolean>; logStarted: (event: { publicationId: string; taskId: string; sessionId: string | null; agent: string; branchCreated: boolean }) => void; logFinished: (event: PublicationFinishedEvent) => void; hostId: string; machineClaims: WorkMachineClaims; now: () => Date; notifications?: WorkNotificationRecorder; baseCheck?: Pick<PublicationBaseCheck, "check"> };
 
 export class PublicationService {
   constructor(private readonly deps: PublicationServiceDeps) {}
@@ -36,7 +37,11 @@ export class PublicationService {
     if (!task?.issueNumber) throw new TaskError("task_unavailable");
     const stage = await this.requireAvailable(input);
     const branch = publicationBranch(task.issueNumber);
-    const branchResult = await checkPublicationStart({ task, branch, baseBranch: input.baseBranch, origins: this.deps.origins, branches: this.deps.branches, hasActiveSessionAtPath: this.deps.hasActiveSessionAtPath });
+    await requireValidBase({ baseBranch: input.baseBranch, branch, checkoutRoot: task.checkoutRoot, origins: this.deps.origins });
+    const baseCheck = await this.deps.baseCheck?.check({ taskId: input.taskId, projectId: input.projectId, actorId: input.actorId, baseBranch: input.baseBranch });
+    if (task.mode === "worktree" && baseCheck?.result === "conflict") throw new TaskError("publication_base_conflict", { files: baseCheck.files.map((file) => file.path).join("\n") });
+    if (task.mode === "worktree" && baseCheck?.result === "unavailable") throw new TaskError("publication_base_unavailable");
+    const branchResult = await checkPublicationStart({ task, branch, branches: this.deps.branches, hasActiveSessionAtPath: this.deps.hasActiveSessionAtPath });
     const record = await this.insert(input, stage.defaults.reference, branch);
     if (record === "conflict") throw unavailable("publishing");
     return launchPublication({ record, task, actorId: input.actorId, requestKey: input.requestKey, choice: input.choice, launcher: this.deps.launcher, publications: this.deps.publications, log: this.deps.logStarted, logFinished: this.deps.logFinished, branchCreated: branchResult.branchCreated, now: this.deps.now, notifications: this.deps.notifications });

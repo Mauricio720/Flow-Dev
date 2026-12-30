@@ -1,13 +1,14 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import postgres from "postgres";
 import { githubIdFromAuthorization } from "./fakeBoard";
-import { FakeGithubData, repositoryRest } from "./fakeGithubData";
+import { FakeGithubData, openPullRequests, repositoryRest } from "./fakeGithubData";
 import { answerGraphql } from "./graphqlRoutes";
 
 const HOST = "127.0.0.1";
 const NOT_IMPLEMENTED_STATUS = 501;
 const NOT_FOUND_STATUS = 404;
 const REPOSITORY_PATH = /^\/repos\/([^/]+)\/([^/]+)$/;
+const PULL_REQUESTS_PATH = /^\/repos\/[^/]+\/[^/]+\/pulls$/;
 type Reply = { status: number; body: unknown };
 const VERBOSE = process.env.E2E_FAKE_GITHUB_LOG === "1";
 
@@ -43,6 +44,7 @@ async function route(data: FakeGithubData, request: IncomingMessage): Promise<Re
     const githubId = githubIdFromAuthorization(request.headers.authorization);
     return githubId ? found(await data.userByGithubId(githubId)) : { status: 401, body: { message: "Bad credentials" } };
   }
+  if (request.method === "GET" && PULL_REQUESTS_PATH.test(path)) return { status: 200, body: openPullRequests() };
   const repository = request.method === "GET" ? REPOSITORY_PATH.exec(path) : null;
   if (repository) {
     const row = await data.repositoryByPath(decodeURIComponent(repository[1]!), decodeURIComponent(repository[2]!));

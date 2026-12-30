@@ -8,11 +8,13 @@ import { automationRow, engineAutomation } from "./automation-engine-support";
 import { realPublicationFixture } from "./publication-support";
 import { seedTaskSet } from "./plan-support";
 import { RecordingLog } from "./session-worker-support";
+import { git, githubOf } from "./worktree-support";
 
 export async function publishingAutomationWorld() {
   const { work, harness, hostId } = await realPublicationFixture();
   const { setup, worktree } = work;
   const { database } = setup;
+  git(work.clone, ["push", "-q", githubOf(work.clone), "HEAD:refs/heads/main"]);
   await seedTaskSet({ setup, clone: work.clone } as never, { ids: ["task_01"], statuses: { task_01: "completed" } });
   await engineAutomation({ setup }, { stage: "publication" });
   await new DrizzleSessionHostDao(database).beat({ hostId, workerId: "worker-1", heartbeatAt: new Date() });

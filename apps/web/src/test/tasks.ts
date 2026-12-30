@@ -35,7 +35,7 @@ export function revisionOf(draft: Partial<IssueDraft> = {}, patch: Partial<TaskR
 }
 
 export const ISSUE_41_BRANCH = "flow/issue-41";
-export const CHECKOUT_CHOICE: TaskDetail["worktree"] = { mode: "checkout", locked: false, branch: ISSUE_41_BRANCH, chosenAt: NOW };
+export const CHECKOUT_CHOICE: TaskDetail["worktree"] = { mode: "checkout", locked: false, branch: ISSUE_41_BRANCH, chosenAt: NOW, baseStart: null };
 
 export function detailOf(patch: Partial<TaskDetail> = {}): TaskDetail {
   return { task: summaryOf(), currentRevision: revisionOf(), pendingProposal: null, publication: null, activity: [], planning: planningOf(), terminal: { lastOpened: null }, execution: { sessions: [], artifacts: [] }, worktree: CHECKOUT_CHOICE, permissions: { canEdit: true }, lastError: null, ...patch, viewerCanAuthor: patch.viewerCanAuthor ?? true };

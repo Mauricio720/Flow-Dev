@@ -44,7 +44,8 @@ export function cycleOf(stage: AutomationStage, situation: AutomationSituation) 
   return stage === "regression" ? situation.regression : null;
 }
 
-export function isRegressionRerun(regression: RegressionSituation | null) {
-  if (!regression || regression.code === "current") return false;
-  return DIRECT_PASSED_STATES.includes(regression.state);
+export function isRegressionRerun(regression: RegressionSituation | null, baseConflict = false) {
+  if (!regression) return false;
+  if (baseConflict) return DIRECT_PASSED_STATES.includes(regression.state);
+  return regression.code !== "current" && DIRECT_PASSED_STATES.includes(regression.state);
 }

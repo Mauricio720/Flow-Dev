@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
@@ -22,6 +23,31 @@ export async function createGitRepository(remoteSlug: string): Promise<Temporary
   execFileSync("git", ["remote", "add", "origin", remoteUrl], { cwd: path });
   execFileSync("git", ["config", `url.${github}.insteadOf`, remoteUrl], { cwd: path });
   return { path, github, cleanup: () => rm(base, { recursive: true, force: true }) };
+}
+
+export function currentBranch(repository: TemporaryRepository) {
+  return git(repository.path, ["branch", "--show-current"]);
+}
+
+export function publishBase(repository: TemporaryRepository, branch = currentBranch(repository)) {
+  git(repository.path, ["push", "-q", repository.github, `HEAD:refs/heads/${branch}`]);
+}
+
+export async function commitFile(repository: TemporaryRepository, fileName: string, content: string) {
+  await mkdir(dirname(join(repository.path, fileName)), { recursive: true });
+  await writeFile(join(repository.path, fileName), content);
+  git(repository.path, ["add", fileName]);
+  git(repository.path, ["commit", "-q", "-m", `base ${fileName}`]);
+}
+
+export async function advanceBase(repository: TemporaryRepository, fileName: string, content: string) {
+  const branch = currentBranch(repository);
+  const otherClone = join(dirname(repository.path), `base-${randomUUID()}`);
+  git(dirname(repository.path), ["clone", "-q", "-b", branch, repository.github, otherClone]);
+  await writeFile(join(otherClone, fileName), content);
+  git(otherClone, ["add", fileName]);
+  git(otherClone, ["commit", "-q", "-m", "base avança"]);
+  git(otherClone, ["push", "-q", "origin", branch]);
 }
 
 const PUBLISHED_REMOTE = "published";

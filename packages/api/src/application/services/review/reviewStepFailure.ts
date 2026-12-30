@@ -18,7 +18,7 @@ export class ReviewStepFailure {
   constructor(private readonly deps: ReviewStepFailureDeps) {}
   async run(cycle: ReviewCycleRecord) {
     if (!cycle.stepStartedAt || cycle.pendingAction || cycle.state === "failed") return;
-    const sessionId = cycle.stepRole === "execute" ? cycle.executeSessionId : cycle.reviewSessionId;
+    const sessionId = cycle.stepRole === "execute" || cycle.stepRole === "integrate" ? cycle.executeSessionId : cycle.reviewSessionId;
     if (!sessionId) return;
     const turn = await this.deps.cycles.sessionTurn(sessionId);
     const batch = cycle.stepRole === "execute" ? await this.deps.batches.runningBatch(cycle.id) : null;
