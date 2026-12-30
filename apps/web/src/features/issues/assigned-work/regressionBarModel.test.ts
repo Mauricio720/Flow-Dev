@@ -38,6 +38,22 @@ describe("barra da Regressão", () => {
     expect(bar(regressionCycleOf({ state: "failed", failure: "O banco de teste está fora do ar." })).detail).toBe("O banco de teste está fora do ar.");
   });
 
+  it.each([
+    [{ state: "executing", stepRole: "integrate" }, "Resolvendo conflitos com a base", ["stop"]],
+    [{ state: "executing", stepRole: "integrate", needsAnswer: true }, "Esperando sua resposta", ["stop"]],
+    [{ state: "failed", stepRole: "integrate" }, "Não foi possível integrar a base", ["retry", "stop"]],
+  ] as const)("V-11a: integração %j mostra %s", (patch, headline, actions) => {
+    const model = bar(regressionCycleOf(patch));
+    expect([model.headline, model.actions]).toEqual([headline, actions]);
+  });
+
+  it("V-11b: integração que falhou não oferece aceite e mostra o motivo", () => {
+    const model = bar(regressionCycleOf({ state: "failed", stepRole: "integrate", failure: "O arquivo src/a.ts ainda contém marcas de conflito." }));
+    expect(model.actions).not.toContain("accept_without_result");
+    expect(model.actions).not.toContain("accept");
+    expect(model.detail).toBe("O arquivo src/a.ts ainda contém marcas de conflito.");
+  });
+
   it("mostra quem aceitou e quando", () => {
     const model = bar(regressionCycleOf({ state: "accepted", endedBy: "Ana", endedAt: "2026-12-23T12:00:00.000Z" }));
     expect(model.detail).toMatch(/^Aceita por Ana em 23\/12/);

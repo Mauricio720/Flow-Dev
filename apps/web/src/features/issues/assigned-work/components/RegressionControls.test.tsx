@@ -1,8 +1,8 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
-import { REGRESSION_CYCLE_ID, regressionCycleOf } from "@/test/regression";
-import { mountRegression, regressionBarRegion, regressionButton, serveRegression } from "@/test/regressionStage";
+import { REGRESSION_CYCLE_ID, REGRESSION_EXECUTE_SESSION_ID, integrationOf, regressionCycleOf } from "@/test/regression";
+import { mountRegression, regressionBarRegion, regressionButton, regressionSessionOf, serveRegression } from "@/test/regressionStage";
 import { SONNET_HIGH } from "@/test/review";
 import { timelineOf } from "@/test/session";
 import { taskApi } from "@/test/taskApi";
@@ -70,6 +70,29 @@ describe("ações da Regressão", () => {
     await userEvent.keyboard("{Enter}");
     expect(api.request.mutate).toHaveBeenCalledWith(expect.objectContaining({ action: "accept" }));
     await waitFor(() => expect(document.activeElement).toBe(accept));
+  });
+
+  it.each([
+    [{ state: "executing" }, "Resolvendo conflitos com a base", ["Parar", "Abrir sessão"]],
+    [{ state: "executing", needsAnswer: true }, "Esperando sua resposta", ["Responder", "Parar"]],
+    [{ state: "failed" }, "Não foi possível integrar a base", ["Tentar de novo", "Parar"]],
+  ] as const)("V-11a: integração %j mostra o texto e as ações da tabela", async (patch, headline, actions) => {
+    const session = regressionSessionOf({ id: REGRESSION_EXECUTE_SESSION_ID, purpose: "regression_execute" });
+    serveRegression(regressionCycleOf({ ...patch, stepRole: "integrate", sessions: { regression: null, execute: patch.state === "failed" ? null : session.id } }));
+    mountRegression([session]);
+    for (const name of actions) await regressionButton(name.startsWith("Abrir") || name === "Responder" ? new RegExp(`^${name}`) : name);
+    expect(within(regressionBarRegion()).getByText(headline)).toBeTruthy();
+    const names = within(regressionBarRegion()).getAllByRole("button").map((button) => button.textContent?.split(" · ")[0]);
+    expect(names.sort()).toEqual([...actions].sort());
+  });
+
+  it("V-11j: o leitor vê o estado da integração sem ações", async () => {
+    const integration = integrationOf({ result: "failed", files: [{ path: "src/a.ts", decision: null, reason: null }] });
+    serveRegression(regressionCycleOf({ state: "failed", stepRole: "integrate", integration, sessions: { regression: null, execute: null } }));
+    mountRegression([], true);
+    expect(await within(regressionBarRegion()).findByText("Não foi possível integrar a base")).toBeTruthy();
+    expect(within(regressionBarRegion()).queryAllByRole("button")).toEqual([]);
+    expect(screen.getByRole("group", { name: "Integração da base" }).textContent).toContain("src/a.ts");
   });
 
   it("tenta de novo com o agente trocado no diálogo", async () => {

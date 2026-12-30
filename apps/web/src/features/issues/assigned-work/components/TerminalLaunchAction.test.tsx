@@ -25,7 +25,7 @@ describe("Iniciar sessão action", () => {
   });
 
   it("V-W19 keeps the action disabled until the operator chooses where to work", () => {
-    const pending = { ...approvedDetail(undefined, false), worktree: { mode: null, locked: false, branch: "flow/issue-41", chosenAt: null } };
+    const pending = { ...approvedDetail(undefined, false), worktree: { mode: null, locked: false, branch: "flow/issue-41", chosenAt: null, baseStart: null } };
     renderPlanning({ detail: withOperatorPermissions(pending), actions: actions() });
     expect((screen.getByRole("button", ACTION) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText("Escolha onde trabalhar antes de iniciar a primeira sessão.")).toBeTruthy();

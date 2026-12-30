@@ -22,7 +22,7 @@ describe("OperatorStages planning bar", () => {
 
   it("V-01h keeps Iniciar sessão disabled and explained until the operator chooses where to work", async () => {
     taskSetGet.mockResolvedValue(viewOf(null, []));
-    await mount({ ...approvedDetail(), worktree: { mode: null, locked: false, branch: "flow/issue-41", chosenAt: null } });
+    await mount({ ...approvedDetail(), worktree: { mode: null, locked: false, branch: "flow/issue-41", chosenAt: null, baseStart: null } });
     const start = within(screen.getByRole("region", BAR)).getByRole("button", { name: "Iniciar sessão" }) as HTMLButtonElement;
     expect(start.disabled).toBe(true);
     expect(document.getElementById(start.getAttribute("aria-describedby") ?? "")?.textContent).toBe("Salve onde trabalhar na sub-aba Decisão.");

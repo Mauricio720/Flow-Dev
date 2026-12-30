@@ -33,4 +33,4 @@ export function mountRegression(sessions: ExecutionSession[] = [], reader = fals
 
 export const regressionSessionOf = (patch: Partial<ExecutionSession> = {}) => sessionOf({ runtime: "flow_dev", purpose: "regression", ...patch });
 export const regressionBarRegion = () => screen.getByRole("region", { name: "Estado e ações da etapa" });
-export const regressionButton = (name: string) => within(regressionBarRegion()).findByRole("button", { name });
+export const regressionButton = (name: string | RegExp) => within(regressionBarRegion()).findByRole("button", { name });

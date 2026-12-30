@@ -1,6 +1,7 @@
 import { formatMoment } from "@/lib/tasks/formatMoment";
 import type { RegressionCycleView, RegressionRoundView } from "../regressionContract";
 import { REGRESSION_NO_ROUNDS, REGRESSION_ROUNDS_HEADING, REGRESSION_ROUND_IN_PROGRESS, REGRESSION_ROUND_NO_RESULT, REGRESSION_VERDICT_LABEL, regressionRoundLabel } from "../regressionCopy";
+import { BaseIntegrationSummary } from "./BaseIntegrationSummary";
 
 type Props = { cycle: RegressionCycleView; selected: number | null; onSelect: (round: number) => void };
 
@@ -34,6 +35,7 @@ export function RegressionRoundList({ cycle, selected, onSelect }: Props) {
             ) : (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2"><RoundSummary cycle={cycle} round={round} /></div>
             )}
+            {round.integration ? <div className="border-t border-line px-3 py-2"><BaseIntegrationSummary integration={round.integration} /></div> : null}
           </li>
         ))}
       </ol>

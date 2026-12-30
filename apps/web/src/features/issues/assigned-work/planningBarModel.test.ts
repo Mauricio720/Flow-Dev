@@ -6,7 +6,7 @@ import { withOperatorPermissions } from "./planningPermissions";
 import { planningBar } from "./planningBarModel";
 
 const OPERATION = { id: "o", state: "failed", createdAt: "2026-10-05T12:00:00.000Z", reason: "planning_timeout", retryAt: null };
-const NO_WORKTREE = { mode: null, locked: false, branch: "flow/issue-41", chosenAt: null } as const;
+const NO_WORKTREE = { mode: null, locked: false, branch: "flow/issue-41", chosenAt: null, baseStart: null } as const;
 const awaiting = (eligibility = { canStart: true, reason: null as string | null }, extra = {}) => ({ ...publishedDetail(), planning: planningOf({ status: "awaiting", eligibility, ...extra } as never) });
 const operator = (detail: TaskDetail) => withOperatorPermissions(detail);
 const bar = (detail: TaskDetail, options: { started?: boolean; reader?: boolean } = {}) => planningBar({ detail, started: options.started ?? false, reader: options.reader ?? false });

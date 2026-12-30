@@ -3,7 +3,7 @@
 import type { TaskDetail } from "../contract";
 import { useWorktreeChoice } from "../hooks/useWorktreeChoice";
 import type { WorktreeChoice } from "../worktreeContract";
-import { LOCKED_NOTE, READER_PENDING_NOTE, WORKTREE_MODE_LABEL, WORKTREE_SECTION_TITLE } from "../worktreeCopy";
+import { BASE_START_NOTICE, LOCKED_NOTE, READER_PENDING_NOTE, WORKTREE_MODE_LABEL, WORKTREE_SECTION_TITLE } from "../worktreeCopy";
 import { WorktreeChoiceForm } from "./WorktreeChoiceForm";
 
 type Props = { detail: TaskDetail; canChoose: boolean; onSaved: () => Promise<void> | void };
@@ -29,6 +29,7 @@ export function WorktreeChoiceSection({ detail, canChoose, onSaved }: Props) {
   return (
     <section aria-label={WORKTREE_SECTION_TITLE} className="space-y-3 border-t border-line pt-4">
       <h3 className="text-[15px] font-semibold text-ink">{WORKTREE_SECTION_TITLE}</h3>
+      {detail.worktree.baseStart && <p role="status" className="border-l-2 border-state-attention-ink bg-state-attention-wash px-3 py-2 text-sm text-state-attention-ink">{BASE_START_NOTICE[detail.worktree.baseStart.kind](detail.worktree.baseStart.baseBranch)}</p>}
       {editable ? <ChoiceEditor detail={detail} onSaved={onSaved} /> : <ChoiceSummary choice={detail.worktree} />}
     </section>
   );

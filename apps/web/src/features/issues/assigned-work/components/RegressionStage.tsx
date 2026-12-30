@@ -2,6 +2,7 @@ import type { RegressionTab } from "../hooks/useRegressionTab";
 import type { RegressionCycleView } from "../regressionContract";
 import { REGRESSION_FAILURE_HEADING, REGRESSION_NO_ROUNDS, REGRESSION_STAGE_LABEL } from "../regressionCopy";
 import type { TerminalScope } from "../terminalContract";
+import { BaseIntegrationSummary } from "./BaseIntegrationSummary";
 import { RegressionReport } from "./RegressionReport";
 import { RegressionRoundList } from "./RegressionRoundList";
 
@@ -20,11 +21,18 @@ function Outcome({ scope, cycle, stage }: Props & { cycle: RegressionCycleView }
   );
 }
 
+function CurrentIntegration({ cycle }: { cycle: RegressionCycleView }) {
+  const { integration, rounds } = cycle;
+  if (!integration || rounds.some((round) => round.integration?.id === integration.id)) return null;
+  return <div className="rounded-xl border border-line bg-raised px-5 py-4"><BaseIntegrationSummary integration={integration} /></div>;
+}
+
 export function RegressionStage({ scope, cycle, stage }: Props) {
   return (
     <section aria-label={REGRESSION_STAGE_LABEL} className="space-y-6">
       {cycle ? (
         <>
+          <CurrentIntegration cycle={cycle} />
           <RegressionRoundList cycle={cycle} selected={stage.selectedRound} onSelect={stage.select} />
           <Outcome scope={scope} cycle={cycle} stage={stage} />
         </>

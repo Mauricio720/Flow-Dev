@@ -3,6 +3,7 @@ import type { TaskDetail } from "./contract";
 import type { TerminalCheckout, TerminalPreflight } from "./terminalContract";
 
 export type WorktreeChoice = TaskDetail["worktree"];
+export type WorktreeBaseStart = NonNullable<WorktreeChoice["baseStart"]>;
 export type WorktreeMode = RouterInputs["tasks"]["worktree"]["choose"]["mode"];
 export type WorktreePreview = NonNullable<TerminalPreflight["worktree"]>;
 export type WorktreeFolderPreview = Extract<WorktreePreview, { mode: "worktree" }>;

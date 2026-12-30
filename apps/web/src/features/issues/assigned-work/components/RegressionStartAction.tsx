@@ -9,9 +9,9 @@ import { BarAction } from "./BarAction";
 import { RegressionStartForm } from "./RegressionStartForm";
 import { StartFormDialog } from "./StartFormDialog";
 
-type Props = { view: RegressionGetView; agents: AgentOption[]; start: (input: RegressionStartChoices) => Promise<RegressionStartOutcome>; action: "start" | "rerun"; visible: boolean; primary: boolean; disabledReason?: string };
+type Props = { view: RegressionGetView; agents: AgentOption[]; start: (input: RegressionStartChoices) => Promise<RegressionStartOutcome>; action: "start" | "rerun"; visible: boolean; primary: boolean; disabledReason?: string; triggerLabel?: string };
 
-export function RegressionStartAction({ view, agents, start, action, visible, primary, disabledReason }: Props) {
+export function RegressionStartAction({ view, agents, start, action, visible, primary, disabledReason, triggerLabel }: Props) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -26,7 +26,7 @@ export function RegressionStartAction({ view, agents, start, action, visible, pr
   };
   return (
     <>
-      {visible ? <BarAction ref={trigger} type="button" size="sm" variant={primary ? "default" : "outline"} disabledReason={disabledReason} onClick={() => setOpen(true)}>{label}</BarAction> : null}
+      {visible ? <BarAction ref={trigger} type="button" size="sm" variant={primary ? "default" : "outline"} disabledReason={disabledReason} onClick={() => setOpen(true)}>{triggerLabel ?? label}</BarAction> : null}
       {open ? <StartFormDialog title={title} trigger={trigger} busy={busy} onClose={() => setOpen(false)}>{(close) => <RegressionStartForm view={view} agents={agents} submitLabel={label} onStart={submit} onCancel={close} />}</StartFormDialog> : null}
     </>
   );
