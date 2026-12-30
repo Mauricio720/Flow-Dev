@@ -41,8 +41,8 @@ export class DrizzlePlanRunWorkerDao implements PlanRunWorkerDao {
     return row ? { status: row.status as TerminalSessionStatus, launchError: row.launchError } : null;
   }
 
-  async openItemSessionIds(taskId: string) {
-    const filter = and(eq(taskTerminalSessions.taskId, taskId), eq(taskTerminalSessions.purpose, PLAN_ITEM_PURPOSE), notInArray(taskTerminalSessions.status, [...FINAL_SESSION_STATUSES]));
+  async openItemSessionIds(taskId: string, itemIds?: string[]) {
+    const filter = and(eq(taskTerminalSessions.taskId, taskId), eq(taskTerminalSessions.purpose, PLAN_ITEM_PURPOSE), itemIds ? inArray(taskTerminalSessions.planItemId, itemIds) : undefined, notInArray(taskTerminalSessions.status, [...FINAL_SESSION_STATUSES]));
     const rows = await this.database.select({ id: taskTerminalSessions.id }).from(taskTerminalSessions).where(filter);
     return rows.map((row) => row.id);
   }

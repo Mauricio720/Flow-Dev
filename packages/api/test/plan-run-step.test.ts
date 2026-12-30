@@ -52,6 +52,17 @@ describe("PlanRunStep", () => {
     expect(await tickUntil(world, ended)).toBe(true);
   });
 
+  it("ends a completed plan session when the next one starts, without waiting for the plan", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+    const world = await planRunWorkerWorld((_context, index) => (index === 0 ? completeTask("01") : HOLD), TWO_SESSIONS);
+    await world.start();
+    const firstEnded = async () => (await planSessions(world))[0]?.status === "ended";
+    expect(await tickUntil(world, firstEnded)).toBe(true);
+    const [, second] = await planSessions(world);
+    expect(second!.status).not.toBe("ended");
+    expect(await runRow(world)).toMatchObject({ state: "running", currentSessionId: second!.id });
+  });
+
   it("V-06j pauses with the message of the Start button when the start is refused, without retrying", async () => {
     vi.spyOn(console, "info").mockImplementation(() => undefined);
     const world = await planRunWorkerWorld(() => HOLD, TWO_SESSIONS);

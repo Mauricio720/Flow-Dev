@@ -17,9 +17,9 @@ export class PlanRunCompleter {
     await this.endItemSessions(run.taskId);
   }
 
-  private async endItemSessions(taskId: string) {
+  async endItemSessions(taskId: string, itemIds?: string[]) {
     const at = this.deps.now();
-    const sessionIds = await this.deps.worker.openItemSessionIds(taskId);
+    const sessionIds = await this.deps.worker.openItemSessionIds(taskId, itemIds);
     for (const sessionId of sessionIds) await this.deps.controls.requestEnd(sessionId, at);
   }
 }

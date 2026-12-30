@@ -9,6 +9,6 @@ export interface PlanRunWorkerDao {
   listPausedForHost(hostId: string): Promise<PlanRunRecord[]>;
   agentWorking(taskId: string): Promise<boolean>;
   currentSession(sessionId: string): Promise<PlanRunCurrentSession | null>;
-  openItemSessionIds(taskId: string): Promise<string[]>;
+  openItemSessionIds(taskId: string, itemIds?: string[]): Promise<string[]>;
   turnState(sessionId: string): Promise<PlanRunTurnState>;
 }

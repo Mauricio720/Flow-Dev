@@ -20,6 +20,7 @@ export type PlanRunStepDeps = { worker: PlanRunWorkerDao; runs: Pick<PlanRunDao,
 type Evaluation = { guarded: GuardedRun; items: PlanItemView[]; decision: PlanRunDecision; current: CurrentSession | null };
 
 const FIRST_POSITION = 1;
+const DONE_ITEM: PlanItemView["state"] = "done";
 
 export class PlanRunStep implements TickStep {
   readonly name = "plan_run";
@@ -67,6 +68,8 @@ export class PlanRunStep implements TickStep {
     if (decision.kind === "pause") await this.deps.pauser.pause(run, decision);
     if (decision.kind === "complete") await this.completer.complete(run);
     if (decision.kind !== "start") return;
+    const doneItems = items.filter((item) => item.state === DONE_ITEM).map((item) => item.id);
+    if (doneItems.length > 0) await this.completer.endItemSessions(run.taskId, doneItems);
     const index = items.findIndex((item) => item.id === decision.itemId);
     await this.deps.starter.start(run, { item: items[index]!, position: index + FIRST_POSITION, set: guarded.set });
   }
