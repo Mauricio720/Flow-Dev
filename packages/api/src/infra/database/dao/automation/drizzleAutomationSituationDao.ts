@@ -4,6 +4,7 @@ import { effectiveRoute } from "../../../../application/services/tasks/routeSwit
 import type { Database } from "../../client";
 import { taskManualTestGuides, taskPlanningDecisions, taskRouteSwitches, taskSessionPlanRuns, taskSessionPlans, taskTerminalMessages, taskTerminalRequests, taskTerminalSessions } from "../../schema";
 import { DrizzleExecutionPlanDao } from "../plans/drizzleExecutionPlanDao";
+import { automationBaseConflict } from "./automationBaseConflictSituation";
 import { automationCycle } from "./automationCycleSituation";
 import { directExecution, planExecution } from "./automationExecutionSituation";
 import { automationPublication } from "./automationPublicationSituation";
@@ -17,15 +18,16 @@ export class DrizzleAutomationSituationDao implements AutomationSituationDao {
   async read(input: { taskId: string; projectId: string }): Promise<AutomationSituationSnapshot> {
     const { database } = this;
     const { taskId } = input;
-    const [route, sessions, review, qa, regression, publication, guide] = await Promise.all([
-      this.route(taskId), this.sessions(taskId), automationCycle(database, { taskId, kind: "review" }), automationCycle(database, { taskId, kind: "qa" }), automationCycle(database, { taskId, kind: "regression" }), automationPublication(database, taskId), this.guide(taskId),
+    const [route, sessions, review, qa, regression, publication, guide, conflict] = await Promise.all([
+      this.route(taskId), this.sessions(taskId), automationCycle(database, { taskId, kind: "review" }), automationCycle(database, { taskId, kind: "qa" }), automationCycle(database, { taskId, kind: "regression" }), automationPublication(database, taskId), this.guide(taskId), automationBaseConflict(database, taskId),
     ]);
     const direct = route === "direct_execution";
     const { execution, plan } = direct ? { execution: await directExecution(database, taskId), plan: null } : await this.plan(taskId);
     const active = sessions.find((session) => ACTIVE_SESSION_STATUSES.includes(session.status));
     const pendingRequest = sessions.find((session) => session.pending)?.id;
     const busy = Boolean(active || pendingRequest || sessions.some((session) => session.queuedMessage) || guide || [review, qa, regression].some((cycle) => cycle?.pending));
-    return { route: direct ? "direct" : "plan", busy, needsAnswer: sessions.some((session) => session.needsAnswer), sessionId: pendingRequest ?? active?.id ?? execution.sessionId, execution, review, qa, regression, publication, plan };
+    const baseConflict = conflict && (!regression?.endedAt || conflict.createdAt > regression.endedAt) ? { files: conflict.files, at: conflict.createdAt } : null;
+    return { route: direct ? "direct" : "plan", busy, needsAnswer: sessions.some((session) => session.needsAnswer), sessionId: pendingRequest ?? active?.id ?? execution.sessionId, execution, review, qa, regression, publication, baseConflict, plan };
   }
   private async route(taskId: string) {
     const [decision] = await this.database.select().from(taskPlanningDecisions).where(eq(taskPlanningDecisions.taskId, taskId)).orderBy(desc(taskPlanningDecisions.createdAt)).limit(1);

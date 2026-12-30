@@ -16,6 +16,7 @@ export async function publishableClone(clone: string) {
   const github = join(dirname(clone), "github.git");
   gitIn(dirname(clone), ["init", "--bare", "-q", github]);
   gitIn(clone, ["config", `url.${github}.insteadOf`, PROJECT_REMOTE]);
+  gitIn(clone, ["push", "-q", github, "HEAD:refs/heads/development"]);
 }
 
 export function worktreeOf(clone: string) {
