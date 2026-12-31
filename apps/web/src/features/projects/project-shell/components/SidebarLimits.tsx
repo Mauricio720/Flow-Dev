@@ -4,14 +4,17 @@ import Link from "next/link";
 import { UsageLimitBars } from "@/components/shared/UsageLimitBars";
 import { usageLimitsParts } from "@/lib/agentAccounts/usageLimitsParts";
 import { AI_ACCOUNTS_PATH } from "@/lib/navigation/accountRoutes";
+import { cn } from "@/lib/utils";
 import type { SidebarLimitsState } from "../hooks/useSidebarLimits";
 import { MANAGE_ACCOUNTS_LABEL, SIDEBAR_ACCOUNTS_LABEL, SIDEBAR_LIMITS_FAILED, SIDEBAR_LIMITS_HEADING, sidebarLimits, type SidebarLimit } from "../sidebarLimitsModel";
 
-function AccountLimits({ name, state }: SidebarLimit) {
+const PROVIDER_BACKGROUND: Record<SidebarLimit["provider"], string> = { claude: "bg-provider-claude-wash", codex: "bg-provider-codex-wash" };
+
+function AccountLimits({ provider, name, state }: SidebarLimit) {
   const now = new Date();
   const { note, windows, failure } = usageLimitsParts(state, now);
   return (
-    <li aria-label={name} className="space-y-2.5 rounded-lg border border-line bg-raised p-3 text-xs leading-4 text-ink-2 [overflow-wrap:anywhere]">
+    <li aria-label={name} className={cn("space-y-2.5 rounded-lg border border-line p-3 text-xs leading-4 text-ink-2 [overflow-wrap:anywhere]", PROVIDER_BACKGROUND[provider])}>
       <p className="font-medium text-ink">{name}</p>
       {note && <p>{note}</p>}
       <UsageLimitBars windows={windows} now={now} className="grid-cols-1 gap-y-3" />

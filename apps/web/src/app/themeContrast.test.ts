@@ -9,6 +9,8 @@ const GRAPHIC_CONTRAST = 3;
 const BASE_GROUNDS = ["ground", "surface", "raised"];
 const FAMILIES = ["stage-planning", "stage-spec", "stage-tasks", "stage-review", "stage-qa", "stage-manual-test", "stage-regression", "state-ok", "state-attention", "state-error"];
 const LIMIT_FILLS = ["limit-normal", "limit-attention", "limit-critical"];
+const PROVIDER_WASHES = ["provider-claude-wash", "provider-codex-wash"];
+const PROVIDER_CARD_INKS = ["ink", "ink-2", "ink-3", "state-attention-ink", "state-error-ink"];
 
 function rootTokens(from: number) {
   const start = CSS.indexOf(":root {", from);
@@ -42,6 +44,10 @@ describe.each(THEMES)("cores novas no tema $theme", ({ tokens }) => {
   it.each(FAMILIES)("%s tem texto legível nos fundos em que aparece", (family) => {
     const ink = colorOf(tokens, `${family}-ink`);
     for (const ground of [...BASE_GROUNDS, `${family}-wash`]) expect(contrast(ink, colorOf(tokens, ground)), `${family}-ink sobre ${ground}`).toBeGreaterThanOrEqual(TEXT_CONTRAST);
+  });
+
+  it.each(PROVIDER_WASHES)("%s mantém legível o texto do cartão de limites", (wash) => {
+    for (const ink of PROVIDER_CARD_INKS) expect(contrast(colorOf(tokens, ink), colorOf(tokens, wash)), `${ink} sobre ${wash}`).toBeGreaterThanOrEqual(TEXT_CONTRAST);
   });
 
   it.each(LIMIT_FILLS)("%s se distingue do trilho da barra", (fill) => {

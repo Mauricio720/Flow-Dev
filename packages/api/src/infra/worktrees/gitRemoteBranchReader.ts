@@ -1,4 +1,4 @@
-import { repositorySlugOf } from "../../application/services/projects/localCheckoutRules";
+import { matchesRepository } from "../../application/services/projects/localCheckoutRules";
 import type { RemoteBranchReader, RemoteFailure, RemoteLookup } from "../../application/worktrees/remoteBranch";
 import { runGit } from "../terminal/gitCommands";
 import { gitRemoteFailure } from "./gitRemoteFailure";
@@ -15,7 +15,7 @@ export class GitRemoteBranchReader implements RemoteBranchReader {
     const deadline = Date.now() + this.lookupTimeoutMs;
     const configured = await runGit(input.checkoutRoot, ["config", "--get-regexp", "^remote\\..*\\.url$"], this.lookupTimeoutMs, LOCALE);
     if (!configured.ok) return { kind: "unavailable", reason: gitRemoteFailure(configured) };
-    const remote = configured.stdout.split("\n").map((line) => REMOTE_URL.exec(line)).find((match) => match && repositorySlugOf(match[2]!) === input.repository)?.[1];
+    const remote = configured.stdout.split("\n").map((line) => REMOTE_URL.exec(line)).find((match) => match && matchesRepository([match[2]!], input.repository))?.[1];
     if (!remote) return { kind: "unavailable", reason: "git_failed" };
     const remaining = deadline - Date.now();
     if (remaining <= 0) return { kind: "unavailable", reason: "timeout" };

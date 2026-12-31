@@ -9,16 +9,16 @@ export const MANAGE_ACCOUNTS_LABEL = "Ver Contas de IA";
 const DEFAULT_LOGIN_LABEL = "Login padrão";
 const PROVIDERS = ["claude", "codex"] as const;
 
-export type SidebarLimit = { id: string; name: string; state: UsageLimitsState | null };
+export type SidebarLimit = { id: string; provider: keyof typeof PROVIDER_LABEL; name: string; state: UsageLimitsState | null };
 
 function defaultLogins({ limits }: SidebarLimitsState): SidebarLimit[] {
-  return PROVIDERS.map((provider) => ({ id: provider, name: `${PROVIDER_LABEL[provider]} · ${DEFAULT_LOGIN_LABEL}`, state: limits?.defaultLogin[provider] ?? null }));
+  return PROVIDERS.map((provider) => ({ id: provider, provider, name: `${PROVIDER_LABEL[provider]} · ${DEFAULT_LOGIN_LABEL}`, state: limits?.defaultLogin[provider] ?? null }));
 }
 
 function ownAccounts({ limits, accounts }: SidebarLimitsState): SidebarLimit[] {
   return (limits?.accounts ?? []).flatMap((item) => {
     const account = accounts.find((candidate) => candidate.id === item.accountId);
-    return account ? [{ id: account.id, name: `${PROVIDER_LABEL[account.provider]} · ${account.label}`, state: item }] : [];
+    return account ? [{ id: account.id, provider: account.provider, name: `${PROVIDER_LABEL[account.provider]} · ${account.label}`, state: item }] : [];
   });
 }
 

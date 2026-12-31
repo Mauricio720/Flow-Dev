@@ -1,4 +1,5 @@
 import { expect, test } from "./fixtures";
+import { closeProjectMenu, openProjectMenu } from "./fixtures/projectMenu";
 
 const CONTROLLED_GITHUB_REASON = "Requer servidor GitHub controlado: consentimento, rename, outage e arquivo ficam no feature-gate.";
 
@@ -8,9 +9,10 @@ test("E2E-006 an assigned member without repository consent sees the missing acc
   await signInAs(page, member);
   await page.goto(`/projects/${project.id}`);
   await expect(page.getByRole("heading", { name: project.name })).toBeVisible();
-  await expect(page.getByRole("status")).toHaveText("Autorização do GitHub necessária");
   await expect(page.getByRole("button", { name: "Autorizar repositórios no GitHub" })).toBeVisible();
   await expect(page.getByText("Branch padrão")).toHaveCount(0);
+  const menu = await openProjectMenu(page);
+  await expect(menu.getByRole("status")).toHaveText("Autorização do GitHub necessária");
 });
 
 test("E2E-006 a developer without the assignment gets an unavailable project", async ({ page, seed, signInAs }) => {
@@ -28,9 +30,11 @@ test("an open project tab stops serving the workspace after the assignment is re
   const project = await seed.project({ assignedTo: [member] });
   await signInAs(page, member);
   await page.goto(`/projects/${project.id}/issues`);
-  await expect(page.getByRole("group", { name: "Projeto ativo" })).toContainText(project.name);
+  const menu = await openProjectMenu(page);
+  await expect(menu.getByRole("group", { name: "Projeto ativo" })).toContainText(project.name);
+  await expect(menu.getByRole("status")).toHaveText("Autorização do GitHub necessária");
+  await closeProjectMenu(page);
   await expect(page.getByRole("heading", { name: "Autorize a leitura do repositório" })).toBeVisible();
-  await expect(page.getByRole("status").filter({ hasText: "Autorização do GitHub necessária" })).toBeVisible();
   await seed.unassign(member, project);
   await page.getByRole("navigation", { name: "Intenções" }).getByRole("button", { name: "Atualizar" }).click();
   await expect(page).toHaveURL(/\/projects\?erro=acesso_revogado$/);

@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { REMOVE_REQUEST, RESTORE_REQUEST, SYSTEM_REQUEST } from "./fixtures/mapChatScripts";
 import { figure, MAP_VIEWPORT } from "./fixtures/mapPage";
+import { openProjectMenu } from "./fixtures/projectMenu";
 
 const AGENT_TIMEOUT_MS = 15_000;
 const FIGURE_NAMES = ["Admin, Frontend, Planejado", "Banco, Banco de dados, Planejado", "Cobrança, Worker, Planejado", "Fila de pedidos, Fila, Planejado", "Gateway, Backend, Planejado", "Loja, Frontend, Planejado", "Pedidos, Backend, Planejado"];
@@ -31,7 +32,7 @@ test("MC V-13a a member builds the map by chat, removes a part with confirmation
   await signInAs(page, member);
   await page.setViewportSize(MAP_VIEWPORT);
   await page.goto(`/projects/${project.id}/work`);
-  await page.getByRole("navigation", { name: "Menus do projeto" }).getByRole("link", { name: "Mapa" }).click();
+  await (await openProjectMenu(page)).getByRole("navigation", { name: "Menus do projeto" }).getByRole("link", { name: "Mapa" }).click();
   const chat = page.getByRole("region", { name: "Chat do mapa" });
   await ask(chat, SYSTEM_REQUEST);
   await expectWholeSystem(page);

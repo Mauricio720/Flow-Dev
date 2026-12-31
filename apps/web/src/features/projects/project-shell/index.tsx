@@ -24,14 +24,11 @@ export function ProjectShell({ project, section, isAdmin, children }: Props) {
   if (access.revoked) return <ProjectUnavailable />;
   const sidebar = <ProjectSidebar project={project} section={section} connection={access.kind} isAdmin={isAdmin} limits={<SidebarLimits state={limits} />} />;
   return (
-    <div className="flex h-dvh">
-      <aside aria-label="Projeto" className="hidden w-60 shrink-0 border-r border-line bg-surface lg:block">{sidebar}</aside>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <ShellHeader project={project} section={section} drawer={<ShellDrawer>{sidebar}</ShellDrawer>} />
-        <ProjectConnectionContext value={{ kind: access.kind, recheck: access.recheck }}>
-          <div key={project.id} className="flex min-h-0 flex-1 flex-col">{children}</div>
-        </ProjectConnectionContext>
-      </div>
+    <div className="flex h-dvh flex-col">
+      <ShellHeader project={project} section={section} drawer={<ShellDrawer>{sidebar}</ShellDrawer>} />
+      <ProjectConnectionContext value={{ kind: access.kind, recheck: access.recheck }}>
+        <div key={project.id} className="flex min-h-0 flex-1 flex-col">{children}</div>
+      </ProjectConnectionContext>
     </div>
   );
 }

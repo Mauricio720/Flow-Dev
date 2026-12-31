@@ -92,6 +92,9 @@
   --state-error-ink: #a8232a;
   --state-error-wash: #fce4e4;
 
+  --provider-claude-wash: #fbede5;
+  --provider-codex-wash: #ebeefd;
+
   --limit-track: #e4e7eb;
   --limit-normal: #2a8577;
   --limit-attention: var(--state-attention);
@@ -186,6 +189,9 @@
     --state-error-ink: #fbaaac;
     --state-error-wash: #431c1f;
 
+    --provider-claude-wash: #2b1e19;
+    --provider-codex-wash: #1b2038;
+
     --limit-track: #2b3038;
     --limit-normal: #3fb8a6;
     --limit-attention: var(--state-attention);
@@ -274,6 +280,8 @@
   --color-state-error: var(--state-error);
   --color-state-error-ink: var(--state-error-ink);
   --color-state-error-wash: var(--state-error-wash);
+  --color-provider-claude-wash: var(--provider-claude-wash);
+  --color-provider-codex-wash: var(--provider-codex-wash);
   --color-limit-track: var(--limit-track);
   --color-limit-normal: var(--limit-normal);
   --color-limit-attention: var(--limit-attention);
