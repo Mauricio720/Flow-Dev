@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "./fixtures";
+import { closeProjectMenu, openProjectMenu } from "./fixtures/projectMenu";
 
 const SEE_OTHER = 303;
 const GITHUB_CONSENT_URL = "https://github.com/login/oauth/authorize";
@@ -34,7 +35,9 @@ test("a member without repository consent sees the separate authorization path a
   const project = await seed.project({ assignedTo: [member] });
   await signInAs(page, member);
   await page.goto(`/projects/${project.id}/issues`);
-  await expect(page.getByRole("group", { name: "Projeto ativo" })).toContainText(project.repository);
+  const menu = await openProjectMenu(page);
+  await expect(menu.getByRole("group", { name: "Projeto ativo" })).toContainText(project.repository);
+  await closeProjectMenu(page);
   await expect(page.getByRole("heading", { name: "Autorize a leitura do repositório" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Autorizar repositórios no GitHub" }).last()).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Intenções" }).getByRole("link")).toHaveCount(0);
@@ -56,7 +59,9 @@ test("a malformed task link stays inside the project and shows the task as unava
   const project = await seed.project({ assignedTo: [member] });
   await signInAs(page, member);
   await page.goto(`/projects/${project.id}/issues/nao-e-uma-tarefa`);
-  await expect(page.getByRole("group", { name: "Projeto ativo" })).toContainText(project.name);
+  const menu = await openProjectMenu(page);
+  await expect(menu.getByRole("group", { name: "Projeto ativo" })).toContainText(project.name);
+  await closeProjectMenu(page);
   await expect(page.getByRole("heading", { name: "Esta issue não está mais disponível" })).toBeVisible();
   await expect(page.getByText("Ela pode ter sido excluída ou seu acesso pode ter mudado.")).toBeVisible();
   await expect(page.getByLabel("Mensagem para o Issue Author")).toHaveCount(0);

@@ -5,6 +5,7 @@ import { expect, test } from "./fixtures";
 import { createGitRepository } from "./fixtures/gitRepository";
 import { seedVerifiedClone } from "./fixtures/qaCycleSeed";
 import { ILLUSTRATION_ALT, PENDING_RULE, SKILL_PATH, SKILL_TEXT } from "./fixtures/skillHumanScripts";
+import { openProjectMenu } from "./fixtures/projectMenu";
 
 const GENERATION_TIMEOUT_MS = 15_000;
 const STAGE_TEXTS = ["Lendo a fonte", "Montando a explicação"];
@@ -52,7 +53,7 @@ test("MC V-13a a member follows the two stages of a skill, explores it, checks t
     await signInAs(page, member);
     await page.setViewportSize(WIDE_VIEWPORT);
     await page.goto(`/projects/${project.id}/work`);
-    await page.getByRole("navigation", { name: "Menus do projeto" }).getByRole("link", { name: "Skill Human" }).click();
+    await (await openProjectMenu(page)).getByRole("navigation", { name: "Menus do projeto" }).getByRole("link", { name: "Skill Human" }).click();
     await page.getByRole("link", { name: "revisar", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: "revisar" })).toBeVisible();
     const itemUrl = page.url();

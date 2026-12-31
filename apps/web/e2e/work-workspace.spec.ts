@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "./fixtures";
+import { closeProjectMenu, openProjectMenu } from "./fixtures/projectMenu";
 
 const FEATURE_GATE_JOURNEYS = [
   "E2E-001 an administrator publishes an issue and follows the path to assigned work without an implicit claim",
@@ -33,7 +34,9 @@ test("E2E-008 a malformed work link stays inside the project and shows the work 
   const project = await seed.project({ assignedTo: [member] });
   await signInAs(page, member);
   await page.goto(`/projects/${project.id}/work/nao-e-uma-tarefa`);
-  await expect(page.getByRole("group", { name: "Projeto ativo" })).toContainText(project.name);
+  const menu = await openProjectMenu(page);
+  await expect(menu.getByRole("group", { name: "Projeto ativo" })).toContainText(project.name);
+  await closeProjectMenu(page);
   await expect(page.getByText("Este trabalho não existe neste projeto ou não está disponível para você.")).toBeVisible();
   await expect(page.getByRole("button", { name: /Analisar|Aprovar|Iniciar/ })).toHaveCount(0);
 });

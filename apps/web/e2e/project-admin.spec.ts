@@ -1,4 +1,5 @@
 import { expect, test } from "./fixtures";
+import { openProjectMenu } from "./fixtures/projectMenu";
 
 const SEE_OTHER = 303;
 const GITHUB_CONSENT_URL = "https://github.com/login/oauth/authorize";
@@ -54,7 +55,8 @@ test("E2E-005 an administrator edits the details and a member only reads them", 
   await page.getByRole("button", { name: "Salvar detalhes" }).click();
   await expect(page.getByText("Detalhes salvos.")).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("group", { name: "Projeto ativo" })).toContainText(renamed);
+  const menu = await openProjectMenu(page);
+  await expect(menu.getByRole("group", { name: "Projeto ativo" })).toContainText(renamed);
   await page.goto("/projects");
   await page.getByRole("searchbox", { name: "Buscar por projeto ou repositório" }).fill(renamed);
   await expect(page.getByRole("link", { name: `${renamed} ${project.repository}` })).toBeVisible();
