@@ -1,4 +1,4 @@
-import type { AccountFailoverDao } from "../../agent-accounts/accountFailoverDao";
+import { failoverOf, type AccountFailoverDao } from "../../agent-accounts/accountFailoverDao";
 import type { TaskAgentAccountDao } from "../../agent-accounts/taskAgentAccountDao";
 import { AssignedIssueError } from "../assigned-issues/assignedIssueErrors";
 import type { WorkAuthorization } from "../assigned-issues/workAuthorization";
@@ -13,7 +13,6 @@ type Authorization = Pick<WorkAuthorization, "requireRead" | "requireOperate"> &
 const NOT_FOUND_MESSAGE = "Trabalho não encontrado.";
 const NOT_OPERATOR_MESSAGE = "Somente a pessoa operadora do trabalho pode alterar a troca de conta.";
 const STALE_MESSAGE = "A troca de conta mudou; recarregue";
-const DISABLED_STATE = { enabled: false, version: 0 };
 
 export class AccountFailoverService {
   constructor(private readonly deps: { failover: AccountFailoverDao; tasks: Pick<TaskAgentAccountDao, "projectIdOf">; authorization: Authorization }) {}
@@ -42,7 +41,7 @@ export class AccountFailoverService {
   }
 
   private async current(taskId: string) {
-    return (await this.deps.failover.find(taskId)) ?? DISABLED_STATE;
+    return failoverOf(await this.deps.failover.find(taskId));
   }
 
   private async requireReadable(input: { taskId: string; userId: string }): Promise<Scope> {

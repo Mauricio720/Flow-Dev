@@ -11,13 +11,13 @@ import { chooseAccount, enableFailover, FAILOVER_NOW, RESET_BEFORE_NOW, seedLogg
 
 afterEach(async () => { await closeTaskFixture(); await cleanupTerminalFolders(); });
 
-async function exhaustedWork(options: { enabled?: boolean; resetsAt?: string } = {}) {
+async function exhaustedWork(options: { enabled?: boolean; savedChoice?: boolean; resetsAt?: string } = {}) {
   const setup = await approvedWork();
   const pessoal = await seedLoggedInAccount(setup, "Pessoal");
   const trabalho = await seedLoggedInAccount(setup, "Trabalho");
   const extra = await seedLoggedInAccount(setup, "Extra");
   await chooseAccount(setup, pessoal.id);
-  if (options.enabled !== false) await enableFailover(setup);
+  if (options.savedChoice !== false) await enableFailover(setup, options.enabled !== false);
   await seedReading(setup, { accountId: pessoal.id, percent: 100, ...(options.resetsAt ? { resetsAt: options.resetsAt } : {}) });
   await seedReading(setup, { accountId: trabalho.id, percent: 40 });
   await seedReading(setup, { accountId: extra.id, percent: 85 });
@@ -55,6 +55,11 @@ describe("work account resolution when the chosen account is exhausted", () => {
     expect(await resolve()).toBe(trabalho.id);
     const choices = await new DrizzleTaskAgentAccountDao(setup.database).choicesOf(setup.taskId);
     expect(choices).toMatchObject([{ provider: "claude", accountId: pessoal.id, label: "Pessoal", version: 1 }]);
+  });
+
+  it("V-03f opens in another account when the work has no saved choice", async () => {
+    const { trabalho, resolve } = await exhaustedWork({ savedChoice: false });
+    expect(await resolve()).toBe(trabalho.id);
   });
 
   it("V-03e keeps the chosen account when the switch is off", async () => {

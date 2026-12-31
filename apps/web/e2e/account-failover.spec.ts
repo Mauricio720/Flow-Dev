@@ -14,7 +14,7 @@ const LOWEST_USED_PERCENT = 1;
 const DETAILS_TAB = { name: /^Detalhes/ };
 const PLANNING_TAB = { name: /^Planejamento/ };
 
-test("V-12a the operator turns the switch on, the session hits the limit and the work continues in a new session", async ({ page, seed, workSeed, signInAs, db }) => {
+test("V-12a the operator keeps the default switch on, the session hits the limit and the work continues in a new session", async ({ page, seed, workSeed, signInAs, db }) => {
   const operator = await seed.operator();
   const project = await seed.project({ label: "Troca", assignedTo: [operator] });
   await seed.agentAccount(operator, { provider: "claude", label: "Pessoal" });
@@ -29,9 +29,8 @@ test("V-12a the operator turns the switch on, the session hits the limit and the
   await page.getByRole("tab", DETAILS_TAB).click();
   await page.getByRole("combobox", CLAUDE_ACCOUNT).selectOption({ label: "Pessoal · Logada" });
   const failover = page.getByRole("switch", FAILOVER_SWITCH);
-  await expect(failover).not.toBeChecked();
-  await failover.check();
-  await expect(page.getByText("Ligada", { exact: true })).toBeVisible(WITHIN_TEN_SECONDS);
+  await expect(failover).toBeChecked(WITHIN_TEN_SECONDS);
+  await expect(page.getByText("Ligada", { exact: true })).toBeVisible();
   await page.getByRole("tab", PLANNING_TAB).click();
   await page.getByRole("button", START).click();
   await page.getByRole("dialog", START).getByRole("button", START).click();

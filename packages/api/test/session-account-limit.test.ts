@@ -9,6 +9,7 @@ import { closeTaskFixture } from "./task-api-support";
 import { cleanupTerminalFolders } from "./terminal-support";
 import { messagesOf, workerWorld } from "./session-worker-support";
 import { sessionRowOf } from "./session-interaction-support";
+import { enableFailover } from "./work-account-failover-support";
 
 afterEach(async () => { await closeTaskFixture(); await cleanupTerminalFolders(); });
 
@@ -20,6 +21,7 @@ function limitRuntime() {
 describe("account usage limit", () => {
   it("V-07c keeps emitted text and ends the opening with the selected account label", async () => {
     const world = await workerWorld();
+    await enableFailover(world.setup, false);
     const accounts = new DrizzleAgentAccountDao(world.setup.database);
     const account = await accounts.insert({ ownerUserId: world.setup.ownerId, hostId: machineIdentity(), provider: "claude", label: "Pessoal" });
     await world.setup.database.insert(taskAgentAccounts).values({ taskId: world.setup.taskId, provider: "claude", accountId: account.id, chosenBy: world.setup.ownerId, version: 1 });

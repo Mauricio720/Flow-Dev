@@ -1,4 +1,4 @@
-import type { AccountFailoverDao } from "../../agent-accounts/accountFailoverDao";
+import { failoverOf, type AccountFailoverDao } from "../../agent-accounts/accountFailoverDao";
 import type { AgentAccountDao } from "../../agent-accounts/agentAccountDao";
 import type { SessionChainDao } from "../../database/dao/sessionChainDao";
 import type { SessionSuccessionDao, SuccessionOldStatus } from "../../database/dao/sessionSuccessionDao";
@@ -35,8 +35,7 @@ export class AccountSwitchService {
   }
 
   private async skipReason(session: TerminalSessionRecord): Promise<SwitchSkipReason | null> {
-    const state = await this.deps.failover.find(session.taskId);
-    if (!state?.enabled) return "disabled";
+    if (!failoverOf(await this.deps.failover.find(session.taskId)).enabled) return "disabled";
     const current = (await this.deps.sessions.findById(session.id)) ?? session;
     return current.interruptRequestedAt || current.endRequestedAt ? "requested_stop" : null;
   }

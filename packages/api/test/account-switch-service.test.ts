@@ -16,6 +16,11 @@ describe("AccountSwitchService.onLimit", () => {
     expect(logs).toEqual([`[accounts] switch_skipped session=${old.id} reason=disabled`]);
   });
 
+  it("V-04p switches a work without a saved choice", async () => {
+    const { session, onLimit } = await switchWorld({ savedChoice: false });
+    expect(await onLimit((await session()).id)).toMatchObject({ switched: true });
+  });
+
   it("V-04l never switches after the person asked to stop or end", async () => {
     const { session, onLimit, setup } = await switchWorld();
     for (const flag of [{ interruptRequestedAt: new Date() }, { endRequestedAt: new Date() }]) {

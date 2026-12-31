@@ -14,7 +14,7 @@ export async function accountSetup(setup: PlanningSetup, { enabled = true, perce
   const accounts = new DrizzleAgentAccountDao(setup.database);
   const [pessoal, trabalho, extra] = [await seedLoggedInAccount(setup, "Pessoal"), await seedLoggedInAccount(setup, "Trabalho"), await seedLoggedInAccount(setup, "Extra")];
   await chooseAccount(setup, pessoal.id);
-  if (enabled) await enableFailover(setup);
+  await enableFailover(setup, enabled);
   for (const [index, account] of [pessoal, trabalho, extra].entries()) await seedReading(setup, { accountId: account.id, percent: percents[index]!, resetsAt: FUTURE_RESET });
   await seedReading(setup, { accountId: null, percent: EXHAUSTED_PERCENT, resetsAt: FUTURE_RESET });
   const loggedOut = new Set<string>();

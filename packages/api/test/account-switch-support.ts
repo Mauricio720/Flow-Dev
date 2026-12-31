@@ -18,14 +18,14 @@ import { chooseAccount, enableFailover, FAILOVER_NOW, seedLoggedInAccount, seedR
 
 export const ORIGINAL_PROMPT = "Prompt original da sessão";
 
-export async function switchWorld(options: { enabled?: boolean } = {}) {
+export async function switchWorld(options: { enabled?: boolean; savedChoice?: boolean } = {}) {
   const world = await executionWorld();
   const { setup } = world;
   const pessoal = await seedLoggedInAccount(setup, "Pessoal");
   const trabalho = await seedLoggedInAccount(setup, "Trabalho");
   const extra = await seedLoggedInAccount(setup, "Extra");
   await chooseAccount(setup, pessoal.id);
-  if (options.enabled !== false) await enableFailover(setup);
+  if (options.savedChoice !== false) await enableFailover(setup, options.enabled !== false);
   const written = new Map<string, string>();
   const context = { prepare: async () => ({ sessionDir: "", contextDir: "", attachmentsDir: "" }), writePrompt: async (id: string, prompt: string) => { written.set(id, prompt); }, discard: async () => undefined, readPrompt: async (id: string) => written.get(id) ?? ORIGINAL_PROMPT };
   const logs: string[] = [];

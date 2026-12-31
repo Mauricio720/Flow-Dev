@@ -84,14 +84,14 @@ Como pessoa operadora, quero que, quando nenhuma outra conta tiver folga, o trab
 Como pessoa operadora, quero ligar a troca por trabalho e ser avisada a cada troca, para controlar quando outras assinaturas são gastas.
 - **Teste independente:** ligar e desligar o interruptor e conferir a notificação no sino depois de uma troca.
 - **Cenários de aceite:**
-  1. **Dado** um trabalho novo, **quando** Ana abre "Contas deste trabalho", **então** o interruptor "Trocar de conta sozinho ao atingir o limite" aparece desligado.
+  1. **Dado** um trabalho novo, **quando** Ana abre "Contas deste trabalho", **então** o interruptor "Trocar de conta sozinho ao atingir o limite" aparece ligado.
   2. **Dado** uma troca de "Pessoal" para "Trabalho" no trabalho #42, **quando** Ana abre o sino, **então** vê "#42: a conta Pessoal atingiu o limite; o trabalho continua na conta Trabalho" com o atalho para a sessão nova, e não recebe Telegram nem e-mail por isso.
   3. **Dado** que Bruno só lê o trabalho #42, **quando** ele abre "Contas deste trabalho", **então** vê o estado do interruptor sem poder alterá-lo.
 
 ## 6. Requisitos funcionais
 
 **Interruptor (US-05)**
-- **REQ-001** (US-05): O sistema DEVE manter, por trabalho, a troca automática de conta desligada até a pessoa operadora ligá-la.
+- **REQ-001** (US-05): O sistema DEVE manter, por trabalho, a troca automática de conta ligada até a pessoa operadora desligá-la, inclusive nos trabalhos já existentes sem escolha salva (Issue #85).
 - **REQ-002** (US-05): ENQUANTO a pessoa for a operadora do trabalho, o sistema DEVE permitir que ela ligue e desligue a troca automática; para as demais pessoas com acesso, DEVE mostrar o estado sem permitir alterá-lo.
 - **REQ-003** (US-05): QUANDO o interruptor mudar, o sistema DEVE aplicar o novo estado às aberturas de sessão e aos limites detectados depois da mudança, sem alterar sessões já trocadas.
 
@@ -126,7 +126,7 @@ Como pessoa operadora, quero ligar a troca por trabalho e ser avisada a cada tro
 - **Cadeia de continuação:** a sessão original e as sucessoras dela. Cada sucessora aponta para a sessão que continuou.
 - **Estados:** a sessão antiga termina como encerrada quando estourou num turno ou numa retomada, e como falha de abertura quando estourou antes de começar. Em nenhum desses casos ela pode ser retomada pela pessoa.
 - **Permissões:** como em "Contas deste trabalho". Só a pessoa operadora liga ou desliga, e a troca só usa contas dela ou o login padrão.
-- **Valores:** 60.000 caracteres de conversa; 5 h de validade para uma leitura de esgotada sem reinício; troca desligada por padrão.
+- **Valores:** 60.000 caracteres de conversa; 5 h de validade para uma leitura de esgotada sem reinício; troca ligada por padrão.
 
 ## 8. Casos de borda e erros
 
@@ -195,9 +195,9 @@ Na abertura, `WorkAccountService.resolve` passa a chamar o mesmo seletor quando 
 
 Migration `0074_account_failover` (confira se continua livre ao criar), com `_rollback.sql`:
 
-- **`task_account_failover`**: `task_id uuid pk → tasks (cascade)`; `enabled boolean not null default false`; `updated_by uuid null → users (set null)`; `version int not null default 1`; `updated_at timestamptz`. Sem linha = desligada (REQ-001).
+- **`task_account_failover`**: `task_id uuid pk → tasks (cascade)`; `enabled boolean not null default false`; `updated_by uuid null → users (set null)`; `version int not null default 1`; `updated_at timestamptz`. Sem linha = ligada (REQ-001); o `default false` da coluna não é usado, porque toda gravação informa `enabled`.
 - **`task_terminal_sessions.continues_session_id uuid null → task_terminal_sessions (set null)`**, com índice único parcial `where continues_session_id is not null` (uma sucessora por sessão, o que protege contra troca dupla).
-- **Dados existentes:** nenhum preenchimento. Os trabalhos ficam desligados e as sessões sem cadeia.
+- **Dados existentes:** nenhum preenchimento. Os trabalhos sem escolha salva ficam ligados (Issue #85) e as sessões antigas sem cadeia.
 
 **Inventário de vínculos (DEC-02):**
 
@@ -295,7 +295,7 @@ Log de NFR-03. Quando não há troca, `[accounts] switch_skipped session=<id> re
 ## 20. Migração, rollout e reversão
 
 - A migration 0074 entra antes do código, e tudo é opcional.
-- Sem flag: com o interruptor desligado por padrão, nada muda até a pessoa ligar.
+- Sem flag: desde a Issue #85 o interruptor vem ligado, e a troca vale até a pessoa desligá-lo.
 - **Reversão:** o rollback apaga a tabela e a coluna. As sucessoras viram sessões comuns; as antigas continuam encerradas.
 
 ## 21. Riscos técnicos
@@ -327,7 +327,7 @@ Segue a skill `software-testing`, com uma ficha de risco por linha.
 | ID | Cobre | Falha que detecta | Fronteira real | Casos (resumo) |
 |---|---|---|---|---|
 | V-01 | Seção 7, REQ-005, 008, 011, B-01, B-07 | Conta esgotada escolhida; reinício passado ignorado; empate instável; volta a conta já deixada; modelo do Codex ausente aceito | `AccountCandidatePicker` puro com relógio fixo | 100% com reinício futuro → esgotada; reinício passado → candidata; sem reinício com leitura de 6 h → candidata; sem leitura depois das lidas; empate → mais antiga, padrão por último; cadeia exclui; modelo ausente exclui |
-| V-02 | US-05 (cen. 1, 3), REQ-001–003 | Desligado não é o padrão; leitor altera; versão velha grava | Serviço + router com Postgres real, duas pessoas | Sem linha → desligado; operadora liga; leitor → FORBIDDEN; versão velha → CONFLICT |
+| V-02 | US-05 (cen. 1, 3), REQ-001–003 | Ligado não é o padrão; leitor altera; versão velha grava | Serviço + router com Postgres real, duas pessoas | Sem linha → ligado; operadora desliga e liga; leitor → FORBIDDEN; versão velha → CONFLICT |
 | V-03 | US-02 (cen. 1–3), REQ-004–007 | A abertura usa a esgotada; a escolha do trabalho é sobrescrita; todas esgotadas bloqueiam | `WorkAccountService.resolve` + Postgres real, leituras gravadas | Esgotada → maior folga; reinício passado → preferida; todas esgotadas → preferida; a escolha continua igual |
 | V-04 | REQ-009, 010, 012, 017, DEC-02, inventário | Algum dono fica na antiga; a sucessora perde item, ciclo ou modelo; troca dupla; troca depois de pedido de encerrar | `SessionSuccessionDao` + `AccountSwitchService` com Postgres real | Um caso por linha do inventário; os campos copiados; duas chamadas concorrentes → uma sucessora; `endRequestedAt` → sem troca |
 | V-05 | US-01 (cen. 1, 4), REQ-012 | O plano pausa ou o ciclo de revisão/QA falha depois da troca | Worker real do plano e dos ciclos + Postgres + runtime roteirizado | O item do plano estoura → a execução segue na sucessora; a revisão estoura → o ciclo segue; o lote de correção estoura → o lote segue |
@@ -363,3 +363,4 @@ Segue a skill `software-testing`, com uma ficha de risco por linha.
 
 - 2026-12-17 — Criação da spec a partir da Issue #52. Decisões do usuário: gatilho = erro do provedor + leitura de esgotada antes de abrir; todas as sessões em andamento reabrem em outra conta e continuam; sem candidata, parar e avisar como hoje; opt-in por trabalho, com a conta escolhida como preferida; critério = maior folga pela leitura; login padrão entra como qualquer outra conta; a sessão nova leva a conversa; aviso por nota na sessão + sino.
 - 2026-12-18 — Revisão 001, lote 3: a spec passa a registrar o que o código seguiu. A sucessora nasce `opening` (com `prepared_at`); o contrato de `onLimit` recebe `oldStatus` e `reason` e devolve `fromLabel`/`toLabel` ou o motivo de não trocar, com a nota de REQ-016 montada por `SessionExitHandling`; conta Codex sem catálogo lido não é excluída (P-02). Decisões da pessoa: US-02 cen. 1 mostra a conta efetiva no diálogo da sessão aberta, e o e2e de V-12 usa a sessão da rota (continuidade do plano em V-05a).
+- 2026-12-31 — Issue #85: a troca passa a vir ligada por padrão, também nos trabalhos existentes sem escolha salva. Substitui o opt-in decidido em 2026-12-17; a escolha salva continua tendo precedência.

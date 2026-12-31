@@ -9,6 +9,7 @@ import { closeTaskFixture } from "./task-api-support";
 import { cleanupTerminalFolders } from "./terminal-support";
 import { messagesOf, workerWorld } from "./session-worker-support";
 import { sessionRowOf } from "./session-interaction-support";
+import { enableFailover } from "./work-account-failover-support";
 import { seedStoredPlan, seedTaskSet } from "./plan-support";
 import { startItem } from "./plan-open-support";
 import { MODEL_STATUS, scriptedCodexRuntime } from "./support/codexRuntimeHarness";
@@ -36,6 +37,7 @@ async function codexAccountWorld() {
 describe("Codex account usage limit in the worker", () => {
   it("V-07d ends a Codex session on Codex B with the account limit reason and opens no other session", async () => {
     const { world, gate } = await codexAccountWorld();
+    await enableFailover(world.setup, false);
     const files = await setup();
     await writeTurnScript(files, [LIMIT_NOTIFICATION]);
     world.worker = world.build({ runtimes: { codex: scriptedCodexRuntime(files.scriptPath) }, accountGate: gate });

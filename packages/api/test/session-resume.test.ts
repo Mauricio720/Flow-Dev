@@ -4,6 +4,7 @@ import { sessionRowOf } from "./session-interaction-support";
 import { brokerWorld, cycle, messagesOf, restartedWorker, sendMessage } from "./session-worker-support";
 import { closeTaskFixture } from "./task-api-support";
 import { cleanupTerminalFolders } from "./terminal-support";
+import { enableFailover } from "./work-account-failover-support";
 
 afterEach(async () => {
   await closeTaskFixture();
@@ -71,6 +72,7 @@ describe("session resume after a restart", () => {
 
   it("keeps the session interrupted and says when the account frees up when the usage limit blocks the resume", async () => {
     const world = await brokerWorld([], { claudeSessionIdFor: () => "abc" });
+    await enableFailover(world.setup, false);
     const id = await world.open();
     await cycle(world);
     await sendMessage(world, id, "Pode seguir");
