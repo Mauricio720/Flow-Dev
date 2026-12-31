@@ -15,14 +15,14 @@ type Json = Record<string, unknown>;
 type SourceLine = { number: number; text: string };
 type SearchMatch = { path: string; line: number; excerpt: string; commitSha: string; url: string };
 type SearchCollector = { scope: ProjectScope; terms: string[]; matches: SearchMatch[]; evidence: ScopedEvidence[] };
-export type ProjectScope = { repository: RepositoryIdentity; commitSha: string };
-export type ProjectReader = { get(path: string): Promise<Json>; file(path: string): Promise<{ type: string; text: string }> };
+export type ProjectScope = { repository: RepositoryIdentity; commitSha: string; knownPaths?: string[] };
+export type ProjectReader = { codeSearch: boolean; get(path: string): Promise<Json>; file(path: string): Promise<{ type: string; text: string }> };
 
 export async function searchProject(reader: ProjectReader, scope: ProjectScope, rawQuery: string): Promise<ScopedContextResult> {
   const query = safeQuery(rawQuery);
   const repository = fullName(scope.repository);
   const collector: SearchCollector = { scope, terms: searchTerms(query), matches: [], evidence: [] };
-  const indexedPaths = await codeSearchPaths(reader, repository, query).catch(() => []);
+  const indexedPaths = reader.codeSearch ? await codeSearchPaths(reader, repository, query).catch(() => []) : [];
   const paths = indexedPaths.length ? indexedPaths : await treeSearchPaths(reader, scope, collector.terms);
   for (const path of paths) await collectFileMatches(reader, collector, path);
   const status = collector.matches.length ? "done" : "empty";
@@ -44,10 +44,14 @@ function repositoryName(item: Json) {
 }
 
 async function treeSearchPaths(reader: ProjectReader, scope: ProjectScope, terms: string[]) {
+  const paths = scope.knownPaths ?? await treePaths(reader, scope);
+  return rankPathsByTerms(paths.filter(isSafePath), terms).slice(0, MAX_SEARCH_FILES);
+}
+
+async function treePaths(reader: ProjectReader, scope: ProjectScope) {
   const tree = await reader.get(`/repos/${repoPath(scope.repository)}/git/trees/${scope.commitSha}?recursive=1`);
   const entries = Array.isArray(tree.tree) ? tree.tree as Json[] : [];
-  const paths = entries.filter((entry) => entry.type === TREE_BLOB_TYPE && typeof entry.path === "string").map((entry) => String(entry.path));
-  return rankPathsByTerms(paths.filter(isSafePath), terms).slice(0, MAX_SEARCH_FILES);
+  return entries.filter((entry) => entry.type === TREE_BLOB_TYPE && typeof entry.path === "string").map((entry) => String(entry.path));
 }
 
 function rankPathsByTerms(paths: string[], terms: string[]) {

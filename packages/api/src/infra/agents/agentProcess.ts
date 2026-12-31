@@ -1,4 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
+import { StringDecoder } from "node:string_decoder";
 import { AgentRunError } from "../../application/agents/localAgentRunner";
 import { killGroup } from "./processGroup";
 
@@ -13,6 +14,7 @@ export type ProcessSpec = {
   cwd: string;
   stdin: string;
   timeoutMs: number;
+  maxOutputBytes?: number;
   signal: AbortSignal;
   isComplete?: (stdout: string) => boolean;
   graceMs?: number;
@@ -24,6 +26,7 @@ class ProcessRun {
   private stdout = "";
   private stderr = "";
   private bytes = 0;
+  private readonly decoders = { stdout: new StringDecoder("utf8"), stderr: new StringDecoder("utf8") };
   private settled = false;
   private grace: NodeJS.Timeout | undefined;
   private readonly timer: NodeJS.Timeout;
@@ -49,9 +52,8 @@ class ProcessRun {
 
   private collect(stream: "stdout" | "stderr", data: Buffer) {
     this.bytes += data.length;
-    if (this.bytes > MAX_OUTPUT_BYTES) return this.fail(new AgentRunError("invalid_output", "output_too_large").withOutputBytes(this.bytes));
-    if (stream === "stderr") this.stderr += data.toString("utf8");
-    else this.stdout += data.toString("utf8");
+    if (this.bytes > (this.spec.maxOutputBytes ?? MAX_OUTPUT_BYTES)) return this.fail(new AgentRunError("invalid_output", "output_too_large").withOutputBytes(this.bytes));
+    this[stream] += this.decoders[stream].write(data);
     if (stream === "stdout" && !this.grace && this.spec.isComplete?.(this.stdout)) this.scheduleCompletion();
   }
 

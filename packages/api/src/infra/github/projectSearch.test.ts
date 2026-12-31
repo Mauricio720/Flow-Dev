@@ -59,4 +59,14 @@ describe("searchProject", () => {
     const fetcher = githubFetcher(Response.json(emptyCodeSearch), {});
     await expect(search(fetcher, "github")).resolves.toMatchObject({ status: "empty", evidence: [] });
   });
+
+  it("searches a public repository without a token, skipping the code search that requires one", async () => {
+    const fetcher = githubFetcher(Response.json(emptyCodeSearch), { "README.md": "# Cart" });
+    const gateway = new GitHubScopedContextGateway(fetcher as unknown as typeof fetch);
+    const result = await gateway.execute({ token: "", repository: { ...repository, visibility: "public" }, commitSha, request: { tool: "searchProject", query: "readme" }, knownPaths: ["README.md", ".github/readme.md"] });
+    expect(result.data).toMatchObject({ matches: [{ path: "README.md" }] });
+    expect(fetcher.mock.calls.map(([url]) => new URL(url).pathname)).toEqual(["/repos/acme/cart/contents/README.md"]);
+    const [, init] = fetcher.mock.calls[0] as unknown as [string, RequestInit];
+    expect(init.headers).not.toHaveProperty("authorization");
+  });
 });

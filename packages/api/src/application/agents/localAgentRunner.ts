@@ -9,6 +9,7 @@ export type AgentRun = {
   outputSchema: object;
   context?: { url: string; capability: string };
   timeoutMs: number;
+  maxOutputBytes?: number;
   signal: AbortSignal;
 };
 

@@ -14,3 +14,13 @@ export function wouldCreateCycle(entities: MapEntity[], entityId: string, parent
 export function activeEntityCount(entities: MapEntity[]) {
   return entities.filter((entity) => entity.removedAt === null).length;
 }
+
+export function entityDepth(entities: MapEntity[], entityId: string | null) {
+  const visited = new Set<string>();
+  let current = entityId;
+  while (current && !visited.has(current)) {
+    visited.add(current);
+    current = entities.find((entity) => entity.id === current)?.parentId ?? null;
+  }
+  return visited.size;
+}

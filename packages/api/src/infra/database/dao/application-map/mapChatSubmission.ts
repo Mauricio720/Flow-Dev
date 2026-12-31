@@ -1,6 +1,8 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { MapError } from "../../../../application/application-map/mapErrors";
 import type { MapChatRequest, MapChatSubmission } from "../../../../application/database/dao/mapChatDao";
+import { PROJECT_READING_KIND } from "../../../../application/application-map/projectReadingRules";
+import { requireEmptyMap, storedMapContext } from "./mapReadingGuard";
 import { mapChatMessages, mapChatRequests, projectMaps } from "../../schema";
 import type { Database } from "../../client";
 
@@ -15,6 +17,7 @@ export async function submitMapChat(database: Database, input: MapChatSubmission
     if (existing) return { ...(await toRequest(tx, existing)), projectId: input.projectId };
     const [active] = await tx.select({ id: mapChatRequests.id }).from(mapChatRequests).where(and(eq(mapChatRequests.mapId, map.id), eq(mapChatRequests.userId, input.userId), inArray(mapChatRequests.state, ["queued", "running"]))).limit(1);
     if (active) throw new MapError("request_active", "Você já tem um pedido do mapa em andamento neste projeto.");
+    if (input.context.kind === PROJECT_READING_KIND) await requireEmptyMap(tx, map.id);
     await discardPendingRemovals(tx, { mapId: map.id, userId: input.userId, now });
     const [request] = await tx.insert(mapChatRequests).values({ mapId: map.id, userId: input.userId, requestKey: input.requestKey, hostId: input.hostId, context: input.context, state: "queued", createdAt: now }).returning();
     if (!request) throw new Error("Map chat request insert did not return a row.");
@@ -48,6 +51,5 @@ export async function requestForUser(tx: Tx, requestId: string, userId: string) 
 
 export async function toRequest(tx: Tx, row: typeof mapChatRequests.$inferSelect, content?: string): Promise<MapChatRequest> {
   const [message] = await tx.select({ content: mapChatMessages.content }).from(mapChatMessages).where(and(eq(mapChatMessages.requestId, row.id), eq(mapChatMessages.role, "user"))).orderBy(desc(mapChatMessages.sequence)).limit(1);
-  const context = row.context as MapChatRequest["context"];
-  return { requestId: row.id, mapId: row.mapId, projectId: "", userId: row.userId, hostId: row.hostId, state: row.state as MapChatRequest["state"], message: content ?? message?.content ?? "", context: { levelId: context.levelId, selected: context.selected }, attempts: row.attempts, fence: row.fence };
+  return { requestId: row.id, mapId: row.mapId, projectId: "", userId: row.userId, hostId: row.hostId, state: row.state as MapChatRequest["state"], message: content ?? message?.content ?? "", context: storedMapContext(row.context), attempts: row.attempts, fence: row.fence };
 }

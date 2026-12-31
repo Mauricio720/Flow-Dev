@@ -47,6 +47,6 @@ export class ClaudeCodeRunner implements LocalAgentRunner {
     const withImages = input.images.length > 0;
     const args = claudeArguments({ choice: input.choice, instructions: input.instructions, schema: withoutSchemaMeta(input.outputSchema), mcpConfigPath, withImages });
     const stdin = withImages ? claudeStreamInput(input.prompt, input.images) : input.prompt;
-    return runAgentProcess({ label: PROVIDER_INFO.claude.label, command: this.options.bin ?? PROVIDER_INFO.claude.command, args, env: buildAgentEnvironment(this.options.env ?? process.env), cwd: directory, stdin, timeoutMs: input.timeoutMs, signal: input.signal, isComplete: (stdout) => isCompleteResult(stdout, withImages) });
+    return runAgentProcess({ label: PROVIDER_INFO.claude.label, command: this.options.bin ?? PROVIDER_INFO.claude.command, args, env: buildAgentEnvironment(this.options.env ?? process.env), cwd: directory, stdin, timeoutMs: input.timeoutMs, maxOutputBytes: input.maxOutputBytes, signal: input.signal, isComplete: (stdout) => isCompleteResult(stdout, withImages) });
   }
 }

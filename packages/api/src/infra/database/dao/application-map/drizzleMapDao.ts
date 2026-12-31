@@ -11,6 +11,7 @@ import { saveMapPositions } from "./mapPositionWriter";
 import { MapError } from "../../../../application/application-map/mapErrors";
 import { hasActiveMapClaim } from "./mapChatClaimGuard";
 import { summarizeMapWrite } from "../../../../application/application-map/mapRefusalCounts";
+import { hasActiveEntities, PROJECT_READING_KIND, PROJECT_READING_NESTED_LEVELS } from "../../../../application/application-map/projectReadingRules";
 import { planMapChanges } from "../../../../application/application-map/planMapChanges";
 
 export class DrizzleMapDao implements MapDao {
@@ -63,7 +64,9 @@ export class DrizzleMapDao implements MapDao {
       const { requestId, userId } = input.claim;
       const snapshot = await readMapSnapshot(tx, input.claim.projectId);
       if (!snapshot) return false;
-      const plan = planMapChanges({ snapshot, references: input.references, operations: input.operations, now: input.now });
+      const reading = input.claim.context.kind === PROJECT_READING_KIND;
+      if (reading && hasActiveEntities(snapshot.entities)) throw new Error("map_not_empty");
+      const plan = planMapChanges({ snapshot, references: input.references, operations: input.operations, nestedLevels: reading ? PROJECT_READING_NESTED_LEVELS : undefined, now: input.now });
       const { changes, refused } = plan;
       await writeChanges(tx, changes, { mapId: map.id, now: input.now });
       const savedSnapshot = await readMapSnapshot(tx, input.claim.projectId);

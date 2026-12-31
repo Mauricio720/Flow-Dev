@@ -1,7 +1,7 @@
 import { ACTIVE_ENTITY_LIMIT } from "./mapLimits";
 import { changedReference, resolveTarget } from "./planReferences";
 import { mergeEntityFields, validateEntityFields } from "./entityRules";
-import { activeEntityCount, wouldCreateCycle } from "./hierarchyRules";
+import { activeEntityCount, entityDepth, wouldCreateCycle } from "./hierarchyRules";
 import { targetLabel } from "./planLabels";
 import { sameEntity } from "./planChangeFields";
 import type { MapEntity } from "./mapTypes";
@@ -15,6 +15,7 @@ export function createEntity(state: PlanState, operation: Extract<Operation, { o
   if (activeEntityCount(entities) >= ACTIVE_ENTITY_LIMIT) return refuse(state, operation.fields.name, "O mapa atingiu o limite de 300 entidades ativas.");
   const parentId = operation.parent !== null ? resolveTarget(operation.parent, refs, created) : null;
   if (operation.parent !== null && !isActive(state, parentId)) return refuse(state, operation.fields.name, `A entidade de referência ${targetLabel(state, operation.parent)} não foi encontrada.`);
+  if (exceedsNestedLevels(state, parentId)) return refuse(state, operation.fields.name, "A leitura inicial vai até o primeiro nível interno do mapa.");
   const entity: MapEntity = { id: crypto.randomUUID(), parentId, ...operation.fields, state: operation.fields.state ?? "planned", version: 1, removedAt: null };
   entities.push(entity);
   created.set(operation.ref, entity.id);
@@ -33,6 +34,11 @@ export function updateEntity(state: PlanState, operation: Extract<Operation, { o
   if (parent != null && !isActive(state, parentId)) return refuse(state, entity.name, `A entidade de referência ${targetLabel(state, parent)} não foi encontrada.`);
   if (wouldCreateCycle(state.entities, entity.id, parentId)) return refuse(state, entity.name, "A mudança criaria um ciclo na hierarquia.");
   replaceEntity(state, entity, { ...entity, ...mergeEntityFields(entity, operation.set, operation.clear), parentId } as MapEntity);
+}
+
+function exceedsNestedLevels(state: PlanState, parentId: string | null) {
+  const { nestedLevels } = state.input;
+  return nestedLevels !== undefined && entityDepth(state.entities, parentId) > nestedLevels;
 }
 
 function keptParent(entity: MapEntity, clear: string[]) {

@@ -1,8 +1,8 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import type { IssueContextController } from "../../controllers/issueContextController";
-import { buildContextServer } from "./contextMcpServer";
+import { buildContextServer, type ContextCallHandler } from "./contextMcpServer";
+import { CONTEXT_TOOLS, type ContextToolDefinition } from "./contextMcpTools";
 
 const LOOPBACK_HOST = "127.0.0.1";
 const MAX_BODY_BYTES = 64 * 1024;
@@ -27,7 +27,7 @@ async function readBody(request: IncomingMessage) {
 export class ContextMcpEndpoint {
   private server: Server | undefined;
   private port = 0;
-  constructor(private readonly controller: IssueContextController) {}
+  constructor(private readonly controller: ContextCallHandler, private readonly tools: ContextToolDefinition[] = CONTEXT_TOOLS) {}
 
   async start() {
     if (this.server) return;
@@ -64,7 +64,7 @@ export class ContextMcpEndpoint {
   private async serve(request: IncomingMessage, response: ServerResponse, caller: { executionId: string; capability: string }, body: Buffer) {
     let parsed: unknown;
     try { parsed = JSON.parse(body.toString("utf8")); } catch { return reject(response, 400); }
-    const server = buildContextServer(this.controller, caller);
+    const server = buildContextServer(this.controller, caller, this.tools);
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     response.on("close", () => void transport.close().then(() => server.close()));
     await server.connect(transport);

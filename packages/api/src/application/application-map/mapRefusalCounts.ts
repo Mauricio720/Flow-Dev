@@ -11,7 +11,7 @@ const REASONS: [string, string][] = [
   ["Direção da conexão", "invalid_direction"], ["Estado da entidade", "invalid_state"],
   ["O nome deve", "invalid_name"], ["A tecnologia deve", "invalid_technology"],
   ["A responsabilidade deve", "invalid_responsibility"], ["Informe até", "invalid_code_refs"],
-  ["O protocolo deve", "invalid_protocol"], ["A evidência deve", "invalid_evidence"],
+  ["A leitura inicial vai", "depth_limit"], ["O protocolo deve", "invalid_protocol"], ["A evidência deve", "invalid_evidence"],
 ];
 
 export function summarizeMapWrite(applied: number, refused: { reason: string }[]): MapWriteSummary {
