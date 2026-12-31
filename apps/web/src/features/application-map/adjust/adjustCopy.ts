@@ -1,0 +1,10 @@
+export const ADJUST = "Ajustar";
+export const ADJUST_ACTIVE = "Ajustar, pedido em andamento";
+export const ADJUST_TITLE = "Ajustar o mapa";
+export const ADJUST_FIELD = "Ajuste desejado";
+export const ADJUST_PLACEHOLDER = "Descreva o que precisa mudar";
+export const ADJUST_SEND = "Ajustar o mapa";
+export const ADJUST_HINT = "Enter ajusta o mapa. Shift+Enter quebra a linha.";
+export const CREATE_ISSUE = "Criar issue";
+export const ISSUE_PANEL_HINT = "Conversa com o Issue Author. A issue só é criada quando você publicar o draft.";
+export const ISSUE_CONTEXT_TITLE = "Contexto do mapa de System Design:";

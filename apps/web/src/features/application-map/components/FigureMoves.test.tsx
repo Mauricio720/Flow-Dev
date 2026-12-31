@@ -2,12 +2,12 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
 import { entityFixture, mapFixture } from "@/test/applicationMap";
+import { renderMapScreen } from "@/test/mapScreen";
 import { mockReactFlow } from "@/test/reactFlow";
 import type { MapView } from "../mapContract";
 import { useFigureMoves } from "../hooks/useFigureMoves";
 import { useMapSelection } from "../hooks/useMapSelection";
 import { MapCanvas } from "./MapCanvas";
-import { MapScreen } from "./MapScreen";
 
 const move = vi.mocked(trpc.applicationMap.movePositions.mutate);
 const view = mapFixture({ entities: [entityFixture("api", { name: "API" })], positions: [{ entityId: "api", x: 100, y: 40 }] });
@@ -81,7 +81,7 @@ describe("moving figures", () => {
   });
 
   it("V-11r does not move figures of an archived repository and shows the reason", async () => {
-    render(<MapScreen projectId="p1" initial={{ kind: "loaded", view: { ...view, readOnlyReason: "O repositório está arquivado." } }} initialLevelId={null} />);
+    renderMapScreen({ ...view, readOnlyReason: "O repositório está arquivado." });
     await settle();
     pressRight(2);
     await settle();

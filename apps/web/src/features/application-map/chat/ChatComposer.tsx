@@ -1,22 +1,13 @@
-import type { FormEvent, KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { COMPOSER_HINT, COMPOSER_LABEL, COMPOSER_PLACEHOLDER, SEND, SENDING } from "./chatCopy";
-
-const MESSAGE_MAX = 4000;
+import { MESSAGE_MAX, useComposerSubmit } from "./useComposerSubmit";
 
 export type ComposerProps = { draft: string; onDraft: (draft: string) => void; context: string; readOnlyReason: string | null; busy: boolean; error: string | null; onSend: () => void };
 
 export function ChatComposer({ draft, onDraft, context, readOnlyReason, busy, error, onSend }: ComposerProps) {
   const blocked = busy || readOnlyReason !== null;
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    if (draft.trim() && !blocked) onSend();
-  }
-  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
-    submit(event);
-  }
+  const { submit, onKeyDown } = useComposerSubmit(!blocked && draft.trim().length > 0, onSend);
   return (
     <form onSubmit={submit} className="space-y-2 border-t border-line p-3">
       <p className="text-xs text-ink-3">{context}</p>

@@ -11,7 +11,7 @@ const emptyComprehension = vi.hoisted(() => async () => ({
 vi.mock("@/lib/trpc/client", () => ({
   trpc: {
     skillHuman: { catalog: { query: vi.fn() } },
-    applicationMap: { view: { query: vi.fn() }, history: { query: vi.fn() }, chat: { query: vi.fn() }, send: { mutate: vi.fn() }, retry: { mutate: vi.fn() }, cancel: { mutate: vi.fn() }, confirmRemoval: { mutate: vi.fn() }, discardRemoval: { mutate: vi.fn() }, movePositions: { mutate: vi.fn() } },
+    applicationMap: { view: { query: vi.fn() }, history: { query: vi.fn() }, chat: { query: vi.fn() }, send: { mutate: vi.fn() }, startReading: { mutate: vi.fn() }, retry: { mutate: vi.fn() }, cancel: { mutate: vi.fn() }, confirmRemoval: { mutate: vi.fn() }, discardRemoval: { mutate: vi.fn() }, movePositions: { mutate: vi.fn() } },
     comprehension: { view: { query: vi.fn(emptyComprehension) }, ensure: { mutate: vi.fn() }, generate: { mutate: vi.fn() }, cancel: { mutate: vi.fn() }, redoIllustration: { mutate: vi.fn() } },
     manualTest: { get: { query: vi.fn() }, open: { mutate: vi.fn() } },
     agentAccounts: { list: { query: vi.fn() }, limits: { query: vi.fn() }, create: { mutate: vi.fn() }, rename: { mutate: vi.fn() }, verify: { mutate: vi.fn() }, remove: { mutate: vi.fn() } },

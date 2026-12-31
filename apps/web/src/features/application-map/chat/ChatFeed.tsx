@@ -5,11 +5,8 @@ import { activeEntities } from "../mapProjection";
 import { ChatExamples } from "./ChatExamples";
 import { ChatMessages } from "./ChatMessages";
 import { CHAT_FAILED, CHAT_LOADING, RETRY } from "./chatCopy";
-import { latestRequest } from "./chatOutcome";
+import { ChatStatus } from "./ChatStatus";
 import type { MapChatProps } from "./MapChat";
-import { RemovalCard } from "./RemovalCard";
-import { RequestFailure } from "./RequestFailure";
-import { RequestProgress } from "./RequestProgress";
 
 function useFollowEnd(dependency: unknown) {
   const end = useRef<HTMLDivElement>(null);
@@ -18,22 +15,6 @@ function useFollowEnd(dependency: unknown) {
     if (box) box.scrollTop = box.scrollHeight;
   }, [dependency]);
   return end;
-}
-
-function ChatStatus({ projectId, chat, map, onMapChanged }: MapChatProps) {
-  const latest = latestRequest(chat.chat);
-  const readOnly = map.readOnlyReason !== null;
-  const reloadAll = async () => {
-    onMapChanged();
-    await chat.reload();
-  };
-  return (
-    <>
-      {chat.chat?.active ? <RequestProgress request={chat.chat.active} busy={chat.busy} onCancel={(id) => void chat.cancel(id)} /> : null}
-      {latest?.state === "failed" ? <RequestFailure projectId={projectId} request={latest} disabled={chat.busy || readOnly} onRetry={(id) => void chat.retry(id)} /> : null}
-      {chat.chat?.removal ? <RemovalCard key={chat.chat.removal.requestId} projectId={projectId} pending={chat.chat.removal} readOnly={readOnly} onResolved={reloadAll} /> : null}
-    </>
-  );
 }
 
 export function ChatFeed(props: MapChatProps) {

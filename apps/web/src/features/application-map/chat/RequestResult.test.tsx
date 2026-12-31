@@ -1,9 +1,9 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
 import { entityFixture, mapFixture } from "@/test/applicationMap";
+import { renderMapChat } from "@/test/mapScreen";
 import { chatFixture, message, requestFixture, stubMap } from "@/test/applicationMapChat";
-import { MapScreen } from "../components/MapScreen";
 import type { MapRequestResult } from "../mapContract";
 
 const read = vi.mocked(trpc.applicationMap.chat.query);
@@ -13,7 +13,7 @@ const mixed: MapRequestResult = { applied: [change(1, "web", "Loja"), change(2, 
 
 async function open(answer: string, result: MapRequestResult) {
   read.mockResolvedValue(chatFixture({ messages: [message("m1", "user", "Crie as partes"), message("m2", "assistant", answer)], requests: [requestFixture({ result })] }));
-  render(<MapScreen projectId="p1" initial={{ kind: "loaded", view }} initialLevelId={null} />);
+  renderMapChat(view);
   return screen.findByText(answer);
 }
 

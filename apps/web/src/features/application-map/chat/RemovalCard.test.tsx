@@ -1,10 +1,10 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
 import { mapFixture } from "@/test/applicationMap";
+import { renderMapChat } from "@/test/mapScreen";
 import { chatFixture, stubMap } from "@/test/applicationMapChat";
-import { MapScreen } from "../components/MapScreen";
 
 const read = vi.mocked(trpc.applicationMap.chat.query);
 const confirm = vi.mocked(trpc.applicationMap.confirmRemoval.mutate);
@@ -13,7 +13,7 @@ const items = (count: number) => Array.from({ length: count }, (_, index) => ({ 
 const pending = (count: number) => chatFixture({ removal: { requestId: "r1", removal: { items: items(count), listHash: `hash-${count}` } } });
 
 async function open() {
-  render(<MapScreen projectId="p1" initial={{ kind: "loaded", view: mapFixture() }} initialLevelId={null} />);
+  renderMapChat(mapFixture());
   return within(await screen.findByRole("region", { name: "Confirmar remoção" }));
 }
 

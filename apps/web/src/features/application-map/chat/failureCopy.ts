@@ -7,6 +7,7 @@ const AGENT_LABELS = { claude: "Claude Code", codex: "Codex" } as const;
 const LOGIN_COMMANDS = { claude: "claude auth login", codex: "codex login" } as const;
 const UNKNOWN_AGENT = "o agente do System Design";
 
+export const FINAL_REASONS: string[] = ["map_not_empty"];
 export const FAILURE_NOTICE = "Nada mudou no mapa.";
 
 const FAILURES: Record<Reason, (agent: string, login: string) => string> = {
@@ -20,6 +21,7 @@ const FAILURES: Record<Reason, (agent: string, login: string) => string> = {
   interrupted: (agent) => `A execução de ${agent} foi interrompida. Tente de novo.`,
   access_lost: () => "O acesso ao repositório foi perdido. Confira a sua permissão no GitHub.",
   repository_archived: () => "O repositório está arquivado, então o mapa não aceita mudanças.",
+  map_not_empty: () => "O mapa ganhou itens durante a leitura do projeto, então nada dela foi gravado.",
 };
 
 export function failureText(reason: string | null, provider: Provider) {

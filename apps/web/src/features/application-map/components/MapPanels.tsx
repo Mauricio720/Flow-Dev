@@ -4,39 +4,46 @@ import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { OPEN_PANELS, PANELS_LABEL } from "../mapCopy";
+import { OPEN_INSPECTOR, PANEL_LABELS, SIDE_QUERY, WIDE_QUERY } from "../mapCopy";
 import { PanelTabs, type PanelContent, type PanelTab } from "./PanelTabs";
 
-const WIDE_QUERY = "(min-width: 1280px)";
-const SIDE_QUERY = "(min-width: 1024px)";
+export type PanelVisibility = { open: boolean; onOpenChange: (open: boolean) => void };
+type Props = { content: PanelContent; drawer: PanelVisibility; chatPanel: PanelVisibility };
 
-export type PanelDrawer = { open: boolean; onOpenChange: (open: boolean) => void };
-
-function Drawer({ drawer, children }: { drawer: PanelDrawer; children: ReactNode }) {
+function Drawer({ panel, title, trigger, children }: { panel: PanelVisibility; title: string; trigger?: ReactNode; children: ReactNode }) {
   return (
-    <Sheet open={drawer.open} onOpenChange={drawer.onOpenChange}>
-      <SheetTrigger asChild><Button type="button" size="sm" className="absolute right-3 bottom-3 z-10 shadow-raised">{OPEN_PANELS}</Button></SheetTrigger>
+    <Sheet open={panel.open} onOpenChange={panel.onOpenChange}>
+      {trigger}
       <SheetContent side="right" aria-describedby={undefined} className="w-full gap-0">
-        <SheetHeader className="pr-14"><SheetTitle>{PANELS_LABEL}</SheetTitle></SheetHeader>
+        <SheetHeader className="pr-14"><SheetTitle>{title}</SheetTitle></SheetHeader>
         <div className="min-h-0 flex-1">{children}</div>
       </SheetContent>
     </Sheet>
   );
 }
 
-export function MapPanels({ content, drawer }: { content: PanelContent; drawer: PanelDrawer }) {
+function SideTabs({ content }: { content: PanelContent }) {
+  const [tab, setTab] = useState<PanelTab>("chat");
+  return <div className="w-90 shrink-0 border-l border-line bg-surface"><PanelTabs tab={tab} onTab={setTab} content={content} /></div>;
+}
+
+export function MapPanels({ content, drawer, chatPanel }: Props) {
   const wide = useMediaQuery(WIDE_QUERY);
   const side = useMediaQuery(SIDE_QUERY);
-  const [tab, setTab] = useState<PanelTab>("chat");
-  if (wide) {
+  if (side && !wide && chatPanel.open) return <SideTabs content={content} />;
+  if (side) {
     return (
       <>
         <div className="w-80 shrink-0 border-l border-line bg-surface">{content.inspector}</div>
-        <div className="w-90 shrink-0 border-l border-line bg-ground">{content.chat}</div>
+        {chatPanel.open ? <div className="w-90 shrink-0 border-l border-line bg-ground">{content.chat}</div> : null}
       </>
     );
   }
-  const tabs = <PanelTabs tab={tab} onTab={setTab} content={content} />;
-  if (side) return <div className="w-90 shrink-0 border-l border-line bg-surface">{tabs}</div>;
-  return <Drawer drawer={drawer}>{tabs}</Drawer>;
+  const openInspector = <SheetTrigger asChild><Button type="button" size="sm" variant="outline" className="absolute right-3 bottom-3 z-10 shadow-raised">{OPEN_INSPECTOR}</Button></SheetTrigger>;
+  return (
+    <>
+      <Drawer panel={drawer} title={PANEL_LABELS.inspector} trigger={openInspector}>{content.inspector}</Drawer>
+      <Drawer panel={chatPanel} title={PANEL_LABELS.chat}>{content.chat}</Drawer>
+    </>
+  );
 }

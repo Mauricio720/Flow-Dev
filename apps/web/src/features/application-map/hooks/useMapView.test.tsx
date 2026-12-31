@@ -1,9 +1,9 @@
-import { act, render, renderHook, screen } from "@testing-library/react";
+import { act, renderHook, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
 import { entityFixture, mapFixture } from "@/test/applicationMap";
+import { renderMapLoad } from "@/test/mapScreen";
 import { mockReactFlow } from "@/test/reactFlow";
-import { MapScreen } from "../components/MapScreen";
 import { useMapView } from "./useMapView";
 
 const query = vi.mocked(trpc.applicationMap.view.query);
@@ -45,7 +45,7 @@ describe("map reading", () => {
 
   it("V-12l shows an error with Tentar de novo when the first reading fails", async () => {
     query.mockResolvedValue(loaded.view);
-    render(<MapScreen projectId="p1" initial={{ kind: "failed" }} initialLevelId={null} />);
+    renderMapLoad({ kind: "failed" });
     expect(screen.getByRole("alert").textContent).toContain("Não foi possível carregar o mapa.");
     await act(async () => screen.getByRole("button", { name: "Tentar de novo" }).click());
     expect(screen.queryByRole("alert")).toBeNull();
@@ -54,7 +54,7 @@ describe("map reading", () => {
 
   it("V-12l keeps the map on screen with a warning when a later reading fails", async () => {
     query.mockRejectedValue(new Error("offline"));
-    render(<MapScreen projectId="p1" initial={loaded} initialLevelId={null} />);
+    renderMapLoad(loaded);
     await advance(10_000);
     expect(screen.getByRole("alert").textContent).toContain("Não foi possível atualizar o mapa.");
     expect(screen.getByRole("group", { name: /^API,/ }).textContent).toContain("API");

@@ -1,11 +1,11 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
 import { entityFixture, mapFixture } from "@/test/applicationMap";
+import { renderMapChat } from "@/test/mapScreen";
 import { activeRequest, chatFixture, message, requestFixture, stubMap } from "@/test/applicationMapChat";
 import { trpcFailure } from "@/test/projects";
-import { MapScreen } from "../components/MapScreen";
 import type { MapView } from "../mapContract";
 
 const read = vi.mocked(trpc.applicationMap.chat.query);
@@ -14,7 +14,7 @@ const empty = mapFixture();
 const nested = mapFixture({ entities: [entityFixture("backend", { name: "Backend" }), entityFixture("orders", { name: "Pedidos", parentId: "backend" })] });
 const EXAMPLE = "Um frontend Next.js que chama um backend em Node, que lê e grava em um banco PostgreSQL";
 
-const open = (view: MapView, levelId: string | null = null) => render(<MapScreen projectId="p1" initial={{ kind: "loaded", view }} initialLevelId={levelId} />);
+const open = (view: MapView, levelId: string | null = null) => renderMapChat(view, { levelId });
 const field = () => screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Pedido para o mapa" });
 const sendButton = () => screen.getByRole("button", { name: "Enviar" });
 

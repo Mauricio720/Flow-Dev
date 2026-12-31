@@ -1,19 +1,19 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
 import { entityFixture, mapFixture } from "@/test/applicationMap";
+import { renderMapScreen } from "@/test/mapScreen";
 import { chatFixture, stubMap } from "@/test/applicationMapChat";
 import { mockViewport } from "@/test/reactFlow";
 import type { MapView } from "../mapContract";
 import { EMPTY_LEVEL, EMPTY_MAP } from "../mapCopy";
-import { MapScreen } from "./MapScreen";
 
 const nested = mapFixture({ entities: [entityFixture("backend", { name: "Backend" }), entityFixture("orders", { name: "Pedidos", parentId: "backend" })] });
 const onlyRemoved = mapFixture({ entities: [entityFixture("old", { removedAt: "2026-12-30T12:00:00.000Z" })] });
 
 function renderMap(view: MapView, levelId: string | null = null) {
-  return render(<MapScreen projectId="p1" initial={{ kind: "loaded", view }} initialLevelId={levelId} />);
+  return renderMapScreen(view, { levelId });
 }
 
 const notices = () => [EMPTY_MAP, EMPTY_LEVEL].filter((copy) => screen.queryByText(copy));
