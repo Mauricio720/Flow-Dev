@@ -1,4 +1,4 @@
-import type { PublicationWorkerClaim, TaskPublicationWorkerDao } from "../../database/dao/taskPublicationWorkerDao";
+import type { ReadyAssignmentClaim, TaskPublicationWorkerDao } from "../../database/dao/taskPublicationWorkerDao";
 import type { IssueReceipt } from "../../github/issueGateway";
 import type { BoardPlacementService } from "../projects/boardPlacementService";
 import { BoardStatusMissingError } from "../../github/projectBoardGateway";
@@ -9,7 +9,7 @@ import type { ReadyAssignmentResult } from "./taskContracts";
 
 type ReadyRecorder = Pick<TaskPublicationWorkerDao, "recordReadyAssignment">;
 export type ReadyCheck = { projectId: string; token: string; assignToSelf: boolean; canWriteContents: boolean };
-export type ReadySettlement = { claim: PublicationWorkerClaim; token: string; receipt: IssueReceipt; priorityPoints: number | null };
+export type ReadySettlement = { claim: ReadyAssignmentClaim; token: string; receipt: IssueReceipt; priorityPoints: number | null };
 
 export class ReadyAssignmentService {
   constructor(private readonly board: BoardPlacementService, private readonly results?: ReadyRecorder) {}
@@ -47,7 +47,7 @@ export class ReadyAssignmentService {
     catch { console.error("[tasks-worker] backlog placement failed", input.claim.taskId); }
   }
 
-  private async record(claim: PublicationWorkerClaim, result: ReadyAssignmentResult) {
+  private async record(claim: ReadyAssignmentClaim, result: ReadyAssignmentResult) {
     try { await this.results?.recordReadyAssignment(claim, result); }
     catch { console.error("[tasks-worker] Ready result recording failed", claim.taskId); }
   }

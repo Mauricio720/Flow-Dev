@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRightIcon, CheckIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import type { TaskPublication } from "../contract";
+import type { PublicationCheck } from "../hooks/usePublicationCheck";
 import { publishedIssueUrl, repositoryIssuesUrl } from "../publicationModel";
 import { formatMoment } from "@/lib/tasks/formatMoment";
 import { MarkdownPreview } from "./MarkdownPreview";
@@ -9,12 +10,13 @@ import { ReadyAssignmentNotice } from "./ReadyAssignmentNotice";
 
 const SNAPSHOT_NOTE = "Este é o snapshot aprovado na publicação. Ele não acompanha edições feitas depois no GitHub.";
 const UNTRUSTED_LINK = "O link registrado desta Issue não confere com o repositório do projeto, por isso não é oferecido aqui.";
-const UNCERTAIN_GUIDE = "A criação pode ter acontecido no GitHub, mas a resposta não foi confirmada. Confira as Issues do repositório antes de qualquer nova tentativa; criar de novo fica bloqueado até o resultado ser esclarecido.";
+const UNCERTAIN_GUIDE = "A criação pode ter acontecido no GitHub, mas a resposta não foi confirmada. “Verificar agora” procura a Issue no repositório: se ela existir, a publicação é concluída; se não existir, o draft volta para você publicar de novo.";
+const READER_UNCERTAIN_GUIDE = "A criação pode ter acontecido no GitHub, mas a resposta não foi confirmada. A pessoa autora pode verificar o resultado.";
 const UNKNOWN_AUTHOR = "pessoa autora";
 const WORK_NOTE = "Publicar não inicia planejamento nem execução. Quem for atribuído à Issue e a vir em Ready reivindica o trabalho de forma explícita.";
 
 type PublishedProps = { publication: TaskPublication; authorName: string | null; workHref: string };
-type UncertainProps = { repository: string; onCheck: () => void };
+type UncertainProps = { repository: string; check: PublicationCheck | null };
 
 function ExternalLink({ href, children }: { href: string; children: string }) {
   return (
@@ -44,14 +46,15 @@ export function PublishedResult({ publication, authorName, workHref }: Published
   );
 }
 
-export function UncertainPublication({ repository, onCheck }: UncertainProps) {
+export function UncertainPublication({ repository, check }: UncertainProps) {
   return (
     <footer className="space-y-3 border-t border-line bg-surface px-5 py-3.5">
       <p role="status" className="flex items-center gap-2 text-sm font-medium"><span className="node-running size-2 rounded-full bg-merge" aria-hidden="true" />Verificando publicação</p>
-      <p className="max-w-[65ch] text-sm leading-relaxed text-ink-2">{UNCERTAIN_GUIDE}</p>
+      <p className="max-w-[65ch] text-sm leading-relaxed text-ink-2">{check ? UNCERTAIN_GUIDE : READER_UNCERTAIN_GUIDE}</p>
+      {check?.note && <p role="alert" className="max-w-[65ch] text-sm leading-relaxed text-ink-2">{check.note}</p>}
       <div className="flex flex-wrap gap-2">
         <ExternalLink href={repositoryIssuesUrl(repository)}>Abrir as Issues do repositório</ExternalLink>
-        <Button type="button" variant="outline" size="sm" onClick={onCheck}>Verificar agora</Button>
+        {check && <Button type="button" variant="outline" size="sm" disabled={check.checking} onClick={check.run}>{check.checking ? "Verificando…" : "Verificar agora"}</Button>}
       </div>
     </footer>
   );

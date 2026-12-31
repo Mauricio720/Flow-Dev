@@ -9,6 +9,7 @@ import { draftSources } from "../draftSources";
 import type { ActionContext } from "../hooks/actionContext";
 import { useDictation } from "../hooks/useDictation";
 import { useMessageAttachments } from "../hooks/useMessageAttachments";
+import { usePublicationCheck } from "../hooks/usePublicationCheck";
 import { useTaskActions, type TaskActions } from "../hooks/useTaskActions";
 import { failedOperationId, threadEntries } from "../threadModel";
 import { Composer } from "./Composer";
@@ -29,6 +30,7 @@ type ThreadProps = { project: Project; snapshot: TaskSnapshot; actions: TaskActi
 
 function AuthorThread({ project, snapshot, actions, context, capturing, locked, controls }: ThreadProps) {
   const { detail, messages } = snapshot;
+  const check = usePublicationCheck(context);
   const revision = detail.currentRevision;
   const failed = failedOperationId(messages);
   const repository = repositoryLabel(project);
@@ -38,7 +40,7 @@ function AuthorThread({ project, snapshot, actions, context, capturing, locked, 
       <TaskProgress detail={detail} busy={actions.busy} onRetry={failed && !locked ? () => void actions.retryGeneration(failed) : null} />
       {revision && (
         <DraftStage sources={draftSources(revision)} publication={detail.publication}>
-          {hasOutcome(detail) ? <DraftOutcome detail={detail} revision={revision} repository={repository} workHref={projectWorkPath(project.id)} onCheck={() => void controls.refresh()} /> : <DraftReview detail={detail} revision={revision} actions={actions} context={context} repository={repository} repositoryId={project.repository?.githubId ?? null} capturing={capturing} locked={locked} />}
+          {hasOutcome(detail) ? <DraftOutcome detail={detail} revision={revision} repository={repository} workHref={projectWorkPath(project.id)} check={check} /> : <DraftReview detail={detail} revision={revision} actions={actions} context={context} repository={repository} repositoryId={project.repository?.githubId ?? null} capturing={capturing} locked={locked} />}
         </DraftStage>
       )}
     </Thread>

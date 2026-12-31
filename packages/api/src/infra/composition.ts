@@ -22,18 +22,16 @@ import { GroqTranscriptionGateway } from "./transcription/groqTranscriptionGatew
 import { DrizzleWorkerOperationDao } from "./database/dao/tasks/drizzleTaskOperationDao";
 import { TaskWorkerController } from "../controllers/taskWorkerController";
 import { LocalIssueAuthorGateway } from "./issue-author/localIssueAuthorGateway";
-import { TaskPublicationController } from "../controllers/taskPublicationController";
-import { DrizzleTaskPublicationDao } from "./database/dao/tasks/drizzleTaskPublicationDao";
 import { GitHubHttpIssueGateway } from "./github/githubIssueGateway";
 import { DrizzleTaskPublicationWorkerDao } from "./database/dao/tasks/drizzleTaskPublicationWorkerDao";
 import { GitHubHttpProjectBoardGateway } from "./github/githubProjectBoardGateway";
-import { BoardPlacementService } from "../application/services/projects/boardPlacementService";
 import { createPlanningWorkerController } from "./planningComposition";
 import { createRepositoryAccessService } from "./repositoryAccessFactory";
 import { TaskPublicationWorkerController } from "../controllers/taskPublicationWorkerController";
 import { createIssueImagePublisher } from "./taskImageComposition";
-import { ReadyAssignmentService } from "../application/services/tasks/readyAssignmentService";
+import { createReadyAssignmentService } from "./issuePublicationComposition";
 
+export { createBoardPlacementService, createProductionTaskPublicationController } from "./issuePublicationComposition";
 export { createProductionLocalCheckoutController } from "./localCheckoutComposition";
 
 export function createProductionProjectsController() {
@@ -72,20 +70,6 @@ export function createProductionTaskWorkerController(runtime?: AgentRuntime) {
   const planning = createPlanningWorkerController(database, agents.deps);
   return new TaskWorkerController(operations, new LocalIssueAuthorGateway(agents.deps), crypto.randomUUID(), publications, planning);
 }
-
-export function createProductionTaskPublicationController() {
-  const database = requireDatabase();
-  return new TaskPublicationController(new DrizzleTaskDao(database), new DrizzleTaskPublicationDao(database), createRepositoryAccessService(database), new GitHubHttpIssueGateway(), createReadyAssignmentService(database), createIssueImagePublisher(database));
-}
-
-function createReadyAssignmentService(database: ReturnType<typeof requireDatabase>) {
-  return new ReadyAssignmentService(createBoardPlacementService(database), new DrizzleTaskPublicationWorkerDao(database));
-}
-
-export function createBoardPlacementService(database: ReturnType<typeof requireDatabase>) {
-  return new BoardPlacementService(new DrizzleProjectDao(database), new GitHubHttpProjectBoardGateway());
-}
-
 
 export function tokenCipher() { const key = process.env.GITHUB_REPOSITORY_TOKEN_KEY; if (!key) throw new Error("GITHUB_REPOSITORY_TOKEN_KEY is required"); return new TokenCipher(key); }
 export function oauthClient() { const clientId = process.env.GITHUB_REPOSITORY_CLIENT_ID; const clientSecret = process.env.GITHUB_REPOSITORY_CLIENT_SECRET; if (!clientId || !clientSecret) throw new Error("Repository OAuth environment is incomplete"); return new GitHubRepositoryOAuthClient({ clientId, clientSecret, apiBase: "https://api.github.com" }); }

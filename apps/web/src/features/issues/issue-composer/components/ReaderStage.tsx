@@ -27,7 +27,7 @@ export function ReaderStage({ project, snapshot, grid, canAuthor, controls }: Pr
       <TaskProgress detail={detail} busy={false} onRetry={null} />
       {revision && (
         <DraftStage sources={draftSources(revision)} publication={detail.publication}>
-          <DraftOutcome detail={detail} revision={revision} repository={repositoryLabel(project)} workHref={projectWorkPath(project.id)} onCheck={() => void controls.refresh()}>
+          <DraftOutcome detail={detail} revision={revision} repository={repositoryLabel(project)} workHref={projectWorkPath(project.id)} check={null}>
             {!detail.publication && <p className="border-t border-line bg-surface px-5 py-3.5 text-sm text-ink-3">{READER_DRAFT_NOTE}</p>}
           </DraftOutcome>
         </DraftStage>

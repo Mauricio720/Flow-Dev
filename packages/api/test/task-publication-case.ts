@@ -53,7 +53,7 @@ export async function publicationCase(options: Options = {}) {
   const worker = new TaskPublicationWorkerController(new DrizzleTaskPublicationWorkerDao(state.database), taskDao, access, github, "00000000-0000-4000-8000-000000000081", readyAssignment, undefined, images);
   Object.defineProperty(gatewayState.calls, "boardReads", { get: () => boardState.calls.boardReads });
   Object.defineProperty(gatewayState.calls, "boardPlacements", { get: () => boardState.calls.boardPlacements });
-  return { state, project, taskId, revisionId, taskDao, caller, worker, github, readyAssignment, calls: gatewayState.calls as typeof gatewayState.calls & { boardReads: number; boardPlacements: number; lastCreate: unknown }, setArchived: gatewayState.setArchived, setBoardStatuses: boardState.setStatuses, setPlaceFailures: boardState.setFailures, setCanWriteContents: gatewayState.setCanWriteContents, close: () => state.close() };
+  return { state, project, taskId, revisionId, sessionId, access, taskDao, caller, worker, github, readyAssignment, calls: gatewayState.calls as typeof gatewayState.calls & { boardReads: number; boardPlacements: number; lastCreate: unknown }, setArchived: gatewayState.setArchived, setBoardStatuses: boardState.setStatuses, setPlaceFailures: boardState.setFailures, setCanWriteContents: gatewayState.setCanWriteContents, close: () => state.close() };
 }
 
 function boardGateway(options: Options) {

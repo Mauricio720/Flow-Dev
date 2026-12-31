@@ -6,13 +6,14 @@ import type { ReadyAssignmentService } from "../application/services/tasks/ready
 import type { RepositoryAccessService } from "../application/services/projects/repositoryAccessService";
 import { previewHash, parseIssueDraft, validatePublicationDraft } from "../application/services/tasks/draftRules";
 import { TaskError } from "../application/services/tasks/taskErrors";
+import type { PublicationReconciler } from "../application/services/tasks/publicationReconciler";
 import type { IssueImagePublisher } from "../application/services/tasks/issueImagePublisher";
 import { assertPublicationEligibility, publicationReadiness } from "./taskPublicationEligibility";
 
 type Scope = { projectId: string; taskId: string };
 
 export class TaskPublicationController {
-  constructor(private readonly tasks: TaskDao, private readonly publications: TaskPublicationDao, private readonly repositories: RepositoryAccessService, private readonly github: GitHubIssueGateway, private readonly readyAssignment?: ReadyAssignmentService, private readonly images?: IssueImagePublisher) {}
+  constructor(private readonly tasks: TaskDao, private readonly publications: TaskPublicationDao, private readonly repositories: RepositoryAccessService, private readonly github: GitHubIssueGateway, private readonly readyAssignment?: ReadyAssignmentService, private readonly images?: IssueImagePublisher, private readonly reconciler?: PublicationReconciler) {}
 
   async preview(actor: SessionPrincipal, input: Scope & { revisionId: string }) {
     const resolved = await this.resolvePreview(actor, input, false);
@@ -31,9 +32,16 @@ export class TaskPublicationController {
     return stripCreated(accepted);
   }
 
-  async reconcilePublication(actor: SessionPrincipal, input: Scope & { requestKey: string; expectedVersion: number; attemptId: string }) {
-    await this.requireAuthor(actor, input);
-    return this.publications.reconciliation(input.taskId, input.attemptId, input.projectId, actor.userId, input.expectedVersion, input.requestKey);
+  async reconcilePublication(actor: SessionPrincipal, input: Scope & { requestKey: string; expectedVersion: number; attemptId?: string }) {
+    const task = await this.requireAuthor(actor, input);
+    const attempt = await this.publications.unresolved(task.id);
+    const attemptId = input.attemptId ?? attempt?.attemptId;
+    if (!attemptId) throw new TaskError("attempt_not_uncertain");
+    const result = await this.publications.reconciliation(input.taskId, attemptId, input.projectId, actor.userId, input.expectedVersion, input.requestKey);
+    if (!this.reconciler || attempt?.attemptId !== attemptId) return result;
+    await this.reconciler.resolve(actor, task, attempt);
+    const settled = await this.requireAuthor(actor, input);
+    return { status: settled.status, attemptId, version: settled.version };
   }
 
   private async resolvePreview(actor: SessionPrincipal, input: Scope & { revisionId: string; assignToSelf?: boolean }, allowPublishing: boolean) {

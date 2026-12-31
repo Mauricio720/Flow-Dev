@@ -1,5 +1,5 @@
 import { and, asc, eq, gt, isNull, lte, or, sql } from "drizzle-orm";
-import type { TaskPublicationWorkerDao, PublicationWorkerClaim } from "../../../../application/database/dao/taskPublicationWorkerDao";
+import type { TaskPublicationWorkerDao, PublicationWorkerClaim, ReadyAssignmentClaim } from "../../../../application/database/dao/taskPublicationWorkerDao";
 import type { CreationOutcome } from "../../../../application/github/issueGateway";
 import { sessions, taskOperations, taskPublicationAttempts, tasks } from "../../schema";
 import type { Database } from "../../client";
@@ -16,7 +16,7 @@ export class DrizzleTaskPublicationWorkerDao implements TaskPublicationWorkerDao
   sessionActive(claim: PublicationWorkerClaim) { return hasActiveSession(this.database, claim, this.clock()); }
   fenceDispatch(claim: PublicationWorkerClaim) { return fencePublicationDispatch(this.database, claim, this.clock()); }
   settle(claim: PublicationWorkerClaim, outcome: CreationOutcome, dispatched: boolean) { return settleTaskPublication(this.database, claim.taskId, claim.attemptId, outcome, dispatched ? undefined : claim); }
-  async recordReadyAssignment(claim: PublicationWorkerClaim, result: Parameters<TaskPublicationWorkerDao["recordReadyAssignment"]>[1]) {
+  async recordReadyAssignment(claim: ReadyAssignmentClaim, result: Parameters<TaskPublicationWorkerDao["recordReadyAssignment"]>[1]) {
     const updated = await this.database.update(taskPublicationAttempts).set({ readyAssignment: result }).where(and(eq(taskPublicationAttempts.id, claim.attemptId), eq(taskPublicationAttempts.taskId, claim.taskId), isNull(taskPublicationAttempts.readyAssignment))).returning({ id: taskPublicationAttempts.id });
     return updated.length === 1;
   }
