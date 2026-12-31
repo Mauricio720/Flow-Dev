@@ -25,7 +25,7 @@ import type { StageControls } from "./stageControls";
 
 const AUTHOR_LABEL = "Você";
 
-type Props = { project: Project; snapshot: TaskSnapshot | null; lock: string | null; grid: boolean; controls: StageControls };
+type Props = { project: Project; snapshot: TaskSnapshot | null; lock: string | null; grid: boolean; controls: StageControls; initialText?: string };
 type ThreadProps = { project: Project; snapshot: TaskSnapshot; actions: TaskActions; context: ActionContext; capturing: boolean; locked: boolean; controls: StageControls };
 
 function AuthorThread({ project, snapshot, actions, context, capturing, locked, controls }: ThreadProps) {
@@ -47,11 +47,11 @@ function AuthorThread({ project, snapshot, actions, context, capturing, locked, 
   );
 }
 
-export function AuthorStage({ project, snapshot, lock, grid, controls }: Props) {
+export function AuthorStage({ project, snapshot, lock, grid, controls, initialText }: Props) {
   const detail = snapshot?.detail ?? null;
   const task = detail?.task ?? null;
   const guard = composerGuard(detail, lock);
-  const input = useDictation({ projectId: project.id, taskId: task?.id ?? null, expectedVersion: task?.version ?? null }, guard === null);
+  const input = useDictation({ projectId: project.id, taskId: task?.id ?? null, expectedVersion: task?.version ?? null }, guard === null, snapshot ? "" : initialText);
   const attachments = useMessageAttachments(project.id);
   const clear = (sent: string) => { input.clear(sent); attachments.clear(); };
   const context: ActionContext = { projectId: project.id, task, input: { clear }, onAccepted: controls.onAccepted, onChanged: controls.refresh, onFailure: controls.onFailure };

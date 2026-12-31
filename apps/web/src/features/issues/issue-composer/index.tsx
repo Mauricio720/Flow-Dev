@@ -1,3 +1,4 @@
+export { IssueConversation } from "./components/IssueConversation";
 import type { Project } from "@/lib/projects/contract";
 import { Workspace } from "./components/Workspace";
 import type { WorkspaceLoad } from "./contract";
