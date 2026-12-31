@@ -52,6 +52,12 @@ Fluxo: (1) dev descreve a intenção → (2) UI envia ao backend → (3) backend
   - Cada documento tem a alternância **Experiência | Texto**: abre na experiência quando ela está pronta e, enquanto não está, no texto com o andamento. Nos documentos da sessão, ela já abre em Experiência durante a preparação e o conteúdo aparece ali. A tela não troca de modo sozinha. Quando sai uma versão nova da spec, a experiência anterior continua disponível com "A fonte mudou".
   - Uma geração que falha é repetida uma vez; depois disso a tela mostra o motivo e **Tentar de novo**. Quem lê o trabalho vê a experiência, dispara a geração ao abrir e pode tentar de novo. Um documento com mais de 200 KB fica só no texto, com o motivo.
   - Usa o agente "Skill Human" das Configurações e o login padrão da máquina, e é apagada junto com a Issue. Plano de QA, documentos de bugs, Teste manual e Publicação continuam só em texto.
+- **Mapa (System Design):** menu **Mapa** de cada projeto, um mapa da arquitetura compartilhado pelos membros, com frontends, backends, bancos de dados, workers, filas e serviços externos, as ligações entre eles e níveis dentro de cada figura, cada um com endereço próprio e caminho de volta.
+  - A estrutura só muda pelo chat: a pessoa pede em português e o agente **System Design** (configurável nas Configurações do projeto, rodando no login padrão da máquina de quem pediu) responde, pergunta quando o pedido é ambíguo e grava. A resposta lista o que foi **Gravado** e o que foi **Não gravado**, com o motivo. Cada pessoa vê só a própria conversa.
+  - **Remoção pede confirmação:** o chat mostra a lista do que sai, incluindo o que está dentro e as ligações; nada é removido antes de **Remover N itens**, e uma lista que mudou é mostrada de novo. Um item removido volta com o mesmo ID, junto com o que saiu na mesma remoção, quando a pessoa pede.
+  - A posição das figuras é automática e a pessoa a ajusta arrastando ou pelas setas; ela vale para todos, e a última gravação prevalece. O inspetor mostra os dados de cada item e quem mudou o quê.
+  - Limites: 300 entidades e 600 ligações ativas por mapa, 4.000 caracteres por mensagem, 60 mudanças e um pedido em andamento por pessoa e por projeto de cada vez.
+  - Com o repositório arquivado, mapa e conversa continuam legíveis e pedir, confirmar e mover ficam indisponíveis. O agente ainda não lê o código do projeto, não cria nem vincula Issues e não há desfazer nem tela geral de histórico.
 
 ## Brand Commitments
 

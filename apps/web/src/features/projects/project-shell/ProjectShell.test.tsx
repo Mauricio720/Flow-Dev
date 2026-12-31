@@ -39,6 +39,16 @@ describe("project shell navigation by role", () => {
     expect(menus.getByRole("link", { name: "Trabalho atribuído" }).getAttribute("aria-current")).toBe("page");
   });
 
+  it.each([true, false])("V-15g shows the Mapa menu and keeps Issues for administrators only when isAdmin is %s", (isAdmin) => {
+    states.mockImplementation(() => pendingForever());
+    render(<ProjectShell project={projectFixture("p1", "p1", OCTO_DOCS)} section="map" isAdmin={isAdmin}><p>conteúdo</p></ProjectShell>);
+    const menus = within(screen.getByRole("navigation", { name: "Menus do projeto" }));
+    const link = menus.getByRole("link", { name: "Mapa" });
+    expect(link.getAttribute("href")).toBe("/projects/p1/map");
+    expect(link.getAttribute("aria-current")).toBe("page");
+    expect(menus.queryByRole("link", { name: "Issues" }) !== null).toBe(isAdmin);
+  });
+
   it.each([true, false])("V-11m is shown and marked current when isAdmin is %s", (isAdmin) => {
     states.mockImplementation(() => pendingForever());
     render(<ProjectShell project={projectFixture("p1", "p1", OCTO_DOCS)} section="skill-human" isAdmin={isAdmin}><p>conteúdo</p></ProjectShell>);

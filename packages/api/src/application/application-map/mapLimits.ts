@@ -1,0 +1,8 @@
+export const ENTITY_NAME_MAX = 80;
+export const ENTITY_TECHNOLOGY_MAX = 80;
+export const ENTITY_RESPONSIBILITY_MAX = 500;
+export const ENTITY_CODE_REFS_MAX = 20;
+export const CONNECTION_PROTOCOL_MAX = 40;
+export const CONNECTION_EVIDENCE_MAX = 500;
+export const ACTIVE_ENTITY_LIMIT = 300;
+export const ACTIVE_CONNECTION_LIMIT = 600;

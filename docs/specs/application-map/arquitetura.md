@@ -1,6 +1,6 @@
 # Arquitetura do Application Map
 
-> **Status:** aguardando a revisão de uma pessoa · **Data:** 2026-12-30 · **Origem:** Issue #81 (AM-01)
+> **Status:** aprovado por Mauricio em 2026-12-30, com a DEC-10 · **Data:** 2026-12-30 · **Origem:** Issue #81 (AM-01)
 > **Vale para:** AM-02 a AM-12, em [`issues/`](issues/). As linhas citadas são do commit `36ebd31`.
 
 ## Resumo
@@ -8,6 +8,7 @@
 - O mapa fica no **banco do Flow Dev** e é um só por projeto.
 - **Todo membro que lê o projeto edita** o mapa. Criar issue continua só para administradores.
 - As revisões são **numeradas por mapa**, e o conflito existe só quando duas pessoas mudam **o mesmo item**.
+- A estrutura do mapa **muda só pelo chat com IA**; arrastar figuras continua disponível.
 - Uma issue do GitHub sem alvo **recebe um aviso e nunca é bloqueada**.
 - O canvas usa **React Flow 13**; a leitura do código, na AM-05, usa **ts-morph**.
 
@@ -133,7 +134,7 @@ A coluna "Tarefa" diz quem usa o ponto. O que cada área exige do mapa vem depoi
 
 ## 2. Decisões
 
-**Origem:** as decisões DEC-01, DEC-02, DEC-03 e DEC-05 a DEC-09 foram respondidas pela pessoa operadora em 2026-12-30. A DEC-04 foi proposta pelo agente, com base no padrão do repositório, e precisa ser conferida na revisão. Também são deduções do agente, e não respostas: valer a última posição salva (DEC-05), quem pode vincular uma issue do GitHub (DEC-08) e não salvar o mapa no formato da biblioteca (DEC-07).
+**Origem:** as decisões DEC-01, DEC-02, DEC-03 e DEC-05 a DEC-09 foram respondidas pela pessoa operadora em 2026-12-30. A DEC-04 foi proposta pelo agente, com base no padrão do repositório, e aceita na aprovação. A DEC-10 veio da Issue #83 e foi confirmada na mesma data. São deduções do agente, aceitas na aprovação: valer a última posição salva (DEC-05), quem pode vincular uma issue do GitHub (DEC-08) e não salvar o mapa no formato da biblioteca (DEC-07).
 
 ### DEC-01 — O mapa fica no banco do Flow Dev
 
@@ -153,7 +154,7 @@ A coluna "Tarefa" diz quem usa o ponto. O que cada área exige do mapa vem depoi
 - **Descartado:** *tipos livres*, pelo mesmo motivo da DEC-02.
 - **Consequência:** toda conexão responde "o que a origem faz com o destino", base da análise de impacto da AM-12. "Depende de" serve quando nenhum outro tipo descreve a relação.
 
-### DEC-04 — IDs gerados pelo banco e remoção lógica (proposta do agente)
+### DEC-04 — IDs gerados pelo banco e remoção lógica
 
 - **Escolha:** entidades e conexões recebem um UUID do banco, como as tarefas (`packages/api/src/infra/database/schema/tasks/records.ts:6`). O ID não muda ao mover, renomear ou trocar de pai e não é reutilizado. Remover marca o item como removido.
 - **Descartado:** *ID derivado do nome ou do caminho do arquivo*: mudaria ao renomear e quebraria conexões e vínculos. *Apagar a linha*: perderia o histórico e deixaria vínculos antigos sem alvo.
@@ -169,13 +170,13 @@ A coluna "Tarefa" diz quem usa o ponto. O que cada área exige do mapa vem depoi
 
 - **Escolha:** ler o mapa exige `requireRead`; editar exige `requireWrite`, que recusa repositório arquivado. A autoria fica em cada revisão. Criar issue pelo mapa continua só para administradores.
 - **Descartado:** *só administradores*: quem opera um trabalho pode não ser administrador e, na AM-04, dependeria de um para publicar. *Administradores e operador do trabalho*: exigiria uma regra de permissão a mais, limitada aos alvos da issue.
-- **Consequência:** a proteção contra um erro é o histórico, não a permissão. Até a AM-12, que traz a restauração, desfazer é manual. A regra vale na API; a tela só acompanha.
+- **Consequência:** a proteção contra um erro é o histórico, não a permissão. Até a AM-12, que traz a restauração, desfazer é um novo pedido no chat (DEC-10). A regra vale na API; a tela só acompanha.
 
 ### DEC-07 — Canvas com React Flow 13
 
 - **Escolha:** `@xyflow/react` 13 em `apps/web`. A versão 13.1.0 tem licença MIT e aceita React 18 ou mais novo.
 - **Descartado:** *tldraw*: exige [chave de licença em produção](https://tldraw.dev/faq) e é voltado a desenho livre. *SVG próprio*: arrastar, zoom, conexão e teclado seriam construídos e mantidos por nós.
-- **Consequência:** cada figura é um componente React, o que serve às telas da AM-06. A biblioteca tem opções de foco por teclado e de desenhar só o que está visível. A AM-02 precisa conferir se criar e conectar pelo teclado já vêm prontos, e a AM-12, se o desempenho atende à meta. O modelo salvo não usa o formato da biblioteca, para que ela possa ser trocada.
+- **Consequência:** cada figura é um componente React, o que serve às telas da AM-06. A biblioteca tem opções de foco por teclado e de desenhar só o que está visível. Com a DEC-10, criar e conectar no canvas não são usados. A AM-12 precisa conferir se o desempenho atende à meta. O modelo salvo não usa o formato da biblioteca, para que ela possa ser trocada.
 
 ### DEC-08 — Issue do GitHub sem alvo recebe aviso, sem bloqueio
 
@@ -190,11 +191,17 @@ A coluna "Tarefa" diz quem usa o ponto. O que cada área exige do mapa vem depoi
 - **Descartado:** *API do TypeScript direto*: evita a dependência, com mais código próprio para percorrer e resolver símbolos. *oxc-parser*: faz só a análise sintática; ligar símbolos entre arquivos ficaria por nossa conta.
 - **Consequência:** dá para seguir importações entre routers, serviços e tabelas sem executar o projeto. A biblioteca traz o próprio TypeScript (6.0 nessa versão), separado do 5.9 do monorepo; a AM-05 precisa conferir que os arquivos são lidos igual.
 
+### DEC-10 — A estrutura do mapa muda só pelo chat com IA
+
+- **Escolha:** criar, conectar, renomear, editar e remover são pedidos feitos em um chat do mapa. A IA propõe operações, e o servidor as confere e grava direto; só remover uma entidade pede confirmação. O canvas e o inspetor não editam a estrutura, e a pessoa ainda arrasta figuras.
+- **Descartado:** *edição manual no canvas e no inspetor*, prevista no texto original da AM-02: quem pediu quer alterar o mapa somente pela IA. *Aprovar cada mudança antes de gravar*: acrescentaria um passo a todo pedido.
+- **Consequência:** alterar o mapa depende de um agente logado na máquina da pessoa; sem ele, a pessoa só vê o mapa e arrasta figuras. As tarefas que supõem edição manual (AM-03, AM-04 e AM-12) precisam ser revistas antes de virar issues. Os detalhes estão na [spec da AM-02](../mapa-de-system-design/spec.md).
+
 ## 3. Efeito nas tarefas seguintes
 
 | Tarefa | O que mudou no texto | Decisão |
 | --- | --- | --- |
-| AM-02 | Permissão decidida; tipos de conexão listados; gateway desenhado como backend; conflito por item; mover não gera revisão; biblioteca do canvas; rotas de vários níveis | DEC-02, 03, 05, 06, 07 |
+| AM-02 | Permissão decidida; tipos de conexão listados; gateway desenhado como backend; conflito por item; mover não gera revisão; biblioteca do canvas; rotas de vários níveis; edição só pelo chat com IA, na Issue #83 | DEC-02, 03, 05, 06, 07, 10 |
 | AM-03 | Aviso sem bloqueio para issue do GitHub; quem pode vincular; exclusão da issue e hash da prévia no contexto | DEC-06, 08 |
 | AM-04 | Issue do GitHub sem vínculo não pede reconciliação; ponto certo do bloqueio; specs fora do catálogo da Skill Human; revisão antiga refeita do registro | DEC-05, 08 |
 | AM-05 | ts-morph como leitor; commit lido precisa ser obtido | DEC-09 |
@@ -207,4 +214,4 @@ As perguntas próprias de cada tarefa continuam nela, em "Considerações de pro
 
 ## 4. Aprovação
 
-As respostas da pessoa operadora aprovaram as escolhas, não este texto. A aprovação final é a revisão deste documento por uma pessoa, com atenção à DEC-04 e às deduções listadas no início da seção 2. Depois dela, troque o status no topo para "aprovado", com a data e o nome de quem aprovou. A AM-02 só deve começar depois disso.
+Aprovado por Mauricio em 2026-12-30, na revisão da Issue #83, incluindo a DEC-04, as deduções listadas no início da seção 2 e a DEC-10. A AM-02 está liberada para começar.

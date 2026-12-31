@@ -42,6 +42,25 @@ describe("agent settings section", () => {
     expect(screen.queryByRole("combobox")).toBeNull();
   });
 
+  it("V-15d shows System Design to admins, saves its choice, and shows it read-only to members", async () => {
+    update.mockResolvedValue(agentViewOf("system_design", { provider: "codex", model: "gpt-6.1-sol", effort: "high", version: 1, isDefault: false }));
+    const initial = agentSettingsOf();
+    const { unmount } = render(<ProjectSettings project={P1} canEdit agentSettings={initial} />);
+    const systemDesign = block("System Design");
+    expect(within(systemDesign).getByText("Interpreta os pedidos do chat e propõe as mudanças do mapa.")).toBeTruthy();
+    await userEvent.selectOptions(within(systemDesign).getByLabelText("Provedor"), "codex");
+    await userEvent.selectOptions(within(systemDesign).getByLabelText("Esforço"), "high");
+    await userEvent.click(within(systemDesign).getByRole("button", { name: "Salvar System Design" }));
+    expect(await within(systemDesign).findByText("System Design salvo.")).toBeTruthy();
+    expect(update).toHaveBeenCalledWith({ projectId: "p1", agent: "system_design", provider: "codex", model: "gpt-6.1-sol", effort: "high", expectedVersion: 0 });
+    expect(within(block("Issue Author")).getByText("Padrão")).toBeTruthy();
+    unmount();
+    render(<ProjectSettings project={P1} canEdit={false} agentSettings={agentSettingsOf({ system_design: { provider: "codex", model: "gpt-6.1-sol", effort: "high", version: 1, isDefault: false } })} />);
+    expect(screen.getByText("System Design")).toBeTruthy();
+    expect(screen.getByText("gpt-6.1-sol")).toBeTruthy();
+    expect(screen.queryByRole("combobox")).toBeNull();
+  });
+
   it("warns the admin about an unavailable model and keeps it selectable until another is chosen", () => {
     const settings = agentSettingsOf({ planning: { provider: "claude", model: "gpt-antigo", isDefault: false, version: 2, modelAvailable: false } });
     render(<ProjectSettings project={P1} canEdit agentSettings={settings} />);

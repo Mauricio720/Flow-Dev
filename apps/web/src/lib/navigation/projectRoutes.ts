@@ -4,7 +4,7 @@ export const PROJECT_CREATED_PATH = `${PROJECTS_PATH}?criado=1`;
 export const REVOKED_ACCESS_PATH = `${PROJECTS_PATH}?erro=acesso_revogado`;
 const EXPIRED_SESSION_PATH = "/login?erro=sessao_expirada";
 const SAFE_SEGMENT = "[0-9a-zA-Z_-]+";
-const SAFE_RETURN_PATTERN = new RegExp(`^/projects(/new|/${SAFE_SEGMENT}(/(issues|work|skill-human)(/${SAFE_SEGMENT})?|/settings)?)?$`);
+const SAFE_RETURN_PATTERN = new RegExp(`^/projects(/new|/${SAFE_SEGMENT}(/(issues|work|skill-human|map)(/${SAFE_SEGMENT})?|/settings)?)?$`);
 const TASK_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export function projectPath(projectId: string) {
@@ -47,6 +47,19 @@ export function projectSkillHumanPath(projectId: string) {
 
 export function projectSkillHumanItemPath(projectId: string, itemKey: string) {
   return `${projectSkillHumanPath(projectId)}/${itemKey}`;
+}
+
+export function projectMapPath(projectId: string) {
+  return `${projectPath(projectId)}/map`;
+}
+
+export function projectMapLevelPath(projectId: string, entityId: string) {
+  return `${projectMapPath(projectId)}/${entityId}`;
+}
+
+export function mapLevelFromPath(projectId: string, pathname: string) {
+  const prefix = `${projectMapPath(projectId)}/`;
+  return pathname.startsWith(prefix) ? pathname.slice(prefix.length) || null : null;
 }
 
 export function safeReturnPath(value: string | null | undefined, fallback: string) {

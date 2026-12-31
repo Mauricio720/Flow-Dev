@@ -30,7 +30,7 @@ describe("agent settings service", () => {
     const { service } = build();
     expect(await service.resolve(PROJECT_ID, "planning")).toEqual({ choice: { provider: "claude", model: "sonnet", effort: "low" }, available: true });
     const views = await service.view(admin, PROJECT_ID);
-    expect(views.map((view) => view.agent)).toEqual(["issue_author", "planning", "skill_human"]);
+    expect(views.map((view) => view.agent)).toEqual(["issue_author", "planning", "skill_human", "system_design"]);
     expect(views.every((view) => view.isDefault && view.version === 0)).toBe(true);
   });
 

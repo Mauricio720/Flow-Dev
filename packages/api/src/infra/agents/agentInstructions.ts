@@ -17,9 +17,10 @@ const INSTRUCTION_FILES: Record<InstructedAgent, Array<{ file: string; title?: s
     { file: "examples.md", title: "Examples" },
   ],
   planning: [{ file: "rules.md" }, { file: "SKILL.md" }],
+  system_design: [{ file: "rules.md" }, { file: "SKILL.md" }],
 };
 
-const AGENT_DIRECTORY: Record<InstructedAgent, string> = { issue_author: "issue-author", planning: "planning" };
+const AGENT_DIRECTORY: Record<InstructedAgent, string> = { issue_author: "issue-author", planning: "planning", system_design: "system-design" };
 
 function readSection(input: { root: string; agent: InstructedAgent; entry: { file: string; title?: string } }) {
   const { root, agent, entry } = input;

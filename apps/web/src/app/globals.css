@@ -1,3 +1,4 @@
+@layer theme, base, xyflow, components, utilities;
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -440,4 +441,18 @@
   .node-running {
     animation: none;
   }
+}
+
+.react-flow {
+  --xy-background-color: var(--ground);
+  --xy-background-pattern-color: var(--grid);
+  --xy-edge-stroke: var(--ink-3);
+  --xy-edge-stroke-selected: var(--lane-project);
+  --xy-attribution-background-color: transparent;
+}
+
+.react-flow__node:focus-visible {
+  outline: 2px solid var(--lane-project);
+  outline-offset: 2px;
+  border-radius: 6px;
 }

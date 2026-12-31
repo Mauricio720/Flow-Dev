@@ -1,0 +1,21 @@
+import type { RouterInputs, RouterOutputs } from "@flow-dev/api";
+
+export type MapViewResult = RouterOutputs["applicationMap"]["view"];
+export type MapView = Extract<MapViewResult, { changed: true }>;
+export type MapEntity = MapView["entities"][number];
+export type MapConnection = MapView["connections"][number];
+export type MapPosition = MapView["positions"][number];
+export type MapMove = RouterInputs["applicationMap"]["movePositions"]["positions"][number];
+export type EntityType = MapEntity["type"];
+export type EntityState = MapEntity["state"];
+export type ConnectionType = MapConnection["type"];
+export type MapItemKind = "entity" | "connection";
+export type MapRevision = RouterOutputs["applicationMap"]["history"]["items"][number];
+export type MapChatRead = RouterOutputs["applicationMap"]["chat"];
+export type MapChatMessage = MapChatRead["messages"][number];
+export type MapRequestSummary = MapChatRead["requests"][number];
+export type MapActiveRequest = NonNullable<MapChatRead["active"]>;
+export type MapPendingRemoval = NonNullable<MapChatRead["removal"]>;
+export type MapRequestResult = NonNullable<MapRequestSummary["result"]>;
+export type MapLoad = { kind: "loaded"; view: MapViewResult } | { kind: "failed" };
+export type MapSelection = { kind: MapItemKind; id: string } | { kind: "line"; connectionIds: string[] } | null;
