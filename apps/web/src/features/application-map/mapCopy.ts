@@ -1,0 +1,14 @@
+export const ROOT_LEVEL_NAME = "System Design";
+export const BREADCRUMB_LABEL = "Nível do mapa";
+export const LEVEL_MISSING = "Este nível não existe mais no mapa";
+export const BACK_TO_ROOT = "Ir para o nível principal";
+export const MAP_LOADING = "Carregando o mapa";
+export const MAP_FAILED = "Não foi possível carregar o mapa.";
+export const MAP_STALE = "Não foi possível atualizar o mapa. O que está na tela pode estar desatualizado.";
+export const RETRY = "Tentar de novo";
+export const EMPTY_MAP = "O mapa está vazio. Peça a primeira entidade no chat.";
+export const EMPTY_LEVEL = "Este nível está vazio. Peça no chat o que existe dentro dele.";
+export const MOVE_FAILED = "Não foi possível salvar a posição. A figura voltou ao último lugar salvo.";
+export const PANELS_LABEL = "Inspetor e chat";
+export const OPEN_PANELS = "Abrir inspetor e chat";
+export const PANEL_LABELS = { inspector: "Inspetor", chat: "Chat" } as const;

@@ -33,8 +33,8 @@ Pronto quando:
 **Histórico e governança**
 
 - O histórico filtra por pessoa, IA, leitura de código e issue.
-- Dá para comparar duas revisões e restaurar uma entidade ou o mapa.
-- Um conflito entre edição manual e proposta mostra os dois lados.
+- Dá para comparar duas revisões e restaurar uma entidade ou o mapa. As posições das figuras não fazem parte das revisões e ficam como estão.
+- Um conflito entre edição manual e proposta no mesmo item mostra os dois lados.
 - Remover uma entidade com filhos, conexões ou issues abertas pede confirmação com a lista do que é afetado.
 - Toda alteração feita por IA registra a sessão ou issue de origem.
 

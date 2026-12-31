@@ -34,7 +34,7 @@ Pronto quando:
 ## Restrições
 
 - Reaproveitar o executor de sessões atual.
-- Trabalhos de issues sem vínculo publicam como hoje.
+- Trabalhos de issues sem vínculo, inclusive as vindas do GitHub, publicam como hoje, sem reconciliação.
 - Seguir `docs/specs/application-map/arquitetura.md`, produzido na AM-01.
 
 ## Contexto relevante
@@ -43,11 +43,15 @@ Pronto quando:
 - O planejamento monta um prompt próprio com o retrato da issue. (packages/api/src/infra/planning/planningPrompt.ts:23)
 - A execução de uma sessão do plano tem um prompt próprio. (packages/api/src/application/services/terminal/taskPlanPrompts.ts:25)
 - O pedido inicial da Revisão é montado em um arquivo de prompts. (packages/api/src/application/services/review/reviewPrompts.ts:46)
-- As condições para iniciar a publicação do trabalho ficam em um arquivo próprio. (packages/api/src/application/services/publication/publicationStartChecks.ts)
+- O motivo que impede a publicação do trabalho é decidido em uma função, e a tela o mostra. (packages/api/src/application/services/publication/publicationRules.ts:14)
+- As conferências de pasta e branch, feitas ao iniciar, ficam em outro arquivo. (packages/api/src/application/services/publication/publicationStartChecks.ts:14)
+- O catálogo da Skill Human tem instruções, rules e skills, mas não specs. (packages/api/src/application/services/skill-human/guideTypes.ts:3)
+- O catálogo é lido da pasta local de cada pessoa. (packages/api/src/application/services/skill-human/projectGuideSource.ts:18)
 - A publicação do trabalho abre uma sessão que faz commits, push e PR a partir de um prompt próprio. (packages/api/src/application/services/publication/publicationPrompt.ts:11)
 - O Flow Dev não faz merge nem acompanha o estado do PR. (apps/web/PRODUCT.md:32)
 
 ## Considerações de produto
 
+- As revisões guardam o antes e depois de cada item: o contexto em uma revisão antiga precisa ser refeito a partir desse registro.
 - Entregar o contexto em arquivo, com apenas o caminho no prompt, evita disputar espaço com o texto da issue.
 - Definir se uma mudança reconciliada antes do merge aparece como confirmada ou como aguardando merge.

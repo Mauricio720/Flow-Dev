@@ -10,6 +10,7 @@ import { notificationsRouter } from "./notifications";
 import { createManualTestRouter } from "./manualTest";
 import { createComprehensionRouter } from "./comprehension";
 import { createSkillHumanRouter } from "./skillHuman";
+import { createApplicationMapRouter } from "./applicationMap";
 
-export const appRouter = router({ health: healthRouter, projects: projectsRouter, access: accessRouter, tasks: tasksRouter, assignedIssues: assignedIssuesRouter, issueDeletion: issueDeletionRouter, agentAccounts: agentAccountsRouter, notifications: notificationsRouter, manualTest: createManualTestRouter(), comprehension: createComprehensionRouter(), skillHuman: createSkillHumanRouter() });
+export const appRouter = router({ health: healthRouter, projects: projectsRouter, access: accessRouter, tasks: tasksRouter, assignedIssues: assignedIssuesRouter, issueDeletion: issueDeletionRouter, agentAccounts: agentAccountsRouter, notifications: notificationsRouter, manualTest: createManualTestRouter(), comprehension: createComprehensionRouter(), skillHuman: createSkillHumanRouter(), applicationMap: createApplicationMapRouter() });
 export type AppRouter = typeof appRouter;

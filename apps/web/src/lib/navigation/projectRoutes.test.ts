@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PROJECTS_PATH, projectSkillHumanItemPath, projectSkillHumanPath, projectWorkPath, projectWorkTaskPath, repositoryConnectPath, safeReturnPath } from "./projectRoutes";
+import { PROJECTS_PATH, projectMapLevelPath, projectMapPath, projectSkillHumanItemPath, projectSkillHumanPath, projectWorkPath, projectWorkTaskPath, repositoryConnectPath, safeReturnPath } from "./projectRoutes";
 
 const TASK = "00000000-0000-4000-8000-000000000011";
 
@@ -37,6 +37,17 @@ describe("project routes", () => {
     expect(safeReturnPath("/projects/p1/skill-human/..", PROJECTS_PATH)).toBe(PROJECTS_PATH);
     expect(safeReturnPath("/projects/p1/skill-human/../settings", PROJECTS_PATH)).toBe(PROJECTS_PATH);
     expect(safeReturnPath("/projects/p1/skill-human/abc/extra", PROJECTS_PATH)).toBe(PROJECTS_PATH);
+  });
+
+  it("V-15e keeps the map and level return targets", () => {
+    expect(projectMapPath("p1")).toBe("/projects/p1/map");
+    expect(safeReturnPath("/projects/p1/map", PROJECTS_PATH)).toBe("/projects/p1/map");
+    expect(safeReturnPath(projectMapLevelPath("p1", TASK), PROJECTS_PATH)).toBe(`/projects/p1/map/${TASK}`);
+  });
+
+  it("V-15f rejects an external target, traversal and extra segments under the map", () => {
+    const rejected = ["https://attacker.invalid/projects/p1/map", "//attacker.invalid/projects/p1/map", "/projects/p1/map/..", "/projects/p1/map/../settings", `/projects/p1/map/${TASK}/extra`];
+    expect(rejected.map((target) => safeReturnPath(target, PROJECTS_PATH))).toEqual(rejected.map(() => PROJECTS_PATH));
   });
 
   it("never forwards an external return target to the repository authorization", () => {

@@ -134,6 +134,8 @@ export { localLinkRequests } from "./schema/localLinkRequests";
 export { issueDeletionOperations } from "./schema/issueDeletion";
 export { projectAgentSettings } from "./schema/projectAgentSettings";
 export { comprehensionExperiences, comprehensionRequests, comprehensionImages, comprehensionOpenings } from "./schema/comprehension";
+export { mapConnections, mapEntities, mapPositions, mapRevisions, projectMaps } from "./schema/applicationMap";
+export { mapChatMessages, mapChatRequests } from "./schema/applicationMapChat";
 export { projectLocalCheckouts } from "./schema/projectLocalCheckouts";
 export { agentAccounts, taskAccountFailover, taskAgentAccounts } from "./schema/agentAccounts";
 export * from "./schema/tasks/terminalTables";

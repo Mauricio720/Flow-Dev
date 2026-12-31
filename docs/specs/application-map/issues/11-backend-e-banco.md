@@ -16,7 +16,7 @@ Pronto quando:
 
 **Fluxos do Backend**
 
-- Há nós de módulo, rota, controller, serviço, condição, evento e exceção.
+- Há nós de módulo, rota, controller, serviço, condição, evento e exceção, acrescentados ao conjunto fechado de tipos.
 - Um fluxo mostra o caminho de sucesso e os de erro.
 - O inspetor mostra responsabilidade, entradas e saídas, dependências, contratos, arquivos e testes.
 - O que foi lido do código aparece com a sua evidência.

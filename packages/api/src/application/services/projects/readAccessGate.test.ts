@@ -43,4 +43,12 @@ describe("ReadAccessGate", () => {
     await gate.require(actor, PROJECT_ID);
     expect(requireRead).toHaveBeenCalledTimes(2);
   });
+
+  it("returns and caches the archived state", async () => {
+    const requireRead = vi.fn().mockResolvedValue({ archived: true });
+    const gate = new ReadAccessGate({ requireRead }, () => 1_000);
+    await expect(gate.require(actor, PROJECT_ID)).resolves.toEqual({ archived: true });
+    await expect(gate.require(actor, PROJECT_ID)).resolves.toEqual({ archived: true });
+    expect(requireRead).toHaveBeenCalledTimes(1);
+  });
 });

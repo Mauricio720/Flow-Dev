@@ -4,22 +4,25 @@ import type { RepositoryAccessService } from "./repositoryAccessService";
 const READ_CHECK_TTL_MS = 10_000;
 
 export class ReadAccessGate {
-  private readonly checks = new Map<string, number>();
+  private readonly checks = new Map<string, { expiresAt: number; archived: boolean }>();
 
   constructor(private readonly repositories: Pick<RepositoryAccessService, "requireRead">, private readonly now: () => number = Date.now) {}
 
   async require(actor: SessionPrincipal, projectId: string) {
     const key = `${actor.userId}:${projectId}`;
     const current = this.now();
-    if ((this.checks.get(key) ?? 0) > current) return;
-    await this.repositories.requireRead(actor, projectId);
+    const cached = this.checks.get(key);
+    if (cached && cached.expiresAt > current) return { archived: cached.archived };
+    const repository = await this.repositories.requireRead(actor, projectId);
     this.dropExpired(current);
-    this.checks.set(key, current + READ_CHECK_TTL_MS);
+    const result = { archived: Boolean(repository?.archived) };
+    this.checks.set(key, { expiresAt: current + READ_CHECK_TTL_MS, ...result });
+    return result;
   }
 
   private dropExpired(current: number) {
-    for (const [key, expiresAt] of this.checks) {
-      if (expiresAt <= current) this.checks.delete(key);
+    for (const [key, check] of this.checks) {
+      if (check.expiresAt <= current) this.checks.delete(key);
     }
   }
 }

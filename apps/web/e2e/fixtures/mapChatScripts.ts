@@ -1,0 +1,29 @@
+export const SYSTEM_REQUEST = "Monte o sistema distribuído: dois frontends, um gateway, um serviço, um worker, uma fila e um banco, com as ligações entre eles";
+export const REMOVE_REQUEST = "Remova o Gateway";
+export const RESTORE_REQUEST = "Traga o Gateway de volta";
+
+const PARTS = [["admin", "Admin", "frontend"], ["banco", "Banco", "database"], ["cobranca", "Cobrança", "worker"], ["fila", "Fila de pedidos", "queue"], ["gateway", "Gateway", "backend"], ["loja", "Loja", "frontend"], ["pedidos", "Pedidos", "backend"]] as const;
+const LINKS = [["loja", "gateway", "calls"], ["admin", "gateway", "calls"], ["gateway", "pedidos", "calls"], ["pedidos", "banco", "writes"], ["pedidos", "fila", "publishes"], ["cobranca", "fila", "consumes"]] as const;
+
+function entity([ref, name, type]: (typeof PARTS)[number]) {
+  return { op: "create_entity", ref, parent: null, fields: { type, name, technology: null, responsibility: null, state: null, codeRefs: [] } };
+}
+
+function connection([source, target, type]: (typeof LINKS)[number]) {
+  return { op: "create_connection", ref: `${source}-${target}`, source, target, fields: { type, direction: "forward", protocol: null, evidence: null } };
+}
+
+function answer(match: string, message: string, operations: object[]) {
+  return { match, mode: "answer", value: { kind: "changes", message, operations } };
+}
+
+export function mapChatScenario() {
+  const gatewayAlias = `e${PARTS.findIndex(([ref]) => ref === "gateway") + 1}`;
+  const answers = [
+    answer(RESTORE_REQUEST, "O Gateway voltou com as ligações.", [{ op: "restore", target: "r1" }]),
+    answer(REMOVE_REQUEST, "Confirme a remoção do Gateway.", [{ op: "remove", target: gatewayAlias }]),
+    answer(SYSTEM_REQUEST, "Montei o sistema distribuído.", [...PARTS.map(entity), ...LINKS.map(connection)]),
+    { mode: "fail", stderr: "pedido do mapa sem roteiro no e2e" },
+  ];
+  return { claude: answers, codex: answers };
+}

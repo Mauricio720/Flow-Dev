@@ -37,7 +37,8 @@ Pronto quando:
 - Publicar sem alvo é recusado pela API, e a tela mostra o que falta.
 - Uma issue com entidade planejada como alvo é aceita.
 - Rascunhos e issues anteriores à regra não são bloqueados nem alterados.
-- Uma issue vinda do GitHub sem alvo mostra um aviso no trabalho e pode ser vinculada depois.
+- Uma issue vinda do GitHub sem alvo mostra um aviso no trabalho e pode ser vinculada a qualquer momento, por quem pode editar o mapa.
+- Sem vínculo, essa issue é planejada, executada e publicada como hoje.
 
 ## Restrições
 
@@ -49,10 +50,13 @@ Pronto quando:
 ## Contexto relevante
 
 - O rascunho da issue tem um schema próprio, e o corpo publicado é montado a partir dele. (packages/api/src/application/services/tasks/draftRules.ts:15)
-- A publicação da issue passa por prévia, conferência de hash e aprovação da pessoa autora. (packages/api/src/controllers/taskPublicationController.ts:27)
+- A publicação da issue passa por prévia, conferência de hash e aprovação da pessoa autora. (packages/api/src/controllers/taskPublicationController.ts:22)
 - O schema do banco do Flow Dev é escrito em Drizzle, em arquivos TypeScript por assunto. (packages/api/src/infra/database/schema/tasks/records.ts:5)
 - O prompt do Issue Author recebe o rascunho atual e a conversa como dados. (packages/api/src/infra/issue-author/issueAuthorPrompt.ts:8)
 - O trabalho atribuído lê as issues do quadro do GitHub, inclusive as que não nasceram no Flow Dev. (packages/api/src/infra/github/assignedIssueQueries.ts:6)
+- Uma issue vinda do GitHub vira uma tarefa sem pessoa autora e sem rascunho. (packages/api/src/infra/database/dao/assigned-issues/sourceBinding.ts:32)
+- A exclusão de uma issue segue uma lista ordenada de tabelas; a dos vínculos precisa entrar nela. (packages/api/src/infra/database/dao/issue-deletion/deletionPurge.ts:9)
+- O hash da prévia inclui a revisão do rascunho e o corpo; alvos guardados fora dos dois não seriam conferidos na publicação. (packages/api/src/application/services/tasks/draftRules.ts:60)
 
 ## Considerações de produto
 

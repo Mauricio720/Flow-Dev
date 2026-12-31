@@ -2,6 +2,8 @@
 
 São 12 tarefas, uma issue por arquivo, tiradas da proposta "Application Map, revisão 02" (dezembro de 2026). A divisão menor fica para a etapa de Tarefas de cada issue.
 
+As decisões que valem para todas estão em [arquitetura.md](arquitetura.md), com o inventário dos pontos de integração.
+
 ## Tarefas
 
 | Tarefa | Issue | Depende de | Proposta |
@@ -23,7 +25,7 @@ A coluna Proposta traz os números dos itens no documento original.
 
 ## Como criar as issues
 
-1. Crie a AM-01 e aprove as decisões antes das outras: ela pode mudar o texto das seguintes.
+1. Aprove as decisões de [arquitetura.md](arquitetura.md), produzido na AM-01, antes de criar as outras. Os textos das seguintes já foram ajustados a elas; se a revisão mudar uma decisão, ajuste-os de novo.
 2. Em cada nova intenção, cole o conteúdo do arquivo e peça para manter o texto e os critérios.
 3. Troque os códigos AM em "Depende de", nas restrições e nos critérios pelos números das issues já criadas.
 4. Crie a AM-11 e a AM-12 só depois da jornada piloto (AM-10), que decide se vale seguir.

@@ -1,0 +1,11 @@
+export type EntityType = "frontend" | "backend" | "database" | "worker" | "queue" | "external_service";
+export type EntityState = "planned" | "identified" | "inferred" | "divergent";
+export type ConnectionType = "calls" | "reads" | "writes" | "publishes" | "consumes" | "depends_on";
+export type ConnectionDirection = "forward" | "both";
+export type CodeRef = { path: string; symbol: string | null };
+export type MapEntity = { id: string; parentId: string | null; type: EntityType; name: string; technology: string | null; responsibility: string | null; state: EntityState; codeRefs: CodeRef[]; version: number; removedAt: string | null };
+export type MapConnection = { id: string; sourceId: string; targetId: string; type: ConnectionType; direction: ConnectionDirection; protocol: string | null; evidence: string | null; version: number; removedAt: string | null };
+export type MapPosition = { entityId: string; x: number; y: number };
+export type MapSnapshot = { revision: number; layout: number; entities: MapEntity[]; connections: MapConnection[]; positions: MapPosition[] };
+export type EntityFields = Pick<MapEntity, "type" | "name" | "technology" | "responsibility" | "state" | "codeRefs">;
+export type ConnectionFields = Pick<MapConnection, "type" | "direction" | "protocol" | "evidence">;
