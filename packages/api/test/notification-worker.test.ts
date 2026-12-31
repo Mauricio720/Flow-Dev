@@ -1,6 +1,5 @@
 import { TEST_TOKEN_SECRET } from "./support/notificationTokenSecret";
 import { spawn } from "node:child_process";
-import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { logNotificationConfiguration, runNotificationWorker } from "../src/cli/notificationsWorker";
@@ -14,6 +13,8 @@ import { DrizzleIssueClaimDao } from "../src/infra/database/dao/assigned-issues/
 import { InMemoryEmailSender } from "./support/inMemoryEmailSender";
 import { publishedTask } from "./planning-support";
 import { closeTaskFixture } from "./task-api-support";
+
+const API_DIRECTORY = fileURLToPath(new URL("..", import.meta.url));
 
 describe("notification worker configuration", () => {
   it("keeps delivery ticks running beside the Telegram update loop", async () => {
@@ -45,23 +46,30 @@ describe("notification worker configuration", () => {
   });
   it("starts the production worker and exits cleanly on SIGINT", async () => {
     const setup = await publishedTask();
-    const envFile = fileURLToPath(new URL("../../../apps/web/.env.local", import.meta.url));
-    const originalEnv = existsSync(envFile) ? readFileSync(envFile) : null;
+    const worker = spawnProductionWorker(setup.url);
     try {
-      const apiDirectory = fileURLToPath(new URL("..", import.meta.url));
-      writeFileSync(envFile, `${originalEnv?.toString() ?? ""}\nDATABASE_URL=${setup.url}\n`);
-      const child = spawn("pnpm", ["notifications:worker"], { cwd: apiDirectory, env: { ...process.env, DATABASE_URL: setup.url, RESEND_API_KEY: "", NOTIFICATION_EMAIL_FROM: "" }, stdio: ["ignore", "ignore", "pipe"] });
-      let output = "";
-      await new Promise<void>((resolve, reject) => {
-        child.stderr.on("data", (chunk: Buffer) => { output += chunk.toString(); if (output.includes("notifications_disabled")) { child.kill("SIGINT"); resolve(); } });
-        child.once("error", reject);
-        child.once("exit", (code, signal) => code === 0 || signal === "SIGINT" ? resolve() : reject(new Error(`worker_exit_${code}:${signal}:${output}`)));
-      });
-      expect(output).toContain('"event":"notifications_disabled"');
+      await worker.logged("notifications_disabled");
+      worker.child.kill("SIGINT");
+      const { code, signal } = await worker.exited;
+      expect(code === 0 || signal === "SIGINT", `worker_exit_${code}:${signal}:${worker.output()}`).toBe(true);
+      expect(worker.output()).toContain('"event":"notifications_disabled"');
     } finally {
-      if (originalEnv) writeFileSync(envFile, originalEnv);
-      else if (existsSync(envFile)) unlinkSync(envFile);
+      worker.child.kill("SIGKILL");
+      await worker.exited;
       await closeTaskFixture();
     }
   });
 });
+
+function spawnProductionWorker(databaseUrl: string) {
+  const env = { ...process.env, DATABASE_URL: databaseUrl, RESEND_API_KEY: "", NOTIFICATION_EMAIL_FROM: "", TELEGRAM_BOT_TOKEN: "" };
+  const child = spawn(process.execPath, ["--import", "tsx", "src/cli/notificationsWorker.ts"], { cwd: API_DIRECTORY, env, stdio: ["ignore", "ignore", "pipe"] });
+  let output = "";
+  const exited = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolve) => child.once("exit", (code, signal) => resolve({ code, signal })));
+  const logged = (event: string) => new Promise<void>((resolve, reject) => {
+    child.stderr.on("data", (chunk: Buffer) => { output += chunk.toString(); if (output.includes(event)) resolve(); });
+    child.once("error", reject);
+    child.once("exit", (code, signal) => reject(new Error(`worker_exit_${code}:${signal}:${output}`)));
+  });
+  return { child, exited, logged, output: () => output };
+}

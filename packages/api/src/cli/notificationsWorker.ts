@@ -1,6 +1,7 @@
 import { createProductionNotificationDispatcher, createProductionTelegramResolutionSync, createProductionTelegramUpdateLoop, notificationEmailConfigured, telegramNotificationConfigured } from "../infra/notificationComposition";
 import type { NotificationDispatcher } from "../application/services/notifications/notificationDispatcher";
 import { createInboxMaintenance } from "../infra/notificationInboxComposition";
+import { sql } from "../infra/database/client";
 import { isMainModule, shutdownSignal } from "./workerProcess";
 
 const POLL_INTERVAL_MS = 5_000;
@@ -72,4 +73,7 @@ export async function runNotificationsService(signal: AbortSignal) {
   await runNotificationWorker({ worker: dispatcher, signal, log, telegram: telegram ?? undefined, resolutionSync: resolutionSync ?? undefined });
 }
 
-if (isMainModule(import.meta.url)) await runNotificationsService(shutdownSignal());
+if (isMainModule(import.meta.url)) {
+  await runNotificationsService(shutdownSignal());
+  await sql?.end();
+}
