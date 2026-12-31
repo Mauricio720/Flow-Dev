@@ -1,5 +1,7 @@
 # Criar o mapa de System Design do projeto, salvo e navegável
 
+> **Substituído em 2026-12-30:** a Issue #83 trocou a edição manual descrita abaixo pela edição por chat com IA. Vale a [spec](../../mapa-de-system-design/spec.md).
+
 ## Contexto
 
 O System Design é a porta de entrada do Application Map e precisa aceitar de um monólito a um sistema distribuído. O mapa é um grafo com significado: a estrutura (entidades e conexões) fica separada da aparência (posição e zoom), porque a mesma entidade aparecerá em várias visões.
