@@ -12,7 +12,7 @@
 
 ## Resumo para revisão
 
-- **O que muda:** a prévia da publicação ganha a opção "Atribuir a mim e colocar em Ready", desmarcada. Com ela marcada, a Issue nasce no GitHub com a pessoa autora como responsável e entra na coluna Ready do quadro, em vez de Backlog. Assim, ela já aparece em "Atribuídas a você em Ready".
+- **O que muda:** a prévia da publicação ganha a opção "Atribuir a mim e colocar em Ready", marcada (padrão desde a Issue #85). Com ela marcada, a Issue nasce no GitHub com a pessoa autora como responsável e entra na coluna Ready do quadro, em vez de Backlog. Assim, ela já aparece em "Atribuídas a você em Ready".
 - **Por quê:** hoje, entre publicar e reivindicar, a pessoa precisa ir ao GitHub, se atribuir e mover a Issue para Ready. A própria Issue #10 foi atribuída assim.
 - **Decisões principais:**
   - **DEC-01:** o responsável vai no próprio pedido de criação, e a resposta do GitHub confirma a atribuição.
@@ -93,7 +93,7 @@ Como pessoa autora, quero ver no resultado o que não se confirmou depois de a I
 ## 6. Requisitos funcionais
 
 **Opção e criação**
-- **REQ-001** (US-01): ENQUANTO a prévia da publicação estiver pronta, o sistema DEVE oferecer à pessoa autora a opção "Atribuir a mim e colocar em Ready", desmarcada.
+- **REQ-001** (US-01): ENQUANTO a prévia da publicação estiver pronta, o sistema DEVE oferecer à pessoa autora a opção "Atribuir a mim e colocar em Ready", marcada.
 - **REQ-002** (US-01): QUANDO a pessoa criar a Issue com a opção marcada e as conferências da REQ-006 passarem, o sistema DEVE criar a Issue com a conta de RN-02 como única responsável.
 - **REQ-003** (US-01): QUANDO o GitHub confirmar essa atribuição, o sistema DEVE colocar a Issue na coluna Ready, com os pontos de prioridade do draft, em vez de Backlog.
 - **REQ-004** (US-01): O sistema DEVE atribuir somente a conta de RN-02, sem aceitar conta indicada pela tela.
@@ -115,7 +115,7 @@ Como pessoa autora, quero ver no resultado o que não se confirmou depois de a I
 
 ## 7. Regras de negócio
 
-- **RN-01:** a opção vale para uma publicação e começa desmarcada a cada prévia. Nada é lembrado entre tarefas.
+- **RN-01:** a opção vale para uma publicação e começa marcada a cada prévia. Nada é lembrado entre tarefas.
 - **RN-02:** a conta atribuída é a conta do GitHub autorizada por quem publica, a mesma de "Criada por" na prévia.
 - **RN-03:** a coluna Ready é a opção do campo Status cujo nome, sem espaços nas pontas e sem diferenciar maiúsculas, é "Ready". É a mesma regra da fila Ready: "ready" e " Ready " valem, "Pronto" não.
 - **RN-04:** a opção exige permissão de escrita no repositório. Com só leitura, a pessoa cria a Issue, mas o GitHub descarta o responsável em silêncio.
@@ -352,7 +352,7 @@ Segue a skill `software-testing`, e cada linha da matriz é uma ficha de risco.
 | V-05 | US-02 (cenários 1–3), REQ-005, REQ-006, REQ-008, REQ-009, NFR-02, B-01 | Issue criada apesar da falta; draft perdido; leitura extra; chave reaproveitada | Controlador e DAOs reais no Postgres, GitHub simulado | Cada motivo → `PRECONDITION_FAILED`, a tarefa segue `draft_ready` com a mesma revisão; quadro ilegível → recusa; aceite com uma só leitura do quadro; a tentativa grava `assign_to_self`; mesma chave com outra escolha → `request_key_reused` |
 | V-06 | US-01 (cenários 1 e 3), US-03 (cenários 1 e 2), REQ-002–REQ-004, REQ-007, REQ-010, REQ-011, REQ-015, NFR-01, B-02–B-04 | Criação com Ready ausente; outra conta atribuída; resultado não gravado; o caminho sem a opção mudou | Worker e Postgres, GitHub simulado | Ready some antes de criar → `rejected` e nenhuma criação; o login enviado é o do `GET /user`; com a opção → `ready`; não atribuída → `not_assigned` e Backlog; sem a opção → sem `assignees` e Backlog; incerta → nada gravado; resultado gravado não é sobrescrito |
 | V-07 | REQ-012–REQ-014, RN-06, §14 | Leitura sem o resultado; pendente para sempre; linhas antigas quebram | DAO de leitura e Postgres com a migration | `null` sem a opção; `pending` antes de 2 minutos e `unconfirmed` depois; estados gravados; linha antiga lê `null`; o rollback remove as colunas |
-| V-08 | US-01 (cenário 1), US-02 (cenário 4), REQ-001, REQ-009, RN-01, NFR-04 | Opção marcada por padrão; escolha não enviada; recusa não anunciada | Componentes com procedures simuladas | Caixa desmarcada e rotulada; marcada → `assignToSelf: true`; M-1 a M-3 em alerta; nova prévia volta desmarcada |
+| V-08 | US-01 (cenário 1), US-02 (cenário 4), REQ-001, REQ-009, RN-01, NFR-04 | Opção desmarcada por padrão; escolha não enviada; recusa não anunciada | Componentes com procedures simuladas | Caixa marcada e rotulada; marcada → `assignToSelf: true`; M-1 a M-3 em alerta; nova prévia volta marcada |
 | V-09 | US-03 (cenário 3), REQ-012–REQ-014, RN-06, NFR-03 | Mensagem errada por estado; resultado sem a opção; sem atualização | Componentes com procedures simuladas | R-0 a R-4 conforme o estado; `null` não mostra nada; R-0 troca por R-1 na próxima releitura, sem recarregar; a nota da reivindicação explícita continua |
 | V-10 | US-01 ponta a ponta, US-02 (cenário 1), B-05 | Partes desconectadas do GitHub real | Manual: Flow Dev local, repositório e quadro de teste | Com a opção → responsável e Ready no GitHub e a Issue na fila; quadro sem Ready → M-2 e nada criado |
 | V-11 | §9 | Regressão no caminho sem a opção | Testes existentes | `githubProjectBoardGateway.test.ts`, `projectBoard.test.ts`, `taskPublicationWorkerController.test.ts`, `task-publication*.test.ts` e `DraftFooter.test.tsx` passam, com mudança só nos nomes |

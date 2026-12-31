@@ -35,33 +35,32 @@ describe("PublicationPreview assignment option", () => {
     publicationApi.publish.mutate.mockResolvedValue({ status: "publishing" });
   });
 
-  it("V-08a offers an unchecked checkbox reachable by Tab and toggled by Space", async () => {
+  it("V-08a offers a checked checkbox reachable by Tab and toggled by Space", async () => {
     await openPreview();
-    expect(optionBox().checked).toBe(false);
+    expect(optionBox().checked).toBe(true);
     screen.getByLabelText("Corpo da Issue em Markdown").focus();
     await userEvent.tab();
     expect(document.activeElement).toBe(optionBox());
     await userEvent.keyboard(" ");
-    expect(optionBox().checked).toBe(true);
+    expect(optionBox().checked).toBe(false);
   });
 
-  it("V-08b sends assignToSelf true when checked, false otherwise, and never an account", async () => {
+  it("V-08b sends assignToSelf true untouched, false when unchecked, and never an account", async () => {
     await openPreview();
     await userEvent.click(publishButton());
-    expect(publicationApi.publish.mutate.mock.calls[0][0]).toMatchObject({ assignToSelf: false });
-    await userEvent.click(optionBox());
-    await userEvent.click(publishButton());
-    const sent = publicationApi.publish.mutate.mock.calls[1][0];
+    const sent = publicationApi.publish.mutate.mock.calls[0][0];
     expect(sent.assignToSelf).toBe(true);
     expect(Object.keys(sent)).not.toContain("login");
     expect(Object.keys(sent)).not.toContain("assignees");
-    expect(sent.requestKey).not.toBe(publicationApi.publish.mutate.mock.calls[0][0].requestKey);
+    await userEvent.click(optionBox());
+    await userEvent.click(publishButton());
+    expect(publicationApi.publish.mutate.mock.calls[1][0]).toMatchObject({ assignToSelf: false });
+    expect(publicationApi.publish.mutate.mock.calls[1][0].requestKey).not.toBe(sent.requestKey);
   });
 
   it.each(REFUSALS)("V-08c announces %s with the literal message and keeps the draft", async (reason, message) => {
     await openPreview();
     publicationApi.publish.mutate.mockRejectedValue(taskRejection("PRECONDITION_FAILED", reason));
-    await userEvent.click(optionBox());
     await userEvent.click(publishButton());
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain(message);
@@ -70,17 +69,22 @@ describe("PublicationPreview assignment option", () => {
     expect(draft.getByText("Ao remover item o total permanece antigo")).toBeTruthy();
   });
 
-  it("V-08d returns to unchecked when the preview is requested again, and publishes without the option", async () => {
+  it("V-08d publishes without the option after a refusal once it is unchecked", async () => {
     await openPreview();
     publicationApi.publish.mutate.mockRejectedValueOnce(taskRejection("PRECONDITION_FAILED", "ready_status_missing"));
-    await userEvent.click(optionBox());
     await userEvent.click(publishButton());
+    await screen.findByRole("alert");
     await userEvent.click(await screen.findByRole("button", { name: "Tentar a prévia de novo" }));
-    await waitFor(() => expect(optionBox().checked).toBe(false));
+    await waitFor(() => expect(optionBox().checked).toBe(true));
+    await userEvent.click(optionBox());
     await userEvent.click(publishButton());
     expect(publicationApi.publish.mutate.mock.calls[1][0]).toMatchObject({ assignToSelf: false });
+  });
+
+  it("V-08e returns to checked when a new preview is requested after unchecking", async () => {
+    await openPreview();
     await userEvent.click(optionBox());
     await userEvent.click(screen.getByRole("button", { name: "Revisar de novo" }));
-    await waitFor(() => expect(optionBox().checked).toBe(false));
+    await waitFor(() => expect(optionBox().checked).toBe(true));
   });
 });

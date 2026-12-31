@@ -41,7 +41,7 @@ export function usePublication(context: PublicationContext) {
   }
   async function review(revisionId: string) {
     if (!context.task) return;
-    setAssignToSelf(false);
+    setAssignToSelf(true);
     setState({ status: "loading" });
     try {
       setState({ status: "ready", preview: await loadPublicationPreview({ projectId: context.projectId, taskId: context.task.id, revisionId }) });
