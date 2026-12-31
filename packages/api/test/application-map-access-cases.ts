@@ -5,7 +5,7 @@ import { githubResponse, repository } from "./fixture";
 import { callProcedure, expectAnswer, procedureWorld, PROCEDURES, type Procedure } from "./application-map-procedure-support";
 import { CHAT_TEXT, ENTITY_NAME, mapState } from "./application-map-router-support";
 
-const WRITES: readonly Procedure[] = ["send", "retry", "confirmRemoval", "movePositions"];
+const WRITES: readonly Procedure[] = ["send", "startReading", "retry", "confirmRemoval", "movePositions"];
 const ACCESS_LOSSES: [string, (world: CaseWorld) => unknown][] = [
   ["removed from the project", (world) => world.state.permissions.remove(world.state.member.id, world.project.id)],
   ["without the repository on GitHub", (world) => world.state.fetcher.mockImplementation(async () => Response.json({ data: { node: null } }))],

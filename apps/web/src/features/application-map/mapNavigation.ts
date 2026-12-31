@@ -3,7 +3,7 @@ import type { MapEntity, MapView } from "./mapContract";
 import { levelOfItem } from "./mapLevels";
 import { findItem } from "./mapNames";
 
-export function mapNavigation(map: MapView, { openLevel, select, drawer }: MapWorkspaceState) {
+export function mapNavigation(map: MapView, { openLevel, select, overlays }: MapWorkspaceState) {
   return {
     open(levelId: string | null) {
       select(null);
@@ -14,7 +14,7 @@ export function mapNavigation(map: MapView, { openLevel, select, drawer }: MapWo
       select({ kind: "entity", id: entity.id });
     },
     openItem(itemId: string) {
-      drawer.onOpenChange(false);
+      overlays.uncoverCanvas();
       openLevel(levelOfItem(map, itemId));
       select({ kind: findItem(map, itemId).entity ? "entity" : "connection", id: itemId });
     },

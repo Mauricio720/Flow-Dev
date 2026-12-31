@@ -3,6 +3,7 @@ import { classifyFailure } from "./agentFailure";
 import type { ProcessResult } from "./agentProcess";
 
 const SIGNED_OUT_EVENT = /401 Unauthorized/;
+const COMPLETION_HINT = /turn\.completed|turn\.failed|401 Unauthorized/;
 
 function events(stdout: string) {
   const parsed: Array<Record<string, any>> = [];
@@ -13,6 +14,7 @@ function events(stdout: string) {
 }
 
 export function isCodexComplete(stdout: string) {
+  if (!COMPLETION_HINT.test(stdout)) return false;
   return events(stdout).some((event) => event.type === "turn.completed" || event.type === "turn.failed" || (event.type === "error" && SIGNED_OUT_EVENT.test(String(event.message))));
 }
 

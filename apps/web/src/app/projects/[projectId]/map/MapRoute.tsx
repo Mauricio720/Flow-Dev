@@ -12,7 +12,7 @@ export async function MapRoute({ projectId, levelId }: { projectId: string; leve
   const [initial, viewer] = await Promise.all([loadMap(context.project.id, path), loadViewer()]);
   return (
     <ProjectShell project={context.project} section="map" isAdmin={viewer.isAdmin}>
-      <MapScreen projectId={context.project.id} initial={initial} initialLevelId={levelId} />
+      <MapScreen project={context.project} isAdmin={viewer.isAdmin} initial={initial} initialLevelId={levelId} />
     </ProjectShell>
   );
 }

@@ -7,8 +7,8 @@ import type { CaptureScope } from "./dictationApi";
 
 const HIDDEN_STATE = "hidden";
 
-export function useDictation(scope: CaptureScope, enabled: boolean) {
-  const [state, dispatch] = useReducer(dictationReducer, INITIAL_DICTATION);
+export function useDictation(scope: CaptureScope, enabled: boolean, initialText = "") {
+  const [state, dispatch] = useReducer(dictationReducer, { ...INITIAL_DICTATION, text: initialText });
   const [controller] = useState(() => new CaptureController(dispatch));
   const interrupt = useEffectEvent(() => void controller.interrupt(INCOMPLETE_REASON));
   useEffect(() => {

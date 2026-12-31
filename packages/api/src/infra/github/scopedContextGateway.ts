@@ -4,20 +4,20 @@ import type { RepositoryIdentity } from "../../application/database/dao/projectD
 import { boundedText, fileEvidence, fullName, issueEvidence, isIssue, repoPath, safePath, safeQuery, safeString, unavailable } from "./scopedContextHelpers";
 import { searchProject, type ProjectReader } from "./projectSearch";
 
-import { githubApiBase } from "./githubRequest";
+import { githubApiBase, githubAuthorization } from "./githubRequest";
 const MAX_SOURCE_BYTES = 1024 * 1024;
 const MAX_EXCERPT_CHARS = 2_000;
 type Json = Record<string, unknown>;
 
 export class GitHubScopedContextGateway implements ScopedContextGateway {
-  constructor(private readonly fetcher: typeof fetch = fetch) {}
+  constructor(private readonly fetcher: typeof fetch = fetch, private readonly prepareText: (text: string, path: string) => string = (text) => text) {}
   async pinCommit(input: { token: string; repository: RepositoryIdentity; defaultBranch: string }) {
     const value = await this.get(input.token, `/repos/${repoPath(input.repository)}/commits/${encodeURIComponent(input.defaultBranch)}`);
     const sha = value.sha;
     if (typeof sha !== "string" || !/^[a-f\d]{40}$/i.test(sha)) throw new Error("invalid_commit");
     return sha;
   }
-  async execute(input: { token: string; repository: RepositoryIdentity; commitSha: string; request: IssueContextRequest }): Promise<ScopedContextResult> {
+  async execute(input: { token: string; repository: RepositoryIdentity; commitSha: string; request: IssueContextRequest; knownPaths?: string[] }): Promise<ScopedContextResult> {
     try {
       switch (input.request.tool) {
         case "readProjectFile": return await this.readFile({ ...input, request: input.request });
@@ -40,7 +40,7 @@ export class GitHubScopedContextGateway implements ScopedContextGateway {
     return { status: "done", data: { path, commitSha: input.commitSha, fromLine: start, toLine: end, url: evidence.url, content: excerpt }, evidence: [evidence] };
   }
   private projectReader(input: Parameters<ScopedContextGateway["execute"]>[0]): ProjectReader {
-    return { get: (path) => this.get(input.token, path), file: (path) => this.contents(input, path) };
+    return { codeSearch: input.token.length > 0, get: (path) => this.get(input.token, path), file: (path) => this.contents(input, path) };
   }
   private async searchIssues(input: Parameters<ScopedContextGateway["execute"]>[0] & { request: Extract<IssueContextRequest, { tool: "searchGitHubIssues" }> }): Promise<ScopedContextResult> {
     const query = safeQuery(input.request.query);
@@ -65,10 +65,10 @@ export class GitHubScopedContextGateway implements ScopedContextGateway {
     const bytes = Buffer.from(value.content.replace(/\s/gu, ""), "base64");
     if (bytes.byteLength > MAX_SOURCE_BYTES) return { type: "too_large", text: "" };
     if (bytes.includes(0)) return { type: "unsupported", text: "" };
-    return { type: "file", text: new TextDecoder("utf-8", { fatal: true }).decode(bytes) };
+    return { type: "file", text: this.prepareText(new TextDecoder("utf-8", { fatal: true }).decode(bytes), path) };
   }
   private async get(token: string, path: string): Promise<Json> {
-    const response = await this.fetcher(githubApiBase() + path, { headers: { accept: "application/vnd.github+json", authorization: `Bearer ${token}`, "x-github-api-version": "2022-11-28" }, signal: AbortSignal.timeout(10_000), redirect: "error" });
+    const response = await this.fetcher(githubApiBase() + path, { headers: { accept: "application/vnd.github+json", ...githubAuthorization(token), "x-github-api-version": "2022-11-28" }, signal: AbortSignal.timeout(10_000), redirect: "error" });
     if (!response.ok) throw new Error("github_unavailable");
     const value: unknown = JSON.parse(await boundedText(response, 2 * 1024 * 1024));
     if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("invalid_github_response");

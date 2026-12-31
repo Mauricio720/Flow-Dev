@@ -1,17 +1,17 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
 import { entityFixture, mapFixture } from "@/test/applicationMap";
+import { renderMapScreen } from "@/test/mapScreen";
 import { mockReactFlow } from "@/test/reactFlow";
-import { MapScreen } from "./MapScreen";
 
 const MISSING = "Este nível não existe mais no mapa";
 const view = mapFixture({ entities: [entityFixture("backend", { name: "Backend" }), entityFixture("orders", { name: "Pedidos", parentId: "backend" })] });
 
 function openAt(levelId: string | null, path = levelId ? `/projects/p1/map/${levelId}` : "/projects/p1/map") {
   window.history.replaceState(null, "", path);
-  return render(<MapScreen projectId="p1" initial={{ kind: "loaded", view }} initialLevelId={levelId} />);
+  return renderMapScreen(view, { levelId });
 }
 
 const trail = () => screen.getByRole("navigation", { name: "Nível do mapa" });

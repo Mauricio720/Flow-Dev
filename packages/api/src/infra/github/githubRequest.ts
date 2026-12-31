@@ -7,6 +7,10 @@ const PRODUCTION_ENVIRONMENT = "production";
 const SECONDARY_LIMIT_WAIT_SECONDS = 60;
 type RequestInput = { url: string; init?: RequestInit };
 
+export function githubAuthorization(token: string): Record<string, string> {
+  return token ? { authorization: `Bearer ${token}` } : {};
+}
+
 export function githubApiBase() {
   const override = process.env[GITHUB_API_OVERRIDE_VARIABLE];
   if (!override || process.env.NODE_ENV === PRODUCTION_ENVIRONMENT) return GITHUB_API_ROOT;

@@ -32,6 +32,10 @@ export function loadInstructions(agent: InstructedAgent, root = RESOURCES_ROOT) 
   return INSTRUCTION_FILES[agent].map((entry) => readSection({ root, agent, entry })).join(SECTION_SEPARATOR);
 }
 
+export function loadProjectReadingInstructions(root = RESOURCES_ROOT) {
+  return readFileSync(join(root, AGENT_DIRECTORY.system_design, "reading.md"), "utf8").trim();
+}
+
 export function loadComprehensionInstructions(stage: "reading" | "composing", root = RESOURCES_ROOT) {
   const directory = join(root, "skill-human");
   const text = ["rules.md", `${stage}.md`].map((file) => readFileSync(join(directory, file), "utf8").trim()).join(SECTION_SEPARATOR);

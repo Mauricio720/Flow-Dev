@@ -40,6 +40,6 @@ export class CodexRunner implements LocalAgentRunner {
     const args = codexArguments({ choice: input.choice, workDirectory, schemaPath, contextUrl: input.context?.url, imagePaths });
     const contextEnvironment: Record<string, string> = input.context ? { [CODEX_TOKEN_VARIABLE]: input.context.capability } : {};
     const env = buildAgentEnvironment(this.options.env ?? process.env, { CODEX_HOME: codexHome, ...contextEnvironment });
-    return runAgentProcess({ label: PROVIDER_INFO.codex.label, command: this.options.bin ?? PROVIDER_INFO.codex.command, args, env, cwd: workDirectory, stdin: `${input.instructions}\n\n${prompt}`, timeoutMs: input.timeoutMs, signal: input.signal, isComplete: isCodexComplete });
+    return runAgentProcess({ label: PROVIDER_INFO.codex.label, command: this.options.bin ?? PROVIDER_INFO.codex.command, args, env, cwd: workDirectory, stdin: `${input.instructions}\n\n${prompt}`, timeoutMs: input.timeoutMs, maxOutputBytes: input.maxOutputBytes, signal: input.signal, isComplete: isCodexComplete });
   }
 }

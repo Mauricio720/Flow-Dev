@@ -10,14 +10,15 @@ const itemId = "00000000-0000-4000-8000-000000000003";
 const actor = { userId: "00000000-0000-4000-8000-000000000004" } as SessionPrincipal;
 
 describe("application map router", () => {
-  it("V-08a exposes the nine procedures through authenticated calls", async () => {
-    const methods = Object.fromEntries(["view", "history", "chatRead", "send", "retry", "cancel", "confirmRemoval", "discardRemoval", "movePositions"].map((method) => [method, vi.fn(async () => ({ method }))]));
+  it("V-08a exposes the ten procedures through authenticated calls", async () => {
+    const methods = Object.fromEntries(["view", "history", "chatRead", "send", "startReading", "retry", "cancel", "confirmRemoval", "discardRemoval", "movePositions"].map((method) => [method, vi.fn(async () => ({ method }))]));
     const controller = methods as unknown as ApplicationMapController;
     const caller = createApplicationMapRouter(controller).createCaller({ principal: actor, requestId: "router-test" });
     expect((await caller.view({ projectId })).changed).toBeUndefined();
     await caller.history({ projectId, itemId });
     await caller.chat({ projectId });
     await caller.send({ projectId, requestKey: "key", message: "Mapa", levelId: null, selected: null });
+    await caller.startReading({ projectId, requestKey: "leitura" });
     await caller.retry({ projectId, requestId, requestKey: "retry" });
     await caller.cancel({ projectId, requestId });
     await caller.confirmRemoval({ projectId, requestId, listHash: "hash" });

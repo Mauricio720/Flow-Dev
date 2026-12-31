@@ -23,5 +23,5 @@ export type ScopedContextResult = { status: "done" | "empty" | "unavailable"; da
 
 export interface ScopedContextGateway {
   pinCommit(input: { token: string; repository: RepositoryIdentity; defaultBranch: string }): Promise<string>;
-  execute(input: { token: string; repository: RepositoryIdentity; commitSha: string; request: IssueContextRequest }): Promise<ScopedContextResult>;
+  execute(input: { token: string; repository: RepositoryIdentity; commitSha: string; request: IssueContextRequest; knownPaths?: string[] }): Promise<ScopedContextResult>;
 }

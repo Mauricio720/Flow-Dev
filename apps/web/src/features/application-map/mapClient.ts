@@ -9,6 +9,7 @@ export type MapSendInput = RouterInputs["applicationMap"]["send"];
 export const mapClient = {
   chat: (projectId: string) => trpc.applicationMap.chat.query({ projectId }),
   send: (input: MapSendInput) => trpc.applicationMap.send.mutate(input),
+  startReading: (projectId: string, requestKey: string) => trpc.applicationMap.startReading.mutate({ projectId, requestKey }),
   retry: (projectId: string, requestId: string) => trpc.applicationMap.retry.mutate({ projectId, requestId, requestKey: crypto.randomUUID() }),
   cancel: (projectId: string, requestId: string) => trpc.applicationMap.cancel.mutate({ projectId, requestId }),
   confirmRemoval: (projectId: string, requestId: string, listHash: string) => trpc.applicationMap.confirmRemoval.mutate({ projectId, requestId, listHash }),

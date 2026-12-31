@@ -4,6 +4,8 @@ import { MapQueryError } from "../application/services/application-map/mapQueryS
 import { RepositoryArchivedError } from "../application/github/repositoryErrors";
 import { mapProjectError } from "./projectsController";
 
+const CONFLICT_REASONS: MapError["reason"][] = ["request_active", "map_not_empty", "removal_not_pending", "removal_resolved", "request_cancelled"];
+
 export function mapApplicationMapError(error: unknown): never {
   if (error instanceof MapError) throw mapMapError(error);
   if (error instanceof MapQueryError) throw new TRPCError({ code: "NOT_FOUND", message: "O item não foi encontrado.", cause: error });
@@ -12,6 +14,6 @@ export function mapApplicationMapError(error: unknown): never {
 }
 
 function mapMapError(error: MapError) {
-  const code = error.reason === "request_active" || error.reason === "removal_not_pending" || error.reason === "removal_resolved" || error.reason === "request_cancelled" ? "CONFLICT" : error.reason === "request_not_found" ? "NOT_FOUND" : "BAD_REQUEST";
+  const code = CONFLICT_REASONS.includes(error.reason) ? "CONFLICT" : error.reason === "request_not_found" ? "NOT_FOUND" : "BAD_REQUEST";
   return new TRPCError({ code, message: error.message, cause: error });
 }

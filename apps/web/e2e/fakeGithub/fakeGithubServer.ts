@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import postgres from "postgres";
 import { githubIdFromAuthorization } from "./fakeBoard";
 import { FakeGithubData, openPullRequests, repositoryRest } from "./fakeGithubData";
+import { answerProjectFiles } from "./projectFiles";
 import { answerGraphql } from "./graphqlRoutes";
 
 const HOST = "127.0.0.1";
@@ -45,6 +46,8 @@ async function route(data: FakeGithubData, request: IncomingMessage): Promise<Re
     return githubId ? found(await data.userByGithubId(githubId)) : { status: 401, body: { message: "Bad credentials" } };
   }
   if (request.method === "GET" && PULL_REQUESTS_PATH.test(path)) return { status: 200, body: openPullRequests() };
+  const projectFiles = request.method === "GET" ? answerProjectFiles(path) : null;
+  if (projectFiles) return { status: 200, body: projectFiles };
   const repository = request.method === "GET" ? REPOSITORY_PATH.exec(path) : null;
   if (repository) {
     const row = await data.repositoryByPath(decodeURIComponent(repository[1]!), decodeURIComponent(repository[2]!));

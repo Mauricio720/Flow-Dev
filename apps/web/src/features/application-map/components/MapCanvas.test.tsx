@@ -1,11 +1,11 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
 import { connectionFixture, entityFixture, mapFixture } from "@/test/applicationMap";
+import { renderMapScreen } from "@/test/mapScreen";
 import { mockReactFlow } from "@/test/reactFlow";
 import type { MapView } from "../mapContract";
-import { MapScreen } from "./MapScreen";
 
 const TYPES = [["frontend", "Loja", "Next.js", "Frontend"], ["backend", "API", "Node", "Backend"], ["database", "Dados", "PostgreSQL", "Banco de dados"], ["worker", "Cobrança", "Node", "Worker"], ["queue", "Pedidos", "RabbitMQ", "Fila"], ["external_service", "Pagamentos", "Stripe", "Serviço externo"]] as const;
 const everyType = mapFixture({
@@ -15,7 +15,7 @@ const everyType = mapFixture({
 
 function renderMap(view: MapView = everyType) {
   window.history.replaceState(null, "", "/projects/p1/map");
-  return render(<MapScreen projectId="p1" initial={{ kind: "loaded", view }} initialLevelId={null} />);
+  return renderMapScreen(view);
 }
 
 const figure = (name: RegExp) => screen.getByRole("group", { name });

@@ -2,6 +2,8 @@ import { and, eq, inArray } from "drizzle-orm";
 import { MapError } from "../../../../application/application-map/mapErrors";
 import type { MapChatRequest } from "../../../../application/database/dao/mapChatDao";
 import { mapChatRequests, projectMaps } from "../../schema";
+import { PROJECT_READING_KIND } from "../../../../application/application-map/projectReadingRules";
+import { requireEmptyMap } from "./mapReadingGuard";
 import type { Database } from "../../client";
 import { insertMapChatMessage, requestForUser, toRequest } from "./mapChatSubmission";
 
@@ -13,6 +15,7 @@ export async function retryMapChat(database: Database, input: { projectId: strin
     const [previousRow] = await tx.select({ context: mapChatRequests.context }).from(mapChatRequests).where(eq(mapChatRequests.id, previous.requestId)).limit(1);
     const [active] = await tx.select({ id: mapChatRequests.id }).from(mapChatRequests).where(and(eq(mapChatRequests.mapId, previous.mapId), eq(mapChatRequests.userId, input.userId), inArray(mapChatRequests.state, ["queued", "running"]))).limit(1);
     if (active) throw new MapError("request_active", "Você já tem um pedido do mapa em andamento neste projeto.");
+    if (previous.context.kind === PROJECT_READING_KIND) await requireEmptyMap(tx, previous.mapId);
     const [row] = await tx.insert(mapChatRequests).values({ mapId: previous.mapId, userId: input.userId, requestKey: input.requestKey, hostId: input.hostId, context: previousRow!.context, state: "queued", createdAt: input.now }).returning();
     if (!row) throw new Error("Map chat retry insert did not return a row.");
     return { ...(await toRequest(tx, row, previous.message)), projectId: input.projectId };

@@ -2,12 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
-import { REVOKED_ACCESS_PATH, projectIssuesPath, projectTaskPath, taskIdFromPath } from "@/lib/navigation/projectRoutes";
+import { projectIssuesPath, projectTaskPath, taskIdFromPath } from "@/lib/navigation/projectRoutes";
 import type { Project } from "@/lib/projects/contract";
 import type { TaskFailure, TaskReceipt, WorkspaceLoad } from "../contract";
 import { draftSources } from "../draftSources";
 import { withCurrentTask } from "../historyState";
 import { useGridPreference } from "../hooks/useGridPreference";
+import { useRevokedRedirect } from "../hooks/useRevokedRedirect";
 import { useStatusAnnouncement } from "../hooks/useStatusAnnouncement";
 import { useTaskHistory } from "../hooks/useTaskHistory";
 import { useTaskNavigation } from "../hooks/useTaskNavigation";
@@ -45,13 +46,6 @@ function useWorkspaceData({ project, initial }: Omit<Props, "canAuthor">) {
   const onFailure = (failure: TaskFailure) => accessProblem(failure) && setReported(failure);
   const controls = { onAccepted, onFailure, onNewIntent: () => navigation.select(null), refresh: workspace.refresh, loadMoreMessages: workspace.loadMoreMessages };
   return { navigation, history, workspace, problem, controls };
-}
-
-function useRevokedRedirect(revoked: boolean) {
-  const router = useRouter();
-  useEffect(() => {
-    if (revoked) router.replace(REVOKED_ACCESS_PATH);
-  }, [revoked, router]);
 }
 
 export function Workspace({ project, initial, canAuthor }: Props) {

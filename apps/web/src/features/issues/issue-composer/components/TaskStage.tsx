@@ -13,9 +13,9 @@ import { projectIssuesPath } from "@/lib/navigation/projectRoutes";
 import { TASK_UNAVAILABLE_REASON } from "@/lib/tasks/taskFailure";
 import { TaskUnavailable } from "./WorkspaceNotices";
 
-type Props = { project: Project; taskId: string | null; workspace: TaskWorkspace; lock: string | null; grid: boolean; canAuthor: boolean; controls: StageControls; onDeleted: () => void };
+type Props = { project: Project; taskId: string | null; workspace: TaskWorkspace; lock: string | null; grid: boolean; canAuthor: boolean; controls: StageControls; onDeleted: () => void; initialText?: string };
 
-export function TaskStage({ project, taskId, workspace, lock, grid, canAuthor, controls, onDeleted }: Props) {
+export function TaskStage({ project, taskId, workspace, lock, grid, canAuthor, controls, onDeleted, initialText }: Props) {
   const { snapshot } = workspace;
   if (taskId && workspace.failure?.reason === TASK_UNAVAILABLE_REASON) return <TaskUnavailable projectId={project.id} />;
   if (workspace.phase === "loading") return <StageLoading />;
@@ -23,7 +23,7 @@ export function TaskStage({ project, taskId, workspace, lock, grid, canAuthor, c
   if (!snapshot && !canAuthor) return <AuthoringRestricted projectId={project.id} />;
   const stale = snapshot && workspace.failure && !lock ? <StaleNotice onRefresh={() => void controls.refresh()} /> : null;
   if (snapshot && !snapshot.detail.permissions.canEdit) return <>{stale}{!lock && <DeletionAction projectId={project.id} taskId={snapshot.detail.task.id} onDeleted={onDeleted} />}<ReaderStage project={project} snapshot={snapshot} grid={grid} canAuthor={canAuthor} controls={controls} /></>;
-  return <>{stale}{snapshot && !lock && <DeletionAction projectId={project.id} taskId={snapshot.detail.task.id} onDeleted={onDeleted} />}<AuthorStage key={workspace.scope} project={project} snapshot={snapshot} lock={lock} grid={grid} controls={controls} /></>;
+  return <>{stale}{snapshot && !lock && <DeletionAction projectId={project.id} taskId={snapshot.detail.task.id} onDeleted={onDeleted} />}<AuthorStage key={workspace.scope} project={project} snapshot={snapshot} lock={lock} grid={grid} controls={controls} initialText={initialText} /></>;
 }
 
 function DeletionAction({ projectId, taskId, onDeleted }: { projectId: string; taskId: string; onDeleted: () => void }) {

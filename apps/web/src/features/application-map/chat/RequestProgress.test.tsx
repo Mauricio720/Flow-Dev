@@ -1,9 +1,9 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { trpc } from "@/lib/trpc/client";
 import { mapFixture, shopMap } from "@/test/applicationMap";
+import { renderMapChat } from "@/test/mapScreen";
 import { activeRequest, chatFixture, message, requestFixture, stubMap } from "@/test/applicationMapChat";
-import { MapScreen } from "../components/MapScreen";
 import type { MapChatRead, MapRequestSummary, MapView } from "../mapContract";
 
 const read = vi.mocked(trpc.applicationMap.chat.query);
@@ -15,7 +15,7 @@ const failed = (overrides: Partial<MapRequestSummary>) => chatFixture({ messages
 
 async function open(chat: MapChatRead, view: MapView = mapFixture()) {
   read.mockResolvedValue(chat);
-  render(<MapScreen projectId="p1" initial={{ kind: "loaded", view }} initialLevelId={null} />);
+  renderMapChat(view);
   await screen.findByText("Crie uma API");
 }
 
@@ -77,7 +77,7 @@ describe("map request progress", () => {
   it("V-12o announces the end of the request once, in Portuguese", async () => {
     vi.useFakeTimers();
     read.mockResolvedValue(running);
-    render(<MapScreen projectId="p1" initial={{ kind: "loaded", view: mapFixture() }} initialLevelId={null} />);
+    renderMapChat(mapFixture());
     await act(() => vi.advanceTimersByTimeAsync(0));
     const region = screen.getByRole("log");
     expect(region.getAttribute("aria-live")).toBe("polite");
