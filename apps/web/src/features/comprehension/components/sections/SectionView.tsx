@@ -9,7 +9,7 @@ import { ModuleFrame } from "./ModuleFrame";
 import { Opening } from "./Opening";
 import { useSectionSimulations } from "./useSectionSimulations";
 
-const LAYOUT_CLASS: Record<Section["layout"], string> = { wide: "grid-cols-1", split: "grid-cols-1 @5xl:grid-cols-2", columns: "grid-cols-1 @2xl:grid-cols-2 @5xl:grid-cols-3" };
+const LAYOUT_CLASS: Record<Section["layout"], string> = { wide: "grid-cols-1", split: "grid-cols-1 @7xl:grid-cols-2", columns: "grid-cols-1 @2xl:grid-cols-2 @5xl:grid-cols-3" };
 
 type Props = { section: Section; opening: Plan | null; access: ModuleAccess };
 
