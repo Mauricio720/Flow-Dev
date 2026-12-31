@@ -225,7 +225,7 @@ Claro e escuro são dois mundos completos derivados das mesmas custom properties
 
 ## Colors
 
-Neutros frios de papel e tinta. As cores sinalizam fonte (lanes), etapa (`stage-*`), estado (`state-*`) ou uso de limite (`limit-*`), nunca decoração.
+Neutros frios de papel e tinta. As cores sinalizam fonte (lanes), etapa (`stage-*`), estado (`state-*`), provedor de IA (`provider-*`) ou uso de limite (`limit-*`), nunca decoração. O `provider-*-wash` é o fundo dos cartões de limite da barra lateral: tom quente para Claude Code, azul-violeta para Codex; o nome do provedor continua escrito no cartão.
 
 ### Primary
 - **Azul Projeto** (lane-project): lane das tools de projeto (`searchProject`, `readProjectFile`), e também o azul de interação do sistema: anel de foco, cursor, borda de foco do composer e dos campos, seleção de texto (wash). Texto usa `lane-project-ink`; preenchimentos usam `lane-project-wash`.
