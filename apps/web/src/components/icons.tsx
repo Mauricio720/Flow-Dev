@@ -241,3 +241,50 @@ export const WarningIcon = (p: IconProps) => (
     <path d="M12 10v4.5M12 17.2v.1" />
   </Stroke>
 );
+
+export const MapIcon = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2-6-2Z" />
+    <path d="M9 4v14M15 6v14" />
+  </Stroke>
+);
+
+export const FrontendIcon = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M3 5h18v14H3zM3 9h18" />
+    <path d="M6 7h.01M9 7h.01" />
+  </Stroke>
+);
+
+export const BackendIcon = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M4 4h16v6H4zM4 14h16v6H4z" />
+    <path d="M8 7h.01M8 17h.01" />
+  </Stroke>
+);
+
+export const DatabaseIcon = (p: IconProps) => (
+  <Stroke {...p}>
+    <ellipse cx="12" cy="6" rx="7.5" ry="2.5" />
+    <path d="M4.5 6v12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5V6M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5" />
+  </Stroke>
+);
+
+export const WorkerIcon = (p: IconProps) => (
+  <Stroke {...p}>
+    <circle cx="12" cy="12" r="3.5" />
+    <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
+  </Stroke>
+);
+
+export const QueueIcon = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M4 7h4v10H4zM10 7h4v10h-4zM16 7h4v10h-4z" />
+  </Stroke>
+);
+
+export const ExternalServiceIcon = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.4 1.5A3.3 3.3 0 0 1 17 18Z" />
+  </Stroke>
+);
