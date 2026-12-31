@@ -1,32 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { TRPCError } from "@trpc/server";
-import { fixture, type Fixture } from "./fixture";
+import { describe, expect, it } from "vitest";
 import { users } from "../src/infra/database/schema";
-import { createProjectsRouter } from "../src/routers/projects";
-import { AgentSettingsController } from "../src/controllers/agentSettingsController";
-import { AgentSettingsService } from "../src/application/services/projects/agentSettingsService";
-import { DrizzleAgentSettingsDao } from "../src/infra/database/dao/projects/drizzleAgentSettingsDao";
-
-let state: Fixture | undefined;
-afterEach(async () => { await state?.close(); state = undefined; });
-
-async function setup() {
-  state = await fixture();
-  const project = await state.project();
-  const service = new AgentSettingsService(new DrizzleAgentSettingsDao(state.database), state.dao, state.permissions);
-  const router = createProjectsRouter(state.controller, new AgentSettingsController(service));
-  const caller = (userId: string) => router.createCaller({ principal: { userId }, requestId: "integration" });
-  await state.permissions.assign(state.member.id, project.id, state.admin.id);
-  return { state, project, caller };
-}
-
-const planningCodex = { agent: "planning" as const, provider: "codex" as const, model: "gpt-6.1-sol", effort: "medium" as const, expectedVersion: 0 };
-
-async function failureOf(promise: Promise<unknown>) {
-  const error = await promise.then(() => null, (caught: unknown) => caught);
-  expect(error).toBeInstanceOf(TRPCError);
-  return error as TRPCError;
-}
+import { failureOf, planningCodex, setup } from "./agent-settings-support";
 
 describe("projects.agentSettings", () => {
   it("V-08a lets an admin save the planning agent while the author keeps the default", async () => {
@@ -48,7 +22,7 @@ describe("projects.agentSettings", () => {
 
   it("V-08e shows a member both agents and hides the project from an outsider", async () => {
     const { state, project, caller } = await setup();
-    expect((await caller(state.member.id).agentSettings.get({ projectId: project.id })).agents).toHaveLength(3);
+    expect((await caller(state.member.id).agentSettings.get({ projectId: project.id })).agents).toHaveLength(4);
     const [outsider] = await state.database.insert(users).values({ name: "Out", email: "out@test.invalid" }).returning();
     const error = await failureOf(caller(outsider!.id).agentSettings.get({ projectId: project.id }));
     expect(error.code).toBe("NOT_FOUND");
@@ -67,6 +41,16 @@ describe("projects.agentSettings", () => {
     const { state, project, caller } = await setup();
     const settings = await caller(state.member.id).agentSettings.get({ projectId: project.id });
     expect(settings.agents.find((item) => item.agent === "skill_human")).toMatchObject({ provider: "claude", model: "sonnet", effort: "low", isDefault: true });
+  });
+
+  it("V-15d lets the admin save System Design without changing the other agents, and lets members read it", async () => {
+    const { state, project, caller } = await setup();
+    const saved = await caller(state.admin.id).agentSettings.update({ projectId: project.id, agent: "system_design", provider: "codex", model: "gpt-6.1-sol", effort: "high", expectedVersion: 0 });
+    expect(saved).toMatchObject({ agent: "system_design", provider: "codex", model: "gpt-6.1-sol", effort: "high", version: 1 });
+    const settings = await caller(state.member.id).agentSettings.get({ projectId: project.id });
+    expect(settings.agents.map((agent) => agent.agent)).toEqual(["issue_author", "planning", "skill_human", "system_design"]);
+    expect(settings.agents.filter((agent) => agent.agent !== "system_design").every((agent) => agent.isDefault)).toBe(true);
+    expect(settings.agents.find((agent) => agent.agent === "system_design")).toMatchObject({ provider: "codex", model: "gpt-6.1-sol", effort: "high", isDefault: false });
   });
 
   it("V-08h rejects an effort outside low, medium and high at the input schema", async () => {

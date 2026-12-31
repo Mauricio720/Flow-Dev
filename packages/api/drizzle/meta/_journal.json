@@ -540,6 +540,13 @@
       "when": 1795800000020,
       "tag": "0079_base_integrations",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1795800000021,
+      "tag": "0080_application_map",
+      "breakpoints": true
     }
   ]
 }
