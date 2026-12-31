@@ -19,6 +19,13 @@ describe("active checkout sessions are scoped to their machine", () => {
     await expect(sessions.hasActiveSessionAtPath({ path: "/work/shop", hostId: CASA })).resolves.toBe(true);
   });
 
+  it("does not treat an interrupted session as occupying the folder", async () => {
+    const world = await executionWorld();
+    await seedSession(world, { hostId: NOTEBOOK, status: "interrupted", runtime: "flow_dev", checkoutPath: "/work/shop" });
+    const sessions = new DrizzleTerminalSessionDao(world.setup.database);
+    await expect(sessions.hasActiveSessionAtPath({ path: "/work/shop", hostId: NOTEBOOK })).resolves.toBe(false);
+  });
+
   it("V-08a and V-08b keep each machine's checkout when the other saves or removes its own", async () => {
     const { state, project } = await setup();
     const casaPath = await clone(["git@github.com:acme/private.git"], "casa-shop");

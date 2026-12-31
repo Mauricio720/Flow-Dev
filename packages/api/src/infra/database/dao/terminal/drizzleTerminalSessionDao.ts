@@ -13,6 +13,7 @@ import { findSessionByRequestKey, insertOrRelaunch, toSessionRecord } from "./te
 import { createReview } from "../execution-review/executionReviewWrites";
 
 const LAUNCH_FAILED_STATUS = "launch_failed";
+const FOLDER_FREE_STATUSES = [...FINAL_SESSION_STATUSES, "interrupted"];
 
 export class DrizzleTerminalSessionDao implements TerminalSessionDao {
   constructor(private readonly database: Database, private readonly notifications?: WorkNotificationRecorder) {}
@@ -52,7 +53,7 @@ export class DrizzleTerminalSessionDao implements TerminalSessionDao {
   }
 
   async hasActiveSessionAtPath(input: { path: string; hostId: string }) {
-    const filter = and(eq(taskTerminalSessions.checkoutPath, input.path), eq(taskTerminalSessions.hostId, input.hostId), notInArray(taskTerminalSessions.status, [...FINAL_SESSION_STATUSES]));
+    const filter = and(eq(taskTerminalSessions.checkoutPath, input.path), eq(taskTerminalSessions.hostId, input.hostId), notInArray(taskTerminalSessions.status, FOLDER_FREE_STATUSES));
     const [row] = await this.database.select({ id: taskTerminalSessions.id }).from(taskTerminalSessions).where(filter).limit(1);
     return row !== undefined;
   }
