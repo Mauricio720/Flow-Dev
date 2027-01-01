@@ -1,6 +1,6 @@
 import type { IssueDraft } from "./contract";
 
-const GENERATED_PATHS = ["title", "context", "objective", "constraints", "relevantContext", "productConsiderations", "references"] as const;
+const GENERATED_PATHS = ["title", "context", "objective", "constraints", "relevantContext", "productConsiderations", "references", "mapTargets"] as const;
 export const DRAFT_PATHS = [...GENERATED_PATHS, "priorityPoints", "labels"] as const;
 export type GeneratedPath = (typeof GENERATED_PATHS)[number];
 export type DraftPath = (typeof DRAFT_PATHS)[number];
@@ -14,6 +14,7 @@ export const DRAFT_FIELD_LABEL: Record<DraftPath, string> = {
   relevantContext: "Contexto relevante",
   productConsiderations: "Considerações de produto",
   references: "Referências",
+  mapTargets: "Alvos no mapa",
   priorityPoints: "Prioridade",
   labels: "Labels",
 };

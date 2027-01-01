@@ -1,3 +1,4 @@
+import { describeTarget } from "../map-targets/describeTarget";
 import type { IssueDraft } from "./contract";
 import { proposedPaths, type GeneratedPath } from "./draftModel";
 import { sourceLabel } from "./draftSources";
@@ -10,6 +11,7 @@ export type ProposalField = { path: GeneratedPath; current: string; proposed: st
 function describe(draft: IssueDraft, path: GeneratedPath) {
   if (path === "title" || path === "context" || path === "objective") return draft[path] || EMPTY_VALUE;
   if (path === "relevantContext") return draft.relevantContext.map((entry) => `${entry.statement} (${sourceLabel(entry.source)})`).join(LIST_SEPARATOR) || EMPTY_VALUE;
+  if (path === "mapTargets") return draft.mapTargets.map(describeTarget).join(LIST_SEPARATOR) || EMPTY_VALUE;
   if (path === "references") return draft.references.map(sourceLabel).join(LIST_SEPARATOR) || EMPTY_VALUE;
   return draft[path].join(LIST_SEPARATOR) || EMPTY_VALUE;
 }

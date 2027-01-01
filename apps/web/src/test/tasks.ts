@@ -16,7 +16,7 @@ export const NOW = "2026-10-01T12:00:00.000Z";
 export const ISSUE_41_URL = "https://github.com/acme/cart/issues/41";
 
 export const CART_PROJECT = projectFixture(P, "Carrinho", { githubId: "202", owner: "acme", name: "cart", visibility: "private" });
-export const DRAFT: IssueDraft = { title: "Corrigir total", context: "Ao remover item o total permanece antigo", objective: "Recalcular total", constraints: [], relevantContext: [], productConsiderations: [], references: [], priorityPoints: null, labels: ["generica"] };
+export const DRAFT: IssueDraft = { title: "Corrigir total", context: "Ao remover item o total permanece antigo", objective: "Recalcular total", constraints: [], relevantContext: [], productConsiderations: [], references: [], mapTargets: [], priorityPoints: null, labels: ["generica"] };
 
 export function fileSource(path = "src/cart.ts", line = 10): SourceReference {
   return { type: "project-file", path, line, repository: null, issueNumber: null, url: `https://github.com/acme/cart/blob/c1/${path}#L${line}` };
@@ -38,7 +38,7 @@ export const ISSUE_41_BRANCH = "flow/issue-41";
 export const CHECKOUT_CHOICE: TaskDetail["worktree"] = { mode: "checkout", locked: false, branch: ISSUE_41_BRANCH, chosenAt: NOW, baseStart: null };
 
 export function detailOf(patch: Partial<TaskDetail> = {}): TaskDetail {
-  return { task: summaryOf(), currentRevision: revisionOf(), pendingProposal: null, publication: null, activity: [], planning: planningOf(), terminal: { lastOpened: null }, execution: { sessions: [], artifacts: [] }, worktree: CHECKOUT_CHOICE, permissions: { canEdit: true }, lastError: null, ...patch, viewerCanAuthor: patch.viewerCanAuthor ?? true };
+  return { task: summaryOf(), requiresMapTarget: false, currentRevision: revisionOf(), pendingProposal: null, publication: null, activity: [], planning: planningOf(), terminal: { lastOpened: null }, execution: { sessions: [], artifacts: [] }, worktree: CHECKOUT_CHOICE, permissions: { canEdit: true }, lastError: null, ...patch, viewerCanAuthor: patch.viewerCanAuthor ?? true };
 }
 
 export function messageOf(sequence: number, role: TaskMessage["role"], content: string): TaskMessage {
