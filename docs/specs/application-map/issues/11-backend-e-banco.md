@@ -8,6 +8,8 @@ Tarefa AM-11 de 12 do Application Map. O Application Map é o mapa visual da apl
 
 Depende de: AM-05 (Ler o código existente e importar para o mapa com revisão), AM-10 (Implementar uma jornada real a partir do mapa).
 
+O mapa de um projeto existente é gerado por um agente que lê o repositório no GitHub e vai só até um nível de módulos, sem análise estática. O detalhe de fluxos e tabelas parte dessa mesma leitura.
+
 ## Objetivo
 
 Abrir as entidades Backend e Database em visões próprias e seguir uma ação da tela até a tabela.
@@ -26,7 +28,7 @@ Pronto quando:
 
 - O diagrama mostra tabelas, campos, chaves primárias e estrangeiras e a cardinalidade.
 - O inspetor mostra constraints, índices e as migrations que tocaram a tabela.
-- As tabelas do Drizzle lidas do código aparecem sem digitação.
+- As tabelas do projeto, lidas do código pelo agente, aparecem sem digitação.
 - Uma tabela planejada é diferente de uma existente à primeira vista.
 - Com o schema do próprio Flow Dev, o diagrama continua legível, com busca e agrupamento.
 - Criar issue e ver issues ligadas funcionam em cada tabela.

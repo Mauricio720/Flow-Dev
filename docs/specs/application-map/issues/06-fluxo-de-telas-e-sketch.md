@@ -8,6 +8,8 @@ Tarefa AM-06 de 12 do Application Map. O Application Map é o mapa visual da apl
 
 Depende de: AM-03 (Vincular as issues ao mapa e exigir um alvo nas novas).
 
+Um mapa gerado pela leitura do projeto pode já ter módulos dentro do Frontend, como entidades filhas dos seis tipos iniciais. As telas e jornadas convivem com eles; a leitura não cria telas.
+
 ## Objetivo
 
 Abrir a entidade Frontend em um canvas em que se desenham telas, editam componentes e ligam comportamentos.

@@ -8,9 +8,13 @@ Tarefa AM-03 de 12 do Application Map. O Application Map é o mapa visual da apl
 
 Depende de: AM-02 (Criar o mapa de System Design do projeto, salvo e navegável).
 
+## O que já existe
+
+A Issue #88 entrega, no mini diálogo "Ajustar" do mapa, a ação "Criar issue" só para administradores: a conversa da issue abre em um painel sobre o mapa, com a mensagem preenchida com o ajuste, o nível, o item selecionado e as referências a código. Nada é gravado ligando a issue ao item. Confira no código o que foi entregue e parta disso.
+
 ## Objetivo
 
-Ligar issues a entidades e conexões, criar issues a partir do mapa e impedir a publicação de uma issue nova sem alvo.
+Ligar issues a entidades e conexões, gravar o vínculo das issues criadas a partir do mapa e impedir a publicação de uma issue nova sem alvo.
 
 Pronto quando:
 
@@ -25,8 +29,8 @@ Pronto quando:
 
 **Criar pelo mapa**
 
-- O menu tem Criar issue, disponível em entidades e conexões.
-- A intenção abre com o alvo, a operação e o contexto do elemento, e o Issue Author os recebe.
+- A issue aberta pelo painel do mapa nasce com o alvo, a operação e o contexto do elemento, e o Issue Author os recebe.
+- A ação existente continua a ser a entrada: está disponível em entidades e conexões.
 - Dá para declarar uma entidade planejada e abrir a issue que a cria.
 - O inspetor lista as issues ligadas ao elemento, com link.
 - Quem não pode criar issues não vê a ação.
@@ -43,7 +47,7 @@ Pronto quando:
 ## Restrições
 
 - Não criar outro formulário de issue.
-- Sem execução de IA fora de uma issue.
+- Nenhuma execução de IA nova: além das issues, só o chat e a leitura do mapa que já existem.
 - Não apagar nem reescrever issues antigas.
 - Seguir `docs/specs/application-map/arquitetura.md`, produzido na AM-01.
 

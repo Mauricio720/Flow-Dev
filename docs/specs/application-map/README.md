@@ -12,7 +12,7 @@ As decisões que valem para todas estão em [arquitetura.md](arquitetura.md), co
 | AM-02 | [Criar o mapa de System Design do projeto, salvo e navegável](issues/02-mapa-de-system-design.md) | AM-01 | 01.01, 01.02, 01.03, 01.04 |
 | AM-03 | [Vincular as issues ao mapa e exigir um alvo nas novas](issues/03-issues-vinculadas-ao-mapa.md) | AM-02 | 02.01, 02.02, 02.03 |
 | AM-04 | [Levar o contexto do mapa aos agentes e atualizar o mapa ao concluir o trabalho](issues/04-mapa-no-ciclo-do-trabalho.md) | AM-03 | 02.04 |
-| AM-05 | [Ler o código existente e importar para o mapa com revisão](issues/05-leitura-do-codigo.md) | AM-03 | 03.01, 03.02, 03.03, 03.04 |
+| AM-05 | [Atualizar o mapa pela leitura do projeto, com revisão](issues/05-leitura-do-codigo.md) | AM-03 | 03.01, 03.02, 03.03, 03.04 |
 | AM-06 | [Criar o fluxo de telas do Frontend com sketches e conexões](issues/06-fluxo-de-telas-e-sketch.md) | AM-03 | 04.01, 04.02, 04.03, 04.04 |
 | AM-07 | [Evoluir o sketch para o layout definitivo e responsivo](issues/07-layout-definitivo.md) | AM-06 | 05.01, 05.02, 05.03 |
 | AM-08 | [Definir os estados das telas e aprovar versões do layout](issues/08-estados-e-aprovacao-visual.md) | AM-07 | 05.04 |
@@ -22,6 +22,17 @@ As decisões que valem para todas estão em [arquitetura.md](arquitetura.md), co
 | AM-12 | [Manter o mapa atualizado, rastreável e rápido](issues/12-sincronizacao-e-maturidade.md) | AM-11 | 08.01, 08.02, 08.03, 08.04 |
 
 A coluna Proposta traz os números dos itens no documento original.
+
+## Situação
+
+| Entrega | Issue | Estado em 2026-12-31 |
+| --- | --- | --- |
+| AM-01 | #81 | Concluída |
+| AM-02 (com edição por chat) | #83 | Concluída |
+| Mapa inicial pela leitura do projeto, mini diálogo e issue pelo mapa | #88 | Concluída (PR #89) |
+| AM-03 a AM-12 | — | Não criadas |
+
+A #88 não estava nas 12 tarefas originais. Ela entrega a primeira importação prevista na AM-05 e a ação de criar issue prevista na AM-03; as decisões são a DEC-11 e a DEC-12.
 
 ## Como criar as issues
 
@@ -33,7 +44,7 @@ A coluna Proposta traz os números dos itens no documento original.
 
 ## O que mudou em relação à proposta
 
-- **Leitura do código:** a tela de revisão vem antes da IA, porque as sugestões da IA são aceitas nela.
+- **Leitura do código:** o mapa inicial é gerado por um agente que lê o repositório e grava direto (#88). A revisão de propostas fica para atualizar um mapa que já tem itens (AM-05).
 - **Jornada piloto:** vem depois da conferência visual, que ela precisa provar.
 - **Issues nas visões técnicas:** Backend e Database já nascem com as ações de issue, sem tarefa separada.
 - **Conclusão da issue:** a reconciliação do mapa acontece antes da publicação, porque o Flow Dev não acompanha o merge do PR.

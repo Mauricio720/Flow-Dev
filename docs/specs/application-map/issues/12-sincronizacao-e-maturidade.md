@@ -8,6 +8,8 @@ Tarefa AM-12 de 12 do Application Map. O Application Map é o mapa visual da apl
 
 Depende de: AM-11 (Criar as visões de Backend e banco e ligá-las às telas).
 
+A leitura do projeto é feita por um agente na branch padrão do GitHub. A leitura inicial não guarda o commit lido; a atualização com revisão (AM-05) passa a guardá-lo.
+
 ## Objetivo
 
 Propor atualizações quando o código muda, mostrar o impacto de uma mudança, dar acesso ao histórico e manter o mapa utilizável com grande volume.
@@ -56,7 +58,7 @@ Pronto quando:
 
 ## Contexto relevante
 
-- A pasta local do projeto é registrada por pessoa, projeto e máquina. (packages/api/src/infra/database/schema/projectLocalCheckouts.ts:5)
+- O commit da branch padrão e a lista de arquivos vêm do GitHub. (packages/api/src/infra/github/projectTreeReader.ts)
 - O Flow Dev não faz merge nem acompanha o estado do PR. (apps/web/PRODUCT.md:32)
 - O rascunho da issue tem um schema próprio, e o corpo publicado é montado a partir dele. (packages/api/src/application/services/tasks/draftRules.ts:15)
 - A leitura de um projeto é autorizada por `requireRead`. (packages/api/src/application/services/projects/repositoryAccessService.ts:17)

@@ -1,8 +1,8 @@
-# Ler o código existente e importar para o mapa com revisão
+# Atualizar o mapa pela leitura do projeto, com revisão
 
 ## Contexto
 
-Desenhar à mão uma aplicação existente é lento. A leitura estática da pasta local propõe boa parte do mapa, com prova no código, e a IA sugere para que serve cada parte. Nada disso pode sobrescrever o que alguém desenhou: uma pessoa decide o que entra.
+O Flow Dev já monta o mapa inicial de um projeto: com o mapa vazio, um agente lê a branch padrão no GitHub e grava direto as partes, as conexões e um nível de módulos (Issue #88). Depois disso o mapa envelhece, e a leitura não roda de novo enquanto houver itens. Esta tarefa relê o projeto e propõe o que mudou. Nada pode sobrescrever o que já está no mapa: uma pessoa decide o que entra.
 
 Tarefa AM-05 de 12 do Application Map. O Application Map é o mapa visual da aplicação dentro do Flow Dev: o System Design é a entrada, e cada figura abre a sua própria visão.
 
@@ -10,53 +10,44 @@ Depende de: AM-03 (Vincular as issues ao mapa e exigir um alvo nas novas).
 
 ## Objetivo
 
-Analisar a pasta local do projeto sem executar nada, sugerir responsabilidades com um agente local e aplicar ao mapa somente o que for aceito.
+Ler de novo um projeto que já tem mapa e aplicar somente o que for aceito.
 
 Pronto quando:
 
-**Leitura estática**
+**Leitura**
 
-- A leitura reconhece os pacotes do monorepo, as rotas do Next.js, os routers tRPC e as tabelas do Drizzle, e o próprio Flow Dev serve de caso real.
-- Cada proposta traz arquivo, símbolo e commit lido.
-- Nenhum código do projeto é executado e nada fora da pasta é lido.
-- Valores com formato de segredo não são guardados.
-- O que não foi reconhecido aparece como limite da leitura.
+- Com itens no mapa, dá para pedir a atualização pela leitura do projeto.
+- A leitura usa o mesmo agente, as mesmas ferramentas de consulta e as mesmas proteções da leitura inicial, e recebe o mapa atual.
+- Cada proposta traz arquivo e commit lido, e o commit da leitura fica guardado.
 - O mapa não muda: o resultado são propostas.
+- O que a leitura não conseguiu confirmar aparece como limite.
 
 **Revisão e importação**
 
 - A tela separa o que é novo, o que mudou e o que não foi mais encontrado.
 - Dá para aceitar ou recusar item a item ou em grupo.
-- Uma proposta pode ser ligada a uma entidade desenhada à mão, sem duplicá-la.
+- Uma proposta pode ser ligada a uma entidade já existente, sem duplicá-la.
 - Reler o mesmo commit não gera duplicatas nem repete o que foi recusado.
-- Edições manuais e vínculos com issues são mantidos.
-
-**Interpretação por IA**
-
-- As sugestões entram na mesma tela de revisão das propostas.
-- Cada sugestão aparece como inferida até uma pessoa confirmar.
-- Cada sugestão mostra o trecho de código em que se apoia; sem trecho, é descartada.
-- A interpretação só roda quando a pessoa pede, com agente e modelo configuráveis.
-- Uma falha da IA não perde a leitura estática.
+- Alterações anteriores, posições e vínculos com issues são mantidos.
+- Uma falha da leitura não altera o mapa nem perde as propostas já salvas.
 
 ## Restrições
 
-- Um adaptador só: TypeScript com Next.js, tRPC e Drizzle.
-- Usar ts-morph na leitura, instalado só em `packages/api`.
+- Sem análise estática nem ts-morph, e sem ler a pasta local: a leitura é por agente, na branch padrão do GitHub.
+- Nenhum código do projeto é executado.
 - Sem sincronização automática.
-- Sem alterar o mapa sem revisão.
-- Seguir `docs/specs/application-map/arquitetura.md`, produzido na AM-01.
+- Sem alterar um mapa com itens sem revisão.
+- A leitura inicial de mapa vazio continua gravando direto.
+- Seguir `docs/specs/application-map/arquitetura.md`, em especial a DEC-11.
 
 ## Contexto relevante
 
-- A pasta local do projeto é registrada por pessoa, projeto e máquina. (packages/api/src/infra/database/schema/projectLocalCheckouts.ts:5)
-- A conferência da pasta devolve a branch, mas o commit só quando não há branch; a leitura precisa obtê-lo. (packages/api/src/application/services/projects/localCheckoutService.ts:12)
-- A Skill Human já lê a pasta local do projeto com conferência de que o arquivo está dentro dela. (packages/api/src/infra/skill-human/fsGuideFolderReader.ts:11)
-- Já existe uma máscara para valores com formato de segredo. (packages/api/src/application/comprehension/secretMask.ts:8)
-- O schema do banco do Flow Dev é escrito em Drizzle, em arquivos TypeScript por assunto. (packages/api/src/infra/database/schema/tasks/records.ts:5)
-- Já existe um gateway que pede texto estruturado aos agentes locais. (packages/api/src/infra/comprehension/localComprehensionTextGateway.ts:13)
+- A leitura inicial roda o agente com `searchProject` e `readProjectFile`, presos a um commit. (packages/api/src/infra/application-map/projectReadingGateway.ts)
+- Caminhos iniciados por ponto e arquivos de chave são recusados, e segredos são mascarados. (packages/api/src/infra/application-map/projectReadingContext.ts)
+- O estado "Identificado" ou "Inferido" é decidido pela prova no commit lido. (packages/api/src/application/application-map/projectReadingRules.ts)
+- A leitura inicial não guarda o commit lido.
+- O servidor recusa a leitura de um mapa com entidades ativas. (packages/api/src/infra/database/dao/application-map/mapReadingGuard.ts)
 
 ## Considerações de produto
 
-- O ts-morph traz o próprio TypeScript, diferente do usado no monorepo: conferir que os arquivos são lidos igual.
-- A pasta de cada pessoa pode estar em um commit diferente: definir se a leitura vale só para a branch principal.
+- Definir como reconhecer que um item lido é o mesmo que já está no mapa: o ID não vem do código, e nomes podem variar entre leituras.
