@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { TaskDao } from "../../../../application/database/dao/taskDao";
 import { applySelectedFields, changedDraftPaths } from "../../../../application/services/tasks/draftMerge";
 import { parseIssueDraft } from "../../../../application/services/tasks/draftRules";
@@ -8,6 +8,7 @@ import type { Database } from "../../client";
 import { findTask, payloadHash } from "./taskCommandHelpers";
 import { toTaskRevision } from "./taskDaoMapping";
 import { findSavedDraft, findSavedResolution, insertDraftReceipt } from "./taskDraftReceipt";
+import { insertDraftRevision } from "./draftRevisionWriter";
 
 export class DrizzleTaskDraftDao {
   constructor(private readonly database: Database) {}
@@ -26,7 +27,7 @@ async function saveDraft(database: Database, input: Parameters<TaskDao["saveDraf
   if (task.pendingProposalOperationId) throw new TaskError("refinement_pending");
   if (["published", "publication_uncertain"].includes(task.status)) throw new TaskError("task_complete");
   const current = await readDraft(database, task.id, task.currentRevisionId);
-  const revision = await insertRevision(database, { taskId: task.id, parentRevisionId: task.currentRevisionId, createdByUserId: input.actorUserId, draft: input.draft, evidenceBindings: input.evidenceBindings, manuallyEditedPaths: changedDraftPaths(current, input.draft) });
+  const revision = await insertDraftRevision(database, { taskId: task.id, parentRevisionId: task.currentRevisionId, createdByUserId: input.actorUserId, draft: input.draft, evidenceBindings: input.evidenceBindings, manuallyEditedPaths: changedDraftPaths(current, input.draft) });
   await updateCurrentRevision(database, task.id, input.expectedVersion, revision.id, input.draft.title);
   await insertDraftReceipt(database, input, "saveDraft", hash, task.id, revision.id, input.expectedVersion + 1);
   return toTaskRevision(revision);
@@ -50,7 +51,7 @@ async function applyProposal(database: Database, taskId: string, operation: type
   const current = await readDraft(database, taskId, operation.baseRevisionId);
   const proposal = await readProposal(database, taskId, operation.id);
   const merged = applySelectedFields(current, proposal.draft, input.selectedPaths);
-  const revision = await insertRevision(database, { taskId, parentRevisionId: operation.baseRevisionId, operationId: operation.id, createdByUserId: input.actorUserId, draft: merged, evidenceBindings: proposal.evidenceBindings });
+  const revision = await insertDraftRevision(database, { taskId, parentRevisionId: operation.baseRevisionId, operationId: operation.id, createdByUserId: input.actorUserId, draft: merged, evidenceBindings: proposal.evidenceBindings });
   await database.update(taskOperations).set({ proposalResolution: "applied" }).where(eq(taskOperations.id, operation.id));
   await database.update(tasks).set({ currentRevisionId: revision.id, pendingProposalOperationId: null, title: merged.title, version: input.expectedVersion + 1, updatedAt: new Date() }).where(and(eq(tasks.id, taskId), eq(tasks.version, input.expectedVersion)));
   await insertDraftReceipt(database, input, "resolveRefinement", hash, taskId, revision.id, input.expectedVersion + 1);
@@ -75,13 +76,6 @@ async function readProposal(database: Database, taskId: string, operationId: str
   const row = (await database.select({ canonicalDraft: taskDraftRevisions.canonicalDraft, evidenceBindings: taskDraftRevisions.evidenceBindings }).from(taskDraftRevisions).where(and(eq(taskDraftRevisions.taskId, taskId), eq(taskDraftRevisions.operationId, operationId))).limit(1))[0];
   if (!row) throw new TaskError("invalid_stored_content");
   return { draft: parseIssueDraft(row.canonicalDraft), evidenceBindings: row.evidenceBindings as unknown[] };
-}
-
-async function insertRevision(database: Database, input: { taskId: string; parentRevisionId: string | null; operationId?: string; createdByUserId: string; draft: unknown; evidenceBindings: unknown[]; manuallyEditedPaths?: string[] }) {
-  const previous = await database.select({ revisionNumber: taskDraftRevisions.revisionNumber }).from(taskDraftRevisions).where(eq(taskDraftRevisions.taskId, input.taskId)).orderBy(desc(taskDraftRevisions.revisionNumber)).limit(1);
-  const [revision] = await database.insert(taskDraftRevisions).values({ taskId: input.taskId, revisionNumber: (previous[0]?.revisionNumber ?? 0) + 1, parentRevisionId: input.parentRevisionId, operationId: input.operationId, canonicalDraft: input.draft, evidenceBindings: input.evidenceBindings, manuallyEditedPaths: input.manuallyEditedPaths ?? [], createdByUserId: input.createdByUserId }).returning();
-  if (!revision) throw new TaskError("service_unavailable");
-  return revision;
 }
 
 async function updateCurrentRevision(database: Database, taskId: string, expectedVersion: number, revisionId: string, title: string) {

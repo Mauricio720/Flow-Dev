@@ -1,3 +1,4 @@
+import { assertMapPublication } from "./mapPublicationGuard";
 import type { TaskDao } from "../application/database/dao/taskDao";
 import type { TaskPublicationWorkerDao, PublicationWorkerClaim } from "../application/database/dao/taskPublicationWorkerDao";
 import type { GitHubIssueGateway, GitHubIssueLabelGateway } from "../application/github/issueGateway";
@@ -8,9 +9,11 @@ import { defineTaskLabels } from "../application/services/tasks/labelDefinitions
 import type { IssueDraft } from "../application/services/tasks/taskContracts";
 import { TaskError } from "../application/services/tasks/taskErrors";
 import type { IssueImagePublisher } from "../application/services/tasks/issueImagePublisher";
+import { MapTargetGuard } from "../application/services/map-links/mapTargetGuard";
 
 export class TaskPublicationWorkerController {
-  constructor(private readonly claims: TaskPublicationWorkerDao, private readonly tasks: TaskDao, private readonly repositories: RepositoryAccessService, private readonly github: GitHubIssueGateway, private readonly workerId = crypto.randomUUID(), private readonly readyAssignment?: ReadyAssignmentService, private readonly labels?: GitHubIssueLabelGateway, private readonly images?: IssueImagePublisher) {}
+  private readonly targetGuard: MapTargetGuard;
+  constructor(private readonly claims: TaskPublicationWorkerDao, private readonly tasks: TaskDao, private readonly repositories: RepositoryAccessService, private readonly github: GitHubIssueGateway, private readonly workerId = crypto.randomUUID(), private readonly readyAssignment?: ReadyAssignmentService, private readonly labels?: GitHubIssueLabelGateway, private readonly images?: IssueImagePublisher) { this.targetGuard = new MapTargetGuard(tasks); }
 
   async tick() {
     const claim = await this.claims.claim(this.workerId);
@@ -25,6 +28,9 @@ export class TaskPublicationWorkerController {
     try {
       const context = await this.authorizedContext(claim);
       const { draft, draftBody } = await this.assertSnapshot(claim, context);
+      const task = await this.tasks.findScoped(claim.projectId, claim.taskId);
+      if (!task) throw new TaskError("stale_execution");
+      await assertMapPublication(this.targetGuard, claim.taskId, { projectId: claim.projectId, requiresMapTarget: task.requiresMapTarget, targets: draft.mapTargets });
       if (heartbeatFailure) throw new TaskError("stale_execution");
       if (!await this.claims.sessionActive(claim)) throw new TaskError("access_revoked");
       await this.defineLabels(claim, context.token, draft);

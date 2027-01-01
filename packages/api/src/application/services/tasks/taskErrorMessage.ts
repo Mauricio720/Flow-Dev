@@ -40,6 +40,12 @@ export function taskErrorMessage(reason: TaskError["reason"], fieldErrors?: Reco
   if (reason === "publication_branch_failed") return "Não foi possível criar a branch de publicação. Confira o clone e tente de novo.";
   if (reason === "publication_origin_unrecorded") return "A branch de publicação foi criada, mas não foi possível registrar sua origem. Registre a origem no Git antes de publicar novamente.";
   if (reason === "session_required") return "Sessão necessária";
+  if (reason === "map_target_required") return "Adicione pelo menos um alvo no mapa.";
+  if (reason === "map_target_removed") return fieldErrors?.mapTargets?.replace(/^map_target_removed:/, "Alvos removidos do mapa: ") ?? "Troque ou remova os alvos que saíram do mapa.";
+  if (reason === "map_target_invalid") return "Um alvo no mapa não é válido. Confira os itens selecionados.";
+  if (reason === "map_entity_refused") return "O mapa não aceitou a nova entidade.";
+  if (reason === "map_link_last") return "Adicione outro alvo antes de remover o último vínculo.";
+  if (reason === "map_link_conflict") return "Este vínculo mudou. Confira o valor atual e tente novamente.";
   if (reason === "author_required") return "Somente a pessoa autora pode alterar esta tarefa";
   if (reason === "task_unavailable" || reason === "project_unavailable") return "Tarefa indisponível";
   if (reason === "artifact_unavailable") return "Artefato indisponível";

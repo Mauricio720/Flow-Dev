@@ -1,3 +1,4 @@
+import { assertMapPublication } from "./mapPublicationGuard";
 import type { TaskDao } from "../application/database/dao/taskDao";
 import type { TaskPublicationDao, PublicationAccepted } from "../application/database/dao/taskPublicationDao";
 import type { GitHubIssueGateway } from "../application/github/issueGateway";
@@ -9,11 +10,12 @@ import { TaskError } from "../application/services/tasks/taskErrors";
 import type { PublicationReconciler } from "../application/services/tasks/publicationReconciler";
 import type { IssueImagePublisher } from "../application/services/tasks/issueImagePublisher";
 import { assertPublicationEligibility, publicationReadiness } from "./taskPublicationEligibility";
+import { MapTargetGuard } from "../application/services/map-links/mapTargetGuard";
 
 type Scope = { projectId: string; taskId: string };
 
 export class TaskPublicationController {
-  constructor(private readonly tasks: TaskDao, private readonly publications: TaskPublicationDao, private readonly repositories: RepositoryAccessService, private readonly github: GitHubIssueGateway, private readonly readyAssignment?: ReadyAssignmentService, private readonly images?: IssueImagePublisher, private readonly reconciler?: PublicationReconciler) {}
+  constructor(private readonly tasks: TaskDao, private readonly publications: TaskPublicationDao, private readonly repositories: RepositoryAccessService, private readonly github: GitHubIssueGateway, private readonly readyAssignment?: ReadyAssignmentService, private readonly images?: IssueImagePublisher, private readonly reconciler?: PublicationReconciler, private readonly targetGuard = new MapTargetGuard(tasks)) {}
 
   async preview(actor: SessionPrincipal, input: Scope & { revisionId: string }) {
     const resolved = await this.resolvePreview(actor, input, false);
@@ -50,6 +52,7 @@ export class TaskPublicationController {
     const revision = await this.tasks.findRevision(task.id, input.revisionId);
     if (!revision) throw new TaskError("preview_not_ready");
     const draft = parseIssueDraft(revision.canonicalDraft);
+    await assertMapPublication(this.targetGuard, task.id, { projectId: task.projectId, requiresMapTarget: task.requiresMapTarget, targets: draft.mapTargets });
     const renderedBody = validatePublicationDraft(draft);
     const draftBody = await this.images?.withAttachments(task.id, renderedBody) ?? renderedBody;
     const context = await this.repositories.contextCredentials(actor, input.projectId);

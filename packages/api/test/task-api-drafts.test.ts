@@ -20,7 +20,7 @@ describe("canonical draft persistence with PostgreSQL", () => {
     const setup = await taskFixture();
     await seedTask(setup);
     const revision = await setup.caller.saveDraft(saveInput(setup, draft));
-    expect(revision.canonicalDraft).toEqual({ ...draft, ...storedDraftDefaults });
+    expect(revision.canonicalDraft).toEqual({ ...draft, mapTargets: [], ...storedDraftDefaults });
   });
 
   it("IT-192 rejects a title beyond the canonical input limit", async () => {

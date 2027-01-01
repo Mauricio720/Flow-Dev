@@ -1,5 +1,6 @@
-import type { GenerationEnvelope, IssueAuthorGateway } from "../application/issue-author/issueAuthorGateway";
+import type { GenerationEnvelope, GenerationInput, IssueAuthorGateway } from "../application/issue-author/issueAuthorGateway";
 import type { WorkerClaim, WorkerOperationDao } from "../application/database/dao/taskOperationDao";
+import { resolveSuggestedTargets } from "../application/services/map-links/suggestedTargets";
 import { keepLabels, keepPriorityPoints } from "../application/services/tasks/draftMerge";
 import type { IssueDraft } from "../application/services/tasks/taskContracts";
 import { TaskError } from "../application/services/tasks/taskErrors";
@@ -59,12 +60,20 @@ export class TaskWorkerController {
       const input = await this.operations.generationInput(claim);
       const result = await this.author.generate(input);
       if (heartbeatFailure) throw heartbeatFailure;
-      await this.operations.completeGeneration(claim, withAuthorChoices(result, input.currentDraft));
+      const mapped = withMapTargets(result, input);
+      if (mapped) console.info("[issue-author-map] generation resolved", { operationId: claim.operationId, itemCount: input.mapIndex?.length ?? 0, bytes: Buffer.byteLength(JSON.stringify(input.mapIndex ?? []), "utf8"), suggested: mapped.suggested, dropped: mapped.dropped, proposed: mapped.proposed });
+      await this.operations.completeGeneration(claim, withAuthorChoices(mapped?.envelope ?? result, input.currentDraft));
     } catch (error) {
       console.error("[tasks-worker] generation failed", claim.operationId, failureDetail(error));
       await this.operations.failGeneration(claim, safeReason(error));
     } finally { clearInterval(timer); }
   }
+}
+
+function withMapTargets(envelope: GenerationEnvelope, input: GenerationInput) {
+  if (envelope.result.status !== "draft_ready") return null;
+  const resolved = resolveSuggestedTargets({ snapshot: input.mapIndex ? input.mapSnapshot : null, references: input.mapReferences ?? [], suggestions: envelope.result.draft.mapTargets ?? [], origin: input.mapOrigin, title: envelope.result.draft.title, firstDraft: input.currentDraft === null, currentTargets: input.currentDraft?.mapTargets });
+  return { envelope: { ...envelope, result: { ...envelope.result, draft: { ...envelope.result.draft, mapTargets: resolved.targets } } }, ...resolved };
 }
 
 function withAuthorChoices(envelope: GenerationEnvelope, currentDraft: IssueDraft | null): GenerationEnvelope {
