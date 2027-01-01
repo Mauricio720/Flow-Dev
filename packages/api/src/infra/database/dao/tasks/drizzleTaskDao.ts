@@ -8,6 +8,7 @@ import { readPlanningProjection } from "./planningProjection";
 import { readLastOpened } from "../terminal/terminalLastOpened";
 import { TerminalExecutionReader } from "../../../../application/services/terminal/terminalExecutionReader";
 import { DrizzleTerminalExecutionDao } from "../terminal/drizzleTerminalExecutionDao";
+import { readMapSnapshot } from "../application-map/mapSnapshot";
 import { readWorktreeChoiceState } from "../worktrees/drizzleWorktreeChoiceDao";
 
 export class DrizzleTaskDao implements TaskDao {
@@ -27,6 +28,8 @@ export class DrizzleTaskDao implements TaskDao {
 
   list(input: Parameters<TaskDao["list"]>[0]) { return this.reads.list(input); }
   findScoped(projectId: string, taskId: string) { return this.reads.findScoped(projectId, taskId); }
+  findInProject(projectId: string, taskId: string) { return this.reads.findInProject(projectId, taskId); }
+  mapSnapshot(projectId: string) { return readMapSnapshot(this.database, projectId); }
   findRevision(taskId: string, revisionId: string) { return this.reads.findRevision(taskId, revisionId); }
   currentRevision(taskId: string) { return this.reads.currentRevision(taskId); }
   evidence(taskId: string) { return this.reads.evidence(taskId); }
@@ -43,6 +46,7 @@ export class DrizzleTaskDao implements TaskDao {
   expireUnconfirmedTerminals(scope: { projectId: string; taskId: string }, now: Date) { return this.executionReader().expireUnconfirmed(scope, now); }
   private executionReader() { return new TerminalExecutionReader(new DrizzleTerminalExecutionDao(this.database)); }
   snapshot<T>(read: (dao: TaskDao) => Promise<T>): Promise<T> { return this.database.transaction((tx) => read(new DrizzleTaskDao(tx as unknown as Database)), { isolationLevel: "repeatable read", accessMode: "read only" }); }
+  replayStart(input: Parameters<TaskDao["replayStart"]>[0]) { return this.commands.replayStart(input); }
   start(input: Parameters<TaskDao["start"]>[0]) { return this.commands.start(input); }
   send(input: Parameters<TaskDao["send"]>[0], kind: "clarification" | "refinement") { return this.commands.send(input, kind); }
   retryGeneration(input: Parameters<TaskDao["retryGeneration"]>[0]) { return this.commands.retryGeneration(input); }

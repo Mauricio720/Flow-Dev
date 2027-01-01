@@ -21,7 +21,7 @@ describe("durable task worker", () => {
     const operations = { claim: vi.fn().mockResolvedValue(claim), generationInput: vi.fn().mockResolvedValue(refinement), completeGeneration: vi.fn(), failGeneration: vi.fn(), heartbeat: vi.fn() };
     const author = { generate: vi.fn().mockResolvedValue({ ...result, result: { status: "draft_ready" as const, draft: generated } }) };
     await new TaskWorkerController(operations as never, author as never, claim.workerId).tick();
-    expect(operations.completeGeneration).toHaveBeenCalledWith(claim, expect.objectContaining({ result: { status: "draft_ready", draft: { ...generated, priorityPoints: 4, labels: ["generica"] } } }));
+    expect(operations.completeGeneration).toHaveBeenCalledWith(claim, expect.objectContaining({ result: { status: "draft_ready", draft: { ...generated, priorityPoints: 4, labels: ["generica"], mapTargets: [] } } }));
   });
   it("keeps polling after the queue read fails and settles the waiting request", async () => {
     vi.useFakeTimers();

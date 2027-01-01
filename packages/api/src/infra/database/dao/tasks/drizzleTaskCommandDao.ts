@@ -1,8 +1,9 @@
-import { and, desc, eq, gt, inArray } from "drizzle-orm";
+import { assertNoCapture, startHash } from "./taskStartCommandRules";
+import { and, desc, eq } from "drizzle-orm";
 import { sql } from "drizzle-orm";
 import type { TaskCommandInput, TaskDao, TaskReceipt, TaskStartInput } from "../../../../application/database/dao/taskDao";
 import { TaskError } from "../../../../application/services/tasks/taskErrors";
-import { taskCaptureLeases, taskCommandReceipts, taskMessages, taskOperations, tasks } from "../../schema";
+import { taskCommandReceipts, taskMessages, taskOperations, tasks } from "../../schema";
 import type { Database } from "../../client";
 import { assertWritable, findReceipt, findTask, payloadHash, saveReceipt } from "./taskCommandHelpers";
 import { assertGenerationCapacity } from "./taskGenerationCapacity";
@@ -11,10 +12,13 @@ import { attachMessageImages, withImageIds } from "./stagedTaskImages";
 
 export class DrizzleTaskCommandDao {
   constructor(private readonly database: Database) {}
+  async replayStart(input: TaskStartInput) {
+    return await findReceipt(this.database, input, "start", startHash(input)) as TaskReceipt | null;
+  }
 
   async start(input: TaskStartInput) {
     return this.database.transaction(async (tx) => {
-      const hash = payloadHash(withImageIds([input.projectId, input.repositoryId, input.repositoryNodeId, input.message], input.imageIds));
+      const hash = startHash(input);
       const saved = await findReceipt(tx as unknown as Database, input, "start", hash);
       if (saved) return saved as TaskReceipt;
       await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${input.actorUserId}, 1))`);
@@ -23,7 +27,7 @@ export class DrizzleTaskCommandDao {
       const taskId = crypto.randomUUID();
       const operationId = crypto.randomUUID();
       const messageId = crypto.randomUUID();
-      const [task] = await tx.insert(tasks).values({ id: taskId, projectId: input.projectId, authorUserId: input.actorUserId, repositoryId: input.repositoryId, repositoryNodeId: input.repositoryNodeId }).returning();
+      const [task] = await tx.insert(tasks).values({ id: taskId, projectId: input.projectId, authorUserId: input.actorUserId, repositoryId: input.repositoryId, repositoryNodeId: input.repositoryNodeId, requiresMapTarget: input.requiresMapTarget, mapOrigin: input.mapOrigin }).returning();
       if (!task) throw new TaskError("service_unavailable");
       await tx.insert(taskMessages).values({ id: messageId, taskId, operationId, sequence: 1, role: "user", kind: "intent", content: input.message });
       await attachMessageImages(tx as unknown as Database, { projectId: input.projectId, taskId, messageId, actorUserId: input.actorUserId }, input.imageIds);
@@ -69,10 +73,6 @@ export class DrizzleTaskCommandDao {
   }
 }
 
-async function assertNoCapture(database: Database, userId: string) {
-  const capture = await database.select({ id: taskCaptureLeases.captureId }).from(taskCaptureLeases).where(and(eq(taskCaptureLeases.userId, userId), inArray(taskCaptureLeases.state, ["capturing", "processing"]), gt(taskCaptureLeases.expiresAt, new Date()))).limit(1);
-  if (capture.length) throw new TaskError("capture_active");
-}
 
 async function updateTaskForCommand(database: Database, taskId: string, input: Pick<TaskCommandInput, "actorUserId" | "expectedVersion">, operationId: string) {
   const updated = await database.update(tasks).set({ status: "generating", version: input.expectedVersion + 1, activeOperationId: operationId, updatedAt: new Date(), lastError: null }).where(and(eq(tasks.id, taskId), eq(tasks.version, input.expectedVersion), eq(tasks.authorUserId, input.actorUserId))).returning({ id: tasks.id });

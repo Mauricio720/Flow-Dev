@@ -469,3 +469,6 @@ These are implementation decisions.
 They belong to Tech Spec, not Issue creation.
 
 The Issue Author must not design the solution.
+## Application map targets
+
+When a supplied map index contains aliases for `API` and `Banco`, a request to store a coupon and return it through the API may return two `change` targets, one for each alias, with separate intents. If a requested notification service is absent from the index, propose it in `newMapEntities`; do not pretend it already exists or write it to the map. Never use identifiers that were not supplied as aliases.

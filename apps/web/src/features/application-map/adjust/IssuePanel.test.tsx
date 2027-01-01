@@ -32,7 +32,7 @@ async function openPanel() {
 describe("issue from the map", () => {
   beforeEach(() => stubMap());
 
-  it("CA-13 hides the option from a member who is not an administrator", async () => {
+  it("CA-13 V-11d hides the option from a member who is not an administrator", async () => {
     await openAdjust(false);
     expect(adjustDialog().queryByRole("button", { name: "Criar issue" })).toBeNull();
   });

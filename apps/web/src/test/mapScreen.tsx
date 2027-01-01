@@ -4,10 +4,10 @@ import type { MapLoad, MapView } from "@/features/application-map/mapContract";
 import { CART_PROJECT } from "./tasks";
 
 export const MAP_PROJECT = { ...CART_PROJECT, id: "p1" };
-type Options = { levelId?: string | null; isAdmin?: boolean };
+type Options = { levelId?: string | null; isAdmin?: boolean; itemId?: string | null };
 
-export function renderMapLoad(initial: MapLoad, { levelId = null, isAdmin = false }: Options = {}) {
-  return render(<MapScreen project={MAP_PROJECT} isAdmin={isAdmin} initial={initial} initialLevelId={levelId} />);
+export function renderMapLoad(initial: MapLoad, { levelId = null, isAdmin = false, itemId = null }: Options = {}) {
+  return render(<MapScreen project={MAP_PROJECT} isAdmin={isAdmin} initial={initial} initialLevelId={levelId} initialItemId={itemId} />);
 }
 
 export function renderMapScreen(view: MapView, options?: Options) {

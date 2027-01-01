@@ -1,3 +1,4 @@
+import "./setupNavigation";
 import { cleanup } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 
@@ -10,6 +11,7 @@ const emptyComprehension = vi.hoisted(() => async () => ({
 
 vi.mock("@/lib/trpc/client", () => ({
   trpc: {
+    mapLinks: { byTask: { query: vi.fn(async () => ({ items: [], mapHasItems: false, canEdit: true })) }, byItem: { query: vi.fn(async () => ({ items: [], nextCursor: null })) }, add: { mutate: vi.fn(async () => ({})) }, update: { mutate: vi.fn(async () => ({})) }, remove: { mutate: vi.fn(async () => ({})) } },
     skillHuman: { catalog: { query: vi.fn() } },
     applicationMap: { view: { query: vi.fn() }, history: { query: vi.fn() }, chat: { query: vi.fn() }, send: { mutate: vi.fn() }, startReading: { mutate: vi.fn() }, retry: { mutate: vi.fn() }, cancel: { mutate: vi.fn() }, confirmRemoval: { mutate: vi.fn() }, discardRemoval: { mutate: vi.fn() }, movePositions: { mutate: vi.fn() } },
     comprehension: { view: { query: vi.fn(emptyComprehension) }, ensure: { mutate: vi.fn() }, generate: { mutate: vi.fn() }, cancel: { mutate: vi.fn() }, redoIllustration: { mutate: vi.fn() } },
@@ -52,6 +54,7 @@ vi.mock("@/lib/trpc/client", () => ({
       resolveRefinement: { mutate: vi.fn() },
       retryGeneration: { mutate: vi.fn() },
       publish: { mutate: vi.fn() },
+      acceptMapEntity: { mutate: vi.fn() },
       reconcilePublication: { mutate: vi.fn() },
       terminal: { preflight: { query: vi.fn() }, open: { mutate: vi.fn() } },
       machine: { preview: { query: vi.fn() }, transfer: { mutate: vi.fn() } },
@@ -81,13 +84,6 @@ vi.mock("@/lib/trpc/client", () => ({
 
 vi.mock("@/lib/auth/client", () => ({ authClient: { signOut: vi.fn(), getSession: vi.fn() } }));
 
-vi.mock("next/navigation", () => {
-  const router = { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() };
-  const redirect = vi.fn((path: string) => {
-    throw new Error(`NEXT_REDIRECT ${path}`);
-  });
-  return { useRouter: () => router, redirect };
-});
 
 afterEach(() => {
   cleanup();

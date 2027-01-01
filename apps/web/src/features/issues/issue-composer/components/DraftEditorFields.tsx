@@ -4,6 +4,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { DRAFT_FIELD_LABEL, MAX_COLLECTION_ENTRIES, MAX_PRODUCT_CONSIDERATIONS, type DraftErrors } from "../draftModel";
 import type { DraftEditor } from "../hooks/useDraftEditor";
 import type { ImageScope } from "../issueImageModel";
+import { DraftMapTargets, type DraftTargetsContext } from "./DraftMapTargets";
 import { DraftField } from "./DraftField";
 import { ImageTextarea } from "./ImageTextarea";
 import { DraftListEditor } from "./DraftListEditor";
@@ -15,7 +16,7 @@ const CONSTRAINT_LABEL = "Restrição";
 const CONSIDERATION_LABEL = "Consideração de produto";
 const TEXT_PATHS = ["context", "objective"] as const;
 
-type Props = { editor: DraftEditor; errors: DraftErrors; imageScope: ImageScope | null };
+type Props = { editor: DraftEditor; errors: DraftErrors; imageScope: ImageScope | null; targets?: DraftTargetsContext };
 type TextFieldProps = { fieldId: string; describedBy?: string; value: string; imageScope: ImageScope | null; onChange: (value: string) => void };
 
 function DraftTextInput({ fieldId, describedBy, value, imageScope, onChange }: TextFieldProps) {
@@ -23,7 +24,7 @@ function DraftTextInput({ fieldId, describedBy, value, imageScope, onChange }: T
   return <Textarea id={fieldId} rows={3} className="resize-y hover:border-ink-3" value={value} aria-invalid={Boolean(describedBy)} aria-describedby={describedBy} onChange={(event) => onChange(event.target.value)} />;
 }
 
-export function DraftEditorFields({ editor, errors, imageScope }: Props) {
+export function DraftEditorFields({ editor, errors, imageScope, targets }: Props) {
   const id = useId();
   const { draft, change } = editor;
   const describedBy = (path: keyof DraftErrors) => (errors[path] ? `${id}-${path}-error` : undefined);
@@ -37,6 +38,7 @@ export function DraftEditorFields({ editor, errors, imageScope }: Props) {
           <DraftTextInput fieldId={`${id}-${path}`} describedBy={describedBy(path)} value={draft[path]} imageScope={imageScope} onChange={(value) => change(path, value)} />
         </DraftField>
       ))}
+      <DraftMapTargets targets={draft.mapTargets} title={draft.title} error={errors.mapTargets} context={targets} onChange={(mapTargets) => change("mapTargets", mapTargets)} />
       <DraftField label={DRAFT_FIELD_LABEL.constraints}>
         <DraftListEditor itemLabel={CONSTRAINT_LABEL} items={draft.constraints} limit={MAX_COLLECTION_ENTRIES} onChange={(items) => change("constraints", items)} />
       </DraftField>

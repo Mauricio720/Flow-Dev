@@ -1,11 +1,14 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import type { ProposedTarget } from "../../map-targets/targetModel";
 import type { DraftEditor } from "../hooks/useDraftEditor";
 import { useDraftReview, type ReviewInput } from "../hooks/useDraftReview";
 import { proposalFields } from "../refinementModel";
 import { DraftFooter } from "./DraftFooter";
 import { IssueDraftBlock } from "./IssueDraftBlock";
+import { MapTargetNotice } from "./MapTargetNotice";
+import { ProposedEntityCard } from "./ProposedEntityCard";
 import { PublicationPreview } from "./PublicationPreview";
 import { RefinementReview } from "./RefinementReview";
 
@@ -31,12 +34,14 @@ export function DraftReview({ repository, ...input }: Props) {
   const { editor, proposal, publication } = review;
   const { saveState, busy, commandFailure } = input.actions;
   const { revision } = input;
+  const renderProposal = editor ? (proposed: ProposedTarget) => <ProposedEntityCard proposal={proposed} revision={revision} editor={editor} actions={input.actions} context={input.context} map={review.targets.context.projectMap.map} refinementPending={proposal !== null} /> : undefined;
   return (
-    <IssueDraftBlock heading={DRAFT_HEADING} repository={repository} published={false} draft={review.draft} sources={review.sources} errors={review.errors} editor={editor} imageScope={{ projectId: input.context.projectId, taskId: input.detail.task.id }}>
+    <IssueDraftBlock heading={DRAFT_HEADING} repository={repository} published={false} draft={review.draft} sources={review.sources} errors={review.errors} editor={editor} imageScope={{ projectId: input.context.projectId, taskId: input.detail.task.id }} targets={{ ...review.targets.context, renderProposal }}>
       {editor?.stale && <StaleRevisionNotice editor={editor} />}
       {proposal && (
         <RefinementReview key={proposal.operationId} fields={proposalFields(revision.draft, proposal.draft, revision.manuallyEditedPaths)} busy={busy} failure={commandFailure} onApply={(paths) => review.actions.resolve("apply", paths)} onDiscard={() => review.actions.resolve("discard", [])} />
       )}
+      {editor && review.targets.gate && <MapTargetNotice gate={review.targets.gate} projectId={input.context.projectId} onFix={review.targets.fix} />}
       <PublicationPreview state={publication.state} preview={review.preview} assignToSelf={publication.assignToSelf} onAssignToSelfChange={publication.setAssignToSelf} onRetry={review.actions.review} />
       <DraftFooter block={review.block} saveState={saveState} editing={editor?.editing ?? false} dirty={editor?.dirty ?? false} reviewing={publication.state.status === "loading"} onToggleEditing={() => editor?.setEditing(!editor.editing)} onSave={() => void review.actions.save()} onDiscard={() => editor?.discard()} onReview={review.actions.review} onPublish={() => void publication.publish()} />
     </IssueDraftBlock>

@@ -5,6 +5,7 @@ import { TaskError } from "../../../../application/services/tasks/taskErrors";
 import { taskOperations, taskPublicationAttempts, tasks } from "../../schema";
 import type { Database } from "../../client";
 import { bindPublishedSource } from "../assigned-issues/publicationBinding";
+import { insertPublishedLinks } from "../map-links/publishedLinks";
 
 export async function fenceTaskPublication(database: Database, taskId: string, attemptId: string): Promise<PublicationAttempt | null> {
   return database.transaction(async (tx) => {
@@ -48,6 +49,7 @@ async function recordCreated(database: Database, attempt: typeof taskPublication
   await database.update(taskOperations).set({ state: "succeeded", result: { receipt }, leaseOwner: null, leaseUntil: null, updatedAt: now }).where(eq(taskOperations.id, attempt.operationId));
   await database.update(tasks).set({ status: "published", activeOperationId: null, lastError: null, version: sql`${tasks.version} + 1`, updatedAt: now }).where(and(eq(tasks.id, attempt.taskId), eq(tasks.activeOperationId, attempt.operationId)));
   await bindPublishedSource(database, attempt, receipt);
+  await insertPublishedLinks(database, mapAttempt({ ...attempt, outcome: "created", verifiedReceipt: receipt }), now);
 }
 
 async function recordRejected(database: Database, attempt: typeof taskPublicationAttempts.$inferSelect, reason: string, now: Date) {
@@ -63,5 +65,5 @@ async function recordUncertain(database: Database, attempt: typeof taskPublicati
 }
 
 function mapAttempt(row: typeof taskPublicationAttempts.$inferSelect): PublicationAttempt {
-  return { taskId: row.taskId, attemptId: row.id, operationId: row.operationId, repositoryId: row.repositoryId, publisherGithubId: row.publisherGithubId, owner: row.approvedOwner, name: row.approvedName, title: row.titleSnapshot, bodyMarkdown: row.bodySnapshot, outcome: row.outcome as PublicationAttempt["outcome"], issueNumber: row.issueNumber, receipt: row.verifiedReceipt as IssueReceipt | null };
+  return { taskId: row.taskId, attemptId: row.id, operationId: row.operationId, revisionId: row.revisionId, publisherUserId: row.publisherUserId, repositoryId: row.repositoryId, publisherGithubId: row.publisherGithubId, owner: row.approvedOwner, name: row.approvedName, title: row.titleSnapshot, bodyMarkdown: row.bodySnapshot, outcome: row.outcome as PublicationAttempt["outcome"], issueNumber: row.issueNumber, receipt: row.verifiedReceipt as IssueReceipt | null };
 }

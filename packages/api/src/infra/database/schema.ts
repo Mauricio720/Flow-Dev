@@ -144,3 +144,5 @@ export { notificationInbox, userNotificationChannels } from "./schema/notificati
 export { userNotificationAlerts } from "./schema/notificationAlerts";
 export { agentUsageLimits } from "./schema/usageLimits";
 export { telegramLinkCodes, telegramPollState, telegramQuestionMessages, userTelegramLinks } from "./schema/telegram";
+
+export { taskMapLinks } from "./schema/taskMapLinks";

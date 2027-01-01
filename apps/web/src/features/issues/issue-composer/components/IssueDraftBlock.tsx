@@ -8,6 +8,7 @@ import type { DraftSource } from "../draftSources";
 import type { DraftEditor } from "../hooks/useDraftEditor";
 import type { ImageScope } from "../issueImageModel";
 import { DraftEditorFields } from "./DraftEditorFields";
+import type { DraftTargetsContext } from "./DraftMapTargets";
 import { DraftView } from "./DraftView";
 
 type Props = {
@@ -19,10 +20,11 @@ type Props = {
   errors: DraftErrors;
   editor: DraftEditor | null;
   imageScope?: ImageScope | null;
+  targets?: DraftTargetsContext;
   children: ReactNode;
 };
 
-export function IssueDraftBlock({ heading, repository, published, draft, sources, errors, editor, imageScope = null, children }: Props) {
+export function IssueDraftBlock({ heading, repository, published, draft, sources, errors, editor, imageScope = null, targets, children }: Props) {
   const id = useId();
   return (
     <article aria-labelledby={`${id}-heading`} className={`overflow-hidden rounded-xl border-2 bg-raised transition-colors duration-500 ${published ? "border-merge" : "border-merge/45"}`}>
@@ -33,7 +35,7 @@ export function IssueDraftBlock({ heading, repository, published, draft, sources
           <span className="truncate" title={repository}>{repository}</span>
         </span>
       </header>
-      {editor?.editing ? <DraftEditorFields editor={editor} errors={errors} imageScope={imageScope} /> : <DraftView draft={draft} sources={sources} errors={errors} />}
+      {editor?.editing ? <DraftEditorFields editor={editor} errors={errors} imageScope={imageScope} targets={targets} /> : <DraftView draft={draft} sources={sources} errors={errors} targets={targets} />}
       {children}
     </article>
   );

@@ -8,7 +8,7 @@
 - O mapa fica no **banco do Flow Dev** e é um só por projeto.
 - **Todo membro que lê o projeto edita** o mapa. Criar issue continua só para administradores.
 - As revisões são **numeradas por mapa**, e o conflito existe só quando duas pessoas mudam **o mesmo item**.
-- A estrutura do mapa **muda só pelo chat com IA**; arrastar figuras continua disponível.
+- A estrutura do mapa **muda só por conversa com IA**, no chat do mapa ou, para uma parte nova, na conversa da issue (DEC-13); arrastar figuras continua disponível.
 - Uma issue do GitHub sem alvo **recebe um aviso e nunca é bloqueada**.
 - O canvas usa **React Flow 13**; a leitura do código, na AM-05, usa **ts-morph**.
 
@@ -196,6 +196,13 @@ A coluna "Tarefa" diz quem usa o ponto. O que cada área exige do mapa vem depoi
 - **Escolha:** criar, conectar, renomear, editar e remover são pedidos feitos em um chat do mapa. A IA propõe operações, e o servidor as confere e grava direto; só remover uma entidade pede confirmação. O canvas e o inspetor não editam a estrutura, e a pessoa ainda arrasta figuras.
 - **Descartado:** *edição manual no canvas e no inspetor*, prevista no texto original da AM-02: quem pediu quer alterar o mapa somente pela IA. *Aprovar cada mudança antes de gravar*: acrescentaria um passo a todo pedido.
 - **Consequência:** alterar o mapa depende de um agente logado na máquina da pessoa; sem ele, a pessoa só vê o mapa e arrasta figuras. As tarefas que supõem edição manual (AM-03, AM-04 e AM-12) precisam ser revistas antes de virar issues. Os detalhes estão na [spec da AM-02](../mapa-de-system-design/spec.md).
+
+### DEC-13 — A conversa da issue também muda a estrutura do mapa
+
+- **Escolha:** amplia a DEC-10. Na conversa da issue, o Issue Author pode propor uma entidade que ainda não está no mapa. A proposta fica só no rascunho até o aceite da pessoa autora, que a grava como Planejado com as mesmas regras e a mesma escrita do chat do mapa. Vem da DEC-03 da [spec de issues vinculadas ao mapa](../issues-vinculadas-ao-mapa/spec.md).
+- **Descartado:** *formulário no seletor de alvos*: contraria a DEC-10. *Gravar ao gerar o rascunho*: encheria o mapa de partes que ninguém confirmou. *Gravar só ao publicar*: a recusa do mapa apareceria no pior momento.
+- **Consequência:** um rascunho abandonado pode deixar uma entidade planejada no mapa, que pode ser removida pelo chat do mapa. Escolher, trocar ou tirar um alvo ou vínculo não muda a estrutura.
+- **Numeração:** a DEC-11 e a DEC-12 estão reservadas a mudanças que ainda não fazem parte desta base.
 
 ## 3. Efeito nas tarefas seguintes
 
