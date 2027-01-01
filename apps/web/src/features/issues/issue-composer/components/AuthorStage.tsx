@@ -6,7 +6,7 @@ import type { Project } from "@/lib/projects/contract";
 import { composerGuard, composerPlaceholder } from "../composerModel";
 import type { TaskSnapshot } from "../contract";
 import { draftSources } from "../draftSources";
-import type { ActionContext } from "../hooks/actionContext";
+import type { ActionContext, MapOriginInput } from "../hooks/actionContext";
 import { useDictation } from "../hooks/useDictation";
 import { useMessageAttachments } from "../hooks/useMessageAttachments";
 import { usePublicationCheck } from "../hooks/usePublicationCheck";
@@ -25,7 +25,7 @@ import type { StageControls } from "./stageControls";
 
 const AUTHOR_LABEL = "Você";
 
-type Props = { project: Project; snapshot: TaskSnapshot | null; lock: string | null; grid: boolean; controls: StageControls; initialText?: string };
+type Props = { project: Project; snapshot: TaskSnapshot | null; lock: string | null; grid: boolean; controls: StageControls; initialText?: string; mapOrigin?: MapOriginInput };
 type ThreadProps = { project: Project; snapshot: TaskSnapshot; actions: TaskActions; context: ActionContext; capturing: boolean; locked: boolean; controls: StageControls };
 
 function AuthorThread({ project, snapshot, actions, context, capturing, locked, controls }: ThreadProps) {
@@ -47,14 +47,14 @@ function AuthorThread({ project, snapshot, actions, context, capturing, locked, 
   );
 }
 
-export function AuthorStage({ project, snapshot, lock, grid, controls, initialText }: Props) {
+export function AuthorStage({ project, snapshot, lock, grid, controls, initialText, mapOrigin }: Props) {
   const detail = snapshot?.detail ?? null;
   const task = detail?.task ?? null;
   const guard = composerGuard(detail, lock);
   const input = useDictation({ projectId: project.id, taskId: task?.id ?? null, expectedVersion: task?.version ?? null }, guard === null, snapshot ? "" : initialText);
   const attachments = useMessageAttachments(project.id);
   const clear = (sent: string) => { input.clear(sent); attachments.clear(); };
-  const context: ActionContext = { projectId: project.id, task, input: { clear }, onAccepted: controls.onAccepted, onChanged: controls.refresh, onFailure: controls.onFailure };
+  const context: ActionContext = { projectId: project.id, task, mapOrigin, input: { clear }, onAccepted: controls.onAccepted, onChanged: controls.refresh, onFailure: controls.onFailure };
   const actions = useTaskActions(context);
   const published = task?.status === "published";
   const thread = snapshot ? <AuthorThread project={project} snapshot={snapshot} actions={actions} context={context} capturing={input.capturing} locked={lock !== null} controls={controls} /> : <EmptyIntent />;

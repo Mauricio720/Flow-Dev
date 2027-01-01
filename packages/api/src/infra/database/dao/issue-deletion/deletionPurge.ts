@@ -8,6 +8,7 @@ export type CleanupStep = { table: string; description: string; run: (database: 
 
 export const CLEANUP_STEPS: CleanupStep[] = [
   { table: "tasks", description: "Clear task self-references before children are removed", run: (db, taskId) => db.execute(sql`UPDATE tasks SET current_revision_id = NULL, active_operation_id = NULL, pending_proposal_operation_id = NULL, planning_operation_id = NULL, planning_decision_id = NULL WHERE id = ${taskId}`) },
+  { table: "task_map_links", description: "Map links before the task row is removed", run: (db, taskId) => db.execute(sql`DELETE FROM task_map_links WHERE task_id = ${taskId}`) },
   { table: "task_route_switches", description: "Route switch proposals before their task and planning references are removed", run: (db, taskId) => db.execute(sql`DELETE FROM task_route_switches WHERE task_id = ${taskId}`) },
   { table: "task_acceptance_criteria", description: "Acceptance criteria and the review cycles based on them, before their artifacts and sessions", run: purgeAcceptanceCriteria },
   { table: "comprehension_experiences", description: "Experiences of the task documents, with their requests, images and openings", run: purgeDocumentExperiences },

@@ -4,7 +4,7 @@ import { mapRevisions, projectMaps } from "../../schema";
 import type { MapSnapshot } from "../../../../application/application-map/mapTypes";
 import type { Tx } from "./mapChangeWriter";
 
-export async function insertRevisions(tx: Tx, input: { mapId: string; userId: string; requestId: string; changes: PlannedChange[]; snapshot: MapSnapshot; start: number; now: Date }) {
+export async function insertRevisions(tx: Tx, input: { mapId: string; userId: string; requestId: string | null; changes: PlannedChange[]; snapshot: MapSnapshot; start: number; now: Date }) {
   const applied = [];
   const names = new Map(input.snapshot.entities.map((entity) => [entity.id, entity.name]));
   for (const [index, change] of input.changes.entries()) {

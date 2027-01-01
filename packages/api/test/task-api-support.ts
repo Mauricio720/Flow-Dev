@@ -8,7 +8,7 @@ import { TasksController } from "../src/controllers/tasksController";
 import { createTasksRouter } from "../src/routers/tasks";
 import { designateAdmin, fixture, type Fixture } from "./fixture";
 
-export const storedDraftDefaults = { priorityPoints: null, labels: ["generica"] };
+export const storedDraftDefaults = { mapTargets: [], priorityPoints: null, labels: ["generica"] };
 export const draft = { title: "Corrigir total", context: "O total permanece antigo", objective: "Recalcular total", constraints: [], relevantContext: [], productConsiderations: [], references: [] };
 let current: Fixture | undefined;
 

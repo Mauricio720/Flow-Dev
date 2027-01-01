@@ -16,6 +16,10 @@ const STAGE_HEADLINE: Record<WorkStage, (item: ActiveItem) => string> = {
   review: (item) => (item.progress.review ? reviewProgressHeadline(item.progress.review) : REVIEW_NOT_STARTED),
 };
 
+export function observedBadge({ stage, stageState }: ActiveItem["progress"]) {
+  return `${STAGE_LABEL[stage]} · ${READER_TAB_STATE_LABELS[stageState]}`;
+}
+
 export function progressSummary(item: ActiveItem, operator: boolean): ProgressSummary {
   const { stage, stageState: state } = item.progress;
   const labels = operator ? STAGE_TAB_STATE_LABELS : READER_TAB_STATE_LABELS;

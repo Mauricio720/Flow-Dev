@@ -14,12 +14,17 @@ const IDLE: Submission = { phase: "idle" };
 
 function dispatchCommand(context: ActionContext, sent: SentCommand) {
   const base = { projectId: context.projectId, requestKey: sent.requestKey, message: sent.message, imageIds: sent.imageIds };
-  if (!context.task) return trpc.tasks.start.mutate(base);
+  if (!context.task) return trpc.tasks.start.mutate(context.mapOrigin ? { ...base, mapOrigin: context.mapOrigin } : base);
   return trpc.tasks.send.mutate({ ...base, taskId: context.task.id, expectedVersion: context.task.version });
 }
 
 function sameCommand(sent: SentCommand | null, message: string, imageIds: string[]) {
   return sent?.message === message && sent.imageIds.join(",") === imageIds.join(",");
+}
+
+function requestFingerprint(context: ActionContext, message: string, imageIds: string[]) {
+  const target = context.task?.id ?? context.mapOrigin?.itemId ?? "";
+  return `${target}:${message}:${imageIds.join(",")}`;
 }
 
 function useSubmissionOutcome(context: ActionContext) {
@@ -61,7 +66,7 @@ export function useMessageActions(context: ActionContext) {
   async function send(message: string, imageIds: string[] = []) {
     if (submission.phase === "sending") return;
     if (submission.phase === "unconfirmed" && sameCommand(lastSent(), message, imageIds)) return checkSubmission();
-    const sent: SentCommand = { action: context.task ? "send" : "start", requestKey: keys.keyFor(`${context.task?.id ?? ""}:${message}:${imageIds.join(",")}`), message, imageIds };
+    const sent: SentCommand = { action: context.task ? "send" : "start", requestKey: keys.keyFor(requestFingerprint(context, message, imageIds)), message, imageIds };
     begin(sent);
     try {
       await accept(await dispatchCommand(context, sent), sent);

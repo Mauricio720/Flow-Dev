@@ -3,7 +3,7 @@ import { parseIssueDraft } from "./draftRules";
 import { classifyLabels } from "./labelRules";
 import { TaskError } from "./taskErrors";
 
-const EDITABLE_PATHS = ["title", "context", "objective", "constraints", "relevantContext", "productConsiderations", "references", "priorityPoints", "labels"];
+const EDITABLE_PATHS = ["title", "context", "objective", "constraints", "relevantContext", "productConsiderations", "references", "priorityPoints", "labels", "mapTargets"];
 
 export function changedDraftPaths(previous: IssueDraft, next: IssueDraft) {
   return EDITABLE_PATHS.filter((path) => JSON.stringify(previous[path as keyof IssueDraft]) !== JSON.stringify(next[path as keyof IssueDraft]));
@@ -26,6 +26,6 @@ export function keepLabels(generated: IssueDraft, current: IssueDraft | null): I
 
 export function authoredFields(draft: IssueDraft | null) {
   if (!draft) return null;
-  const { priorityPoints: _priorityPoints, labels: _labels, ...authored } = draft;
+  const { priorityPoints: _priorityPoints, labels: _labels, mapTargets: _mapTargets, ...authored } = draft;
   return authored;
 }

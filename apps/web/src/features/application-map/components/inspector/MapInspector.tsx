@@ -5,6 +5,7 @@ import { EntityDetails } from "./EntityDetails";
 import { GroupedConnections } from "./GroupedConnections";
 import { INSPECTOR_LABEL, ITEM_GONE, NOTHING_SELECTED } from "./inspectorCopy";
 import { ItemHistory } from "./ItemHistory";
+import { ItemIssues } from "./ItemIssues";
 
 type Props = { projectId: string; map: MapView; selected: MapSelection; onSelect: (selection: MapSelection) => void };
 
@@ -25,6 +26,7 @@ function InspectorBody({ projectId, map, selected, onSelect }: Props) {
   return (
     <>
       {entity ? <EntityDetails map={map} entity={entity} onSelect={pick} /> : <ConnectionDetails map={map} connection={connection!} />}
+      <ItemIssues key={`issues:${selected.id}`} projectId={projectId} kind={entity ? "entity" : "connection"} itemId={selected.id} />
       <ItemHistory key={selected.id} projectId={projectId} itemId={selected.id} map={map} />
     </>
   );

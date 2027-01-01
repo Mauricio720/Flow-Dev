@@ -4,6 +4,7 @@ export type TaskErrorReason =
   | "task_complete" | "operation_active" | "revision_conflict" | "generation_not_failed"
   | "request_key_reused" | "invalid_request_key" | "invalid_draft"
   | "unsafe_source" | "invalid_field_path" | "stale_proposal"
+  | "map_target_required" | "map_target_removed" | "map_target_invalid" | "map_entity_refused" | "map_link_last" | "map_link_conflict"
   | "preview_not_ready" | "preview_changed" | "repository_archived"
   | "issues_disabled" | "repository_authorization_needed" | "destination_unavailable" | "identity_mismatch"
   | "issue_permission_denied" | "ready_board_missing" | "ready_status_missing" | "assign_permission_denied" | "attempt_not_uncertain" | "wrong_attempt"

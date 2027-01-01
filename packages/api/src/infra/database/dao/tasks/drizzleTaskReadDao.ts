@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, ilike, inArray, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import { decodeTaskCursor, encodeTaskCursor } from "../../../../application/pagination/taskCursor";
 import { TaskError } from "../../../../application/services/tasks/taskErrors";
 import { taskDraftRevisions, taskEvidence, taskMessages, taskOperations, taskPublicationAttempts, tasks, users } from "../../schema";
@@ -32,8 +32,16 @@ export class DrizzleTaskReadDao {
     return this.database.select({ id: users.id }).from(users).where(or(ilike(users.name, searchPattern(search)), ilike(users.displayName, searchPattern(search))));
   }
 
-  async findScoped(projectId: string, taskId: string) {
-    const row = (await this.database.select().from(tasks).where(and(eq(tasks.projectId, projectId), eq(tasks.id, taskId), eq(tasks.origin, AUTHORED_ORIGIN))).limit(1))[0];
+  findScoped(projectId: string, taskId: string) {
+    return this.findTask(projectId, taskId, eq(tasks.origin, AUTHORED_ORIGIN));
+  }
+
+  findInProject(projectId: string, taskId: string) {
+    return this.findTask(projectId, taskId);
+  }
+
+  private async findTask(projectId: string, taskId: string, origin?: SQL) {
+    const row = (await this.database.select().from(tasks).where(and(eq(tasks.projectId, projectId), eq(tasks.id, taskId), origin)).limit(1))[0];
     return row ? toTaskRecord(row) : null;
   }
 

@@ -8,6 +8,7 @@ import { publishBlock } from "../reviewGate";
 import type { ActionContext } from "./actionContext";
 import type { SaveState } from "./useDraftActions";
 import { useDraftEditor } from "./useDraftEditor";
+import { useMapTargetReview } from "./useMapTargetReview";
 import { usePublication } from "./usePublication";
 import type { TaskActions } from "./useTaskActions";
 
@@ -22,11 +23,12 @@ function reviewErrors(saveState: SaveState, validation: DraftErrors): DraftError
 export function useDraftReview({ detail, revision, actions, context, repositoryId, capturing, locked }: ReviewInput) {
   const editor = useDraftEditor(revision);
   const publication = usePublication({ ...context, repositoryId });
+  const targets = useMapTargetReview({ detail, projectId: context.projectId, editor, publication });
   const [attempted, setAttempted] = useState(false);
   const preview = publication.previewFor(revision.id);
   const proposal = detail.pendingProposal;
   const { status } = detail.task;
-  const block = publishBlock({ locked, status, dirty: editor.dirty, saving: actions.saveState.status === "saving", stale: editor.stale, proposalPending: proposal !== null, capturing, previewReady: preview !== null });
+  const block = publishBlock({ locked, status, dirty: editor.dirty, saving: actions.saveState.status === "saving", stale: editor.stale, proposalPending: proposal !== null, capturing, previewReady: preview !== null, mapGate: targets.gate });
   async function save() {
     const saved = editor.draft;
     if (await actions.save(saved, editor.baseRevisionId)) editor.discardSaved(saved);
@@ -40,6 +42,7 @@ export function useDraftReview({ detail, revision, actions, context, repositoryI
     editor: VIEW_ONLY_STATUSES.includes(status) ? null : editor,
     draft: editor.draft,
     publication,
+    targets,
     preview,
     proposal,
     block,

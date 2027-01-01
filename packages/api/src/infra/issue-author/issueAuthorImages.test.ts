@@ -11,7 +11,7 @@ const image: AgentImage = { id: "image-secret", contentType: "image/png", conten
 const omitted: OmittedImage = { id: "omitted-secret", origin: { kind: "draft", caption: "tela atual" }, reason: "limit" };
 
 function input(images: AgentImage[] = [], omittedImages: OmittedImage[] = []): GenerationInput {
-  return { protocolVersion: 1, operationId: "operation", executionId: "execution", messages: [], currentDraft: null, baseRevisionId: null, retainedEvidence: [], contextCapability: capability, images, omittedImages };
+  return { protocolVersion: 1, operationId: "operation", executionId: "execution", messages: [], currentDraft: null, baseRevisionId: null, retainedEvidence: [], contextCapability: capability, images, omittedImages, mapIndex: null, mapReferences: [], mapSnapshot: null, mapOrigin: null };
 }
 
 function gateway() {

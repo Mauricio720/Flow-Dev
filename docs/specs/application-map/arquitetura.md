@@ -9,7 +9,7 @@
 - O mapa fica no **banco do Flow Dev** e é um só por projeto.
 - **Todo membro que lê o projeto edita** o mapa. Criar issue continua só para administradores.
 - As revisões são **numeradas por mapa**, e o conflito existe só quando duas pessoas mudam **o mesmo item**.
-- A estrutura do mapa **muda só pelo chat com IA**; arrastar figuras continua disponível.
+- A estrutura do mapa **muda só por conversa com IA**, no chat do mapa ou, para uma parte nova, na conversa da issue (DEC-13); arrastar figuras continua disponível.
 - Uma issue do GitHub sem alvo **recebe um aviso e nunca é bloqueada**.
 - O canvas usa **React Flow 13**.
 - O mapa inicial é **gerado por um agente que lê o repositório no GitHub** e grava direto, só com o mapa vazio.

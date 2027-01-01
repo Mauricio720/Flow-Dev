@@ -4,7 +4,7 @@ import { parseIssueDraft, previewHash, renderIssueBody, validatePublicationDraft
 import { TaskError } from "./taskErrors";
 import { classifySource, sourceClaimHash, validateSource, type EvidenceRecord } from "./sourceRules";
 
-const draft = { title: "Corrigir total", context: "Ao remover item o total permanece antigo", objective: "Recalcular total", constraints: [], relevantContext: [], productConsiderations: [], references: [], priorityPoints: null, labels: [] };
+const draft = { title: "Corrigir total", context: "Ao remover item o total permanece antigo", objective: "Recalcular total", constraints: [], relevantContext: [], productConsiderations: [], references: [], mapTargets: [], priorityPoints: null, labels: [] };
 const evidence: EvidenceRecord = { id: "F1", repositoryId: "202", type: "project-file", path: "src/cart.ts", commitSha: "c1", fromLine: 8, toLine: 12, issueId: null, issueNumber: null, url: "https://github.com/acme/cart/blob/c1/src/cart.ts" };
 
 describe("task draft rules", () => {
@@ -23,6 +23,10 @@ describe("task draft rules", () => {
   it("UT-077 rejects more than three product considerations", () => expect(() => parseIssueDraft({ ...draft, productConsiderations: ["1", "2", "3", "4"] })).toThrowError(new TaskError("input_limit", { productConsiderations: "input_limit" })));
   it("UT-025 preserves unselected fields byte-for-byte", () => expect(applySelectedFields({ ...draft, context: "Preservar regra fiscal" }, { ...draft, title: "Novo título", context: "Substituir tudo" }, ["title"]).context).toBe("Preservar regra fiscal"));
   it("UT-026 rejects protected field paths", () => expect(() => applySelectedFields(draft, draft, ["authorUserId"])).toThrowError(new TaskError("invalid_field_path")));
+  it("rejects duplicate map items when parsing a canonical draft", () => {
+    const target = { kind: "entity", itemId: "00000000-0000-4000-8000-000000000101", operation: "change", intent: "Atualizar API", baseRevision: 1, name: "API", type: "backend" };
+    expect(() => parseIssueDraft({ ...draft, mapTargets: [target, target] })).toThrowError(new TaskError("map_target_invalid", { mapTargets: "map_target_invalid" }));
+  });
   it("reads a stored draft without priority points as unprioritized", () => expect(parseIssueDraft({ ...draft, priorityPoints: undefined }).priorityPoints).toBeNull());
   it("accepts priority points from 1 to 5 and rejects values outside the scale", () => {
     expect(parseIssueDraft({ ...draft, priorityPoints: 5 }).priorityPoints).toBe(5);

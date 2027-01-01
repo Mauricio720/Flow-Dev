@@ -1,9 +1,11 @@
+import { startTask } from "./taskStart";
 import type { TaskDao } from "../application/database/dao/taskDao";
 import type { SessionPrincipal } from "../context";
 import { parseIssueDraft, renderIssueBody } from "../application/services/tasks/draftRules";
 import { validateHistorySearch, validateMessageInput } from "../application/services/tasks/inputRules";
 import { TaskError } from "../application/services/tasks/taskErrors";
 import type { RepositoryAccessService } from "../application/services/projects/repositoryAccessService";
+import { normalizeSavedTargets } from "../application/services/map-links/savedTargets";
 import { buildManualEvidenceBindings } from "../application/services/tasks/draftSourceBindings";
 import { revisionDto, summaryDto } from "./mappers/taskDtoMapper";
 import { readWorkspace } from "./taskWorkspaceReader";
@@ -39,11 +41,8 @@ export class TasksController {
     return { ...page, items: page.items.map(revisionDto) };
   }
 
-  async start(actor: SessionPrincipal, input: { projectId: string; requestKey: string; message: string; imageIds?: string[] }) {
-    const { message, imageIds } = validateMessageInput(input);
-    const repository = await this.repositories.requireRead(actor, input.projectId);
-    await this.repositories.authoring.requireAdmin(actor);
-    return this.dao.start({ ...input, actorUserId: actor.userId, sessionId: requireSessionId(actor), repositoryId: repository.githubId, repositoryNodeId: repository.nodeId, message, imageIds });
+  async start(actor: SessionPrincipal, input: { projectId: string; requestKey: string; message: string; imageIds?: string[]; mapOrigin?: { kind: "entity" | "connection"; itemId: string } }) {
+    return startTask(this.dao, this.repositories, { actor, input });
   }
 
   async send(actor: SessionPrincipal, input: { projectId: string; taskId: string; requestKey: string; expectedVersion: number; message: string; imageIds?: string[] }) {
@@ -70,9 +69,12 @@ export class TasksController {
 
   async saveDraft(actor: SessionPrincipal, input: { projectId: string; taskId: string; requestKey: string; expectedVersion: number; baseRevisionId: string; draft: unknown; evidenceBindings: unknown[] }) {
     const task = await this.requireAuthoredTask(actor, input.projectId, input.taskId);
-    const draft = parseIssueDraft(input.draft);
+    const currentRevision = await this.dao.currentRevision(task.id);
+    const current = currentRevision ? parseIssueDraft(currentRevision.canonicalDraft) : null;
+    const next = parseIssueDraft(input.draft);
+    const draft = normalizeSavedTargets({ snapshot: await this.dao.mapSnapshot(input.projectId), current, next });
     renderIssueBody(draft);
-    const evidenceBindings = buildManualEvidenceBindings(draft, task.repositoryId, await this.dao.evidence(task.id), await this.dao.currentRevision(task.id));
+    const evidenceBindings = buildManualEvidenceBindings(draft, task.repositoryId, await this.dao.evidence(task.id), currentRevision);
     return this.dao.saveDraft({ ...input, actorUserId: actor.userId, draft, evidenceBindings });
   }
 

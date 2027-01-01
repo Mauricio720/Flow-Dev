@@ -4,13 +4,14 @@ import type { IssueDraft } from "../contract";
 import { DRAFT_FIELD_LABEL, priorityCopy, type DraftErrors } from "../draftModel";
 import { VERIFICATION_LABEL, type DraftSource } from "../draftSources";
 import { DraftField } from "./DraftField";
+import { DraftMapTargets, type DraftTargetsContext } from "./DraftMapTargets";
 import { TextWithImages } from "./DraftImage";
 
 const EMPTY_COLLECTION = "Sem itens.";
 const SOURCE_BADGE = { project: "ref-project", github: "ref-github" } as const;
 const CONTEXT_PREFIX = "relevantContext.";
 
-type Props = { draft: IssueDraft; sources: DraftSource[]; errors: DraftErrors };
+type Props = { draft: IssueDraft; sources: DraftSource[]; errors: DraftErrors; targets?: DraftTargetsContext };
 
 function Prose({ text }: { text: string }) {
   return <p className="max-w-[65ch] text-[15px] leading-relaxed text-ink-2 [overflow-wrap:anywhere] whitespace-pre-wrap"><TextWithImages text={text} /></p>;
@@ -44,7 +45,7 @@ function SourceList({ sources }: { sources: DraftSource[] }) {
   );
 }
 
-export function DraftView({ draft, sources, errors }: Props) {
+export function DraftView({ draft, sources, errors, targets }: Props) {
   const context = sources.filter((source) => source.key.startsWith(CONTEXT_PREFIX));
   const references = sources.filter((source) => !source.key.startsWith(CONTEXT_PREFIX));
   return (
@@ -52,6 +53,7 @@ export function DraftView({ draft, sources, errors }: Props) {
       <DraftField label={DRAFT_FIELD_LABEL.title} error={errors.title}><p className="text-[17px] leading-snug font-semibold text-balance [overflow-wrap:anywhere]">{draft.title}</p></DraftField>
       <DraftField label={DRAFT_FIELD_LABEL.context} error={errors.context}><Prose text={draft.context} /></DraftField>
       <DraftField label={DRAFT_FIELD_LABEL.objective} error={errors.objective}><Prose text={draft.objective} /></DraftField>
+      <DraftMapTargets targets={draft.mapTargets} title={draft.title} error={errors.mapTargets} context={targets} />
       <DraftField label={DRAFT_FIELD_LABEL.constraints}><TextList items={draft.constraints} /></DraftField>
       <DraftField label={DRAFT_FIELD_LABEL.relevantContext}><SourceList sources={context} /></DraftField>
       <DraftField label={DRAFT_FIELD_LABEL.productConsiderations} error={errors.productConsiderations}><TextList items={draft.productConsiderations} /></DraftField>

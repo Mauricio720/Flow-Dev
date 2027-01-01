@@ -42,6 +42,8 @@ function taskErrorCode(reason: TaskError["reason"]): "BAD_REQUEST" | "CONFLICT" 
   if (reason === "review_action_invalid") return "BAD_REQUEST";
   if (["qa_cycle_active", "qa_cycle_changed", "review_cycle_active", "regression_cycle_active", "regression_cycle_changed"].includes(reason)) return "CONFLICT";
   if (["qa_sessions_open", "qa_gate_closed", "regression_gate_closed", "review_direct_in_execution"].includes(reason)) return "PRECONDITION_FAILED";
+  if (["map_target_required", "map_target_removed", "map_entity_refused", "map_link_last"].includes(reason)) return "PRECONDITION_FAILED";
+  if (reason === "map_link_conflict") return "CONFLICT";
   if (reason === "publication_unavailable") return "PRECONDITION_FAILED";
   if (reason === "publication_base_invalid") return "BAD_REQUEST";
   if (reason === "publication_base_conflict") return "PRECONDITION_FAILED";

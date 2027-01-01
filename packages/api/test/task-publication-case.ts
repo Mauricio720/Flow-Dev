@@ -19,13 +19,16 @@ import { draft } from "./task-api-support";
 import type { IssueImageStore } from "../src/application/github/issueImageStore";
 import { IssueImagePublisher } from "../src/application/services/tasks/issueImagePublisher";
 import { DrizzleTaskImageDao } from "../src/infra/database/dao/tasks/drizzleTaskImageDao";
+import type { IssueDraft } from "../src/application/services/tasks/taskContracts";
 
 type Eligibility = { archived?: boolean; issuesEnabled?: boolean; canRead?: boolean; canCreateIssues?: boolean; canWriteContents?: boolean; repositoryId?: string; publisherGithubId?: string; publisherLogin?: string | null; error?: "provider_rate_limited" };
-type Options = { draft?: typeof draft; withoutRevision?: boolean; archived?: boolean; creation?: Awaited<ReturnType<GitHubIssueGateway["create"]>>; eligibility?: Eligibility; imageStore?: IssueImageStore; board?: { statuses: BoardStatus[] | "unreadable" | "rate_limited"; placeFailures?: number } | null };
+type Options = { draft?: IssueDraft; requiresMapTarget?: boolean; mapTargetSetup?: (database: Fixture["database"], projectId: string) => Promise<IssueDraft["mapTargets"]>; withoutRevision?: boolean; archived?: boolean; creation?: Awaited<ReturnType<GitHubIssueGateway["create"]>>; eligibility?: Eligibility; imageStore?: IssueImageStore; board?: { statuses: BoardStatus[] | "unreadable" | "rate_limited"; placeFailures?: number } | null };
 
 export async function publicationCase(options: Options = {}) {
   const state = await fixture();
   const project = await state.project();
+  const mapTargets = options.mapTargetSetup ? await options.mapTargetSetup(state.database, project.id) : options.draft?.mapTargets ?? [];
+  const canonicalDraft = options.draft ? { ...options.draft, mapTargets } : { ...draft, mapTargets };
   await designateAdmin(state, "88", "member");
   await state.permissions.assign(state.member.id, project.id, state.admin.id);
   await state.authorize(state.member.id);
@@ -33,9 +36,9 @@ export async function publicationCase(options: Options = {}) {
   const taskId = "00000000-0000-4000-8000-000000000011";
   const revisionId = "00000000-0000-4000-8000-000000000037";
   await state.database.insert(sessions).values({ id: sessionId, token: "publication-case", userId: state.member.id, expiresAt: new Date(Date.now() + 60_000) });
-  await state.database.insert(tasks).values({ id: taskId, projectId: project.id, authorUserId: state.member.id, repositoryId: "202", repositoryNodeId: "R_202", status: "draft_ready", version: 7, title: options.draft?.title ?? draft.title });
+  await state.database.insert(tasks).values({ id: taskId, projectId: project.id, authorUserId: state.member.id, repositoryId: "202", repositoryNodeId: "R_202", status: "draft_ready", version: 7, title: canonicalDraft.title, requiresMapTarget: options.requiresMapTarget ?? false });
   if (!options.withoutRevision) {
-    await state.database.insert(taskDraftRevisions).values({ id: revisionId, taskId, revisionNumber: 7, canonicalDraft: options.draft ?? draft, createdByUserId: state.member.id });
+    await state.database.insert(taskDraftRevisions).values({ id: revisionId, taskId, revisionNumber: 7, canonicalDraft, createdByUserId: state.member.id });
     await state.database.update(tasks).set({ currentRevisionId: revisionId }).where(eq(tasks.id, taskId));
   }
   const taskDao = new DrizzleTaskDao(state.database);

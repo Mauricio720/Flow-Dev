@@ -9,11 +9,11 @@ import { useMapOverlays } from "./useMapOverlays";
 import { useMapSelection } from "./useMapSelection";
 import { useMapView } from "./useMapView";
 
-export type MapWorkspaceInput = { projectId: string; initial: MapLoad; initialLevelId: string | null };
+export type MapWorkspaceInput = { projectId: string; initial: MapLoad; initialLevelId: string | null; initialItemId?: string | null };
 
-export function useMapWorkspace({ projectId, initial, initialLevelId }: MapWorkspaceInput) {
+export function useMapWorkspace({ projectId, initial, initialLevelId, initialItemId = null }: MapWorkspaceInput) {
   const { levelId, openLevel } = useLevelNavigation(projectId, initialLevelId);
-  const { selected, select } = useMapSelection();
+  const { selected, select } = useMapSelection(initial, initialItemId);
   const [draft, setDraft] = useState("");
   const overlays = useMapOverlays();
   const reloadMap = useRef<() => void>(() => {});

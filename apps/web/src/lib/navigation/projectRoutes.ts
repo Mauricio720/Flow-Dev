@@ -57,6 +57,11 @@ export function projectMapLevelPath(projectId: string, entityId: string) {
   return `${projectMapPath(projectId)}/${entityId}`;
 }
 
+export function projectMapItemPath(projectId: string, levelId: string | null, itemId: string) {
+  const level = levelId ? projectMapLevelPath(projectId, levelId) : projectMapPath(projectId);
+  return `${level}?item=${encodeURIComponent(itemId)}`;
+}
+
 export function mapLevelFromPath(projectId: string, pathname: string) {
   const prefix = `${projectMapPath(projectId)}/`;
   return pathname.startsWith(prefix) ? pathname.slice(prefix.length) || null : null;
