@@ -13,7 +13,7 @@ const DEFAULT_ISSUE_NUMBER = 42;
 const DEFAULT_WORKTREE_MODE = "checkout";
 const PLANNING_REASONS = JSON.stringify(["Mudança pequena e isolada"]);
 const GUARDED_TRIGGERS = [["task_planning_decisions", "task_planning_decision_immutable"], ["task_issue_snapshots", "task_issue_snapshots_immutable"], ["task_draft_revisions", "task_draft_revisions_append_only"]] as const;
-const BEFORE_PLAN_OPERATIONS = ["task_worktree_choices", "task_map_links", "task_route_switches", "task_session_plans", "task_artifacts", "task_terminal_attachments", "task_terminal_sessions", "task_images", "task_planning_decisions", "task_issue_claims"] as const;
+const BEFORE_PLAN_OPERATIONS = ["task_worktree_choices", "task_map_contexts", "task_map_reconciliations", "task_map_links", "task_route_switches", "task_session_plans", "task_artifacts", "task_terminal_attachments", "task_terminal_sessions", "task_images", "task_planning_decisions", "task_issue_claims"] as const;
 const AFTER_PLAN_OPERATIONS = ["task_issue_snapshots", "task_issue_sources", "task_publication_attempts", "task_operations", "task_draft_revisions"] as const;
 
 export type SeededWork = { taskId: string; issueNumber: number; imageId: string };
