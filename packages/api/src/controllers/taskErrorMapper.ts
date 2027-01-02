@@ -3,6 +3,7 @@ import { ProjectUnavailableError } from "../application/services/access/projectA
 import { RepositoryAuthorizationNeededError, RepositoryRateLimitedError } from "../application/github/repositoryErrors";
 import { RepositoryArchivedError, RepositoryForbiddenError, RepositoryIdentityMismatchError, RepositoryNotFoundError, RepositoryUnavailableError } from "../application/github/repositoryErrors";
 import { TaskError } from "../application/services/tasks/taskErrors";
+import { MapReconciliationError } from "../application/services/map-reconciliation/mapReconciliationService";
 import { AssignedIssueError } from "../application/services/assigned-issues/assignedIssueErrors";
 import { sessionErrorCode } from "../application/services/terminal/sessionErrorCatalog";
 import { terminalErrorCode } from "../application/services/terminal/terminalErrorCatalog";
@@ -21,6 +22,9 @@ export function mapTaskError(error: unknown): never {
 
 export function normalizeTaskError(error: unknown) {
   if (error instanceof TaskError) return error;
+  if (error instanceof MapReconciliationError) return new TaskError(mapReconciliationReason(error.code), undefined, error);
+  const reconciliationReason = reconciliationErrorReason(error);
+  if (reconciliationReason) return new TaskError(reconciliationReason, undefined, error);
   if (error instanceof AssignedIssueError) return new TaskError(error.reason as TaskError["reason"], undefined, error, error.retryAfterSeconds);
   if (error instanceof ProjectUnavailableError) return new TaskError("project_unavailable", undefined, error);
   if (error instanceof RepositoryAuthorizationNeededError) return new TaskError("repository_authorization_needed", undefined, error);
@@ -33,6 +37,22 @@ export function normalizeTaskError(error: unknown) {
   return new TaskError("service_unavailable", undefined, error);
 }
 
+function reconciliationErrorReason(error: unknown): TaskError["reason"] | null {
+  if (!error || typeof error !== "object" || !("code" in error)) return null;
+  const code = (error as { code: unknown }).code;
+  if (code === "map_proposal_outdated") return "map_proposal_outdated";
+  if (code === "map_reconciliation_incomplete") return "map_reconciliation_incomplete";
+  return null;
+}
+
+function mapReconciliationReason(code: MapReconciliationError["code"]): TaskError["reason"] {
+  if (code === "map_decision_invalid") return "invalid_input";
+  if (code === "map_decision_conflict") return "map_decision_conflict";
+  if (code === "map_proposal_outdated") return "map_proposal_outdated";
+  if (code === "map_reconciliation_incomplete") return "map_reconciliation_incomplete";
+  return "operation_active";
+}
+
 function taskErrorCode(reason: TaskError["reason"]): "BAD_REQUEST" | "CONFLICT" | "FORBIDDEN" | "NOT_FOUND" | "PRECONDITION_FAILED" | "INTERNAL_SERVER_ERROR" | "UNAUTHORIZED" | "TOO_MANY_REQUESTS" {
   if (reason === "session_required") return "UNAUTHORIZED";
   const terminalCode = terminalErrorCode(reason) ?? sessionErrorCode(reason) ?? planErrorCode(reason) ?? worktreeErrorCode(reason) ?? machineErrorCode(reason) ?? automationErrorCode(reason);
@@ -43,6 +63,9 @@ function taskErrorCode(reason: TaskError["reason"]): "BAD_REQUEST" | "CONFLICT" 
   if (["qa_cycle_active", "qa_cycle_changed", "review_cycle_active", "regression_cycle_active", "regression_cycle_changed"].includes(reason)) return "CONFLICT";
   if (["qa_sessions_open", "qa_gate_closed", "regression_gate_closed", "review_direct_in_execution"].includes(reason)) return "PRECONDITION_FAILED";
   if (["map_target_required", "map_target_removed", "map_entity_refused", "map_link_last"].includes(reason)) return "PRECONDITION_FAILED";
+  if (reason === "map_guide_invalid") return "BAD_REQUEST";
+  if (["map_decision_conflict", "map_proposal_outdated"].includes(reason)) return "CONFLICT";
+  if (reason === "map_reconciliation_incomplete") return "PRECONDITION_FAILED";
   if (reason === "map_link_conflict") return "CONFLICT";
   if (reason === "publication_unavailable") return "PRECONDITION_FAILED";
   if (reason === "publication_base_invalid") return "BAD_REQUEST";

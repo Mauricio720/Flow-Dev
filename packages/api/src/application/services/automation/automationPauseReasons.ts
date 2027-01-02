@@ -2,6 +2,17 @@ import type { AutomationStage } from "./automationTypes";
 
 const STAGE_NAMES: Record<AutomationStage, string> = { execution: "a Execução", review: "a Revisão", qa: "o QA", regression: "a Regressão", publication: "a Publicação" };
 
+const MAP_PENDING_PREFIX = "Falta reconciliar o mapa";
+
+export function mapPendingReason(targets: number) {
+  if (targets === 0) return `${MAP_PENDING_PREFIX}: conclua a atualização`;
+  return `${MAP_PENDING_PREFIX}: ${targets} ${targets === 1 ? "alvo" : "alvos"} sem decisão`;
+}
+
+export function mapFailedReason(reason: string | null | undefined) {
+  return reason ? `${MAP_PENDING_PREFIX}: ${reason}` : `${MAP_PENDING_PREFIX}: a proposta falhou`;
+}
+
 export function stageStoppedReason(stage: AutomationStage) {
   return `Você parou ${STAGE_NAMES[stage]}`;
 }

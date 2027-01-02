@@ -22,6 +22,7 @@ import { buildExecutionReviewStep } from "./executionReviewStepComposition";
 import { buildPublicationStep } from "./publicationStepComposition";
 import { buildManualTestGuideStep } from "./manualTestGuideStepComposition";
 import { buildManualTestTriggerStep } from "./manualTestTriggerStepComposition";
+import { buildMapProposalReadStep, buildMapProposalTriggerStep } from "./mapReconciliationStepComposition";
 import { buildPlanRunSteps } from "./planRunStepComposition";
 import { buildAutomationStep } from "./automationStepComposition";
 import { AutomationGuideGate } from "../application/services/automation/automationGuideGate";
@@ -46,6 +47,8 @@ function buildSteps(parts: WorkerParts) {
     buildPublicationStep(parts),
     buildManualTestGuideStep(parts),
     guideGate.watch(buildManualTestTriggerStep(parts)),
+    buildMapProposalReadStep(parts),
+    buildMapProposalTriggerStep(parts.database, parts),
     ...buildPlanRunSteps(parts),
     buildExecutionReviewStep(parts),
     new DirectExecutionFinishStep({ finished: new DrizzleDirectExecutionFinishDao(parts.database), controls: control, hostId: identity.hostId, now, log }),

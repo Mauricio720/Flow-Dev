@@ -57,6 +57,7 @@ describe("work account session resolution", () => {
         projects: { findById: async () => ({ repository: { owner: "acme", name: "shop" } } as never) },
         guard: { assertServiceRunning: async () => undefined, assertPrompt: () => undefined, requireCheckout: async () => ({ path: "/repo", branch: "main", detachedSha: null, dirty: false }), assertTools: async () => undefined, assertSkills: async () => undefined } as never,
         delivery: { links: () => NO_ATTACHMENT_LINKS } as never,
+        mapContext: {} as never,
         context: {} as never,
         log: {} as never,
         hostId: "host",

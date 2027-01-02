@@ -6,7 +6,7 @@ describe("stageOfSession", () => {
     ["generate_tasks", "tasks"], ["plan_item", "tasks"],
     ["review", "review"], ["review_execute", "review"], ["execution_review", "review"],
     ["qa", "qa"], ["qa_execute", "qa"], ["manual_test", "manual_test"],
-    ["regression", "regression"], ["regression_execute", "regression"], ["publish", "publication"],
+    ["regression", "regression"], ["regression_execute", "regression"], ["publish", "publication"], ["map_reconciliation", "publication"],
   ] as const)("puts %s in %s", (purpose, stage) => {
     expect(stageOfSession({ purpose, route: "prd", switchedTo: null })).toBe(stage);
   });

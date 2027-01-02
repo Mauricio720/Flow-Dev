@@ -14,16 +14,14 @@ import { GitCheckoutBranchPreparer } from "../src/infra/worktrees/gitCheckoutBra
 import { PublicationStageLoader } from "../src/application/services/publication/publicationStageLoader";
 import { createTerminalLauncher } from "../src/infra/terminalComposition";
 import { createWorktreeRemovalService } from "../src/infra/publicationStageComposition";
+import { createMapSituation } from "../src/infra/mapSituationComposition";
 import { machineIdentity } from "../src/infra/terminal/machineIdentity";
 import { taskReviewCycles } from "../src/infra/database/schema";
 import { cleanupTerminalFolders } from "./terminal-support";
 import { HARNESS_NOW, terminalHarness } from "./terminal-harness";
 import { worktreeWorld } from "./worktree-support";
+import { seedCurrentRegression } from "./publication-current-regression";
 import { createWorkCodeService } from "../src/infra/workCodeComposition";
-import { GitWorktreeManager } from "../src/infra/worktrees/gitWorktreeManager";
-import { ExecGitCheckoutInspector } from "../src/infra/terminal/execGitCheckoutInspector";
-import { worktreeTargetOf } from "../src/application/services/worktrees/worktreeRules";
-const ISSUE_NUMBER = 41;
 export const CODE_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
 const APPROVED_REGRESSION = { state: "approved", codeTree: CODE_TREE };
 export function stageFixture(overrides: Partial<{ cycleState: string | null; executionReviewState: string | null; sessionStatus: string; latest: PublicationRecord | null; lastOpened: PublicationRecord | null; regression: { state: string; codeTree: string | null } | null; codeTree: string | null }> = {}) {
@@ -86,15 +84,7 @@ export async function realPublicationFixture() {
   const origins = new GitBranchOrigin();
   const branches = new GitCheckoutBranchPreparer();
   const sessions = new DrizzleTerminalSessionDao(work.setup.database);
-  const loader = new PublicationStageLoader({ task: async () => ({ issueNumber: planning!.issue.number, issue: { title: planning!.issue.title, body: planning!.issue.body }, repository: { owner: project.repository!.owner, name: project.repository!.name }, checkoutRoot: work.clone, checkoutPath: work.clone, mode: "worktree" }), publications, reviews: new DrizzleReviewCycleDao(work.setup.database), code: createWorkCodeService(work.setup.database), executionReviews: new DrizzleExecutionReviewDao(work.setup.database), sessions: new DrizzleTerminalExecutionDao(work.setup.database), choices: new DrizzleWorktreeChoiceDao(work.setup.database), origins, branches, removal: createWorktreeRemovalService(work.setup.database) });
+  const loader = new PublicationStageLoader({ task: async () => ({ issueNumber: planning!.issue.number, issue: { title: planning!.issue.title, body: planning!.issue.body }, repository: { owner: project.repository!.owner, name: project.repository!.name }, checkoutRoot: work.clone, checkoutPath: work.clone, mode: "worktree" }), publications, reviews: new DrizzleReviewCycleDao(work.setup.database), code: createWorkCodeService(work.setup.database), executionReviews: new DrizzleExecutionReviewDao(work.setup.database), sessions: new DrizzleTerminalExecutionDao(work.setup.database), choices: new DrizzleWorktreeChoiceDao(work.setup.database), origins, branches, removal: createWorktreeRemovalService(work.setup.database), maps: createMapSituation(work.setup.database, hostId) });
   const service = new PublicationService({ stageLoader: loader, publications, origins, branches, launcher: createTerminalLauncher(work.setup.database, { env: harness.env, context: harness.context, hostId, now: () => HARNESS_NOW, tools: { has: async () => true } }), hasActiveSessionAtPath: (path) => sessions.hasActiveSessionAtPath({ path, hostId }), logStarted: () => undefined, logFinished: () => undefined, hostId, machineClaims: new WorkMachineClaims(new DrizzleWorkMachineDao(work.setup.database)), now: () => HARNESS_NOW });
   return { service, work, harness, hostId };
-}
-
-async function seedCurrentRegression(work: Awaited<ReturnType<typeof worktreeWorld>>, hostId: string) {
-  const ensured = await new GitWorktreeManager(new ExecGitCheckoutInspector()).ensure(worktreeTargetOf(work.clone, ISSUE_NUMBER));
-  if (ensured.kind !== "ready") throw new Error("Publication fixture worktree unavailable");
-  const scope = { taskId: work.setup.taskId, projectId: work.setup.project.id };
-  const codeTree = await createWorkCodeService(work.setup.database).current(scope);
-  await work.setup.database.insert(taskReviewCycles).values({ ...scope, hostId, startedBy: work.setup.ownerId, requestKey: crypto.randomUUID(), reviewerAgent: "claude", reviewerModel: "sonnet", reviewerEffort: "high", executorAgent: "claude", executorModel: "opus", executorEffort: "max", tasksFolder: "docs/specs/login", partial: false, kind: "regression", stepRole: "regression", state: "approved", codeTree });
 }

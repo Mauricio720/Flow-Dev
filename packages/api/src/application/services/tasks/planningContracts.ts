@@ -21,7 +21,7 @@ export type PlanningInput = {
   inputHash: string;
   publication: PlanningPublicationInput;
 };
-export type PlanningDispatch = PlanningInput & { issueUrl: string; contextCapability: string; images: AgentImage[]; omittedImages: OmittedImage[] };
+export type PlanningDispatch = PlanningInput & { issueUrl: string; contextCapability: string; mapContext: string | null; images: AgentImage[]; omittedImages: OmittedImage[] };
 export type PlanningPublicationInput = {
   attemptId: string;
   repositoryId: string;
