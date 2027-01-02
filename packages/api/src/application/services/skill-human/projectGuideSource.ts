@@ -19,7 +19,8 @@ export class ProjectGuideSource implements ComprehensionSource {
     const project = await this.access.requireProject(actor, projectId);
     try {
       const checkout = await this.checkouts.require({ userId: actor.userId, projectId, repository: repositoryOf(project) });
-      return { kind: "ready" as const, items: await this.catalog.items(checkout.path) };
+      const [items, specs] = await Promise.all([this.catalog.items(checkout.path), this.catalog.specs(checkout.path)]);
+      return { kind: "ready" as const, items, specs };
     } catch (error) {
       if (error instanceof TaskError && (error.reason === "checkout_missing" || error.reason === "checkout_invalid")) return { kind: error.reason };
       throw error;

@@ -19,6 +19,10 @@ export class ProjectGuideCatalog {
     const candidates = await Promise.all(entries.map((entry) => buildCandidate(this.reader, folder, entry)));
     return guideRelations(mergeCandidates(candidates.filter((item): item is GuideItem => item !== null)));
   }
+
+  specs(folder: string) {
+    return this.reader.listSpecs(folder);
+  }
 }
 
 async function buildCandidate(reader: GuideFolderReader, folder: string, entry: GuideEntry): Promise<GuideItem | null> {
