@@ -12,7 +12,7 @@ export function ItemHistory({ projectId, itemId, map }: { projectId: string; ite
       {!history ? <p role="status" className="text-sm text-ink-2">{HISTORY_LOADING}</p> : null}
       {history?.failed ? <p role="alert" className="text-sm text-state-error-ink">{HISTORY_FAILED}</p> : null}
       {history && !history.failed && !history.items.length ? <p className="text-sm text-ink-2">{HISTORY_EMPTY}</p> : null}
-      <ul>{history?.items.map((revision) => <RevisionChange key={revision.number} revision={revision} map={map} />)}</ul>
+      <ul>{history?.items.map((revision) => <RevisionChange key={revision.number} projectId={projectId} revision={revision} map={map} />)}</ul>
       {history?.nextCursor ? <Button type="button" variant="outline" size="sm" onClick={() => void loadMore()}>{SEE_MORE}</Button> : null}
     </section>
   );

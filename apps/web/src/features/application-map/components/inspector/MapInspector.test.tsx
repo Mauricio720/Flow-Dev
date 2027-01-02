@@ -13,7 +13,7 @@ const map = mapFixture({
 });
 
 function revision(number: number, overrides: Partial<MapRevision> = {}): MapRevision {
-  return { number, itemKind: "entity", itemId: "orders", action: "updated", authorName: "Ana", createdAt: "2026-12-30T12:00:00.000Z", before: { name: "API" }, after: { name: "Pedidos" }, ...overrides };
+  return { number, itemKind: "entity", itemId: "orders", action: "updated", authorName: "Ana", createdAt: "2026-12-30T12:00:00.000Z", before: { name: "API" }, after: { name: "Pedidos" }, issue: null, ...overrides };
 }
 
 const inspect = (selected: MapSelection) => render(<MapInspector projectId="p1" map={map} selected={selected} onSelect={() => {}} />);
@@ -53,5 +53,14 @@ describe("map inspector", () => {
     expect((await screen.findByText("Revisão 2 · Bruno")).closest("li")!.textContent).toContain("Criado");
     expect(history).toHaveBeenLastCalledWith({ projectId: "p1", itemId: "orders", cursor: 8 });
     expect(screen.queryByRole("button", { name: "Ver mais" })).toBeNull();
+  });
+
+  it("V-12o links the issue of a revision next to its author", async () => {
+    history.mockResolvedValueOnce({ items: [revision(9, { issue: { taskId: "t12", issueNumber: 12 } }), revision(8)], nextCursor: null, found: true });
+    inspect({ kind: "entity", id: "orders" });
+    const link = await screen.findByRole("link", { name: "#12" });
+    expect(link.getAttribute("href")).toContain("t12");
+    expect(link.closest("p")!.textContent).toBe("Revisão 9 · Ana · #12");
+    expect(screen.getByText("Revisão 8 · Ana")).toBeTruthy();
   });
 });

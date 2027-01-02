@@ -3,13 +3,14 @@ import type { MapEntity, MapView } from "../../mapContract";
 import { ROOT_LEVEL_NAME } from "../../mapCopy";
 import { entityName } from "../../mapNames";
 import { ConnectionList } from "./ConnectionList";
+import { EntityGuides } from "./EntityGuides";
 import { Field } from "./Field";
 import { CONNECTIONS_TITLE, FIELD_LABELS, NO_CONNECTIONS } from "./inspectorCopy";
 import { codeRefText } from "./revisionValues";
 
-type Props = { map: MapView; entity: MapEntity; onSelect: (connectionId: string) => void };
+type Props = { projectId: string; map: MapView; entity: MapEntity; onSelect: (connectionId: string) => void };
 
-export function EntityDetails({ map, entity, onSelect }: Props) {
+export function EntityDetails({ projectId, map, entity, onSelect }: Props) {
   const connections = map.connections.filter((item) => item.removedAt === null && (item.sourceId === entity.id || item.targetId === entity.id));
   return (
     <>
@@ -27,6 +28,7 @@ export function EntityDetails({ map, entity, onSelect }: Props) {
         <h3 className="text-xs text-ink-3">{CONNECTIONS_TITLE}</h3>
         {connections.length ? <ConnectionList map={map} connections={connections} onSelect={onSelect} /> : <p className="text-sm text-ink-2">{NO_CONNECTIONS}</p>}
       </section>
+      <EntityGuides key={entity.id} projectId={projectId} entityId={entity.id} />
     </>
   );
 }
