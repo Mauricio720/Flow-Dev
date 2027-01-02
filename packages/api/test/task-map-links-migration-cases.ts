@@ -55,6 +55,7 @@ describe("0082 task map link constraints", () => {
   it("V-13e rolls back the table and both columns, keeps tasks and entities, and reapplies", async () => {
     const { setup, insert, apiId, databaseId } = await linkWorld();
     await insert({ entityId: apiId });
+    await applyMigration(setup.client, "0084_map_work_cycle_rollback");
     await applyMigration(setup.client, "0082_task_map_links_rollback");
     const columns = () => setup.client`select column_name from information_schema.columns where table_name = 'tasks' and column_name in ('requires_map_target','map_origin') order by column_name`;
     expect(await setup.client`select to_regclass('task_map_links') as links`).toEqual([{ links: null }]);

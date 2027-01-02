@@ -561,6 +561,13 @@
       "when": 1795800000024,
       "tag": "0083_task_map_entity_acceptance",
       "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1795800000025,
+      "tag": "0084_map_work_cycle",
+      "breakpoints": true
     }
   ]
 }

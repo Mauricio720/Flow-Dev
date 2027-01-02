@@ -146,3 +146,6 @@ export { agentUsageLimits } from "./schema/usageLimits";
 export { telegramLinkCodes, telegramPollState, telegramQuestionMessages, userTelegramLinks } from "./schema/telegram";
 
 export { taskMapLinks } from "./schema/taskMapLinks";
+export { mapEntityGuides } from "./schema/mapEntityGuides";
+export { taskMapContextDeliveries, taskMapContexts } from "./schema/taskMapContexts";
+export { taskMapProposalRuns, taskMapProposals, taskMapReconciliations } from "./schema/taskMapReconciliations";

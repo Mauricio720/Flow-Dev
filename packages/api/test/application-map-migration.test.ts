@@ -7,6 +7,7 @@ afterEach(closeTaskFixture);
 describe("0080 application map migration", () => {
   it("preserves previous agent settings and accepts system_design only", async () => {
     const setup = await taskFixture();
+    await applyMigration(setup.client, "0084_map_work_cycle_rollback");
     await setup.client`insert into project_agent_settings(project_id, agent, provider, model, effort) values (${setup.project.id}, 'issue_author', 'claude', 'sonnet', 'low'), (${setup.project.id}, 'skill_human', 'codex', 'gpt-6.1-sol', 'medium')`;
     await applyMigration(setup.client, "0082_task_map_links_rollback");
     await applyMigration(setup.client, "0080_application_map_rollback");
@@ -20,6 +21,7 @@ describe("0080 application map migration", () => {
 
   it("rolls back all seven tables and only system_design settings, then reapplies", async () => {
     const setup = await taskFixture();
+    await applyMigration(setup.client, "0084_map_work_cycle_rollback");
     await setup.client`insert into project_agent_settings(project_id, agent, provider, model, effort) values (${setup.project.id}, 'system_design', 'claude', 'sonnet', 'low'), (${setup.project.id}, 'issue_author', 'codex', 'gpt-6.1-sol', 'high')`;
     await applyMigration(setup.client, "0082_task_map_links_rollback");
     await applyMigration(setup.client, "0080_application_map_rollback");

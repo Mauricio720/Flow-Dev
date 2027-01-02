@@ -28,7 +28,7 @@ export const taskAutomations = pgTable("task_automations", {
 }, (table) => [
   check("task_automations_state_check", sql`${table.state} in ('running','paused','completed','cancelled')`),
   check("task_automations_stage_check", sql`${table.stage} in ('execution','review','qa','regression','publication')`),
-  check("task_automations_pause_code_check", sql`${table.pauseCode} is null or ${table.pauseCode} in ('operator','caveats','round_limit','criteria_blocked','stage_failed','usage_limit','stage_stopped','plan_waiting','work_changed')`),
+  check("task_automations_pause_code_check", sql`${table.pauseCode} is null or ${table.pauseCode} in ('operator','caveats','round_limit','criteria_blocked','stage_failed','usage_limit','stage_stopped','plan_waiting','work_changed','map_pending')`),
   check("task_automations_revision_check", sql`${table.revision} >= 1`),
   check("task_automations_stage_retries_check", sql`${table.stageRetries} >= 0`),
   check("task_automations_sequence_check", sql`${table.sequence} >= 0`),
