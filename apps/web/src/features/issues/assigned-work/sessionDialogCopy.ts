@@ -17,6 +17,7 @@ const PURPOSE_LABEL: Record<Exclude<ExecutionSession["purpose"], "route">, strin
   qa_execute: "Correção do QA",
   regression: "Regressão",
   regression_execute: "Correção da Regressão",
+  map_reconciliation: "Atualização do mapa",
   manual_test: "Instruções de teste manual",
   execution_review: "Revisão da execução",
 };

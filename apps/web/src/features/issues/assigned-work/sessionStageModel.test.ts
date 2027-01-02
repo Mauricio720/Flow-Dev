@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sessionOf } from "@/test/execution";
-import { PLANNING_TAB_ID, REVIEW_TAB_ID, SPEC_TAB_ID, TASKS_TAB_ID, type StageTab } from "./stageTabs";
+import { PLANNING_TAB_ID, PUBLICATION_TAB_ID, REVIEW_TAB_ID, SPEC_TAB_ID, TASKS_TAB_ID, type StageTab } from "./stageTabs";
 import { GENERATE_PURPOSES, activeSessionTabIds, latestSessionOf, settledStageTabIds, withSessionAttention } from "./sessionStageModel";
 
 const tab = (id: string): StageTab => ({ id, label: id, state: "current", panel: null, bar: { headline: id } });
@@ -16,6 +16,7 @@ describe("sessionStageModel", () => {
     expect(activeSessionTabIds([sessionOf({ status: "ended", purpose: "review" }), sessionOf({ status: "running", purpose: "route" })])).toEqual([PLANNING_TAB_ID]);
     expect(activeSessionTabIds([sessionOf({ status: "waiting", purpose: "generate_tasks" })])).toEqual([TASKS_TAB_ID, SPEC_TAB_ID]);
     expect(activeSessionTabIds([sessionOf({ status: "ended", purpose: "review" })])).toEqual([]);
+    expect(activeSessionTabIds([sessionOf({ status: "running", purpose: "map_reconciliation" })])).toEqual([PUBLICATION_TAB_ID]);
   });
 
   it("marks as yours only the tab whose session waits for the operator", () => {

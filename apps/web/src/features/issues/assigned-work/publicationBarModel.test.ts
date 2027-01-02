@@ -50,3 +50,10 @@ describe("publicationBar after the pull request", () => {
     expect([bar.headline, bar.primary, bar.secondary, bar.pullRequestUrl]).toEqual(["Publicado", null, [], PR_URL]);
   });
 });
+
+describe("V-10c publication bar with a pending map", () => {
+  it.each([[2, "Falta reconciliar o mapa: 2 alvos sem decisão"], [1, "Falta reconciliar o mapa: 1 alvo sem decisão"]])("disables Publicar with %i targets left", (mapPendingTargets, reason) => {
+    const bar = publicationBar({ stage: stageOf({ available: false, blockReason: "map_pending", mapPendingTargets }), reader: false });
+    expect(bar).toMatchObject({ primary: "publish", primaryDisabledReason: reason });
+  });
+});

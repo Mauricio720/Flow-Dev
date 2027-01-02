@@ -20,7 +20,7 @@ import { RegressionRerunContext } from "../regressionRerunContext";
 import { withoutIdleSessions } from "../idleTaskSessions";
 import { sessionDocuments } from "../sessionDocumentsModel";
 import { activeSessionTabIds, settledStageTabIds, withSessionAttention } from "../sessionStageModel";
-import { PLANNING_TAB_ID, QA_TAB_ID, REGRESSION_TAB_ID, REVIEW_TAB_ID, SPEC_TAB_ID, TASKS_TAB_ID, type StageTab } from "../stageTabs";
+import { PLANNING_TAB_ID, PUBLICATION_TAB_ID, QA_TAB_ID, REGRESSION_TAB_ID, REVIEW_TAB_ID, SPEC_TAB_ID, TASKS_TAB_ID, type StageTab } from "../stageTabs";
 import { workStarted } from "../workStarted";
 import { AutomationArea } from "./AutomationArea";
 import { AutomationStartAction } from "./AutomationStartAction";
@@ -28,15 +28,16 @@ import { AutomationScope } from "./AutomationScope";
 import { SessionDialogScope } from "./SessionDialogScope";
 import { StageTabs } from "./StageTabs";
 
-type InitialTab = { tabs: StageTab[]; regressionOpen: boolean; qaOpen: boolean; reviewOpen: boolean; hasSet: boolean; activeTabIds: readonly string[] };
+type InitialTab = { tabs: StageTab[]; regressionOpen: boolean; qaOpen: boolean; reviewOpen: boolean; hasSet: boolean; activeTabIds: readonly string[]; publicationLeads: boolean };
 
-function initialTabId({ tabs, regressionOpen, qaOpen, reviewOpen, hasSet, activeTabIds }: InitialTab) {
+function initialTabId({ tabs, regressionOpen, qaOpen, reviewOpen, hasSet, activeTabIds, publicationLeads }: InitialTab) {
   const present = new Set(tabs.map((tab) => tab.id));
   if (regressionOpen) return REGRESSION_TAB_ID;
   if (qaOpen) return QA_TAB_ID;
   if (reviewOpen) return REVIEW_TAB_ID;
   const active = activeTabIds.find((id) => present.has(id));
   if (active) return active;
+  if (publicationLeads && present.has(PUBLICATION_TAB_ID)) return PUBLICATION_TAB_ID;
   if (hasSet) return TASKS_TAB_ID;
   return present.has(SPEC_TAB_ID) ? SPEC_TAB_ID : PLANNING_TAB_ID;
 }
@@ -64,7 +65,7 @@ export function OperatorStages({ project, snapshot, refresh, onFailure }: Props)
   const { sessions } = manualTest;
   const attention = withoutIdleSessions(sessions, tasks.idleSessionIds);
   const tabs = withExecutionReviewAttention(flow.view, withSessionAttention([planningTab, ...optional(tasks.specTab), ...optional(tasks.tab), ...optional(review.tab), ...optional(qa.tab), ...optional(manualTest.tab), ...optional(regression.tab), ...optional(publication.tab), details], attention, settledStageTabIds({ hasSpec: tasks.specTab !== null, hasSet: tasks.hasSet, tasksDone: tasks.tab?.state === "done", regressionDecided: regression.settled, sessions })));
-  const current = initialTabId({ tabs, regressionOpen: regression.open, qaOpen: qa.open, reviewOpen: review.open, hasSet: tasks.hasSet, activeTabIds: activeSessionTabIds(sessions) });
+  const current = initialTabId({ tabs, regressionOpen: regression.open, qaOpen: qa.open, reviewOpen: review.open, hasSet: tasks.hasSet, activeTabIds: activeSessionTabIds(sessions), publicationLeads: publication.leadsFlow });
   const documents = sessionDocuments({ taskId: detail.task.id, artifacts: detail.execution.artifacts, view: tasks.view, reviewRounds: review.rounds, qaRounds: qa.rounds, executionRounds: flow.view?.rounds ?? [] });
   const refreshStages = async () => { await refresh(); await publication.read(); };
   return (

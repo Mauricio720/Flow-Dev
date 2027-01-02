@@ -18,7 +18,7 @@ const TAB_PURPOSES: Record<string, readonly SessionPurpose[]> = {
   [REVIEW_TAB_ID]: REVIEW_PURPOSES,
   [QA_TAB_ID]: QA_PURPOSES,
   [REGRESSION_TAB_ID]: REGRESSION_PURPOSES,
-  [PUBLICATION_TAB_ID]: ["publish"],
+  [PUBLICATION_TAB_ID]: ["publish", "map_reconciliation"],
   [MANUAL_TEST_TAB_ID]: ["manual_test"],
 };
 
@@ -33,6 +33,7 @@ const PURPOSE_TABS: Partial<Record<SessionPurpose, readonly string[]>> = {
   regression: [REGRESSION_TAB_ID],
   regression_execute: [REGRESSION_TAB_ID],
   publish: [PUBLICATION_TAB_ID],
+  map_reconciliation: [PUBLICATION_TAB_ID],
 };
 
 export function latestSessionOf(sessions: ExecutionSession[], purposes: readonly SessionPurpose[]): ExecutionSession | null {

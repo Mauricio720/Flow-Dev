@@ -44,10 +44,18 @@ const BLOCK_REASON_TEXT: Record<PublicationBlockReason, string> = {
   regression_pending: "Publique depois da Regressão aprovada ou aceita",
   regression_stale: "O código mudou depois da Regressão. Rode de novo ou aceite as mudanças.",
   regression_unknown: "Não foi possível conferir se o código mudou",
+  map_preparing: "A atualização do mapa está sendo preparada",
+  map_pending: "Falta reconciliar o mapa",
+  map_failed: "A proposta de atualização do mapa falhou",
   no_issue: "A publicação exige uma Issue associada ao trabalho",
 };
 
 export const blockReasonText = (reason: PublicationBlockReason) => BLOCK_REASON_TEXT[reason];
+
+export function mapPendingText(targets: number) {
+  if (targets === 0) return `${BLOCK_REASON_TEXT.map_pending}: conclua a atualização`;
+  return `${BLOCK_REASON_TEXT.map_pending}: ${targets} ${targets === 1 ? "alvo" : "alvos"} sem decisão`;
+}
 
 export function referenceText(reference: PublicationReference, issueNumber: number) {
   return reference === "closes" ? `Fecha a Issue #${issueNumber}` : `Mantém a Issue #${issueNumber} aberta`;
