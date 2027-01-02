@@ -71,7 +71,7 @@ A coluna "Tarefa" diz quem usa o ponto. O que cada área exige do mapa vem depoi
 | `packages/api/src/application/services/terminal/terminalOpenSteps.ts:21` | Prepara a pasta da sessão, entrega os anexos e grava o prompt | AM-04 |
 | `packages/api/src/application/services/terminal/sessionAttachmentDelivery.ts:45` | Grava um arquivo na pasta de anexos da sessão | AM-04 |
 
-**Para o mapa:** não há um lugar único para acrescentar contexto; cada etapa monta o seu pedido. As sessões já recebem arquivos pela pasta de anexos, com o caminho no prompt, o que apoia entregar o contexto em arquivo.
+**Para o mapa:** cada etapa monta o seu pedido, mas há um ponto único de entrega: o preparo da sessão, por onde todas passam (o planejamento, que não abre sessão, recebe o mesmo texto no prompt). O contexto do mapa entra ali, em `contexto/anexos/mapa-contexto.md`, com o caminho no pedido, como os demais anexos.
 
 ### 1.5 Skill Human
 
@@ -231,6 +231,18 @@ Entrou na `main` pelo PR #89, com a leitura no backend e a tela. Os critérios e
 | `packages/api/src/infra/github/projectTreeReader.ts` | Obtém o commit da branch padrão e a lista de arquivos | AM-05, AM-12 |
 | `packages/api/src/application/application-map/projectReadingRules.ts` | Define o estado pela prova, a ordem de criação e a profundidade | AM-05, AM-11 |
 | `packages/api/resources/agents/system-design/reading.md` | Instruções do agente de leitura | AM-05, AM-11 |
+
+### DEC-13 — A conversa da issue também muda a estrutura do mapa
+
+- **Escolha:** amplia a DEC-10. Na conversa da issue, o Issue Author pode propor uma entidade que ainda não está no mapa. A proposta fica só no rascunho até o aceite da pessoa autora, que a grava como Planejado com as mesmas regras e a mesma escrita do chat do mapa. Vem da DEC-03 da [spec de issues vinculadas ao mapa](../issues-vinculadas-ao-mapa/spec.md).
+- **Descartado:** *formulário no seletor de alvos*: contraria a DEC-10. *Gravar ao gerar o rascunho*: encheria o mapa de partes que ninguém confirmou. *Gravar só ao publicar*: a recusa do mapa apareceria no pior momento.
+- **Consequência:** um rascunho abandonado pode deixar uma entidade planejada no mapa, que pode ser removida pelo chat do mapa. Escolher, trocar ou tirar um alvo ou vínculo não muda a estrutura.
+
+### DEC-14 — A reconciliação antes de publicar também muda o mapa
+
+- **Escolha:** amplia a DEC-10. Depois da Regressão aprovada ou aceita, um agente propõe a atualização dos alvos da issue. É mais um caminho por conversa com IA, e a mudança é confirmada antes do merge: aceitar só registra a decisão, e concluir aplica tudo em uma transação, em nome de quem concluiu. Vem da DEC-06 da [spec do mapa no ciclo do trabalho](../mapa-no-ciclo-do-trabalho/spec.md).
+- **Descartado:** *gravar a cada aceite*: trocar de ideia exigiria desfazer no mapa, e um trabalho abandonado deixaria metade das mudanças.
+- **Consequência:** um trabalho com vínculo só é publicado depois da conclusão, e cada revisão do mapa gravada por ela guarda a issue de origem.
 
 ## 3. Efeito nas tarefas seguintes
 
