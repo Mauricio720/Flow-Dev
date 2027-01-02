@@ -4,6 +4,7 @@ import type { AgentChoice } from "../../terminal/sessionAgentCatalog";
 import type { SessionPurposeKind } from "../../terminal/sessionPurposeKind";
 import type { ResolvedPurpose } from "../../terminal/sessionPurposeInput";
 import type { VerifiedCheckout } from "../projects/localCheckoutService";
+import type { SessionDataFile } from "../../terminal/sessionDataFile";
 
 export type ReviewPurpose = Extract<SessionPurposeKind, "review" | "review_execute" | "qa" | "qa_execute" | "regression" | "regression_execute">;
 type LaunchBase = { actorId: string; taskId: string; projectId: string; requestKey: string; choice: AgentChoice; prompt: string };
@@ -12,14 +13,15 @@ export type PlanItemLaunchInput = LaunchBase & { purpose: "plan_item"; planItemI
 export type PublishLaunchInput = LaunchBase & { purpose: "publish" };
 export type ManualTestLaunchInput = LaunchBase & { purpose: "manual_test" };
 export type ExecutionReviewLaunchInput = LaunchBase & { purpose: "execution_review" };
-export type LaunchInput = ReviewLaunchInput | PlanItemLaunchInput | PublishLaunchInput | ManualTestLaunchInput | ExecutionReviewLaunchInput;
+export type MapProposalLaunchInput = LaunchBase & { purpose: "map_reconciliation"; dataFile: SessionDataFile };
+export type LaunchInput = ReviewLaunchInput | PlanItemLaunchInput | PublishLaunchInput | ManualTestLaunchInput | ExecutionReviewLaunchInput | MapProposalLaunchInput;
 export type LaunchContext = { planning: ApprovedPlanning; checkout: VerifiedCheckout; hostId: string; agentAccountId: string | null };
 
 const PLAN_ITEM_PURPOSE = "plan_item";
 
 function purposeColumns(input: LaunchInput) {
   if (input.purpose === PLAN_ITEM_PURPOSE) return { purpose: input.purpose, planItemId: input.planItemId };
-  if (input.purpose === "publish" || input.purpose === "manual_test" || input.purpose === "execution_review") return { purpose: input.purpose };
+  if (input.purpose === "publish" || input.purpose === "manual_test" || input.purpose === "execution_review" || input.purpose === "map_reconciliation") return { purpose: input.purpose };
   return { purpose: input.purpose, reviewCycleId: input.reviewCycleId };
 }
 

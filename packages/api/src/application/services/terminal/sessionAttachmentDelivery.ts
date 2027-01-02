@@ -6,6 +6,7 @@ import { MAX_ATTACHMENTS, MAX_ATTACHMENTS_TOTAL_BYTES, safeAttachmentName, store
 import { TOTAL_SIZE_KIND } from "./terminalErrorCatalog";
 import type { IssueImageSelector, ResolvedIssueImage } from "./issueImageSelector";
 import type { PromptAttachment } from "./terminalPromptBuilder";
+import type { SessionDataFile } from "../../terminal/sessionDataFile";
 
 export type DeliveryItem = { targetName: string; originalName: string; contentType: string; byteSize: number };
 export type DeliveryUpload = DeliveryItem & { attachment: TerminalAttachmentRecord };
@@ -49,6 +50,14 @@ export class SessionAttachmentDelivery {
       delivered.push(this.entry(item, path));
     }
     return delivered;
+  }
+
+  async writeDataFile(attachmentsDir: string, file: SessionDataFile) {
+    try {
+      return await this.deps.files.writeSessionFile(attachmentsDir, file.name, new TextEncoder().encode(file.content));
+    } catch (error) {
+      throw new Error(file.failure, { cause: error });
+    }
   }
 
   async finish(plan: AttachmentPlan, userId: string) {

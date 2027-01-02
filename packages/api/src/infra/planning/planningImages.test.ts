@@ -7,7 +7,7 @@ import { LocalPlanningGateway } from "./localPlanningGateway";
 import { buildPlanningPrompt } from "./planningPrompt";
 
 const image: AgentImage = { id: "planning-image", contentType: "image/png", content: new Uint8Array([3, 2, 1]), origin: { kind: "issue_body", position: 1, caption: "erro" } };
-const dispatch: PlanningDispatch = { protocolVersion: 1, operationId: "operation", executionId: "execution", taskId: "task", inputHash: "hash", issueUrl: "https://github.com/acme/shop/issues/42", contextCapability: "p".repeat(40), publication: { attemptId: "attempt", repositoryId: "repository", repositoryNodeId: "node", issueId: "issue", issueNumber: 42, title: "Erro no checkout", bodyMarkdown: "Detalhes do erro." }, images: [], omittedImages: [] };
+const dispatch: PlanningDispatch = { protocolVersion: 1, operationId: "operation", executionId: "execution", taskId: "task", inputHash: "hash", issueUrl: "https://github.com/acme/shop/issues/42", contextCapability: "p".repeat(40), mapContext: null, publication: { attemptId: "attempt", repositoryId: "repository", repositoryNodeId: "node", issueId: "issue", issueNumber: 42, title: "Erro no checkout", bodyMarkdown: "Detalhes do erro." }, images: [], omittedImages: [] };
 
 function gateway(images: AgentImage[]) {
   const runs: AgentRun[] = [];
