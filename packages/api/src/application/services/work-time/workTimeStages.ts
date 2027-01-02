@@ -21,6 +21,7 @@ const PURPOSE_STAGES: Record<Exclude<SessionPurposeKind, typeof ROUTE_PURPOSE>, 
   regression: "regression",
   regression_execute: "regression",
   publish: "publication",
+  map_reconciliation: "publication",
 };
 
 export function stageOfSession({ purpose, route, switchedTo }: Pick<ExecutionSessionRow, "purpose" | "route" | "switchedTo">): WorkTimeStage {

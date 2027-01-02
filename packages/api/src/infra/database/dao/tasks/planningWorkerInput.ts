@@ -9,6 +9,7 @@ import { PLANNING_SOURCE_FORMAT_VERSION, buildSourcePlanningInput } from "../../
 import { loadSource } from "../assigned-issues/sourceRecords";
 import type { Database } from "../../client";
 import { loadPlanningImages } from "./planningImages";
+import { planningMapContext } from "./planningMapContext";
 
 export async function heartbeatPlanning(database: Database, claim: PlanningClaim, now: Date) {
   const updated = await database.update(taskOperations).set({ heartbeatAt: now, leaseUntil: new Date(now.getTime() + PLANNING_LEASE_MS) }).where(and(eq(taskOperations.id, claim.operationId), eq(taskOperations.state, "running"), eq(taskOperations.executionId, claim.executionId), eq(taskOperations.fence, claim.fence), eq(taskOperations.leaseOwner, claim.workerId))).returning({ id: taskOperations.id });
@@ -27,8 +28,8 @@ export async function readPlanningInput(database: Database, claim: PlanningClaim
   const dispatch = operation.sourceFormatVersion === PLANNING_SOURCE_FORMAT_VERSION
     ? await readSourceInput(database, { claim, operation })
     : await readLegacyInput(database, { claim, operation });
-  const images = await loadPlanningImages(database, { taskId: claim.taskId, bodyMarkdown: dispatch.publication.bodyMarkdown });
-  return { ...dispatch, ...images };
+  const [images, mapContext] = await Promise.all([loadPlanningImages(database, { taskId: claim.taskId, bodyMarkdown: dispatch.publication.bodyMarkdown }), planningMapContext(database, claim)]);
+  return { ...dispatch, ...images, mapContext };
 }
 
 async function readSourceInput(database: Database, input: { claim: PlanningClaim; operation: typeof taskOperations.$inferSelect }): Promise<PlanningInput & { issueUrl: string; contextCapability: string }> {

@@ -15,12 +15,12 @@ export async function removeListedItems(tx: Tx, items: RemovalList["items"], { m
   }
 }
 
-type RemovalRevision = { mapId: string; number: number; item: RemovalList["items"][number]; snapshot: MapSnapshot; actorId: string; requestId: string; now: Date };
+type RemovalRevision = { mapId: string; number: number; item: RemovalList["items"][number]; snapshot: MapSnapshot; actorId: string; requestId: string | null; taskId?: string | null; now: Date };
 
 export async function insertRemovalRevision(tx: Tx, input: RemovalRevision) {
   const rows = input.item.kind === "entity" ? input.snapshot.entities : input.snapshot.connections;
   const item = rows.find((row) => row.id === input.item.id);
   if (!item) return;
   const after = { ...item, removedAt: input.now.toISOString(), version: item.version + 1 };
-  await tx.insert(mapRevisions).values({ mapId: input.mapId, number: input.number, itemKind: input.item.kind, itemId: input.item.id, action: "removed", before: item, after, authorUserId: input.actorId, requestId: input.requestId, createdAt: input.now });
+  await tx.insert(mapRevisions).values({ mapId: input.mapId, number: input.number, itemKind: input.item.kind, itemId: input.item.id, action: "removed", before: item, after, authorUserId: input.actorId, requestId: input.requestId, taskId: input.taskId ?? null, createdAt: input.now });
 }

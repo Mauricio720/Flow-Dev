@@ -8,6 +8,8 @@ Tarefa AM-04 de 12 do Application Map. O Application Map é o mapa visual da apl
 
 Depende de: AM-03 (Vincular as issues ao mapa e exigir um alvo nas novas).
 
+O mapa de um projeto existente pode ter sido gerado por um agente que leu o repositório: entidades "Identificado" trazem arquivos que existiam no commit lido, e "Inferido" não têm prova. O contexto deve distinguir os dois.
+
 ## Objetivo
 
 Entregar às sessões o contexto das entidades vinculadas e, antes de publicar o trabalho, confirmar as mudanças no mapa ou justificar que não houve nenhuma.

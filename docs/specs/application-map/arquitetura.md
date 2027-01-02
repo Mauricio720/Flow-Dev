@@ -1,6 +1,7 @@
 # Arquitetura do Application Map
 
 > **Status:** aprovado por Mauricio em 2026-12-30, com a DEC-10 · **Data:** 2026-12-30 · **Origem:** Issue #81 (AM-01)
+> **Atualizado em 2026-12-31:** a Issue #88 acrescentou a DEC-11 e a DEC-12 e substituiu a DEC-09.
 > **Vale para:** AM-02 a AM-12, em [`issues/`](issues/). As linhas citadas são do commit `36ebd31`.
 
 ## Resumo
@@ -10,7 +11,9 @@
 - As revisões são **numeradas por mapa**, e o conflito existe só quando duas pessoas mudam **o mesmo item**.
 - A estrutura do mapa **muda só por conversa com IA**, no chat do mapa ou, para uma parte nova, na conversa da issue (DEC-13); arrastar figuras continua disponível.
 - Uma issue do GitHub sem alvo **recebe um aviso e nunca é bloqueada**.
-- O canvas usa **React Flow 13**; a leitura do código, na AM-05, usa **ts-morph**.
+- O canvas usa **React Flow 13**.
+- O mapa inicial é **gerado por um agente que lê o repositório no GitHub** e grava direto, só com o mapa vazio.
+- Ajustes são feitos em um **mini diálogo**, com o chat minimizado; dali também se abre uma issue.
 
 ## 1. Inventário dos pontos de integração
 
@@ -68,7 +71,7 @@ A coluna "Tarefa" diz quem usa o ponto. O que cada área exige do mapa vem depoi
 | `packages/api/src/application/services/terminal/terminalOpenSteps.ts:21` | Prepara a pasta da sessão, entrega os anexos e grava o prompt | AM-04 |
 | `packages/api/src/application/services/terminal/sessionAttachmentDelivery.ts:45` | Grava um arquivo na pasta de anexos da sessão | AM-04 |
 
-**Para o mapa:** não há um lugar único para acrescentar contexto; cada etapa monta o seu pedido. As sessões já recebem arquivos pela pasta de anexos, com o caminho no prompt, o que apoia entregar o contexto em arquivo.
+**Para o mapa:** cada etapa monta o seu pedido, mas há um ponto único de entrega: o preparo da sessão, por onde todas passam (o planejamento, que não abre sessão, recebe o mesmo texto no prompt). O contexto do mapa entra ali, em `contexto/anexos/mapa-contexto.md`, com o caminho no pedido, como os demais anexos.
 
 ### 1.5 Skill Human
 
@@ -187,6 +190,8 @@ A coluna "Tarefa" diz quem usa o ponto. O que cada área exige do mapa vem depoi
 
 ### DEC-09 — Leitura do código com ts-morph
 
+> **Substituída pela DEC-11 em 2026-12-31.** `ts-morph` não é usado nem deve ser instalado. O texto abaixo fica como histórico.
+
 - **Escolha:** `ts-morph` em `packages/api`, instalado só na AM-05. A versão 29.1.1 tem licença MIT.
 - **Descartado:** *API do TypeScript direto*: evita a dependência, com mais código próprio para percorrer e resolver símbolos. *oxc-parser*: faz só a análise sintática; ligar símbolos entre arquivos ficaria por nossa conta.
 - **Consequência:** dá para seguir importações entre routers, serviços e tabelas sem executar o projeto. A biblioteca traz o próprio TypeScript (6.0 nessa versão), separado do 5.9 do monorepo; a AM-05 precisa conferir que os arquivos são lidos igual.
@@ -197,12 +202,47 @@ A coluna "Tarefa" diz quem usa o ponto. O que cada área exige do mapa vem depoi
 - **Descartado:** *edição manual no canvas e no inspetor*, prevista no texto original da AM-02: quem pediu quer alterar o mapa somente pela IA. *Aprovar cada mudança antes de gravar*: acrescentaria um passo a todo pedido.
 - **Consequência:** alterar o mapa depende de um agente logado na máquina da pessoa; sem ele, a pessoa só vê o mapa e arrasta figuras. As tarefas que supõem edição manual (AM-03, AM-04 e AM-12) precisam ser revistas antes de virar issues. Os detalhes estão na [spec da AM-02](../mapa-de-system-design/spec.md).
 
+### DEC-11 — O mapa inicial é gerado por um agente que lê o projeto
+
+- **Escolha:** com o mapa sem entidades ativas, o botão "Montar mapa do projeto" envia um pedido ao agente "System Design", na máquina de quem pediu. Ele lê a branch padrão no GitHub, presa a um commit, com o acesso de quem pediu, por duas ferramentas de consulta (`searchProject` e `readProjectFile`). Grava direto as partes, as conexões e um nível interno de módulos.
+- **Descartado:** *análise estática com ts-morph sobre a pasta local, com tela de revisão*, prevista na DEC-09 e na AM-05 para a primeira importação: a leitura pelo agente não depende de linguagem nem da pasta de cada pessoa. A revisão item a item fica para atualizar um mapa que já tem itens (AM-05).
+- **Regras:**
+  - Entidade com referência a um arquivo existente no commit lido entra como "Identificado"; sem ela, como "Inferido".
+  - Arquivos e pastas iniciados por ponto e arquivos de chave não são entregues ao agente; valores com formato de segredo são mascarados. Nada é executado.
+  - A leitura aceita mais de 60 mudanças, dentro dos limites de 300 entidades e 600 conexões; os demais pedidos seguem limitados a 60.
+  - A leitura vai só até o primeiro nível interno. Se o mapa ganhar uma entidade enquanto ela roda, nada é gravado.
+  - Sem código de aplicação no repositório, o mapa continua vazio, com aviso.
+- **Consequência:** o projeto existente ganha um mapa sem desenho manual. A qualidade depende do agente. Os módulos usam os mesmos seis tipos da DEC-02. O commit lido não é guardado, e o mapa não se atualiza sozinho.
+
+### DEC-12 — Ajuste em mini diálogo, com issue a partir do mapa
+
+- **Escolha:** o chat abre minimizado. O botão "Ajustar" abre um mini diálogo com o nível e o item selecionado, que mostra andamento, resultado, perguntas e confirmações. Nele, "Criar issue", só para administradores, abre a conversa da issue em um painel sobre o mapa, com a mensagem preenchida com o ajuste, o nível, o item e as referências a código.
+- **Fora:** gravar o vínculo entre a issue e a entidade, listar issues no inspetor e exigir alvo continuam na AM-03.
+- **Consequência:** a AM-03 parte desse painel, sem criar outra entrada para abrir issue.
+
+### Situação da Issue #88
+
+Entrou na `main` pelo PR #89, com a leitura no backend e a tela. Os critérios estão em `docs/specs/mapa-inicial-e-ajustes/criterios.md`. Antes de começar uma tarefa seguinte, confira no código o que foi entregue.
+
+| Ponto | O que faz | Tarefa |
+| --- | --- | --- |
+| `packages/api/src/infra/application-map/projectReadingGateway.ts` | Lê a árvore do commit e roda o agente com as ferramentas de consulta | AM-05, AM-12 |
+| `packages/api/src/infra/application-map/projectReadingContext.ts` | Limita as consultas, filtra caminhos e mascara segredos | AM-05, AM-11 |
+| `packages/api/src/infra/github/projectTreeReader.ts` | Obtém o commit da branch padrão e a lista de arquivos | AM-05, AM-12 |
+| `packages/api/src/application/application-map/projectReadingRules.ts` | Define o estado pela prova, a ordem de criação e a profundidade | AM-05, AM-11 |
+| `packages/api/resources/agents/system-design/reading.md` | Instruções do agente de leitura | AM-05, AM-11 |
+
 ### DEC-13 — A conversa da issue também muda a estrutura do mapa
 
 - **Escolha:** amplia a DEC-10. Na conversa da issue, o Issue Author pode propor uma entidade que ainda não está no mapa. A proposta fica só no rascunho até o aceite da pessoa autora, que a grava como Planejado com as mesmas regras e a mesma escrita do chat do mapa. Vem da DEC-03 da [spec de issues vinculadas ao mapa](../issues-vinculadas-ao-mapa/spec.md).
 - **Descartado:** *formulário no seletor de alvos*: contraria a DEC-10. *Gravar ao gerar o rascunho*: encheria o mapa de partes que ninguém confirmou. *Gravar só ao publicar*: a recusa do mapa apareceria no pior momento.
 - **Consequência:** um rascunho abandonado pode deixar uma entidade planejada no mapa, que pode ser removida pelo chat do mapa. Escolher, trocar ou tirar um alvo ou vínculo não muda a estrutura.
-- **Numeração:** a DEC-11 e a DEC-12 estão reservadas a mudanças que ainda não fazem parte desta base.
+
+### DEC-14 — A reconciliação antes de publicar também muda o mapa
+
+- **Escolha:** amplia a DEC-10. Depois da Regressão aprovada ou aceita, um agente propõe a atualização dos alvos da issue. É mais um caminho por conversa com IA, e a mudança é confirmada antes do merge: aceitar só registra a decisão, e concluir aplica tudo em uma transação, em nome de quem concluiu. Vem da DEC-06 da [spec do mapa no ciclo do trabalho](../mapa-no-ciclo-do-trabalho/spec.md).
+- **Descartado:** *gravar a cada aceite*: trocar de ideia exigiria desfazer no mapa, e um trabalho abandonado deixaria metade das mudanças.
+- **Consequência:** um trabalho com vínculo só é publicado depois da conclusão, e cada revisão do mapa gravada por ela guarda a issue de origem.
 
 ## 3. Efeito nas tarefas seguintes
 
@@ -211,7 +251,12 @@ A coluna "Tarefa" diz quem usa o ponto. O que cada área exige do mapa vem depoi
 | AM-02 | Permissão decidida; tipos de conexão listados; gateway desenhado como backend; conflito por item; mover não gera revisão; biblioteca do canvas; rotas de vários níveis; edição só pelo chat com IA, na Issue #83 | DEC-02, 03, 05, 06, 07, 10 |
 | AM-03 | Aviso sem bloqueio para issue do GitHub; quem pode vincular; exclusão da issue e hash da prévia no contexto | DEC-06, 08 |
 | AM-04 | Issue do GitHub sem vínculo não pede reconciliação; ponto certo do bloqueio; specs fora do catálogo da Skill Human; revisão antiga refeita do registro | DEC-05, 08 |
-| AM-05 | ts-morph como leitor; commit lido precisa ser obtido | DEC-09 |
+| AM-03 | "Criar issue" pelo mapa já vem da Issue #88; falta gravar o vínculo, listar e exigir o alvo | DEC-12 |
+| AM-04 | Entidades lidas já trazem referências a código | DEC-11 |
+| AM-05 | Deixa de fazer a primeira importação: atualiza mapa com itens, reaproveitando a leitura por agente, com revisão; sem ts-morph nem pasta local | DEC-11 |
+| AM-06 | A leitura pode já ter criado módulos dentro do Frontend | DEC-11 |
+| AM-11 | Tabelas e nós vêm da leitura por agente, não de análise estática | DEC-11 |
+| AM-12 | A sincronização precisa passar a guardar o commit lido | DEC-11 |
 | AM-06 | Telas e componentes entram como tipos novos; posição da tela não gera revisão | DEC-02, 05 |
 | AM-11 | Os nós de Backend e banco entram como tipos novos | DEC-02 |
 | AM-12 | Restaurar não traz posições antigas; conflito por item | DEC-05 |

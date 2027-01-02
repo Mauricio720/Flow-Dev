@@ -59,6 +59,10 @@ export function appendAttachmentsSection(prompt: string, attachments: PromptAtta
   return `${prompt}${SECTION_SEPARATOR}${ATTACHMENTS_HEADING}${LINE_SEPARATOR}${lines.join(LINE_SEPARATOR)}`;
 }
 
+export function appendDataFileSection(prompt: string, instruction: string, path: string) {
+  return `${prompt}${SECTION_SEPARATOR}${instruction}: ${path}`;
+}
+
 export function promptProblem(prompt: string): PromptProblem | null {
   if (prompt.trim().length === 0) return "prompt_empty";
   return prompt.length > MAX_PROMPT_LENGTH ? "prompt_too_long" : null;

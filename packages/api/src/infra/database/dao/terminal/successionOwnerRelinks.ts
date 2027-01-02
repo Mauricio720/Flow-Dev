@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import type { Database } from "../../client";
-import { taskExecutionReviews, taskManualTestGuides, taskPublications, taskReviewCycles, taskReviewFixBatches, taskReviewFixLabels, taskReviewRounds, taskSessionPlanRuns } from "../../schema";
+import { taskExecutionReviews, taskManualTestGuides, taskMapProposalRuns, taskPublications, taskReviewCycles, taskReviewFixBatches, taskReviewFixLabels, taskReviewRounds, taskSessionPlanRuns } from "../../schema";
 
 export type SessionHandover = { oldSessionId: string; successorId: string };
 
@@ -17,6 +17,7 @@ const POINTERS: Pointer[] = [
   { table: taskReviewFixLabels, column: taskReviewFixLabels.sessionId, key: "sessionId" },
   { table: taskPublications, column: taskPublications.sessionId, key: "sessionId" },
   { table: taskManualTestGuides, column: taskManualTestGuides.sessionId, key: "sessionId" },
+  { table: taskMapProposalRuns, column: taskMapProposalRuns.sessionId, key: "sessionId" },
   { table: taskExecutionReviews, column: taskExecutionReviews.executionSessionId, key: "executionSessionId" },
   { table: taskExecutionReviews, column: taskExecutionReviews.reviewerSessionId, key: "reviewerSessionId" },
 ];

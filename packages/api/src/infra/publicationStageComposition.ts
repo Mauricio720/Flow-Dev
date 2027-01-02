@@ -15,6 +15,7 @@ import { GitCheckoutBranchPreparer } from "./worktrees/gitCheckoutBranchPreparer
 import { GitWorktreeManager } from "./worktrees/gitWorktreeManager";
 import { effectiveChoice } from "../application/services/worktrees/worktreeRules";
 import { createWorkCodeService } from "./workCodeComposition";
+import { createMapSituation } from "./mapSituationComposition";
 import { machineIdentity } from "./terminal/machineIdentity";
 import { DrizzleBaseIntegrationDao } from "./database/dao/worktrees/drizzleBaseIntegrationDao";
 import { BaseBackupCleanup } from "../application/services/worktrees/baseBackupCleanup";
@@ -46,5 +47,5 @@ export function createWorktreeRemovalService(database: Database) {
 }
 
 export function createPublicationStageLoader(database: Database, hostId = machineIdentity()) {
-  return new PublicationStageLoader({ task: stageTaskReader(database, hostId), publications: new DrizzlePublicationDao(database), reviews: new DrizzleReviewCycleDao(database), code: createWorkCodeService(database, hostId), executionReviews: new DrizzleExecutionReviewDao(database), sessions: new DrizzleTerminalExecutionDao(database), choices: new DrizzleWorktreeChoiceDao(database), origins: new GitBranchOrigin(), branches: new GitCheckoutBranchPreparer(), removal: createWorktreeRemovalService(database), integrations: new DrizzleBaseIntegrationDao(database) });
+  return new PublicationStageLoader({ task: stageTaskReader(database, hostId), publications: new DrizzlePublicationDao(database), reviews: new DrizzleReviewCycleDao(database), code: createWorkCodeService(database, hostId), executionReviews: new DrizzleExecutionReviewDao(database), sessions: new DrizzleTerminalExecutionDao(database), choices: new DrizzleWorktreeChoiceDao(database), origins: new GitBranchOrigin(), branches: new GitCheckoutBranchPreparer(), removal: createWorktreeRemovalService(database), integrations: new DrizzleBaseIntegrationDao(database), maps: createMapSituation(database, hostId) });
 }

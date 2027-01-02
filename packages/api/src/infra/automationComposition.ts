@@ -12,6 +12,7 @@ import { requireDatabase, type Database } from "./database/client";
 import { DrizzleAutomationDao } from "./database/dao/automation/drizzleAutomationDao";
 import { DrizzleAutomationSituationDao } from "./database/dao/automation/drizzleAutomationSituationDao";
 import { createWorkCodeService } from "./workCodeComposition";
+import { createMapSituation } from "./mapSituationComposition";
 import { machineIdentity } from "./terminal/machineIdentity";
 import { createReviewService } from "./reviewComposition";
 import { createRegressionService } from "./regressionComposition";
@@ -36,7 +37,7 @@ export function createAutomationController(database: Database, overrides: Automa
   const hostId = overrides.hostId ?? machineIdentity();
   const authorization = createMachineBoundAuthorization(database, { hostId, authorization: overrides.authorization ?? createWorkAuthorization(database) });
   const stageOverrides = { ...overrides, hostId };
-  const situations = new AutomationSituationReader(new DrizzleAutomationSituationDao(database), createWorkCodeService(database, hostId), new TaskSetLoader(new DrizzleTaskSetReadDao(database)));
+  const situations = new AutomationSituationReader(new DrizzleAutomationSituationDao(database), createWorkCodeService(database, hostId), new TaskSetLoader(new DrizzleTaskSetReadDao(database)), createMapSituation(database, hostId));
   const review = createReviewService(database, stageOverrides);
   const regression = createRegressionService(database, stageOverrides);
   const publication = createPublicationService(database, stageOverrides);

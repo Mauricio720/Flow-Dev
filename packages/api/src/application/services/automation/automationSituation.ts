@@ -1,3 +1,4 @@
+import type { MapSituationSource } from "../map-reconciliation/mapReconciliationReader";
 import type { AutomationSituationDao, AutomationSituationSnapshot } from "../../database/dao/automationSituationDao";
 import type { TaskSetLoader } from "../tasks-set/taskSetLoader";
 import type { TaskSet } from "../tasks-set/taskSetTypes";
@@ -7,7 +8,7 @@ import type { StoredPlan } from "../tasks-set/planTypes";
 import { automationPlanProblem } from "./automationPlanProblem";
 
 export class AutomationSituationReader {
-  constructor(private readonly situations: AutomationSituationDao, private readonly code: Pick<WorkCodeService, "current">, private readonly taskSets: Pick<TaskSetLoader, "load">) {}
+  constructor(private readonly situations: AutomationSituationDao, private readonly code: Pick<WorkCodeService, "current">, private readonly taskSets: Pick<TaskSetLoader, "load">, private readonly maps?: MapSituationSource) {}
 
   async read(input: { taskId: string; projectId: string }): Promise<AutomationSituation> {
     const snapshot = await this.situations.read(input);
@@ -15,7 +16,7 @@ export class AutomationSituationReader {
     const readable = set !== null && set.problem === null;
     const { plan, ...rows } = snapshot;
     const execution = readable ? planProgress(rows.execution, set!, plan ?? null) : rows.execution;
-    return { ...rows, execution, tasksReadable: rows.route !== "plan" || readable, regression: await this.regression(input, rows.regression) };
+    return { ...rows, execution, tasksReadable: rows.route !== "plan" || readable, regression: await this.regression(input, rows.regression), mapReconciliation: await this.maps?.situation(input) };
   }
 
   private async regression(input: { taskId: string; projectId: string }, cycle: AutomationSituationSnapshot["regression"]) {

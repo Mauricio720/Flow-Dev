@@ -1,6 +1,7 @@
 import { check, foreignKey, index, integer, jsonb, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { projects, users } from "../schema";
+import { tasks } from "./tasks/records";
 
 export const projectMaps = pgTable("project_maps", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -54,5 +55,5 @@ export const mapRevisions = pgTable("map_revisions", {
   id: uuid("id").defaultRandom().primaryKey(), mapId: uuid("map_id").notNull().references(() => projectMaps.id, { onDelete: "cascade" }),
   number: integer("number").notNull(), itemKind: text("item_kind").notNull(), itemId: uuid("item_id").notNull(), action: text("action").notNull(),
   before: jsonb("before"), after: jsonb("after"), authorUserId: uuid("author_user_id").references(() => users.id, { onDelete: "set null" }),
-  requestId: uuid("request_id"), createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  requestId: uuid("request_id"), taskId: uuid("task_id").references(() => tasks.id, { onDelete: "set null" }), createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, (table) => [unique("map_revisions_map_number_unique").on(table.mapId, table.number), index("map_revisions_map_item_idx").on(table.mapId, table.itemId, table.number), check("map_revisions_action_check", sql`${table.action} in ('created','updated','removed','restored')`)]);

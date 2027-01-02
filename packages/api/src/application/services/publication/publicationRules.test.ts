@@ -77,4 +77,16 @@ describe("publication eligibility", () => {
     expect(publicationBlockReason({ ...ready, regression: null, sessionBusy: true })).toBe("regression_pending");
     expect(publicationBlockReason({ ...ready, sessionBusy: true })).toBe("session_busy");
   });
+
+  it.each([["preparing", "map_preparing"], ["pending", "map_pending"], ["failed", "map_failed"], ["settled", null], ["not_required", null]] as const)("V-10a maps the reconciliation state %s to %s", (mapReconciliation, reason) => {
+    expect(publicationBlockReason({ ...ready, mapReconciliation })).toBe(reason);
+  });
+
+  it.each([[null, "regression_pending"], [{ state: "approved", code: "changed" }, "regression_stale"], [{ state: "approved", code: "unknown" }, "regression_unknown"]] as const)("V-10b puts the Regression reason before the map", (regression, reason) => {
+    expect(publicationBlockReason({ ...ready, regression, mapReconciliation: "pending" })).toBe(reason);
+  });
+
+  it("V-10b reports the map instead of the busy proposal session", () => {
+    expect(publicationBlockReason({ ...ready, sessionBusy: true, mapReconciliation: "preparing" })).toBe("map_preparing");
+  });
 });

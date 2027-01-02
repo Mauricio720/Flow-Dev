@@ -8,6 +8,7 @@ afterEach(closeTaskFixture);
 describe("0082 task map links migration", () => {
   it("V-13a keeps old tasks and revisions outside the new target requirement", async () => {
     const setup = await taskFixture();
+    await applyMigration(setup.client, "0084_map_work_cycle_rollback");
     await seedTask(setup);
     await applyMigration(setup.client, "0082_task_map_links_rollback");
     await applyMigration(setup.client, "0082_task_map_links");

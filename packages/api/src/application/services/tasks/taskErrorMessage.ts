@@ -12,6 +12,11 @@ const REGRESSION_BLOCK_MESSAGE: Record<string, string> = {
   regression_stale: "O código mudou depois da Regressão. Rode de novo ou aceite as mudanças.",
   regression_unknown: "Não foi possível conferir se o código mudou",
 };
+const MAP_BLOCK_MESSAGE: Record<string, string> = {
+  map_preparing: "A proposta de atualização do mapa ainda está sendo preparada.",
+  map_pending: "Falta reconciliar o mapa antes de publicar.",
+  map_failed: "A proposta de atualização do mapa falhou. Tente de novo ou decida os alvos.",
+};
 const EXECUTION_REVIEW_PENDING_MESSAGE = "Publique depois da revisão da execução aprovada ou das pendências aceitas.";
 
 export function taskErrorMessage(reason: TaskError["reason"], fieldErrors?: Record<string, string>) {
@@ -46,6 +51,10 @@ export function taskErrorMessage(reason: TaskError["reason"], fieldErrors?: Reco
   if (reason === "map_entity_refused") return "O mapa não aceitou a nova entidade.";
   if (reason === "map_link_last") return "Adicione outro alvo antes de remover o último vínculo.";
   if (reason === "map_link_conflict") return "Este vínculo mudou. Confira o valor atual e tente novamente.";
+  if (reason === "map_guide_invalid") return "Esta ligação não está disponível no catálogo atual.";
+  if (reason === "map_decision_conflict") return "A proposta mudou. Confira o estado atual antes de decidir.";
+  if (reason === "map_proposal_outdated") return "A proposta está desatualizada. Gere uma nova proposta antes de continuar.";
+  if (reason === "map_reconciliation_incomplete") return "Decida todos os alvos antes de concluir a atualização do mapa.";
   if (reason === "author_required") return "Somente a pessoa autora pode alterar esta tarefa";
   if (reason === "task_unavailable" || reason === "project_unavailable") return "Tarefa indisponível";
   if (reason === "artifact_unavailable") return "Artefato indisponível";
@@ -58,6 +67,7 @@ function publicationBlockMessage(reason?: string) {
   if (reason === "session_busy") return "Encerre as sessões do trabalho antes de publicar.";
   if (reason === "execution_review_pending") return EXECUTION_REVIEW_PENDING_MESSAGE;
   if (reason && REGRESSION_BLOCK_MESSAGE[reason]) return REGRESSION_BLOCK_MESSAGE[reason];
+  if (reason && MAP_BLOCK_MESSAGE[reason]) return MAP_BLOCK_MESSAGE[reason];
   if (reason === "no_issue") return "A publicação exige uma Issue associada ao trabalho.";
   return "A publicação exige uma revisão aprovada ou ressalvas aceitas.";
 }

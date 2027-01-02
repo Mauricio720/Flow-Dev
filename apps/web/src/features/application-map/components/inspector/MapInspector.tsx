@@ -25,7 +25,7 @@ function InspectorBody({ projectId, map, selected, onSelect }: Props) {
   if (!entity && !connection) return <p className="text-sm text-ink-2">{ITEM_GONE}</p>;
   return (
     <>
-      {entity ? <EntityDetails map={map} entity={entity} onSelect={pick} /> : <ConnectionDetails map={map} connection={connection!} />}
+      {entity ? <EntityDetails projectId={projectId} map={map} entity={entity} onSelect={pick} /> : <ConnectionDetails map={map} connection={connection!} />}
       <ItemIssues key={`issues:${selected.id}`} projectId={projectId} kind={entity ? "entity" : "connection"} itemId={selected.id} />
       <ItemHistory key={selected.id} projectId={projectId} itemId={selected.id} map={map} />
     </>

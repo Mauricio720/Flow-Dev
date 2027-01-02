@@ -3,6 +3,7 @@ import { isAbsolute, join, relative, sep } from "node:path";
 import type { GuideEntry, GuideFolderReader } from "../../application/services/skill-human/guideTypes";
 import { FsCheckoutFileReader } from "../terminal/fsCheckoutFileReader";
 import { runGit } from "../terminal/gitCommands";
+import { guideSpecPaths } from "./guideSpecPaths";
 
 const GROUPS = [".agents", ".claude"];
 const MARKDOWN = ".md";
@@ -16,6 +17,12 @@ export class FsGuideFolderReader implements GuideFolderReader {
     const instructions = await instructionPaths(root);
     const groups = await Promise.all(GROUPS.map((group) => entriesInGroup(root, group)));
     return [...instructions, ...groups.flat()].sort((left, right) => left.path.localeCompare(right.path));
+  }
+
+  async listSpecs(folder: string): Promise<string[]> {
+    const root = await realpath(folder);
+    const result = await runGit(root, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"]);
+    return result.ok ? guideSpecPaths(result.stdout.split("\0").filter(Boolean)) : [];
   }
 
   read(folder: string, path: string) {

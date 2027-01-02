@@ -3,6 +3,7 @@ import { WorkAuthorization } from "../src/application/services/assigned-issues/w
 import { WorkOperability } from "../src/application/services/assigned-issues/workOperability";
 import type { ToolLocator } from "../src/application/terminal/toolLocator";
 import type { CodexCatalogProbe } from "../src/application/terminal/codexCatalogProbe";
+import type { SessionMapContext } from "../src/application/services/map-context/sessionMapContext";
 import { TasksController } from "../src/controllers/tasksController";
 import { DrizzleIssueClaimDao } from "../src/infra/database/dao/assigned-issues/drizzleIssueClaimDao";
 import { DrizzleIssueSourceDao } from "../src/infra/database/dao/assigned-issues/drizzleIssueSourceDao";
@@ -33,7 +34,7 @@ export const HARNESS_APP_URL = "http://localhost:3000";
 export const HARNESS_NOW = new Date("2026-11-23T14:32:00Z");
 const SERVICE_BEAT_AGE_MS = 5_000;
 
-export type HarnessOptions = { missingSkills?: string[]; missingTools?: string[]; enabled?: boolean; serviceRunning?: boolean; env?: NodeJS.ProcessEnv; secretAnswers?: SecretAnswerSender; secretAnswersFactory?: (setup: PlanningSetup) => SecretAnswerSender; codexProbe?: CodexCatalogProbe };
+export type HarnessOptions = { missingSkills?: string[]; missingTools?: string[]; enabled?: boolean; serviceRunning?: boolean; env?: NodeJS.ProcessEnv; secretAnswers?: SecretAnswerSender; secretAnswersFactory?: (setup: PlanningSetup) => SecretAnswerSender; codexProbe?: CodexCatalogProbe; mapContext?: SessionMapContext };
 
 export async function terminalHarness(setup: PlanningSetup, options: HarnessOptions = {}) {
   const unavailable = new Set(options.missingTools ?? []);
@@ -46,7 +47,7 @@ export async function terminalHarness(setup: PlanningSetup, options: HarnessOpti
   const context = new FailableContext(env);
   const hosts = new DrizzleSessionHostDao(setup.database);
   if (options.serviceRunning !== false) await hosts.beat({ hostId: machineIdentity(), workerId: "worker-test", heartbeatAt: new Date(HARNESS_NOW.getTime() - SERVICE_BEAT_AGE_MS) });
-  const controller = createTerminalController(setup.database, { tools, env, context, now: () => HARNESS_NOW, workAuthorization, codexProbe: options.codexProbe });
+  const controller = createTerminalController(setup.database, { tools, env, context, now: () => HARNESS_NOW, workAuthorization, codexProbe: options.codexProbe, mapContext: options.mapContext });
   const secretAnswers = options.secretAnswersFactory?.(setup) ?? options.secretAnswers;
   const router = createTasksRouter(new TasksController(setup.taskDao, setup.repositoryAccess), undefined, { terminal: controller, artifacts: createArtifactController(setup.database, setup.repositoryAccess), taskSet: createTaskSetController(setup.database, setup.repositoryAccess), plan: createPlanController(setup.database, { repositories: setup.repositoryAccess, workAuthorization }), session: createSessionControllers(setup.database, { workAuthorization, repositories: setup.repositoryAccess, secretAnswers, now: () => HARNESS_NOW }), worktree: createWorktreeController(setup.database, { workAuthorization, now: () => HARNESS_NOW }) });
   const callerFor = (userId: string) => router.createCaller({ principal: { userId, sessionId: setup.sessionId }, requestId: "terminal-test" });

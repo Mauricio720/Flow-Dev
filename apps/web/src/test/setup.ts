@@ -12,6 +12,9 @@ const emptyComprehension = vi.hoisted(() => async () => ({
 vi.mock("@/lib/trpc/client", () => ({
   trpc: {
     mapLinks: { byTask: { query: vi.fn(async () => ({ items: [], mapHasItems: false, canEdit: true })) }, byItem: { query: vi.fn(async () => ({ items: [], nextCursor: null })) }, add: { mutate: vi.fn(async () => ({})) }, update: { mutate: vi.fn(async () => ({})) }, remove: { mutate: vi.fn(async () => ({})) } },
+    mapGuides: { byEntity: { query: vi.fn(async () => ({ items: [], canEdit: true })) }, options: { query: vi.fn(async () => ({ kind: "ready", items: [] })) }, add: { mutate: vi.fn(async () => ({})) }, remove: { mutate: vi.fn(async () => ({})) } },
+    mapContext: { byTask: { query: vi.fn(async () => ({ versions: [] })) }, content: { query: vi.fn(async () => ({ content: "" })) } },
+    mapReconciliation: { get: { query: vi.fn(async () => ({ situation: { state: "not_required", pendingTargets: 0 }, targets: [], notes: [], reconciliation: null, run: null, canDecide: false })) }, decide: { mutate: vi.fn(async () => ({})) }, adjust: { mutate: vi.fn(async () => ({})) }, retry: { mutate: vi.fn(async () => ({})) }, conclude: { mutate: vi.fn(async () => ({})) } },
     skillHuman: { catalog: { query: vi.fn() } },
     applicationMap: { view: { query: vi.fn() }, history: { query: vi.fn() }, chat: { query: vi.fn() }, send: { mutate: vi.fn() }, startReading: { mutate: vi.fn() }, retry: { mutate: vi.fn() }, cancel: { mutate: vi.fn() }, confirmRemoval: { mutate: vi.fn() }, discardRemoval: { mutate: vi.fn() }, movePositions: { mutate: vi.fn() } },
     comprehension: { view: { query: vi.fn(emptyComprehension) }, ensure: { mutate: vi.fn() }, generate: { mutate: vi.fn() }, cancel: { mutate: vi.fn() }, redoIllustration: { mutate: vi.fn() } },

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CLEANUP_TABLE_ORDER } from "./deletionPurge";
 
 const TASK_OWNED_TABLES = [
-  "tasks", "task_map_links", "task_messages", "task_draft_revisions", "task_command_receipts", "task_repository_snapshots",
+  "tasks", "task_map_links", "task_map_context_deliveries", "task_map_contexts", "task_map_proposals", "task_map_proposal_runs", "task_map_reconciliations", "task_messages", "task_draft_revisions", "task_command_receipts", "task_repository_snapshots",
   "task_operations", "task_evidence", "task_tool_activity", "task_tool_calls",
   "task_issue_sources", "task_issue_snapshots", "task_issue_claims", "task_issue_claim_attempts",
   "task_context_capabilities", "task_capture_leases", "task_publication_attempts", "task_images",
@@ -45,6 +45,15 @@ describe("deletion cleanup planner", () => {
     before("task_operations", "task_draft_revisions");
     expect(order.indexOf("task_operations")).toBeLessThan(order.indexOf("task_issue_snapshots"));
     before("task_draft_revisions", "tasks");
+    before("task_map_links", "tasks");
+    before("task_map_context_deliveries", "task_terminal_sessions");
+    before("task_map_contexts", "task_terminal_sessions");
+    before("task_map_context_deliveries", "task_map_links");
+    before("task_map_contexts", "task_map_links");
+    before("task_map_proposals", "task_map_links");
+    before("task_map_proposal_runs", "task_terminal_sessions");
+    before("task_map_proposal_runs", "task_map_links");
+    before("task_map_reconciliations", "task_map_links");
     before("task_map_links", "tasks");
     before("task_messages", "tasks");
     before("task_planning_decisions", "task_operations");

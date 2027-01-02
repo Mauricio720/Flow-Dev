@@ -1,5 +1,6 @@
 import { decideRegression, rerunsExhausted, rerunPause } from "./automationRegressionDecision";
 import { decideReview } from "./automationCycleDecision";
+import { decideMapGate } from "./automationMapDecision";
 import { decidePublication } from "./automationPublicationDecision";
 import type { AutomationDecision, DecisionInput } from "./automationDecisionTypes";
 import { firstPendingStage, priorEnd } from "./automationProgress";
@@ -15,6 +16,8 @@ export function decideAutomation(input: DecisionInput): AutomationDecision {
   const next = firstPendingStage(input);
   if (!next) return { kind: "complete" };
   if (next === "regression" && rerunsExhausted(input)) return rerunPause(input);
+  const gate = next === "publication" ? decideMapGate(input.situation) : null;
+  if (gate) return gate;
   if (next !== input.stage) return moveTo(next, input.situation);
   if (!stageExists(next, input.situation)) return { kind: "start", stage: next };
   if (stageWorking(next, input.situation)) return { kind: "wait" };

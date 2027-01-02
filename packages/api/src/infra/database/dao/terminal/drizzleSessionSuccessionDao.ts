@@ -5,6 +5,7 @@ import type { Database } from "../../client";
 import { taskTerminalSessions } from "../../schema";
 import { relinkSessionOwners } from "./successionOwnerRelinks";
 import { claimOrCheckMachine } from "../machines/claimOrCheckMachine";
+import { copyMapContextDelivery } from "../map-context/successorDelivery";
 
 const sessions = taskTerminalSessions;
 const OPENING_STATUS = "opening";
@@ -36,6 +37,7 @@ export class DrizzleSessionSuccessionDao implements SessionSuccessionDao {
       const [existing] = await database.select({ id: sessions.id }).from(sessions).where(eq(sessions.continuesSessionId, old.id)).limit(1);
       if (existing) return "already_succeeded";
       await database.insert(sessions).values(successorValues(old, input));
+      await copyMapContextDelivery(database, { oldSessionId: old.id, successorId: input.successor.id });
       await database.update(sessions).set(oldSessionChanges(input)).where(eq(sessions.id, old.id));
       await relinkSessionOwners(database, { oldSessionId: old.id, successorId: input.successor.id });
       return { successorId: input.successor.id };

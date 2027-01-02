@@ -9,26 +9,21 @@ import { TerminalOpenGuard } from "../application/services/terminal/terminalOpen
 import { PublishedCodexCatalog } from "../application/services/terminal/publishedCodexCatalog";
 import type { SessionContextBuilder } from "../application/terminal/sessionContext";
 import type { ToolLocator } from "../application/terminal/toolLocator";
-import { ConsolePlanLog } from "../application/services/tasks-set/planLog";
-import { TaskSetLoader } from "../application/services/tasks-set/taskSetLoader";
-import { SessionPurposeResolver } from "../application/services/terminal/sessionPurpose";
 import { SessionLauncher } from "../application/services/terminal/sessionLauncher";
 import type { SessionAgent } from "../application/terminal/sessionAgentCatalog";
 import { TerminalSessionController } from "../controllers/terminalSessionController";
 import { createWorkAuthorization } from "./assignedIssuesComposition";
 import { requireDatabase } from "./database/client";
 import { DrizzleAccessDao } from "./database/dao/drizzleAccessDao";
-import { DrizzleTaskSetReadDao } from "./database/dao/artifacts/drizzleTaskSetReadDao";
-import { DrizzleExecutionPlanDao } from "./database/dao/plans/drizzleExecutionPlanDao";
-import { DrizzleSessionControlDao } from "./database/dao/terminal/drizzleSessionControlDao";
-import { REGISTERED_SESSION_AGENTS } from "./registeredSessionAgents";
 import { DrizzleLocalCheckoutDao } from "./database/dao/projects/drizzleLocalCheckoutDao";
 import { DrizzleProjectDao } from "./database/dao/projects/drizzleProjectDao";
 import { DrizzleSessionHostDao } from "./database/dao/terminal/drizzleSessionHostDao";
-import { DrizzleRecentSessionChoiceDao } from "./database/dao/terminal/drizzleRecentSessionChoiceDao";
 import { DrizzleTerminalAttachmentDao } from "./database/dao/terminal/drizzleTerminalAttachmentDao";
 import { DrizzleTerminalIssueImageDao } from "./database/dao/terminal/drizzleTerminalIssueImageDao";
 import { DrizzleTerminalSessionDao } from "./database/dao/terminal/drizzleTerminalSessionDao";
+import { createSessionMapContext } from "./mapContextComposition";
+import type { SessionMapContext } from "../application/services/map-context/sessionMapContext";
+import { ConsoleMapContextLog } from "../application/services/map-context/mapContextLog";
 import { DiskAttachmentFileStore } from "./terminal/diskAttachmentFileStore";
 import { FileSessionContextBuilder } from "./terminal/fileSessionContextBuilder";
 import { ExecGitCheckoutInspector } from "./terminal/execGitCheckoutInspector";
@@ -45,9 +40,10 @@ import { WorkMachineClaims } from "../application/services/machines/workMachineC
 import { DrizzleWorkMachineDao } from "./database/dao/machines/drizzleWorkMachineDao";
 import { ConsoleWorkMachineLog } from "../application/services/machines/workMachineLog";
 import { createMachineBoundAuthorization } from "./machineComposition";
+import { createPurposeResolver } from "./terminalPurposeComposition";
 
 type Database = ReturnType<typeof requireDatabase>;
-export type TerminalOverrides = { tools?: ToolLocator; context?: SessionContextBuilder; env?: NodeJS.ProcessEnv; now?: () => Date; hostId?: string; workAuthorization?: ReturnType<typeof createWorkAuthorization>; agents?: ReadonlySet<SessionAgent>; codexProbe?: CodexCatalogProbe; resolveAccount?: (input: { taskId: string; agent: "claude" | "codex"; actorId: string; model?: string | null }) => Promise<string | null> };
+export type TerminalOverrides = { tools?: ToolLocator; context?: SessionContextBuilder; env?: NodeJS.ProcessEnv; now?: () => Date; hostId?: string; workAuthorization?: ReturnType<typeof createWorkAuthorization>; agents?: ReadonlySet<SessionAgent>; codexProbe?: CodexCatalogProbe; resolveAccount?: (input: { taskId: string; agent: "claude" | "codex"; actorId: string; model?: string | null }) => Promise<string | null>; mapContext?: SessionMapContext };
 
 export function createTerminalController(database: Database, overrides: TerminalOverrides = {}) {
   return composeTerminal(database, overrides).controller;
@@ -74,22 +70,16 @@ function composeTerminal(database: Database, overrides: TerminalOverrides = {}) 
   const attachments = new DrizzleTerminalAttachmentDao(database);
   const files = new DiskAttachmentFileStore(env);
   const delivery = new SessionAttachmentDelivery({ attachments, issueImages, files });
+  const mapContext = overrides.mapContext ?? createSessionMapContext(database, files, new ConsoleMapContextLog());
   const sessions = new DrizzleTerminalSessionDao(database, createWorkNotificationRecorderFor(database));
   const authorization = createMachineBoundAuthorization(database, { hostId, authorization: overrides.workAuthorization ?? createWorkAuthorization(database) });
   const accountResolution = new WorkAccountResolution(createWorkAccountService(database, authorization, { hostId, env, now }));
   const purposes = createPurposeResolver(database, overrides, service);
   const folders = createSessionFolderService(database);
-  const launcher = new SessionLauncher({ sessions, projects, guard, delivery, context, hostId, log, purposes, folders, resolveAccount: overrides.resolveAccount ?? ((input) => accountResolution.resolve(input)) });
+  const launcher = new SessionLauncher({ sessions, projects, guard, delivery, mapContext, context, hostId, log, purposes, folders, resolveAccount: overrides.resolveAccount ?? ((input) => accountResolution.resolve(input)) });
   const machineClaims = new WorkMachineClaims(new DrizzleWorkMachineDao(database, new ConsoleWorkMachineLog()));
   const controller = new TerminalSessionController({ authorization, hostId, machineClaims, sessions, purposes, projects, guard, issueImages, delivery, cleanup: new TerminalAttachmentService({ authorization, plannings: sessions, attachments, files, log }), launcher, folders });
   return { controller, launcher };
-}
-
-function createPurposeResolver(database: Database, overrides: TerminalOverrides, catalog: HeartbeatSessionServiceStatus) {
-  const taskSets = new DrizzleTaskSetReadDao(database);
-  const log = new ConsolePlanLog();
-  const hostId = overrides.hostId ?? machineIdentity();
-  return new SessionPurposeResolver({ specs: taskSets, loader: new TaskSetLoader(taskSets, log), plans: new DrizzleExecutionPlanDao(database), controls: new DrizzleSessionControlDao(database), agents: overrides.agents ?? REGISTERED_SESSION_AGENTS, catalog, recentChoices: new DrizzleRecentSessionChoiceDao(database), log, now: overrides.now ?? (() => new Date()) });
 }
 
 export function createProductionTerminalController() {

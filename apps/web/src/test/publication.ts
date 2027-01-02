@@ -16,7 +16,7 @@ export function worktreeOf(patch: Partial<PublicationWorktree> = {}): Publicatio
 
 export function stageOf(patch: Partial<PublicationStageView> = {}): PublicationStageView {
   const defaults = { branch: "flow/issue-42", baseBranch: "development", createsBranchFrom: null, reference: "closes" as const, choice: OPUS_MAX };
-  return { available: true, blockReason: null, defaults, latest: null, lastOpenedUrl: null, worktree: worktreeOf(), baseCheck: null, ...patch };
+  return { available: true, blockReason: null, mapPendingTargets: 0, defaults, latest: null, lastOpenedUrl: null, worktree: worktreeOf(), baseCheck: null, ...patch };
 }
 
 export function baseCheckOf(patch: Partial<NonNullable<PublicationStageView["baseCheck"]>> = {}): NonNullable<PublicationStageView["baseCheck"]> {

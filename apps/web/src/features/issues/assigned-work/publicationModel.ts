@@ -1,5 +1,5 @@
 import type { PublicationBlockReason, PublicationStageView } from "./publicationContract";
-import { BLOCKED_HEADLINE, NOT_PUBLISHED_YET, PUBLISHED_HEADLINE, PUBLISHING_HEADLINE, REMOVED_HEADLINE, blockReasonText } from "./publicationCopy";
+import { BLOCKED_HEADLINE, NOT_PUBLISHED_YET, PUBLISHED_HEADLINE, PUBLISHING_HEADLINE, REMOVED_HEADLINE, blockReasonText, mapPendingText } from "./publicationCopy";
 import type { StageTabState } from "./stageTabs";
 
 export type PublicationPhase = "none" | "publishing" | "opened" | "blocked" | "removed";
@@ -28,6 +28,9 @@ export function publicationTabState(stage: PublicationStageView): StageTabState 
 export const publicationHeadline = (stage: PublicationStageView) => PHASE_HEADLINE[publicationPhase(stage)];
 export const isPublishing = (stage: PublicationStageView | null) => stage?.latest?.state === "publishing";
 
+const MAP_WAITING_REASONS: readonly PublicationStageView["blockReason"][] = ["map_preparing", "map_pending", "map_failed"];
+export const isAwaitingMap = (stage: PublicationStageView) => MAP_WAITING_REASONS.includes(stage.blockReason);
+
 export function visibleActions(stage: PublicationStageView, reader: boolean): PublicationAction[] {
   if (reader) return [];
   const actions = PHASE_ACTIONS[publicationPhase(stage)];
@@ -35,6 +38,7 @@ export function visibleActions(stage: PublicationStageView, reader: boolean): Pu
 }
 
 export function publishBlockText(stage: PublicationStageView): string | null {
+  if (stage.blockReason === "map_pending") return mapPendingText(stage.mapPendingTargets);
   return stage.blockReason ? blockReasonText(stage.blockReason) : null;
 }
 
